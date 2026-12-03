@@ -25,3 +25,7 @@ PMOV [DS:R1 + R2 * 8 + 16], P3
 # width.
 # CHECK: [[@LINE+1]]:10: error: no EA form of the operand encodes this address
 ADD.L 5, [DS:R1 + R2 * PREDICATE + 16]
+
+# A vector register is an index only in the address of VGATHER and VSCATTER.
+# CHECK: [[@LINE+1]]:11: error: no EA form of the operand encodes this address
+ADD.L R1, [DS:R1 + V3 * 4 + 16]
