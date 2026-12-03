@@ -614,6 +614,23 @@ bool BedrockAsmParser::parseStatement(StringRef Name, SMLoc NameLoc,
       return Error(NameLoc, "expected a mnemonic after the length");
     RequestedLength = Length;
   }
+  // A /name suffix follows the other suffixes (CMPXCHG.Q/ACQUIRE). A mnemonic
+  // with its suffixes has no space, so it is one run of source characters. The
+  // common parser passes a lowercase copy as Name; NameLoc is in the source.
+  while (getLexer().is(AsmToken::Slash)) {
+    const char *Start = NameLoc.getPointer();
+    const char *Slash = getTok().getLoc().getPointer();
+    if (Slash != Start + Name.size())
+      return Error(getTok().getLoc(),
+                   "a mnemonic with its suffixes does not contain a space");
+    Lex();
+    AsmToken Suffix = getTok();
+    if (Suffix.isNot(AsmToken::Identifier) ||
+        Suffix.getLoc().getPointer() != Slash + 1)
+      return Error(Suffix.getLoc(), "expected a name right after '/'");
+    Lex();
+    Name = StringRef(Start, Suffix.getString().end() - Start);
+  }
   // Another spelling of a mnemonic (JZ for JEQ, REP for REPT) is the mnemonic.
   std::string Lower = Name.lower();
   StringRef Spelling = Lower;
