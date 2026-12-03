@@ -1,0 +1,13 @@
+# RUN: llvm-mc --triple=bedrock --disassemble %s 2>&1 | FileCheck %s
+
+# A record shorter than its opcode space.
+# CHECK: [[@LINE+1]]:1: warning: invalid instruction encoding
+0xc0 0x30
+
+# The length field holds its invalid value.
+# CHECK: [[@LINE+1]]:1: warning: invalid instruction encoding
+0xfc
+
+# A body that REPNE does not allow: JNE is not repeat eligible.
+# CHECK: [[@LINE+1]]:1: warning: invalid instruction encoding
+0xc3 0xbe 0x33 0xb3 0xf0

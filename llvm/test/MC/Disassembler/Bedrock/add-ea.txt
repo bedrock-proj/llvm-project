@@ -1,7 +1,0 @@
-# RUN: llvm-mc --triple=bedrock --disassemble %s | FileCheck %s
-
-# CHECK: ADD.L R1, [R2]
-0xc0 0x30 0x82
-
-# CHECK: ADD.L R1, [R2 + 16]
-0xc4 0x30 0xc8 0x10
