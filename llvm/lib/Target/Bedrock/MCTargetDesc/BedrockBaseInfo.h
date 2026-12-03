@@ -122,7 +122,7 @@ StringRef formOf(const BedrockEAEncoding &Encoding);
 
 // How a line writes the scale of an index for the kind: the interpretation
 // width in bytes, or the name of the register group when the implementation
-// gives the width (U-282).
+// gives the width (U-285).
 std::string scaleOf(const BedrockEAOperandKind &Kind);
 
 // Whether an EA operand of the kind takes the encoding: the encoding is of
@@ -145,15 +145,18 @@ const BedrockOperandRelation *brokenRelation(const MCInst &MI,
 
 // The encoding Bits of a floating-point format of FromBits bits converted to
 // the format of ToBits bits as the Sail model converts an FEA immediate
-// (fp_convert) with FSTATUS.RM round to nearest, ties to even, and FSTATUS.DN
-// 0: a NaN keeps its sign and its payload, aligned at the most significant bit
-// of the trailing significand field, and is quiet.
-uint64_t convertFloat(uint64_t Bits, unsigned FromBits, unsigned ToBits);
+// (fp_convert), when the conversion gives one value whatever FSTATUS holds: a
+// finite value that the format holds without rounding, an infinity or a zero.
+// A NaN, whose conversion FSTATUS.DN decides and which can raise NV, and a
+// value that FSTATUS.RM rounds give none (U-284).
+std::optional<uint64_t> convertFloat(uint64_t Bits, unsigned FromBits,
+                                     unsigned ToBits);
 
-// The encoding of the format of NarrowBits bits that convertFloat converts to
-// the encoding Bits of the format of WideBits bits, if one does.
-std::optional<uint64_t> narrowFloat(uint64_t Bits, unsigned WideBits,
-                                    unsigned NarrowBits);
+// The size suffix name of the floating-point format of Bits bits (FP
+// extension, size table HSD), and the bits of the format that a name, in any
+// case, names (Assembler Source Grammar, Expressions and Literals).
+char floatFormatName(unsigned Bits);
+std::optional<unsigned> floatFormatBits(char Name);
 
 // The encoded length that byte 0 gives in the opcode space, or none when the
 // length field has its invalid value.

@@ -370,7 +370,7 @@ def BedrockEAEncodings : GenericTable {
 // index i), and the width in bits of the operand's value.
 // width is the interpretation width in bits. A width that the implementation
 // gives is 0, and scale names the register group whose width it is; a line
-// writes that name as the scale of an index (U-282).
+// writes that name as the scale of an index (U-285).
 class BedrockEAOperandKind<bits<8> index, string profile, bits<64> forms,
                            bits<8> width, string scale> {
   bits<8> Index = index;

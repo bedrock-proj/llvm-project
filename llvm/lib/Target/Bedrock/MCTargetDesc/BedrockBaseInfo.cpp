@@ -9,6 +9,7 @@
 #include "BedrockBaseInfo.h"
 #include "BedrockMCTargetDesc.h"
 #include "llvm/ADT/APFloat.h"
+#include "llvm/ADT/StringExtras.h"
 #include "llvm/MC/MCInst.h"
 #include "llvm/MC/MCInstrDesc.h"
 #include "llvm/MC/MCRegisterInfo.h"
@@ -69,55 +70,34 @@ static const fltSemantics &semanticsOf(unsigned Bits) {
   }
 }
 
-// The bits of the trailing significand field of the format of Bits bits.
-static unsigned trailingBits(unsigned Bits) {
-  return APFloat::semanticsPrecision(semanticsOf(Bits)) - 1;
-}
-
-// The NaN of the format of Bits bits with the sign and the trailing
-// significand field.
-static uint64_t encodeNaN(bool Negative, uint64_t Trailing, unsigned Bits) {
-  unsigned T = trailingBits(Bits);
-  return uint64_t(Negative) << (Bits - 1) |
-         maskTrailingOnes<uint64_t>(Bits - 1 - T) << T | Trailing;
-}
-
-uint64_t Bedrock::convertFloat(uint64_t Bits, unsigned FromBits,
-                               unsigned ToBits) {
+std::optional<uint64_t> Bedrock::convertFloat(uint64_t Bits, unsigned FromBits,
+                                              unsigned ToBits) {
   APFloat Value(semanticsOf(FromBits), APInt(FromBits, Bits));
-  if (Value.isNaN()) {
-    unsigned From = trailingBits(FromBits), To = trailingBits(ToBits);
-    uint64_t Payload = Bits & maskTrailingOnes<uint64_t>(From);
-    uint64_t Aligned =
-        From <= To ? Payload << (To - From) : Payload >> (From - To);
-    return encodeNaN(Value.isNegative(), Aligned | uint64_t(1) << (To - 1),
-                     ToBits);
-  }
+  if (Value.isNaN())
+    return std::nullopt;
   bool LosesInfo;
   Value.convert(semanticsOf(ToBits), APFloat::rmNearestTiesToEven,
                 &LosesInfo);
+  if (LosesInfo)
+    return std::nullopt;
   return Value.bitcastToAPInt().getZExtValue();
 }
 
-std::optional<uint64_t> Bedrock::narrowFloat(uint64_t Bits, unsigned WideBits,
-                                             unsigned NarrowBits) {
-  APFloat Value(semanticsOf(WideBits), APInt(WideBits, Bits));
-  uint64_t Narrow;
-  if (Value.isNaN()) {
-    unsigned Wide = trailingBits(WideBits);
-    uint64_t Payload = Bits & maskTrailingOnes<uint64_t>(Wide);
-    Narrow = encodeNaN(Value.isNegative(),
-                       Payload >> (Wide - trailingBits(NarrowBits)),
-                       NarrowBits);
-  } else {
-    bool LosesInfo;
-    Value.convert(semanticsOf(NarrowBits), APFloat::rmNearestTiesToEven,
-                  &LosesInfo);
-    Narrow = Value.bitcastToAPInt().getZExtValue();
-  }
-  if (convertFloat(Narrow, NarrowBits, WideBits) != Bits)
+char Bedrock::floatFormatName(unsigned Bits) {
+  return Bits == 16 ? 'H' : Bits == 32 ? 'S' : 'D';
+}
+
+std::optional<unsigned> Bedrock::floatFormatBits(char Name) {
+  switch (toUpper(Name)) {
+  case 'H':
+    return 16;
+  case 'S':
+    return 32;
+  case 'D':
+    return 64;
+  default:
     return std::nullopt;
-  return Narrow;
+  }
 }
 
 ArrayRef<Bedrock::BedrockEAEncoding> Bedrock::eaEncodings() {

@@ -77,11 +77,13 @@ struct EAChoice {
 
 // A floating-point value (Assembler Source Grammar, Expressions and Literals):
 // a C floating constant, which the operand's format rounds to nearest, ties to
-// even, or ! and the encoding.
+// even, or ! and the encoding; with Format, the encoding is of the format of
+// Format bits, which the payload has (U-284).
 struct FloatLiteral {
   std::string Text;
   bool Negative = false;
   std::optional<uint64_t> Encoding;
+  std::optional<unsigned> Format;
 
   // The encoding in the format of Bits bits, or none when the format cannot
   // hold it.
@@ -255,12 +257,16 @@ private:
   // that converts to it (FP extension, FEA Profile).
   std::optional<uint64_t> floatPayload(unsigned PayloadBits,
                                        unsigned Width) const {
+    // A named format is the format of the payload.
+    if (FloatValue.Format)
+      return *FloatValue.Format == PayloadBits ? FloatValue.in(PayloadBits)
+                                               : std::nullopt;
     std::optional<uint64_t> Value = FloatValue.in(Width);
     if (!Value || PayloadBits == Width)
       return Value;
     if (PayloadBits > Width)
       return std::nullopt;
-    return Bedrock::narrowFloat(*Value, Width, PayloadBits);
+    return Bedrock::convertFloat(*Value, Width, PayloadBits);
   }
   bool inClass(MCRegister R, unsigned Class) const {
     return R && MRI->getRegClass(Class).contains(R);
@@ -305,7 +311,7 @@ bool BedrockOperand::matchesAddress(
     return false;
   }
   // The scale is the interpretation width in bytes, or the name of the
-  // register group whose width the implementation gives (U-282).
+  // register group whose width the implementation gives (U-285).
   bool Scaled =
       Kind.Width
           ? Mem.Scale == Kind.Width / 8 && Mem.ScaleName.empty()
@@ -602,6 +608,22 @@ bool BedrockAsmParser::parseBracketTokens(OperandVector &Operands) {
   return false;
 }
 
+// An integer literal (Assembler Source Grammar, Expressions and Literals): 0x
+// and hexadecimal digits, 0b and binary digits, or decimal digits that do not
+// start with 0 unless they are 0. Returns true when Text is not one.
+static bool parseIntegerLiteral(StringRef Text, uint64_t &Value) {
+  unsigned Radix = 10;
+  if (Text.starts_with_insensitive("0x"))
+    Radix = 16;
+  else if (Text.starts_with_insensitive("0b"))
+    Radix = 2;
+  else if (Text.size() > 1 && Text[0] == '0')
+    return true;
+  if (Radix != 10)
+    Text = Text.drop_front(2);
+  return Text.empty() || Text.getAsInteger(Radix, Value);
+}
+
 bool BedrockAsmParser::parseOperand(OperandVector &Operands,
                                     bool BracketTokens) {
   SMLoc S = getTok().getLoc();
@@ -611,8 +633,24 @@ bool BedrockAsmParser::parseOperand(OperandVector &Operands,
   if (getLexer().is(AsmToken::LParen))
     return parseBody(Operands);
   // A floating-point value: an optional sign and a floating constant, or !
-  // and an integer literal.
+  // and an integer literal, or !, the size suffix name of a format and an
+  // integer literal, which the lexer gives as one identifier (U-284).
   auto &Lexer = getLexer();
+  if (Lexer.is(AsmToken::Exclaim) && Lexer.peekTok().is(AsmToken::Identifier)) {
+    Lex();
+    StringRef Text = getTok().getIdentifier();
+    FloatLiteral Value;
+    Value.Format = Bedrock::floatFormatBits(Text[0]);
+    uint64_t Encoding;
+    if (!Value.Format || parseIntegerLiteral(Text.drop_front(), Encoding))
+      return Error(getTok().getLoc(), "expected the name of a format and an "
+                                      "integer literal after '!'");
+    Value.Encoding = Encoding;
+    SMLoc E = getTok().getEndLoc();
+    Lex();
+    Operands.push_back(BedrockOperand::createFloat(Value, S, E));
+    return false;
+  }
   if (Lexer.is(AsmToken::Exclaim) && Lexer.peekTok().is(AsmToken::Integer)) {
     Lex();
     FloatLiteral Value;

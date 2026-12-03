@@ -62,20 +62,32 @@ VGATHER.Q P1, P2, [V3], V4
 VSCATTER.B P1, P2, V4, [R1 + V3 * 1]
 
 # PMOV's EA has the width of a predicate register, which the implementation
-# gives, so the scale is the name of its group (U-282).
+# gives, so the scale is the name of its group (U-285).
 # PMOV <ea>, Pn: 1111111000000011000000000000000 pppp eeeeeee, the escape
 # 0111000, and the SEGIDX descriptor 1 sss 0010 bbbb iiii with DS = 0, then
 # the 8-bit displacement.
 # CHECK: PMOV [DS:R1 + R2 * PREDICATE + 16], P3 ; encoding: [0xdb,0xf8,0x0c,0x00,0x01,0xb8,0x82,0x12,0x10]
 PMOV [DS:R1 + R2 * predicate + 16], P3
 
-# A D value that an S payload converts to takes the 32-bit payload, the
-# shortest encoding, whether it is written as a constant or as ! and its
-# encoding.
+# A D value that an S payload converts to without rounding takes the 32-bit
+# payload, the shortest encoding, whether it is written as a constant or as !
+# and its encoding.
 # CHECK: FADD.D -0x1.579bdep-108, F1 ; encoding: [0xd7,0xe4,0x90,0x9e,0xef,0xcd,0xab,0x89]
 FADD.D -0x1.579bdep-108, F1
-# CHECK: FADD.D !0x7fffffffe0000000, F1 ; encoding: [0xd7,0xe4,0x90,0x9e,0xff,0xff,0xff,0x7f]
+# CHECK: FADD.D -0x1.579bdep-108, F1 ; encoding: [0xd7,0xe4,0x90,0x9e,0xef,0xcd,0xab,0x89]
+FADD.D !0xb93579bde0000000, F1
+# A NaN of the D format takes the 64-bit payload: the conversion of an S NaN
+# depends on FSTATUS.DN.
+# CHECK: FADD.D !0x7fffffffe0000000, F1 ; encoding: [0xe7,0xe4,0x90,0x9f,0x00,0x00,0x00,0xe0,0xff,0xff,0xff,0x7f]
 FADD.D !0x7fffffffe0000000, F1
+# ! and the name of a format give the payload of that format, in any case
+# (U-284).
+# CHECK: FADD.D !S0x7fffffff, F1 ; encoding: [0xd7,0xe4,0x90,0x9e,0xff,0xff,0xff,0x7f]
+FADD.D !S0x7FFFFFFF, F1
+# CHECK: FADD.D !S0x7fffffff, F1 ; encoding: [0xd7,0xe4,0x90,0x9e,0xff,0xff,0xff,0x7f]
+FADD.D !s0x7fffffff, F1
+# CHECK: FADD.S !D0x123456789abcdef, F1 ; encoding: [0xe7,0xe4,0x10,0x9f,0xef,0xcd,0xab,0x89,0x67,0x45,0x23,0x01]
+FADD.S !D0x0123456789ABCDEF, F1
 # A D value that no S value converts to takes the 64-bit payload.
 # CHECK: FADD.D 0x1.999999999999ap-4, F1 ; encoding: [0xe7,0xe4,0x90,0x9f,0x9a,0x99,0x99,0x99,0x99,0x99,0xb9,0x3f]
 FADD.D 0.1, F1

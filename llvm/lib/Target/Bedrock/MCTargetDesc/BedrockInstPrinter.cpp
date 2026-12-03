@@ -123,12 +123,20 @@ void BedrockInstPrinter::printEAOperand(const MCInst *MI, unsigned OpNo,
   // A floating-point value is in the format of the operation size, to which a
   // payload of the other format converts (FP extension, FEA Profile). A finite
   // value is a hexadecimal floating constant; any other value is ! and its
-  // encoding (Assembler Source Grammar).
+  // encoding. A payload of the other format that is a NaN or that the
+  // conversion rounds is !, the name of its format and its encoding (Assembler
+  // Source Grammar, U-284).
   if (Selector.Kind == EAFloatImmediate) {
     uint64_t Payload = uint64_t(Value.getImm());
-    uint64_t Bits = Selector.PayloadBits == Width
-                        ? Payload
-                        : convertFloat(Payload, Selector.PayloadBits, Width);
+    std::optional<uint64_t> Converted =
+        Selector.PayloadBits == Width
+            ? Payload
+            : convertFloat(Payload, Selector.PayloadBits, Width);
+    if (!Converted) {
+      O << '!' << floatFormatName(Selector.PayloadBits) << formatHex(Payload);
+      return;
+    }
+    uint64_t Bits = *Converted;
     const fltSemantics &Semantics =
         Width == 32 ? APFloat::IEEEsingle() : APFloat::IEEEdouble();
     APInt Encoding(Width, Bits);

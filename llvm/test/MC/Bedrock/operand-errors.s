@@ -37,3 +37,15 @@ DIVMODU.L R1, R2, R2
 # The two immediates add to the bits of the operation size or more.
 # CHECK: [[@LINE+1]]:1: error: the two immediates add to 32 or more, the bits of the operation size
 BFEXTS.L 16, 16, R1, R2
+
+# No FEA immediate form has an H payload.
+# CHECK: [[@LINE+1]]:8: error: no EA form of the operand encodes this address
+FADD.D !H0x7C01, F1
+
+# The encoding does not fit the named format.
+# CHECK: [[@LINE+1]]:8: error: no EA form of the operand encodes this address
+FADD.D !S0x1FFFFFFFF, F1
+
+# ! and a letter that names no format.
+# CHECK: [[@LINE+1]]:9: error: expected the name of a format and an integer literal after '!'
+FADD.D !X0x1, F1
