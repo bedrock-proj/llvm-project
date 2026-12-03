@@ -222,19 +222,23 @@ public:
       Inst.addOperand(MCOperand::createExpr(Imm));
   }
 
-  template <unsigned KindIndex> void addEAOperands(MCInst &Inst, unsigned N) const {
+  template <unsigned KindIndex>
+  void addEAOperands(MCInst &Inst, unsigned N) const {
     std::optional<EAChoice> Choice = chooseEA(KindIndex);
     assert(Choice && "the matcher took an EA that no encoding holds");
+    auto Reg = [&](MCRegister R) {
+      Inst.addOperand(MCOperand::createReg(Kind == Memory ? R : MCRegister()));
+    };
     Inst.addOperand(MCOperand::createImm(Choice->Selector));
     Inst.addOperand(MCOperand::createImm(Choice->Descriptor));
-    Inst.addOperand(MCOperand::createReg(Kind == Memory ? Mem.Segment : MCRegister()));
-    MCRegister Base = Kind == Memory ? Mem.Base : MCRegister();
-    Inst.addOperand(MCOperand::createReg(Base));
-    Inst.addOperand(MCOperand::createReg(Kind == Memory ? Mem.Index : MCRegister()));
+    Reg(Mem.Segment);
+    Reg(Mem.Base);
+    Reg(Mem.Index);
     if (Kind == Float) {
       const Bedrock::BedrockEAEncoding &Row =
           Bedrock::eaEncodings()[Choice->Selector];
-      Inst.addOperand(MCOperand::createImm(*FloatValue.in(Row.PayloadBits)));
+      Inst.addOperand(MCOperand::createImm(*floatPayload(
+          Row.PayloadBits, Bedrock::eaOperandKind(KindIndex).Width)));
       return;
     }
     const MCExpr *Value = Kind == Memory ? Mem.Displacement : Imm;
@@ -246,6 +250,18 @@ public:
   }
 
 private:
+  // The payload of PayloadBits bits that gives the value in the operation
+  // format of Width bits: the encoding itself, or one of a narrower format
+  // that converts to it (FP extension, FEA Profile).
+  std::optional<uint64_t> floatPayload(unsigned PayloadBits,
+                                       unsigned Width) const {
+    std::optional<uint64_t> Value = FloatValue.in(Width);
+    if (!Value || PayloadBits == Width)
+      return Value;
+    if (PayloadBits > Width)
+      return std::nullopt;
+    return Bedrock::narrowFloat(*Value, Width, PayloadBits);
+  }
   bool inClass(MCRegister R, unsigned Class) const {
     return R && MRI->getRegClass(Class).contains(R);
   }
@@ -324,10 +340,11 @@ std::optional<EAChoice> BedrockOperand::chooseEA(unsigned KindIndex) const {
         Consider(Selector, -1);
       continue;
     }
-    // A floating-point value is in the format of the operation size.
+    // A floating-point value is in the format of the operation size; a
+    // payload of a narrower format takes it when it converts to the value.
     if (Kind == Float) {
-      if (Row.Kind == EAFloatImmediate && Row.PayloadBits == OperandKind.Width &&
-          FloatValue.in(Row.PayloadBits))
+      if (Row.Kind == EAFloatImmediate &&
+          floatPayload(Row.PayloadBits, OperandKind.Width))
         Consider(Selector, -1);
       continue;
     }
@@ -353,6 +370,9 @@ std::optional<EAChoice> BedrockOperand::chooseEA(unsigned KindIndex) const {
 
 class BedrockAsmParser : public MCTargetAsmParser {
   const MCRegisterInfo *MRI;
+  // The relation that ruled out the encodings of the statement that
+  // findShortest last found none for, if one did.
+  const Bedrock::BedrockOperandRelation *Broken = nullptr;
 
 #define GET_ASSEMBLER_HEADER
 #include "BedrockGenAsmMatcher.inc"
@@ -464,7 +484,8 @@ bool BedrockAsmParser::parseAddress(OperandVector &Operands) {
   SMLoc S = getTok().getLoc();
   Lex(); // [
   Address Mem;
-  if (Lexer.is(AsmToken::Identifier) && matchRegister(getTok().getIdentifier()) &&
+  if (Lexer.is(AsmToken::Identifier) &&
+      matchRegister(getTok().getIdentifier()) &&
       Lexer.peekTok().is(AsmToken::Colon)) {
     Mem.Segment = matchRegister(getTok().getIdentifier());
     Lex();
@@ -727,7 +748,8 @@ bool BedrockAsmParser::parseStatement(StringRef Name, SMLoc NameLoc,
   return false;
 }
 
-// Of the encodings whose operand classes take the operands, the one with the
+// Of the encodings whose operand classes take the operands and whose operands
+// keep the relations of the instruction (Restrictions), the one with the
 // shortest required length; with a LEN prefix, of the encodings with a length
 // field that the requested length holds (Encoding chapter, Assembly Length).
 bool BedrockAsmParser::findShortest(OperandVector &Operands, MCInst &Inst) {
@@ -739,6 +761,7 @@ bool BedrockAsmParser::findShortest(OperandVector &Operands, MCInst &Inst) {
                                 StringRef(Lower), LessOpcode());
   const FeatureBitset &Available = getAvailableFeatures();
   std::optional<unsigned> BestLength;
+  Broken = nullptr;
   for (const MatchEntry *It = Range.first; It != Range.second; ++It) {
     const FeatureBitset &Required = FeatureBitsets[It->RequiredFeaturesIdx];
     if ((Available & Required) != Required)
@@ -774,6 +797,11 @@ bool BedrockAsmParser::findShortest(OperandVector &Operands, MCInst &Inst) {
               MII.get(Candidate.getOperand(*Body).getInst()->getOpcode())
                   .TSFlags))
         continue;
+    if (const Bedrock::BedrockOperandRelation *Relation =
+            Bedrock::brokenRelation(Candidate, *MRI)) {
+      Broken = Relation;
+      continue;
+    }
     if (!BestLength || Length < *BestLength) {
       BestLength = Length;
       Inst = Candidate;
@@ -781,6 +809,8 @@ bool BedrockAsmParser::findShortest(OperandVector &Operands, MCInst &Inst) {
   }
   if (BestLength && RequestedLength)
     Inst.setFlags(RequestedLength);
+  if (BestLength)
+    Broken = nullptr;
   return BestLength.has_value();
 }
 
@@ -799,11 +829,20 @@ bool BedrockAsmParser::matchAndEmitInstruction(SMLoc IDLoc, unsigned &Opcode,
   return reportNoMatch(Operands, IDLoc, ErrorInfo, MatchingInlineAsm);
 }
 
-// No encoding takes the statement: the generated matcher gives the reason,
-// unless its operands match and the length request or the body rules it out.
+// No encoding takes the statement: a relation of its operands, or else the
+// reason that the generated matcher gives, unless its operands match and the
+// length request or the body rules it out.
 bool BedrockAsmParser::reportNoMatch(OperandVector &Operands, SMLoc IDLoc,
                                      uint64_t &ErrorInfo,
                                      bool MatchingInlineAsm) {
+  if (Broken) {
+    if (Broken->Sum)
+      return Error(IDLoc, "the two immediates add to " +
+                              Twine(unsigned(Broken->Limit)) +
+                              " or more, the bits of the operation size");
+    return Error(IDLoc, "two operands that must differ name the same "
+                        "register");
+  }
   MCInst Inst;
   FeatureBitset MissingFeatures;
   unsigned Result = MatchInstructionImpl(Operands, Inst, ErrorInfo,

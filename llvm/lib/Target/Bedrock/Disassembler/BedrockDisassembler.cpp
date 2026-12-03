@@ -127,7 +127,8 @@ static DecodeStatus decodeEA(MCInst &MI, uint64_t Selector, uint64_t,
   ArrayRef<BedrockEAEncoding> Rows = eaEncodings();
   for (unsigned Row = 0; Row != Rows.size(); ++Row) {
     const BedrockEAEncoding &Encoding = Rows[Row];
-    if (Encoding.Kind == EAExtended || (Selector & Encoding.Mask) != Encoding.Value ||
+    if (Encoding.Kind == EAExtended ||
+        (Selector & Encoding.Mask) != Encoding.Value ||
         profileOf(Encoding) != profileOf(OperandKind))
       continue;
     // A form that the operand excludes is a reserved encoding.
@@ -328,6 +329,10 @@ DecodeStatus BedrockDisassembler::getInstruction(MCInst &MI, uint64_t &Size,
     MI.getOperand(*OpNo) = MCOperand::createInst(Body);
     Size += BodySize;
   }
+  // Two operands that must differ name the same register, or two immediates
+  // add to a value that the operation size does not take (Restrictions).
+  if (brokenRelation(MI, *getContext().getRegisterInfo()))
+    return MCDisassembler::Fail;
   return Status;
 }
 

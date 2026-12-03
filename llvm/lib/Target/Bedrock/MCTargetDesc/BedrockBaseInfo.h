@@ -26,6 +26,7 @@
 namespace llvm {
 class MCInst;
 class MCInstrDesc;
+class MCRegisterInfo;
 
 namespace Bedrock {
 
@@ -57,6 +58,14 @@ struct BedrockAllowedValue {
   uint16_t Set;
   uint64_t Start;
   uint64_t End;
+};
+
+struct BedrockOperandRelation {
+  unsigned Inst;
+  bool Sum;
+  uint8_t First;
+  uint8_t Second;
+  uint8_t Limit;
 };
 
 struct BedrockEAEncoding {
@@ -128,6 +137,23 @@ const BedrockLengthField &lengthField();
 // Whether the set of BedrockAllowedValues that Set numbers holds the field or
 // payload bits; set 0 holds every value.
 bool allows(unsigned Set, uint64_t Bits);
+
+// The first relation of the instruction that MI breaks (BedrockOperandRelation
+// in BedrockClasses.td), or none.
+const BedrockOperandRelation *brokenRelation(const MCInst &MI,
+                                             const MCRegisterInfo &MRI);
+
+// The encoding Bits of a floating-point format of FromBits bits converted to
+// the format of ToBits bits as the Sail model converts an FEA immediate
+// (fp_convert) with FSTATUS.RM round to nearest, ties to even, and FSTATUS.DN
+// 0: a NaN keeps its sign and its payload, aligned at the most significant bit
+// of the trailing significand field, and is quiet.
+uint64_t convertFloat(uint64_t Bits, unsigned FromBits, unsigned ToBits);
+
+// The encoding of the format of NarrowBits bits that convertFloat converts to
+// the encoding Bits of the format of WideBits bits, if one does.
+std::optional<uint64_t> narrowFloat(uint64_t Bits, unsigned WideBits,
+                                    unsigned NarrowBits);
 
 // The encoded length that byte 0 gives in the opcode space, or none when the
 // length field has its invalid value.

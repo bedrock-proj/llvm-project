@@ -68,3 +68,14 @@ VSCATTER.B P1, P2, V4, [R1 + V3 * 1]
 # the 8-bit displacement.
 # CHECK: PMOV [DS:R1 + R2 * PREDICATE + 16], P3 ; encoding: [0xdb,0xf8,0x0c,0x00,0x01,0xb8,0x82,0x12,0x10]
 PMOV [DS:R1 + R2 * predicate + 16], P3
+
+# A D value that an S payload converts to takes the 32-bit payload, the
+# shortest encoding, whether it is written as a constant or as ! and its
+# encoding.
+# CHECK: FADD.D -0x1.579bdep-108, F1 ; encoding: [0xd7,0xe4,0x90,0x9e,0xef,0xcd,0xab,0x89]
+FADD.D -0x1.579bdep-108, F1
+# CHECK: FADD.D !0x7fffffffe0000000, F1 ; encoding: [0xd7,0xe4,0x90,0x9e,0xff,0xff,0xff,0x7f]
+FADD.D !0x7fffffffe0000000, F1
+# A D value that no S value converts to takes the 64-bit payload.
+# CHECK: FADD.D 0x1.999999999999ap-4, F1 ; encoding: [0xe7,0xe4,0x90,0x9f,0x9a,0x99,0x99,0x99,0x99,0x99,0xb9,0x3f]
+FADD.D 0.1, F1

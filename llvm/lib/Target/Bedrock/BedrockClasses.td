@@ -260,6 +260,30 @@ def BedrockAllowedValues : GenericTable {
   let Fields = ["Set", "Start", "End"];
 }
 
+// A relation between two operands of an instruction (Restrictions). An
+// overlap (sum 0): the registers of the operands at MCInst operand indices
+// first and second do not overlap, or decode raises INVALID_OPERAND_RELATION.
+// A sum (sum 1): the unsigned immediates at first and second add to less than
+// limit, the bits of the operation size, or decode raises
+// RESERVED_INSTRUCTION_ENCODING. An index counts each EA operand as its six
+// sub-operands.
+class BedrockOperandRelation<Instruction inst, bit sum, bits<8> first,
+                             bits<8> second, bits<8> limit> {
+  Instruction Inst = inst;
+  bit Sum = sum;
+  bits<8> First = first;
+  bits<8> Second = second;
+  bits<8> Limit = limit;
+}
+
+def BedrockOperandRelations : GenericTable {
+  let FilterClass = "BedrockOperandRelation";
+  let Fields = ["Inst", "Sum", "First", "Second", "Limit"];
+  let PrimaryKey = ["Inst"];
+  let PrimaryKeyName = "lookupOperandRelations";
+  let PrimaryKeyReturnRange = true;
+}
+
 // What an EA encoding gives: a memory address, an immediate, a floating-point
 // immediate, an escape to an extended descriptor, or an extended address.
 class BedrockEAFormKind<int value> {

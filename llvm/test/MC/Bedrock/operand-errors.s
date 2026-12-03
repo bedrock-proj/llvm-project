@@ -1,5 +1,5 @@
-# RUN: not llvm-mc --triple=bedrock -mattr=+fp,+vector -show-encoding %s 2>&1 \
-# RUN:   | FileCheck %s
+# RUN: not llvm-mc --triple=bedrock -mattr=+fp,+vector,+bf -show-encoding \
+# RUN:   %s 2>&1 | FileCheck %s
 
 # No form takes the value: FMOVCR's table has no constant 255.
 # CHECK: [[@LINE+1]]:10: error: the value does not fit the immediate
@@ -29,3 +29,11 @@ ADD.L 5, [DS:R1 + R2 * PREDICATE + 16]
 # A vector register is an index only in the address of VGATHER and VSCATTER.
 # CHECK: [[@LINE+1]]:11: error: no EA form of the operand encodes this address
 ADD.L R1, [DS:R1 + V3 * 4 + 16]
+
+# Two operands that must differ name the same register.
+# CHECK: [[@LINE+1]]:1: error: two operands that must differ name the same register
+DIVMODU.L R1, R2, R2
+
+# The two immediates add to the bits of the operation size or more.
+# CHECK: [[@LINE+1]]:1: error: the two immediates add to 32 or more, the bits of the operation size
+BFEXTS.L 16, 16, R1, R2

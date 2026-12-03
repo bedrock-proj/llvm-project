@@ -8,8 +8,10 @@
 
 #include "BedrockBaseInfo.h"
 #include "BedrockMCTargetDesc.h"
+#include "llvm/ADT/APFloat.h"
 #include "llvm/MC/MCInst.h"
 #include "llvm/MC/MCInstrDesc.h"
+#include "llvm/MC/MCRegisterInfo.h"
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/MathExtras.h"
 #include <iterator>
@@ -21,6 +23,8 @@ namespace Bedrock {
 #define GET_BedrockOpcodeSpaces_IMPL
 #define GET_BedrockLengthFields_IMPL
 #define GET_BedrockAllowedValues_IMPL
+#define GET_BedrockOperandRelations_DECL
+#define GET_BedrockOperandRelations_IMPL
 #define GET_BedrockEAEncodings_IMPL
 #define GET_BedrockEAOperandKindTable_DECL
 #define GET_BedrockEAOperandKindTable_IMPL
@@ -35,6 +39,85 @@ bool Bedrock::allows(unsigned Set, uint64_t Bits) {
     if (Run.Set == Set && Run.Start <= Bits && Bits <= Run.End)
       return true;
   return false;
+}
+
+const Bedrock::BedrockOperandRelation *
+Bedrock::brokenRelation(const MCInst &MI, const MCRegisterInfo &MRI) {
+  for (const BedrockOperandRelation &Relation :
+       lookupOperandRelations(MI.getOpcode())) {
+    const MCOperand &First = MI.getOperand(Relation.First);
+    const MCOperand &Second = MI.getOperand(Relation.Second);
+    if (!Relation.Sum && MRI.regsOverlap(First.getReg(), Second.getReg()))
+      return &Relation;
+    // An immediate in a field has its value at assembly.
+    if (Relation.Sum && First.isImm() && Second.isImm() &&
+        uint64_t(First.getImm()) + uint64_t(Second.getImm()) >=
+            Relation.Limit)
+      return &Relation;
+  }
+  return nullptr;
+}
+
+static const fltSemantics &semanticsOf(unsigned Bits) {
+  switch (Bits) {
+  case 16:
+    return APFloat::IEEEhalf();
+  case 32:
+    return APFloat::IEEEsingle();
+  default:
+    return APFloat::IEEEdouble();
+  }
+}
+
+// The bits of the trailing significand field of the format of Bits bits.
+static unsigned trailingBits(unsigned Bits) {
+  return APFloat::semanticsPrecision(semanticsOf(Bits)) - 1;
+}
+
+// The NaN of the format of Bits bits with the sign and the trailing
+// significand field.
+static uint64_t encodeNaN(bool Negative, uint64_t Trailing, unsigned Bits) {
+  unsigned T = trailingBits(Bits);
+  return uint64_t(Negative) << (Bits - 1) |
+         maskTrailingOnes<uint64_t>(Bits - 1 - T) << T | Trailing;
+}
+
+uint64_t Bedrock::convertFloat(uint64_t Bits, unsigned FromBits,
+                               unsigned ToBits) {
+  APFloat Value(semanticsOf(FromBits), APInt(FromBits, Bits));
+  if (Value.isNaN()) {
+    unsigned From = trailingBits(FromBits), To = trailingBits(ToBits);
+    uint64_t Payload = Bits & maskTrailingOnes<uint64_t>(From);
+    uint64_t Aligned =
+        From <= To ? Payload << (To - From) : Payload >> (From - To);
+    return encodeNaN(Value.isNegative(), Aligned | uint64_t(1) << (To - 1),
+                     ToBits);
+  }
+  bool LosesInfo;
+  Value.convert(semanticsOf(ToBits), APFloat::rmNearestTiesToEven,
+                &LosesInfo);
+  return Value.bitcastToAPInt().getZExtValue();
+}
+
+std::optional<uint64_t> Bedrock::narrowFloat(uint64_t Bits, unsigned WideBits,
+                                             unsigned NarrowBits) {
+  APFloat Value(semanticsOf(WideBits), APInt(WideBits, Bits));
+  uint64_t Narrow;
+  if (Value.isNaN()) {
+    unsigned Wide = trailingBits(WideBits);
+    uint64_t Payload = Bits & maskTrailingOnes<uint64_t>(Wide);
+    Narrow = encodeNaN(Value.isNegative(),
+                       Payload >> (Wide - trailingBits(NarrowBits)),
+                       NarrowBits);
+  } else {
+    bool LosesInfo;
+    Value.convert(semanticsOf(NarrowBits), APFloat::rmNearestTiesToEven,
+                  &LosesInfo);
+    Narrow = Value.bitcastToAPInt().getZExtValue();
+  }
+  if (convertFloat(Narrow, NarrowBits, WideBits) != Bits)
+    return std::nullopt;
+  return Narrow;
 }
 
 ArrayRef<Bedrock::BedrockEAEncoding> Bedrock::eaEncodings() {

@@ -39031,6 +39031,246 @@ def PRET_0_0 : BedrockInst16<(outs), (ins), "PRET"> {
   let Predicates = [HasCFI];
 }
 
+def : BedrockOperandRelation<BFEXTS_0_0_B, 1, 0, 1, 8>;
+
+def : BedrockOperandRelation<BFEXTS_0_0_W, 1, 0, 1, 16>;
+
+def : BedrockOperandRelation<BFEXTS_0_0_L, 1, 0, 1, 32>;
+
+def : BedrockOperandRelation<BFEXTS_0_0_Q, 1, 0, 1, 64>;
+
+def : BedrockOperandRelation<BFEXTU_0_0_B, 1, 0, 1, 8>;
+
+def : BedrockOperandRelation<BFEXTU_0_0_W, 1, 0, 1, 16>;
+
+def : BedrockOperandRelation<BFEXTU_0_0_L, 1, 0, 1, 32>;
+
+def : BedrockOperandRelation<BFEXTU_0_0_Q, 1, 0, 1, 64>;
+
+def : BedrockOperandRelation<BFINS_0_0_B, 1, 0, 1, 8>;
+
+def : BedrockOperandRelation<BFINS_0_0_W, 1, 0, 1, 16>;
+
+def : BedrockOperandRelation<BFINS_0_0_L, 1, 0, 1, 32>;
+
+def : BedrockOperandRelation<BFINS_0_0_Q, 1, 0, 1, 64>;
+
+def : BedrockOperandRelation<DIVMODS_0_0_B, 0, 6, 7, 0>;
+
+def : BedrockOperandRelation<DIVMODS_0_0_W, 0, 6, 7, 0>;
+
+def : BedrockOperandRelation<DIVMODS_0_0_L, 0, 6, 7, 0>;
+
+def : BedrockOperandRelation<DIVMODS_0_0_Q, 0, 6, 7, 0>;
+
+def : BedrockOperandRelation<DIVMODS_1_0_B, 0, 1, 2, 0>;
+
+def : BedrockOperandRelation<DIVMODS_1_0_W, 0, 1, 2, 0>;
+
+def : BedrockOperandRelation<DIVMODS_1_0_L, 0, 1, 2, 0>;
+
+def : BedrockOperandRelation<DIVMODS_1_0_Q, 0, 1, 2, 0>;
+
+def : BedrockOperandRelation<DIVMODU_0_0_B, 0, 6, 7, 0>;
+
+def : BedrockOperandRelation<DIVMODU_0_0_W, 0, 6, 7, 0>;
+
+def : BedrockOperandRelation<DIVMODU_0_0_L, 0, 6, 7, 0>;
+
+def : BedrockOperandRelation<DIVMODU_0_0_Q, 0, 6, 7, 0>;
+
+def : BedrockOperandRelation<DIVMODU_1_0_B, 0, 1, 2, 0>;
+
+def : BedrockOperandRelation<DIVMODU_1_0_W, 0, 1, 2, 0>;
+
+def : BedrockOperandRelation<DIVMODU_1_0_L, 0, 1, 2, 0>;
+
+def : BedrockOperandRelation<DIVMODU_1_0_Q, 0, 1, 2, 0>;
+
+def : BedrockOperandRelation<FSINCOSA_0_0_S, 0, 1, 2, 0>;
+
+def : BedrockOperandRelation<FSINCOSA_0_0_D, 0, 1, 2, 0>;
+
+def : BedrockOperandRelation<VGATHER_0_0_B, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_0_0_W, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_0_0_L, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_0_0_Q, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_1_0_L, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_1_0_L, 0, 2, 3, 0>;
+
+def : BedrockOperandRelation<VGATHER_2_0_Q, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_2_0_Q, 0, 2, 3, 0>;
+
+def : BedrockOperandRelation<VGATHER_3_0_B, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_3_0_B, 0, 3, 4, 0>;
+
+def : BedrockOperandRelation<VGATHER_3_0_W, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_3_0_W, 0, 3, 4, 0>;
+
+def : BedrockOperandRelation<VGATHER_3_0_L, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_3_0_L, 0, 3, 4, 0>;
+
+def : BedrockOperandRelation<VGATHER_3_0_Q, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_3_0_Q, 0, 3, 4, 0>;
+
+def : BedrockOperandRelation<VGATHER_4_0_B, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_4_0_B, 0, 3, 4, 0>;
+
+def : BedrockOperandRelation<VGATHER_4_0_W, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_4_0_W, 0, 3, 4, 0>;
+
+def : BedrockOperandRelation<VGATHER_4_0_L, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_4_0_L, 0, 3, 4, 0>;
+
+def : BedrockOperandRelation<VGATHER_4_0_Q, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_4_0_Q, 0, 3, 4, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_0_B, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_0_B, 0, 3, 5, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_0_W, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_0_W, 0, 3, 5, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_0_L, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_0_L, 0, 3, 5, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_0_Q, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_0_Q, 0, 3, 5, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_1_B, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_1_B, 0, 3, 5, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_1_W, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_1_W, 0, 3, 5, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_1_L, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_1_L, 0, 3, 5, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_1_Q, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_1_Q, 0, 3, 5, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_2_B, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_2_B, 0, 3, 5, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_2_W, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_2_W, 0, 3, 5, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_2_L, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_2_L, 0, 3, 5, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_2_Q, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_5_2_Q, 0, 3, 5, 0>;
+
+def : BedrockOperandRelation<VGATHER_6_0_B, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_6_0_B, 0, 3, 5, 0>;
+
+def : BedrockOperandRelation<VGATHER_6_0_W, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_6_0_W, 0, 3, 5, 0>;
+
+def : BedrockOperandRelation<VGATHER_6_0_L, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_6_0_L, 0, 3, 5, 0>;
+
+def : BedrockOperandRelation<VGATHER_6_0_Q, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VGATHER_6_0_Q, 0, 3, 5, 0>;
+
+def : BedrockOperandRelation<VSCATTER_0_0_B, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_0_0_W, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_0_0_L, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_0_0_Q, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_1_0_L, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_2_0_Q, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_3_0_B, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_3_0_W, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_3_0_L, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_3_0_Q, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_4_0_B, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_4_0_W, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_4_0_L, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_4_0_Q, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_5_0_B, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_5_0_W, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_5_0_L, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_5_0_Q, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_5_1_B, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_5_1_W, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_5_1_L, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_5_1_Q, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_5_2_B, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_5_2_W, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_5_2_L, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_5_2_Q, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_6_0_B, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_6_0_W, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_6_0_L, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<VSCATTER_6_0_Q, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<PLOOP_0_0_B, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<PLOOP_0_0_W, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<PLOOP_0_0_L, 0, 0, 1, 0>;
+
+def : BedrockOperandRelation<PLOOP_0_0_Q, 0, 0, 1, 0>;
+
 def : MnemonicAlias<"CALLC", "CALLULT">;
 
 def : MnemonicAlias<"CALLN", "CALLMI">;
