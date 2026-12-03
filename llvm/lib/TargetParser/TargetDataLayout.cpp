@@ -662,6 +662,10 @@ std::string Triple::computeDataLayout(StringRef ABIName) const {
     // LLVM data layout.
     return "";
 
+  case Triple::bedrock:
+    // The Bedrock C ABI, which fixes the data layout, is not defined yet.
+    return "";
+
   case Triple::UnknownArch:
     return "";
   }

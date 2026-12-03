@@ -60,6 +60,8 @@ StringRef Triple::getArchTypeName(ArchType Kind) {
     return "armeb";
   case avr:
     return "avr";
+  case bedrock:
+    return "bedrock";
   case bpfeb:
     return "bpfeb";
   case bpfel:
@@ -321,6 +323,9 @@ StringRef Triple::getArchTypePrefix(ArchType Kind) {
   case avr:
     return "avr";
 
+  case bedrock:
+    return "bedrock";
+
   case ppc64:
   case ppc64le:
   case ppc:
@@ -510,6 +515,7 @@ Triple::ArchType Triple::getArchTypeForLLVMName(StringRef Name) {
       .Case("arm", arm)
       .Case("armeb", armeb)
       .Case("avr", avr)
+      .Case("bedrock", bedrock)
       .StartsWith("bpf", BPFArch)
       .Case("m68k", m68k)
       .Case("mips", mips)
@@ -665,6 +671,7 @@ Triple::ArchType Triple::parseArch(StringRef ArchName) {
           .Case("thumb", Triple::thumb)
           .Case("thumbeb", Triple::thumbeb)
           .Case("avr", Triple::avr)
+          .Case("bedrock", Triple::bedrock)
           .Case("m68k", Triple::m68k)
           .Case("msp430", Triple::msp430)
           .Cases({"mips", "mipseb", "mipsallegrex", "mipsisa32r6", "mipsr6"},
@@ -1012,6 +1019,7 @@ static Triple::ObjectFormatType getDefaultFormat(const Triple &T) {
   case Triple::arc:
   case Triple::armeb:
   case Triple::avr:
+  case Triple::bedrock:
   case Triple::bpfeb:
   case Triple::bpfel:
   case Triple::csky:
@@ -1823,6 +1831,7 @@ unsigned Triple::getArchPointerBitWidth(llvm::Triple::ArchType Arch) {
   case llvm::Triple::aarch64_be:
   case llvm::Triple::amdgpu:
   case llvm::Triple::amdil64:
+  case llvm::Triple::bedrock:
   case llvm::Triple::bpfeb:
   case llvm::Triple::bpfel:
   case llvm::Triple::hsail64:
@@ -1883,6 +1892,7 @@ Triple Triple::get32BitArchVariant() const {
   Triple T(*this);
   switch (getArch()) {
   case Triple::UnknownArch:
+  case Triple::bedrock:
   case Triple::amdgpu:
   case Triple::avr:
   case Triple::bpfeb:
@@ -2019,6 +2029,7 @@ Triple Triple::get64BitArchVariant() const {
   case Triple::aarch64_be:
   case Triple::amdgpu:
   case Triple::amdil64:
+  case Triple::bedrock:
   case Triple::bpfeb:
   case Triple::bpfel:
   case Triple::hsail64:
@@ -2120,6 +2131,7 @@ Triple Triple::getBigEndianArchVariant() const {
     return T;
   switch (getArch()) {
   case Triple::UnknownArch:
+  case Triple::bedrock:
   case Triple::amdgpu:
   case Triple::amdil64:
   case Triple::amdil:
@@ -2260,6 +2272,7 @@ bool Triple::isLittleEndian() const {
   case Triple::amdil:
   case Triple::arm:
   case Triple::avr:
+  case Triple::bedrock:
   case Triple::bpfel:
   case Triple::csky:
   case Triple::dxil:
