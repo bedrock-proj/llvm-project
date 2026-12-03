@@ -1,0 +1,124 @@
+//===-- BedrockInstPrinter.cpp - Print Bedrock MCInsts --------------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+//
+// Prints instructions in the spelling of the Assembler Source Grammar section
+// of the Bedrock reference.
+//
+//===----------------------------------------------------------------------===//
+
+#include "BedrockInstPrinter.h"
+#include "BedrockBaseInfo.h"
+#include "BedrockMCTargetDesc.h"
+#include "llvm/MC/MCAsmInfo.h"
+#include "llvm/MC/MCExpr.h"
+#include "llvm/MC/MCInst.h"
+#include "llvm/MC/MCRegister.h"
+#include "llvm/Support/raw_ostream.h"
+
+using namespace llvm;
+
+#define DEBUG_TYPE "asm-printer"
+
+#define PRINT_ALIAS_INSTR
+#include "BedrockGenAsmWriter.inc"
+
+void BedrockInstPrinter::printInst(const MCInst *MI, uint64_t Address,
+                                   StringRef Annot, const MCSubtargetInfo &STI,
+                                   raw_ostream &O) {
+  std::string Text;
+  raw_string_ostream Statement(Text);
+  if (!printAliasInstr(MI, Address, Statement))
+    printInstruction(MI, Address, Statement);
+  // The disassembler records an encoded length longer than the required
+  // length (Encoding chapter, Assembly Length); the prefix goes before the
+  // mnemonic, after the indentation that the statement starts with.
+  StringRef Line(Text);
+  if (unsigned Length = Bedrock::requestedLength(MI->getFlags())) {
+    StringRef Indent = Line.take_while([](char C) { return C == '\t'; });
+    O << Indent << "LEN " << Length << ", ";
+    Line = Line.drop_front(Indent.size());
+  }
+  O << Line;
+  printAnnotation(O, Annot);
+}
+
+void BedrockInstPrinter::printRegName(raw_ostream &OS, MCRegister Reg) {
+  OS << getRegisterName(Reg);
+}
+
+void BedrockInstPrinter::printOperand(const MCInst *MI, unsigned OpNo,
+                                      raw_ostream &O) {
+  const MCOperand &Op = MI->getOperand(OpNo);
+  if (Op.isReg())
+    printRegName(O, Op.getReg());
+  else if (Op.isImm())
+    O << Op.getImm();
+  else
+    MAI.printExpr(O, *Op.getExpr());
+}
+
+static void printValue(const MCOperand &Op, const MCAsmInfo &MAI,
+                       raw_ostream &O) {
+  if (Op.isImm())
+    O << Op.getImm();
+  else
+    MAI.printExpr(O, *Op.getExpr());
+}
+
+static void printUpdated(StringRef Name, Bedrock::BedrockEAUpdates Update,
+                         raw_ostream &O) {
+  if (Update == Bedrock::EAPreDecrement)
+    O << "--";
+  O << Name;
+  if (Update == Bedrock::EAPostIncrement)
+    O << "++";
+}
+
+void BedrockInstPrinter::printEAOperand(const MCInst *MI, unsigned OpNo,
+                                        unsigned Kind, raw_ostream &O) {
+  using namespace Bedrock;
+  ArrayRef<BedrockEAEncoding> Rows = eaEncodings();
+  const BedrockEAEncoding &Selector =
+      Rows[MI->getOperand(OpNo + EASelector).getImm()];
+  int64_t DescriptorRow = MI->getOperand(OpNo + EADescriptor).getImm();
+  const MCOperand &Value = MI->getOperand(OpNo + EAValue);
+
+  if (Selector.Kind == EAImmediate || Selector.Kind == EAFloatImmediate) {
+    printValue(Value, MAI, O);
+    return;
+  }
+
+  // The address comes from the descriptor of an escape, else the selector.
+  const BedrockEAEncoding &Address =
+      DescriptorRow >= 0 ? Rows[DescriptorRow] : Selector;
+  bool HasBase = Address.BaseBits || Address.FixedBase;
+  O << '[';
+  if (Address.SegmentBits) {
+    printRegName(O, MI->getOperand(OpNo + EASegment).getReg());
+    O << ':';
+  }
+  if (HasBase)
+    printUpdated(getRegisterName(MI->getOperand(OpNo + EABase).getReg()),
+                 Address.BaseUpdate, O);
+  else if (Address.SegmentBits)
+    O << '0';
+  if (Address.IndexBits) {
+    O << " + ";
+    printUpdated(getRegisterName(MI->getOperand(OpNo + EAIndex).getReg()),
+                 Address.IndexUpdate, O);
+    O << " * " << eaOperandKind(Kind).Width / 8;
+  }
+  if (Selector.PayloadBits) {
+    // A payload after a base or segment is a displacement; without them it is
+    // the absolute address.
+    if (HasBase || Address.SegmentBits || Address.IndexBits)
+      O << " + ";
+    printValue(Value, MAI, O);
+  }
+  O << ']';
+}

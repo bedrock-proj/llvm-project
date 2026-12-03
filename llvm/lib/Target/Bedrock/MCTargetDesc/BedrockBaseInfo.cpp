@@ -1,0 +1,123 @@
+//===-- BedrockBaseInfo.cpp - The generated encoding tables ---------------===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+
+#include "BedrockBaseInfo.h"
+#include "BedrockMCTargetDesc.h"
+#include "llvm/MC/MCInst.h"
+#include "llvm/MC/MCInstrDesc.h"
+#include "llvm/Support/ErrorHandling.h"
+#include "llvm/Support/MathExtras.h"
+#include <iterator>
+
+using namespace llvm;
+
+namespace llvm {
+namespace Bedrock {
+#define GET_BedrockOpcodeSpaces_IMPL
+#define GET_BedrockLengthFields_IMPL
+#define GET_BedrockEAEncodings_IMPL
+#define GET_BedrockEAOperandKindTable_DECL
+#define GET_BedrockEAOperandKindTable_IMPL
+#include "BedrockGenSearchableTables.inc"
+} // namespace Bedrock
+} // namespace llvm
+
+ArrayRef<Bedrock::BedrockEAEncoding> Bedrock::eaEncodings() {
+  return BedrockEAEncodings;
+}
+
+const Bedrock::BedrockEAOperandKind &Bedrock::eaOperandKind(unsigned Kind) {
+  const BedrockEAOperandKind *Found = lookupEAOperandKind(Kind);
+  assert(Found && "no such EA kind");
+  return *Found;
+}
+
+StringRef Bedrock::profileOf(const BedrockEAEncoding &Encoding) {
+  return getBedrockEAEncodingStr(Encoding.Profile);
+}
+
+StringRef Bedrock::profileOf(const BedrockEAOperandKind &Kind) {
+  return getBedrockEAOperandKindStr(Kind.Profile);
+}
+
+StringRef Bedrock::formOf(const BedrockEAEncoding &Encoding) {
+  return getBedrockEAEncodingStr(Encoding.Form);
+}
+
+bool Bedrock::takesEncoding(const BedrockEAOperandKind &Kind,
+                            const BedrockEAEncoding &Encoding) {
+  return profileOf(Kind) == profileOf(Encoding) &&
+         (Kind.Forms >> Encoding.FormIndex & 1);
+}
+
+const Bedrock::BedrockOpcodeSpace *Bedrock::findOpcodeSpace(uint8_t Byte0,
+                                                            uint8_t Byte1) {
+  for (const BedrockOpcodeSpace &Space : BedrockOpcodeSpaces) {
+    if ((Byte0 & Space.FramingMask) != Space.Framing)
+      continue;
+    if (!Space.HasClass)
+      return &Space;
+    // The class field follows the framing, from bit 7 of byte 0.
+    uint16_t Header = uint16_t(Byte0) << 8 | Byte1;
+    unsigned Class = (Header >> (16 - Space.FramingBits - Space.ClassBits)) &
+                     maskTrailingOnes<unsigned>(Space.ClassBits);
+    if (Class >= Space.ClassLo && Class <= Space.ClassHi)
+      return &Space;
+  }
+  return nullptr;
+}
+
+const Bedrock::BedrockLengthField &Bedrock::lengthField() {
+  return BedrockLengthFields[0];
+}
+
+std::optional<unsigned>
+Bedrock::encodedLength(const BedrockOpcodeSpace &Space, uint8_t Byte0) {
+  if (!Space.HasClass)
+    return Space.HeaderBytes;
+  const BedrockLengthField &Field = lengthField();
+  unsigned L = (Byte0 >> Field.Lo) & maskTrailingOnes<unsigned>(Field.Bits);
+  if (L == Field.Invalid)
+    return std::nullopt;
+  return L + Field.Base;
+}
+
+SmallVector<unsigned, 4> Bedrock::eaOperandIndices(uint64_t TSFlags) {
+  SmallVector<unsigned, 4> Indices;
+  for (unsigned Slot = 0; Slot != 4; ++Slot) {
+    unsigned Index = (TSFlags >> (5 * Slot)) & 31;
+    if (Index != 31)
+      Indices.push_back(Index);
+  }
+  return Indices;
+}
+
+SmallVector<Bedrock::PayloadSlot, 4> Bedrock::payloadSlots(uint64_t TSFlags) {
+  SmallVector<PayloadSlot, 4> Slots;
+  for (unsigned Slot = 0; Slot != 4; ++Slot) {
+    unsigned Bits = (TSFlags >> (20 + 8 * Slot)) & 0xFF;
+    if ((Bits & 31) != 31)
+      Slots.push_back({Bits & 31, 1u << ((Bits >> 5) & 3), (Bits >> 7) != 0});
+  }
+  return Slots;
+}
+
+unsigned Bedrock::eaBytes(const MCInst &MI, unsigned OpNo) {
+  const BedrockEAEncoding &Selector =
+      BedrockEAEncodings[MI.getOperand(OpNo + EASelector).getImm()];
+  return Selector.DescriptorBytes + Selector.PayloadBits / 8;
+}
+
+unsigned Bedrock::requiredLength(const MCInst &MI, const MCInstrDesc &Desc) {
+  unsigned Length = Desc.getSize();
+  for (unsigned OpNo : eaOperandIndices(Desc.TSFlags))
+    Length += eaBytes(MI, OpNo);
+  for (const PayloadSlot &Slot : payloadSlots(Desc.TSFlags))
+    Length += Slot.Bytes;
+  return Length;
+}
