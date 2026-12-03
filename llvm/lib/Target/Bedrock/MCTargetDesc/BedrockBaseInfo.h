@@ -21,10 +21,12 @@
 #include "llvm/ADT/StringTable.h"
 #include <cstdint>
 #include <optional>
+#include <string>
 
 namespace llvm {
 class MCInst;
 class MCInstrDesc;
+class MCRegisterInfo;
 
 namespace Bedrock {
 
@@ -50,6 +52,20 @@ struct BedrockLengthField {
   uint8_t Bits;
   uint8_t Base;
   uint8_t Invalid;
+};
+
+struct BedrockAllowedValue {
+  uint16_t Set;
+  uint64_t Start;
+  uint64_t End;
+};
+
+struct BedrockOperandRelation {
+  unsigned Inst;
+  bool Sum;
+  uint8_t First;
+  uint8_t Second;
+  uint8_t Limit;
 };
 
 struct BedrockEAEncoding {
@@ -82,6 +98,7 @@ struct BedrockEAOperandKind {
   StringTable::Offset Profile;
   uint64_t Forms;
   uint8_t Width;
+  StringTable::Offset Scale;
 };
 
 // The sub-operands of an EA operand in an MCInst: the BedrockEAEncodings row
@@ -103,6 +120,11 @@ StringRef profileOf(const BedrockEAEncoding &Encoding);
 StringRef profileOf(const BedrockEAOperandKind &Kind);
 StringRef formOf(const BedrockEAEncoding &Encoding);
 
+// How a line writes the scale of an index for the kind: the interpretation
+// width in bytes, or the name of the register group when the implementation
+// gives the width (U-285).
+std::string scaleOf(const BedrockEAOperandKind &Kind);
+
 // Whether an EA operand of the kind takes the encoding: the encoding is of
 // the operand's profile and of a form the operand does not exclude.
 bool takesEncoding(const BedrockEAOperandKind &Kind,
@@ -111,6 +133,30 @@ bool takesEncoding(const BedrockEAOperandKind &Kind,
 // The opcode space of an instruction from its first two bytes.
 const BedrockOpcodeSpace *findOpcodeSpace(uint8_t Byte0, uint8_t Byte1);
 const BedrockLengthField &lengthField();
+
+// Whether the set of BedrockAllowedValues that Set numbers holds the field or
+// payload bits; set 0 holds every value.
+bool allows(unsigned Set, uint64_t Bits);
+
+// The first relation of the instruction that MI breaks (BedrockOperandRelation
+// in BedrockClasses.td), or none.
+const BedrockOperandRelation *brokenRelation(const MCInst &MI,
+                                             const MCRegisterInfo &MRI);
+
+// The encoding Bits of a floating-point format of FromBits bits converted to
+// the format of ToBits bits as the Sail model converts an FEA immediate
+// (fp_convert), when the conversion gives one value whatever FSTATUS holds: a
+// finite value that the format holds without rounding, an infinity or a zero.
+// A NaN, whose conversion FSTATUS.DN decides and which can raise NV, and a
+// value that FSTATUS.RM rounds give none (U-284).
+std::optional<uint64_t> convertFloat(uint64_t Bits, unsigned FromBits,
+                                     unsigned ToBits);
+
+// The size suffix name of the floating-point format of Bits bits (FP
+// extension, size table HSD), and the bits of the format that a name, in any
+// case, names (Assembler Source Grammar, Expressions and Literals).
+char floatFormatName(unsigned Bits);
+std::optional<unsigned> floatFormatBits(char Name);
 
 // The encoded length that byte 0 gives in the opcode space, or none when the
 // length field has its invalid value.

@@ -96,8 +96,8 @@ BedrockMCCodeEmitter::getMachineOpValue(const MCInst &MI, const MCOperand &MO,
 uint64_t BedrockMCCodeEmitter::encodeEA(const MCInst &MI, unsigned OpNo,
                                         SmallVectorImpl<MCFixup> &Fixups,
                                         const MCSubtargetInfo &STI) const {
-  const Bedrock::BedrockEAEncoding &Selector =
-      Bedrock::eaEncodings()[MI.getOperand(OpNo + Bedrock::EASelector).getImm()];
+  const Bedrock::BedrockEAEncoding &Selector = Bedrock::eaEncodings()
+      [MI.getOperand(OpNo + Bedrock::EASelector).getImm()];
   uint64_t Bits = Selector.Value;
   if (Selector.BaseBits)
     Bits |= uint64_t(encoding(MI.getOperand(OpNo + Bedrock::EABase)))

@@ -1,0 +1,13 @@
+# RUN: llvm-mc --triple=bedrock -mattr=+fp,+vector --disassemble %s 2>&1 \
+# RUN:   | FileCheck %s
+
+# A value that the operand does not allow is a reserved encoding.
+# SUB.Q imm8, SP with imm8 = 0.
+# CHECK: [[@LINE+1]]:1: warning: invalid instruction encoding
+0xa5 0x00
+# FMOVCR with the constant ID 255, which the table does not have.
+# CHECK: [[@LINE+1]]:1: warning: invalid instruction encoding
+0xc7 0xb2 0x01 0xff
+# PTQUERY with pt_level 0.
+# CHECK: [[@LINE+1]]:1: warning: invalid instruction encoding
+0xc7 0xd9 0x01 0x12

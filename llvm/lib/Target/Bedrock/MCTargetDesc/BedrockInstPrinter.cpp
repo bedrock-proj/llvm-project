@@ -19,6 +19,7 @@
 #include "llvm/MC/MCExpr.h"
 #include "llvm/MC/MCInst.h"
 #include "llvm/MC/MCRegister.h"
+#include "llvm/Support/MathExtras.h"
 #include "llvm/Support/raw_ostream.h"
 
 using namespace llvm;
@@ -106,17 +107,39 @@ void BedrockInstPrinter::printEAOperand(const MCInst *MI, unsigned OpNo,
   int64_t DescriptorRow = MI->getOperand(OpNo + EADescriptor).getImm();
   const MCOperand &Value = MI->getOperand(OpNo + EAValue);
 
+  unsigned Width = eaOperandKind(Kind).Width;
+  // An immediate is its value at the width of the operand (Assembler Source
+  // Grammar, U-280): the payload, which the decoder extends by its sign, cut
+  // to the width. Of the two literals of the value, the signed one is written,
+  // so that every encoding of the value writes the same line.
   if (Selector.Kind == EAImmediate) {
+    if (Value.isImm() && Width && Width < 64) {
+      O << SignExtend64(uint64_t(Value.getImm()), Width);
+      return;
+    }
     printValue(Value, MAI, O);
     return;
   }
-  // A finite floating-point value is a hexadecimal floating constant; any
-  // other value is ! and its encoding (Assembler Source Grammar).
+  // A floating-point value is in the format of the operation size, to which a
+  // payload of the other format converts (FP extension, FEA Profile). A finite
+  // value is a hexadecimal floating constant; any other value is ! and its
+  // encoding. A payload of the other format that is a NaN or that the
+  // conversion rounds is !, the name of its format and its encoding (Assembler
+  // Source Grammar, U-284).
   if (Selector.Kind == EAFloatImmediate) {
-    const fltSemantics &Semantics = Selector.PayloadBits == 32
-                                        ? APFloat::IEEEsingle()
-                                        : APFloat::IEEEdouble();
-    APInt Encoding(Selector.PayloadBits, uint64_t(Value.getImm()));
+    uint64_t Payload = uint64_t(Value.getImm());
+    std::optional<uint64_t> Converted =
+        Selector.PayloadBits == Width
+            ? Payload
+            : convertFloat(Payload, Selector.PayloadBits, Width);
+    if (!Converted) {
+      O << '!' << floatFormatName(Selector.PayloadBits) << formatHex(Payload);
+      return;
+    }
+    uint64_t Bits = *Converted;
+    const fltSemantics &Semantics =
+        Width == 32 ? APFloat::IEEEsingle() : APFloat::IEEEdouble();
+    APInt Encoding(Width, Bits);
     APFloat Float(Semantics, Encoding);
     if (!Float.isFinite()) {
       O << '!' << formatHex(Encoding.getZExtValue());
@@ -147,7 +170,7 @@ void BedrockInstPrinter::printEAOperand(const MCInst *MI, unsigned OpNo,
     O << " + ";
     printUpdated(getRegisterName(MI->getOperand(OpNo + EAIndex).getReg()),
                  Address.IndexUpdate, O);
-    O << " * " << eaOperandKind(Kind).Width / 8;
+    O << " * " << scaleOf(eaOperandKind(Kind));
   }
   if (Selector.PayloadBits) {
     // A payload after a base or segment is a displacement; without them it is

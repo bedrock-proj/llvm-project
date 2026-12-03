@@ -8,8 +8,11 @@
 
 #include "BedrockBaseInfo.h"
 #include "BedrockMCTargetDesc.h"
+#include "llvm/ADT/APFloat.h"
+#include "llvm/ADT/StringExtras.h"
 #include "llvm/MC/MCInst.h"
 #include "llvm/MC/MCInstrDesc.h"
+#include "llvm/MC/MCRegisterInfo.h"
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Support/MathExtras.h"
 #include <iterator>
@@ -20,12 +23,82 @@ namespace llvm {
 namespace Bedrock {
 #define GET_BedrockOpcodeSpaces_IMPL
 #define GET_BedrockLengthFields_IMPL
+#define GET_BedrockAllowedValues_IMPL
+#define GET_BedrockOperandRelations_DECL
+#define GET_BedrockOperandRelations_IMPL
 #define GET_BedrockEAEncodings_IMPL
 #define GET_BedrockEAOperandKindTable_DECL
 #define GET_BedrockEAOperandKindTable_IMPL
 #include "BedrockGenSearchableTables.inc"
 } // namespace Bedrock
 } // namespace llvm
+
+bool Bedrock::allows(unsigned Set, uint64_t Bits) {
+  if (Set == 0)
+    return true;
+  for (const BedrockAllowedValue &Run : BedrockAllowedValues)
+    if (Run.Set == Set && Run.Start <= Bits && Bits <= Run.End)
+      return true;
+  return false;
+}
+
+const Bedrock::BedrockOperandRelation *
+Bedrock::brokenRelation(const MCInst &MI, const MCRegisterInfo &MRI) {
+  for (const BedrockOperandRelation &Relation :
+       lookupOperandRelations(MI.getOpcode())) {
+    const MCOperand &First = MI.getOperand(Relation.First);
+    const MCOperand &Second = MI.getOperand(Relation.Second);
+    if (!Relation.Sum && MRI.regsOverlap(First.getReg(), Second.getReg()))
+      return &Relation;
+    // An immediate in a field has its value at assembly.
+    if (Relation.Sum && First.isImm() && Second.isImm() &&
+        uint64_t(First.getImm()) + uint64_t(Second.getImm()) >=
+            Relation.Limit)
+      return &Relation;
+  }
+  return nullptr;
+}
+
+static const fltSemantics &semanticsOf(unsigned Bits) {
+  switch (Bits) {
+  case 16:
+    return APFloat::IEEEhalf();
+  case 32:
+    return APFloat::IEEEsingle();
+  default:
+    return APFloat::IEEEdouble();
+  }
+}
+
+std::optional<uint64_t> Bedrock::convertFloat(uint64_t Bits, unsigned FromBits,
+                                              unsigned ToBits) {
+  APFloat Value(semanticsOf(FromBits), APInt(FromBits, Bits));
+  if (Value.isNaN())
+    return std::nullopt;
+  bool LosesInfo;
+  Value.convert(semanticsOf(ToBits), APFloat::rmNearestTiesToEven,
+                &LosesInfo);
+  if (LosesInfo)
+    return std::nullopt;
+  return Value.bitcastToAPInt().getZExtValue();
+}
+
+char Bedrock::floatFormatName(unsigned Bits) {
+  return Bits == 16 ? 'H' : Bits == 32 ? 'S' : 'D';
+}
+
+std::optional<unsigned> Bedrock::floatFormatBits(char Name) {
+  switch (toUpper(Name)) {
+  case 'H':
+    return 16;
+  case 'S':
+    return 32;
+  case 'D':
+    return 64;
+  default:
+    return std::nullopt;
+  }
+}
 
 ArrayRef<Bedrock::BedrockEAEncoding> Bedrock::eaEncodings() {
   return BedrockEAEncodings;
@@ -43,6 +116,12 @@ StringRef Bedrock::profileOf(const BedrockEAEncoding &Encoding) {
 
 StringRef Bedrock::profileOf(const BedrockEAOperandKind &Kind) {
   return getBedrockEAOperandKindStr(Kind.Profile);
+}
+
+std::string Bedrock::scaleOf(const BedrockEAOperandKind &Kind) {
+  if (Kind.Width)
+    return std::to_string(Kind.Width / 8);
+  return getBedrockEAOperandKindStr(Kind.Scale).str();
 }
 
 StringRef Bedrock::formOf(const BedrockEAEncoding &Encoding) {

@@ -1,0 +1,18 @@
+# RUN: not llvm-mc --triple=bedrock -mattr=+bf --disassemble %s 2>&1 \
+# RUN:   | FileCheck %s
+
+# Each encoding is an atomic block, so that llvm-mc reads its bytes alone; a
+# rejection in a block makes llvm-mc fail.
+
+# Two operands that must differ name the same register: DIVMODU.L R1, R2, R2.
+# CHECK: [[@LINE+1]]:2: warning: invalid instruction encoding
+[0xcb 0xf0 0x08 0x91 0x22]
+# Two immediates add to the bits of the operation size or more:
+# BFEXTS.L 16, 16, R1, R2.
+# CHECK: [[@LINE+1]]:2: warning: invalid instruction encoding
+[0xcb 0xf0 0xe4 0x10 0x12]
+# The operands keep both relations.
+# CHECK: DIVMODU.L R1, R2, R3
+[0xcb 0xf0 0x08 0x91 0x23]
+# CHECK: BFEXTS.L 15, 16, R1, R2
+[0xcb 0xf0 0xe3 0xd0 0x12]
