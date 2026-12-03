@@ -91,19 +91,22 @@ static DecodeStatus decodeFixedImmediate(MCInst &MI, const MCDisassembler *) {
   return MCDisassembler::Success;
 }
 
-template <unsigned Bits, bool Signed>
+template <unsigned Bits, bool Signed, unsigned Allowed>
 static DecodeStatus decodeImmediate(MCInst &MI, uint64_t Field, uint64_t,
                                     const MCDisassembler *) {
+  if (!Bedrock::allows(Allowed, Field))
+    return MCDisassembler::Fail;
   MI.addOperand(MCOperand::createImm(
       Signed ? SignExtend64<Bits>(Field) : int64_t(Field)));
   return MCDisassembler::Success;
 }
 
-// readPayloads fills the operand after the instruction is known.
-template <unsigned Bits, bool Signed>
+// readPayloads fills the operand after the instruction is known. Until then
+// it holds the number of the set of values that the payload takes.
+template <unsigned Bits, bool Signed, unsigned Allowed>
 static DecodeStatus decodePayloadImmediate(MCInst &MI,
                                            const MCDisassembler *) {
-  MI.addOperand(MCOperand::createImm(0));
+  MI.addOperand(MCOperand::createImm(Allowed));
   return MCDisassembler::Success;
 }
 
@@ -269,7 +272,10 @@ DecodeStatus BedrockDisassembler::readPayloads(MCInst &MI,
     auto Bytes = Take(Slot.Bytes);
     if (!Bytes)
       return MCDisassembler::Fail;
-    MI.getOperand(Slot.Operand).setImm(readLittleEndian(*Bytes, Slot.Signed));
+    MCOperand &Op = MI.getOperand(Slot.Operand);
+    if (!allows(Op.getImm(), readLittleEndian(*Bytes, false)))
+      return MCDisassembler::Fail;
+    Op.setImm(readLittleEndian(*Bytes, Slot.Signed));
   }
   Required = Offset;
   return MCDisassembler::Success;

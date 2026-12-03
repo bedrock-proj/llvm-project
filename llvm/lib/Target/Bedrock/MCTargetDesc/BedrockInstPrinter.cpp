@@ -147,7 +147,7 @@ void BedrockInstPrinter::printEAOperand(const MCInst *MI, unsigned OpNo,
     O << " + ";
     printUpdated(getRegisterName(MI->getOperand(OpNo + EAIndex).getReg()),
                  Address.IndexUpdate, O);
-    O << " * " << eaOperandKind(Kind).Width / 8;
+    O << " * " << scaleOf(eaOperandKind(Kind));
   }
   if (Selector.PayloadBits) {
     // A payload after a base or segment is a displacement; without them it is

@@ -62,6 +62,8 @@ struct Address {
   MCRegister Index;
   Bedrock::BedrockEAUpdates IndexUpdate = Bedrock::EANoUpdate;
   std::optional<int64_t> Scale;
+  // A scale that names a register group whose width the implementation gives.
+  StringRef ScaleName;
   const MCExpr *Displacement = nullptr;
 };
 
@@ -186,13 +188,18 @@ public:
     return constant() == Value;
   }
 
-  template <unsigned Bits, bool Signed, unsigned Width>
+  template <unsigned Bits, bool Signed, unsigned Width, unsigned Allowed>
   bool isImmediate() const {
     if (Kind != Immediate)
       return false;
     std::optional<int64_t> Value = constant();
-    // An expression without a value at assembly is a fixup.
-    return !Value || fitsField(*Value, Bits, Signed, Width);
+    // An expression without a value at assembly is a fixup, which cannot meet
+    // a set of allowed values.
+    if (!Value)
+      return Allowed == 0;
+    return fitsField(*Value, Bits, Signed, Width) &&
+           Bedrock::allows(Allowed,
+                           uint64_t(*Value) & maskTrailingOnes<uint64_t>(Bits));
   }
 
   // A target address, which the code emitter makes a displacement.
@@ -245,7 +252,7 @@ private:
   bool takesValue(const Bedrock::BedrockEAEncoding &Row, bool Signed,
                   unsigned Width, const MCExpr *Value) const;
   bool matchesAddress(const Bedrock::BedrockEAEncoding &Row,
-                      unsigned Width) const;
+                      const Bedrock::BedrockEAOperandKind &Kind) const;
 };
 
 bool BedrockOperand::takesValue(const Bedrock::BedrockEAEncoding &Row,
@@ -263,8 +270,9 @@ bool BedrockOperand::takesValue(const Bedrock::BedrockEAEncoding &Row,
   return fitsField(Constant, Row.PayloadBits, Signed, Width);
 }
 
-bool BedrockOperand::matchesAddress(const Bedrock::BedrockEAEncoding &Row,
-                                    unsigned Width) const {
+bool BedrockOperand::matchesAddress(
+    const Bedrock::BedrockEAEncoding &Row,
+    const Bedrock::BedrockEAOperandKind &Kind) const {
   using namespace Bedrock;
   if (Row.SegmentBits ? !inClass(Mem.Segment, Row.SegmentClass)
                       : bool(Mem.Segment))
@@ -280,10 +288,17 @@ bool BedrockOperand::matchesAddress(const Bedrock::BedrockEAEncoding &Row,
     // A segment without a base writes 0 in its place.
     return false;
   }
+  // The scale is the interpretation width in bytes, or the name of the
+  // register group whose width the implementation gives (U-282).
+  bool Scaled =
+      Kind.Width
+          ? Mem.Scale == Kind.Width / 8 && Mem.ScaleName.empty()
+          : !Mem.Scale &&
+                Mem.ScaleName.equals_insensitive(Bedrock::scaleOf(Kind));
   if (Row.IndexBits)
     return inClass(Mem.Index, Row.IndexClass) &&
-           Mem.IndexUpdate == Row.IndexUpdate && Mem.Scale == Width / 8;
-  return !Mem.Index && !Mem.Scale;
+           Mem.IndexUpdate == Row.IndexUpdate && Scaled;
+  return !Mem.Index && !Mem.Scale && Mem.ScaleName.empty();
 }
 
 std::optional<EAChoice> BedrockOperand::chooseEA(unsigned KindIndex) const {
@@ -318,7 +333,7 @@ std::optional<EAChoice> BedrockOperand::chooseEA(unsigned KindIndex) const {
     }
     // A payload after a base, a segment or an index is a displacement;
     // without them it is the absolute address.
-    if (Row.Kind == EAMemory && matchesAddress(Row, OperandKind.Width) &&
+    if (Row.Kind == EAMemory && matchesAddress(Row, OperandKind) &&
         takesValue(Row, Row.PayloadSigned, AddressBits, Mem.Displacement))
       Consider(Selector, -1);
     if (Row.Kind != EAEscape ||
@@ -329,7 +344,7 @@ std::optional<EAChoice> BedrockOperand::chooseEA(unsigned KindIndex) const {
       if (Extended.Kind == EAExtended &&
           Extended.Bits == 8 * Row.DescriptorBytes &&
           takesEncoding(OperandKind, Extended) &&
-          matchesAddress(Extended, OperandKind.Width))
+          matchesAddress(Extended, OperandKind))
         Consider(Selector, Descriptor);
     }
   }
@@ -359,8 +374,10 @@ class BedrockAsmParser : public MCTargetAsmParser {
   MCRegister matchRegister(StringRef Name) const;
   bool parseStatement(StringRef Name, SMLoc NameLoc, OperandVector &Operands,
                       AsmToken::TokenKind End);
-  bool parseOperand(OperandVector &Operands);
+  bool parseOperand(OperandVector &Operands, bool BracketTokens);
   bool parseAddress(OperandVector &Operands);
+  bool parseBracketTokens(OperandVector &Operands);
+  bool writesBrackets(StringRef Mnemonic) const;
   bool parseBody(OperandVector &Operands);
   bool parseUpdatedRegister(MCRegister &Reg,
                             Bedrock::BedrockEAUpdates &Update);
@@ -473,10 +490,14 @@ bool BedrockAsmParser::parseAddress(OperandVector &Operands) {
         Mem.IndexUpdate = Update;
         if (Lexer.is(AsmToken::Star)) {
           Lex();
-          // The scale is an integer literal (Assembler Source Grammar).
-          if (Lexer.isNot(AsmToken::Integer))
+          // The scale is an integer literal, or the name of a register group
+          // (Assembler Source Grammar).
+          if (Lexer.is(AsmToken::Integer))
+            Mem.Scale = getTok().getIntVal();
+          else if (Lexer.is(AsmToken::Identifier))
+            Mem.ScaleName = getTok().getIdentifier();
+          else
             return Error(getTok().getLoc(), "expected the scale");
-          Mem.Scale = getTok().getIntVal();
           Lex();
         }
       } else {
@@ -510,10 +531,62 @@ bool BedrockAsmParser::parseAddress(OperandVector &Operands) {
   return false;
 }
 
-bool BedrockAsmParser::parseOperand(OperandVector &Operands) {
+// Whether a syntax line of the mnemonic writes brackets as text around other
+// operands (the address of VGATHER and VSCATTER) rather than as an EA.
+bool BedrockAsmParser::writesBrackets(StringRef Mnemonic) const {
+  auto Range = std::equal_range(std::begin(MatchTable0), std::end(MatchTable0),
+                                Mnemonic, LessOpcode());
+  for (const MatchEntry *It = Range.first; It != Range.second; ++It)
+    for (uint8_t Class : It->Classes)
+      if (Class == MCK__91_)
+        return true;
+  return false;
+}
+
+// Brackets written as text: each bracket, sign and scale is a token, and each
+// register and expression is an operand.
+bool BedrockAsmParser::parseBracketTokens(OperandVector &Operands) {
+  auto &Lexer = getLexer();
+  auto Token = [&] {
+    Operands.push_back(
+        BedrockOperand::createToken(getTok().getString(), getTok().getLoc()));
+    Lex();
+  };
+  Token(); // [
+  while (Lexer.isNot(AsmToken::RBrac)) {
+    if (Lexer.is(AsmToken::Plus)) {
+      Token();
+      continue;
+    }
+    if (Lexer.is(AsmToken::Star)) {
+      Token();
+      if (Lexer.isNot(AsmToken::Integer))
+        return Error(getTok().getLoc(), "expected the scale");
+      Token();
+      continue;
+    }
+    MCRegister Reg;
+    SMLoc RegStart, RegEnd;
+    if (tryParseRegister(Reg, RegStart, RegEnd).isSuccess()) {
+      Operands.push_back(BedrockOperand::createReg(Reg, RegStart, RegEnd));
+      continue;
+    }
+    const MCExpr *Expr;
+    SMLoc S = getTok().getLoc(), E;
+    if (getParser().parseExpression(Expr, E))
+      return Error(S, "expected a register or a displacement");
+    Operands.push_back(BedrockOperand::createImm(Expr, S, E));
+  }
+  Token(); // ]
+  return false;
+}
+
+bool BedrockAsmParser::parseOperand(OperandVector &Operands,
+                                    bool BracketTokens) {
   SMLoc S = getTok().getLoc();
   if (getLexer().is(AsmToken::LBrac))
-    return parseAddress(Operands);
+    return BracketTokens ? parseBracketTokens(Operands)
+                         : parseAddress(Operands);
   if (getLexer().is(AsmToken::LParen))
     return parseBody(Operands);
   // A floating-point value: an optional sign and a floating constant, or !
@@ -641,11 +714,12 @@ bool BedrockAsmParser::parseStatement(StringRef Name, SMLoc NameLoc,
       BedrockOperand::createToken(Name, NameLoc, RequestedLength));
   if (getLexer().is(End))
     return false;
-  if (parseOperand(Operands))
+  bool BracketTokens = writesBrackets(StringRef(Name).lower());
+  if (parseOperand(Operands, BracketTokens))
     return true;
   while (getLexer().is(AsmToken::Comma)) {
     Lex();
-    if (parseOperand(Operands))
+    if (parseOperand(Operands, BracketTokens))
       return true;
   }
   if (getLexer().isNot(End))

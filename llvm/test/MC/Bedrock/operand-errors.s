@@ -1,0 +1,27 @@
+# RUN: not llvm-mc --triple=bedrock -mattr=+fp,+vector -show-encoding %s 2>&1 \
+# RUN:   | FileCheck %s
+
+# No form takes the value: FMOVCR's table has no constant 255.
+# CHECK: [[@LINE+1]]:10: error: the value does not fit the immediate
+FMOVCR.S 255, F1
+
+# PTQUERY's pt_level takes 1 through 4.
+# CHECK: [[@LINE+1]]:9: error: the value does not fit the immediate
+PTQUERY 7, R1, R2
+
+# A memory order that the table does not name.
+# CHECK: [[@LINE+1]]:1: error: unknown mnemonic
+CMPXCHG.Q/BOGUS R1, R2, [R3]
+
+# A mnemonic with its suffixes has no space.
+# CHECK: [[@LINE+1]]:11: error: a mnemonic with its suffixes does not contain a space
+CMPXCHG.Q /ACQUIRE R1, R2, [R3]
+
+# The scale of PMOV's EA is the name of the predicate group, not a number.
+# CHECK: [[@LINE+1]]:6: error: no EA form of the operand encodes this address
+PMOV [DS:R1 + R2 * 8 + 16], P3
+
+# The name of a group is the scale only where the implementation gives the
+# width.
+# CHECK: [[@LINE+1]]:10: error: no EA form of the operand encodes this address
+ADD.L 5, [DS:R1 + R2 * PREDICATE + 16]

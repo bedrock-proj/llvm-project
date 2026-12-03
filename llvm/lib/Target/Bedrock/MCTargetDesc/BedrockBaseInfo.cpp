@@ -20,12 +20,22 @@ namespace llvm {
 namespace Bedrock {
 #define GET_BedrockOpcodeSpaces_IMPL
 #define GET_BedrockLengthFields_IMPL
+#define GET_BedrockAllowedValues_IMPL
 #define GET_BedrockEAEncodings_IMPL
 #define GET_BedrockEAOperandKindTable_DECL
 #define GET_BedrockEAOperandKindTable_IMPL
 #include "BedrockGenSearchableTables.inc"
 } // namespace Bedrock
 } // namespace llvm
+
+bool Bedrock::allows(unsigned Set, uint64_t Bits) {
+  if (Set == 0)
+    return true;
+  for (const BedrockAllowedValue &Run : BedrockAllowedValues)
+    if (Run.Set == Set && Run.Start <= Bits && Bits <= Run.End)
+      return true;
+  return false;
+}
 
 ArrayRef<Bedrock::BedrockEAEncoding> Bedrock::eaEncodings() {
   return BedrockEAEncodings;
@@ -43,6 +53,12 @@ StringRef Bedrock::profileOf(const BedrockEAEncoding &Encoding) {
 
 StringRef Bedrock::profileOf(const BedrockEAOperandKind &Kind) {
   return getBedrockEAOperandKindStr(Kind.Profile);
+}
+
+std::string Bedrock::scaleOf(const BedrockEAOperandKind &Kind) {
+  if (Kind.Width)
+    return std::to_string(Kind.Width / 8);
+  return getBedrockEAOperandKindStr(Kind.Scale).str();
 }
 
 StringRef Bedrock::formOf(const BedrockEAEncoding &Encoding) {

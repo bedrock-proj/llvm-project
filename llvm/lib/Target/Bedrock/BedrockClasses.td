@@ -109,21 +109,24 @@ class BedrockFixedImmOperand<string name, int value> : Operand<i64> {
 
 // An immediate of numBits bits in a field or a payload. Its value is the value
 // at width bits, which the numBits bits give with zero or sign extension; a
-// width of 0 is the integer that the bits give.
-class BedrockImmAsmOperand<string name, int numBits, bit signed, int width>
+// width of 0 is the integer that the bits give. allowed numbers the set of
+// BedrockAllowedValues that the bits take, or is 0 when they take every value.
+class BedrockImmAsmOperand<string name, int numBits, bit signed, int width,
+                           int allowed>
     : AsmOperandClass {
   let Name = name;
   let PredicateMethod = "isImmediate<" # numBits # ", " # signed # ", " #
-                        width # ">";
+                        width # ", " # allowed # ">";
   let RenderMethod = "addImmOperands";
   let DiagnosticType = "Immediate";
 }
 
 class BedrockImmOperand<string name, int numBits, bit signed, int width,
-                        bit payload> : Operand<i64> {
-  let ParserMatchClass = BedrockImmAsmOperand<name, numBits, signed, width>;
+                        bit payload, int allowed> : Operand<i64> {
+  let ParserMatchClass =
+      BedrockImmAsmOperand<name, numBits, signed, width, allowed>;
   let DecoderMethod = !if(payload, "decodePayloadImmediate", "decodeImmediate")
-                      # "<" # numBits # ", " # signed # ">";
+                      # "<" # numBits # ", " # signed # ", " # allowed # ">";
   let OperandNamespace = "Bedrock";
   let OperandType = !if(payload, "OPERAND_PAYLOAD", "OPERAND_IMMEDIATE");
 }
@@ -160,7 +163,7 @@ class BedrockRelOperand<string name, int numBits, bit payload, int byteOffset>
   let OperandType = "OPERAND_PCREL";
   let EncoderMethod = "encodeRelative<" # byteOffset # ">";
   let DecoderMethod = !if(payload, "decodePayloadImmediate", "decodeImmediate")
-                      # "<" # numBits # ", 1>";
+                      # "<" # numBits # ", 1, 0>";
   let PrintMethod = "printRelative";
 }
 
@@ -242,6 +245,19 @@ class BedrockLengthField<bits<8> lo, bits<8> numBits, bits<8> base,
 def BedrockLengthFields : GenericTable {
   let FilterClass = "BedrockLengthField";
   let Fields = ["Lo", "Bits", "Base", "Invalid"];
+}
+
+// The values from start through end are in the set that set numbers: the
+// field or payload bits that decode takes for an operand.
+class BedrockAllowedValue<bits<16> set, bits<64> start, bits<64> end> {
+  bits<16> Set = set;
+  bits<64> Start = start;
+  bits<64> End = end;
+}
+
+def BedrockAllowedValues : GenericTable {
+  let FilterClass = "BedrockAllowedValue";
+  let Fields = ["Set", "Start", "End"];
 }
 
 // What an EA encoding gives: a memory address, an immediate, a floating-point
@@ -328,12 +344,16 @@ def BedrockEAEncodings : GenericTable {
 // The EA operands of the instructions: the enum value of the kind, the
 // profile, the forms of the profile that the operand takes (bit i for form
 // index i), and the width in bits of the operand's value.
+// width is the interpretation width in bits. A width that the implementation
+// gives is 0, and scale names the register group whose width it is; a line
+// writes that name as the scale of an index (U-282).
 class BedrockEAOperandKind<bits<8> index, string profile, bits<64> forms,
-                           bits<8> width> {
+                           bits<8> width, string scale> {
   bits<8> Index = index;
   string Profile = profile;
   bits<64> Forms = forms;
   bits<8> Width = width;
+  string Scale = scale;
 }
 
 def BedrockEAOperandKinds : GenericEnum {
@@ -343,7 +363,7 @@ def BedrockEAOperandKinds : GenericEnum {
 
 def BedrockEAOperandKindTable : GenericTable {
   let FilterClass = "BedrockEAOperandKind";
-  let Fields = ["Index", "Profile", "Forms", "Width"];
+  let Fields = ["Index", "Profile", "Forms", "Width", "Scale"];
   let PrimaryKey = ["Index"];
   let PrimaryKeyName = "lookupEAOperandKind";
 }

@@ -280,4 +280,6 @@ def FLOATPairs : BedrockRegClass<[untyped], (add FPAIR0, FPAIR1, FPAIR2, FPAIR3,
 
 def SPFixed : BedrockRegClass<[i64], (add SP)>;
 
+def CSFixed : BedrockRegClass<[i64], (add CS)>;
+
 defm : RemapAllTargetPseudoPointerOperands<GENERALRegs>;
