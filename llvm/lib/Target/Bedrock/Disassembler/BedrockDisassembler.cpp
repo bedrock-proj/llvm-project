@@ -107,6 +107,12 @@ static DecodeStatus decodePayloadImmediate(MCInst &MI,
   return MCDisassembler::Success;
 }
 
+// getInstruction decodes the body after the record.
+static DecodeStatus decodeBody(MCInst &MI, const MCDisassembler *) {
+  MI.addOperand(MCOperand::createImm(0));
+  return MCDisassembler::Success;
+}
+
 // The selector gives the compact encoding and the base that it holds;
 // readPayloads fills the descriptor, its registers and the value. Until then
 // the value sub-operand holds the operand kind.
@@ -297,6 +303,19 @@ DecodeStatus BedrockDisassembler::getInstruction(MCInst &MI, uint64_t &Size,
   if (Space->HasClass && *Length > Required)
     MI.setFlags(*Length);
   Size = *Length;
+
+  // The body of a repeat is the instruction after the record, and its Repeat
+  // field allows it for this repeat.
+  if (std::optional<unsigned> OpNo = bodyOperand(Desc)) {
+    MCInst *Body = getContext().createMCInst();
+    uint64_t BodySize;
+    if (getInstruction(*Body, BodySize, Bytes.drop_front(Size), Address + Size,
+                       CS) == MCDisassembler::Fail ||
+        !takesBody(Desc.TSFlags, MCII->get(Body->getOpcode()).TSFlags))
+      return MCDisassembler::Fail;
+    MI.getOperand(*OpNo) = MCOperand::createInst(Body);
+    Size += BodySize;
+  }
   return Status;
 }
 

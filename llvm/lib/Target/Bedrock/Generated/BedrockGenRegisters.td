@@ -234,6 +234,50 @@ def VECTORRegs : BedrockRegClass<[untyped], (add V0, V1, V2, V3, V4, V5, V6, V7,
 
 def PREDICATERegs : BedrockRegClass<[untyped], (add P0, P1, P2, P3, P4, P5, P6, P7, P8, P9, P10, P11, P12, P13, P14, P15)>;
 
+def GENERALPairFirst : SubRegIndex<64>;
+
+def GENERALPairSecond : SubRegIndex<64, 64>;
+
+def PAIR0 : BedrockPairReg<"PAIR0", 0, [R0, R1], [GENERALPairFirst, GENERALPairSecond]>;
+
+def PAIR1 : BedrockPairReg<"PAIR1", 1, [R2, R3], [GENERALPairFirst, GENERALPairSecond]>;
+
+def PAIR2 : BedrockPairReg<"PAIR2", 2, [R4, R5], [GENERALPairFirst, GENERALPairSecond]>;
+
+def PAIR3 : BedrockPairReg<"PAIR3", 3, [R6, R7], [GENERALPairFirst, GENERALPairSecond]>;
+
+def PAIR4 : BedrockPairReg<"PAIR4", 4, [R8, R9], [GENERALPairFirst, GENERALPairSecond]>;
+
+def PAIR5 : BedrockPairReg<"PAIR5", 5, [R10, R11], [GENERALPairFirst, GENERALPairSecond]>;
+
+def PAIR6 : BedrockPairReg<"PAIR6", 6, [R12, R13], [GENERALPairFirst, GENERALPairSecond]>;
+
+def PAIR7 : BedrockPairReg<"PAIR7", 7, [R14, R15], [GENERALPairFirst, GENERALPairSecond]>;
+
+def GENERALPairs : BedrockRegClass<[untyped], (add PAIR0, PAIR1, PAIR2, PAIR3, PAIR4, PAIR5, PAIR6, PAIR7)>;
+
+def FLOATPairFirst : SubRegIndex<64>;
+
+def FLOATPairSecond : SubRegIndex<64, 64>;
+
+def FPAIR0 : BedrockPairReg<"FPAIR0", 0, [F0, F1], [FLOATPairFirst, FLOATPairSecond]>;
+
+def FPAIR1 : BedrockPairReg<"FPAIR1", 1, [F2, F3], [FLOATPairFirst, FLOATPairSecond]>;
+
+def FPAIR2 : BedrockPairReg<"FPAIR2", 2, [F4, F5], [FLOATPairFirst, FLOATPairSecond]>;
+
+def FPAIR3 : BedrockPairReg<"FPAIR3", 3, [F6, F7], [FLOATPairFirst, FLOATPairSecond]>;
+
+def FPAIR4 : BedrockPairReg<"FPAIR4", 4, [F8, F9], [FLOATPairFirst, FLOATPairSecond]>;
+
+def FPAIR5 : BedrockPairReg<"FPAIR5", 5, [F10, F11], [FLOATPairFirst, FLOATPairSecond]>;
+
+def FPAIR6 : BedrockPairReg<"FPAIR6", 6, [F12, F13], [FLOATPairFirst, FLOATPairSecond]>;
+
+def FPAIR7 : BedrockPairReg<"FPAIR7", 7, [F14, F15], [FLOATPairFirst, FLOATPairSecond]>;
+
+def FLOATPairs : BedrockRegClass<[untyped], (add FPAIR0, FPAIR1, FPAIR2, FPAIR3, FPAIR4, FPAIR5, FPAIR6, FPAIR7)>;
+
 def SPFixed : BedrockRegClass<[i64], (add SP)>;
 
 defm : RemapAllTargetPseudoPointerOperands<GENERALRegs>;

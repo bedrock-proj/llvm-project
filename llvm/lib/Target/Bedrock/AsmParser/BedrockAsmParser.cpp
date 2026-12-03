@@ -15,6 +15,7 @@
 #include "MCTargetDesc/BedrockBaseInfo.h"
 #include "MCTargetDesc/BedrockMCTargetDesc.h"
 #include "TargetInfo/BedrockTargetInfo.h"
+#include "llvm/ADT/APFloat.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/MC/MCContext.h"
 #include "llvm/MC/MCExpr.h"
@@ -72,23 +73,74 @@ struct EAChoice {
   unsigned Bytes;
 };
 
+// A floating-point value (Assembler Source Grammar, Expressions and Literals):
+// a C floating constant, which the operand's format rounds to nearest, ties to
+// even, or ! and the encoding.
+struct FloatLiteral {
+  std::string Text;
+  bool Negative = false;
+  std::optional<uint64_t> Encoding;
+
+  // The encoding in the format of Bits bits, or none when the format cannot
+  // hold it.
+  std::optional<uint64_t> in(unsigned Bits) const {
+    if (Encoding)
+      return isUIntN(Bits, *Encoding) ? Encoding : std::nullopt;
+    const fltSemantics *Semantics = Bits == 32   ? &APFloat::IEEEsingle()
+                                    : Bits == 64 ? &APFloat::IEEEdouble()
+                                                 : nullptr;
+    if (!Semantics)
+      return std::nullopt;
+    APFloat Value(*Semantics);
+    if (!Value.convertFromString(Text, APFloat::rmNearestTiesToEven))
+      return std::nullopt;
+    if (Negative)
+      Value.changeSign();
+    return Value.bitcastToAPInt().getZExtValue();
+  }
+};
+
 class BedrockOperand : public MCParsedAsmOperand {
-  enum KindTy { Token, Register, Immediate, Memory } Kind;
+  enum KindTy { Token, Register, Immediate, Memory, Body, Float } Kind;
+  FloatLiteral FloatValue;
   SMLoc Start, End;
   StringRef Tok;
+  // The encoded length that a LEN prefix of the mnemonic's statement requests.
+  unsigned Length = 0;
   MCRegister Reg;
   const MCExpr *Imm = nullptr;
   Address Mem;
   const MCRegisterInfo *MRI = nullptr;
+  const MCInst *Inst = nullptr;
 
 public:
   BedrockOperand(KindTy Kind, SMLoc Start, SMLoc End)
       : Kind(Kind), Start(Start), End(End) {}
 
-  static std::unique_ptr<BedrockOperand> createToken(StringRef Tok, SMLoc S) {
+  static std::unique_ptr<BedrockOperand> createToken(StringRef Tok, SMLoc S,
+                                                     unsigned Length = 0) {
     auto Op = std::make_unique<BedrockOperand>(Token, S, S);
     Op->Tok = Tok;
+    Op->Length = Length;
     return Op;
+  }
+  static std::unique_ptr<BedrockOperand> createBody(const MCInst *Inst, SMLoc S,
+                                                    SMLoc E) {
+    auto Op = std::make_unique<BedrockOperand>(Body, S, E);
+    Op->Inst = Inst;
+    return Op;
+  }
+  static std::unique_ptr<BedrockOperand> createFloat(const FloatLiteral &Value,
+                                                     SMLoc S, SMLoc E) {
+    auto Op = std::make_unique<BedrockOperand>(Float, S, E);
+    Op->FloatValue = Value;
+    return Op;
+  }
+  unsigned getLength() const { return Length; }
+  bool isBody() const { return Kind == Body; }
+  const MCInst *getBody() const { return Inst; }
+  void addBodyOperands(MCInst &MI, unsigned N) const {
+    MI.addOperand(MCOperand::createInst(Inst));
   }
   static std::unique_ptr<BedrockOperand> createReg(MCRegister Reg, SMLoc S,
                                                    SMLoc E) {
@@ -143,6 +195,9 @@ public:
     return !Value || fitsField(*Value, Bits, Signed, Width);
   }
 
+  // A target address, which the code emitter makes a displacement.
+  bool isRelative() const { return Kind == Immediate; }
+
   std::optional<EAChoice> chooseEA(unsigned KindIndex) const;
 
   template <unsigned KindIndex> bool isEA() const {
@@ -169,6 +224,12 @@ public:
     MCRegister Base = Kind == Memory ? Mem.Base : MCRegister();
     Inst.addOperand(MCOperand::createReg(Base));
     Inst.addOperand(MCOperand::createReg(Kind == Memory ? Mem.Index : MCRegister()));
+    if (Kind == Float) {
+      const Bedrock::BedrockEAEncoding &Row =
+          Bedrock::eaEncodings()[Choice->Selector];
+      Inst.addOperand(MCOperand::createImm(*FloatValue.in(Row.PayloadBits)));
+      return;
+    }
     const MCExpr *Value = Kind == Memory ? Mem.Displacement : Imm;
     int64_t Constant = 0;
     if (!Value || Value->evaluateAsAbsolute(Constant))
@@ -227,7 +288,7 @@ bool BedrockOperand::matchesAddress(const Bedrock::BedrockEAEncoding &Row,
 
 std::optional<EAChoice> BedrockOperand::chooseEA(unsigned KindIndex) const {
   using namespace Bedrock;
-  if (Kind != Memory && Kind != Immediate)
+  if (Kind != Memory && Kind != Immediate && Kind != Float)
     return std::nullopt;
   const BedrockEAOperandKind &OperandKind = eaOperandKind(KindIndex);
   ArrayRef<BedrockEAEncoding> Rows = eaEncodings();
@@ -245,6 +306,13 @@ std::optional<EAChoice> BedrockOperand::chooseEA(unsigned KindIndex) const {
     if (Kind == Immediate) {
       if (Row.Kind == EAImmediate &&
           takesValue(Row, Row.PayloadSigned, OperandKind.Width, Imm))
+        Consider(Selector, -1);
+      continue;
+    }
+    // A floating-point value is in the format of the operation size.
+    if (Kind == Float) {
+      if (Row.Kind == EAFloatImmediate && Row.PayloadBits == OperandKind.Width &&
+          FloatValue.in(Row.PayloadBits))
         Consider(Selector, -1);
       continue;
     }
@@ -270,8 +338,6 @@ std::optional<EAChoice> BedrockOperand::chooseEA(unsigned KindIndex) const {
 
 class BedrockAsmParser : public MCTargetAsmParser {
   const MCRegisterInfo *MRI;
-  // The encoded length that a LEN prefix of the current statement requests.
-  unsigned RequestedLength = 0;
 
 #define GET_ASSEMBLER_HEADER
 #include "BedrockGenAsmMatcher.inc"
@@ -291,11 +357,16 @@ class BedrockAsmParser : public MCTargetAsmParser {
   }
 
   MCRegister matchRegister(StringRef Name) const;
+  bool parseStatement(StringRef Name, SMLoc NameLoc, OperandVector &Operands,
+                      AsmToken::TokenKind End);
   bool parseOperand(OperandVector &Operands);
   bool parseAddress(OperandVector &Operands);
+  bool parseBody(OperandVector &Operands);
   bool parseUpdatedRegister(MCRegister &Reg,
                             Bedrock::BedrockEAUpdates &Update);
   bool findShortest(OperandVector &Operands, MCInst &Inst);
+  bool reportNoMatch(OperandVector &Operands, SMLoc Loc, uint64_t &ErrorInfo,
+                     bool MatchingInlineAsm);
 
 public:
   BedrockAsmParser(const MCSubtargetInfo &STI, MCAsmParser &Parser,
@@ -443,6 +514,34 @@ bool BedrockAsmParser::parseOperand(OperandVector &Operands) {
   SMLoc S = getTok().getLoc();
   if (getLexer().is(AsmToken::LBrac))
     return parseAddress(Operands);
+  if (getLexer().is(AsmToken::LParen))
+    return parseBody(Operands);
+  // A floating-point value: an optional sign and a floating constant, or !
+  // and an integer literal.
+  auto &Lexer = getLexer();
+  if (Lexer.is(AsmToken::Exclaim) && Lexer.peekTok().is(AsmToken::Integer)) {
+    Lex();
+    FloatLiteral Value;
+    Value.Encoding = getTok().getAPIntVal().getLimitedValue();
+    SMLoc E = getTok().getEndLoc();
+    Lex();
+    Operands.push_back(BedrockOperand::createFloat(Value, S, E));
+    return false;
+  }
+  if (Lexer.is(AsmToken::Real) ||
+      ((Lexer.is(AsmToken::Minus) || Lexer.is(AsmToken::Plus)) &&
+       Lexer.peekTok().is(AsmToken::Real))) {
+    FloatLiteral Value;
+    if (!Lexer.is(AsmToken::Real)) {
+      Value.Negative = Lexer.is(AsmToken::Minus);
+      Lex();
+    }
+    Value.Text = getTok().getString().str();
+    SMLoc E = getTok().getEndLoc();
+    Lex();
+    Operands.push_back(BedrockOperand::createFloat(Value, S, E));
+    return false;
+  }
   MCRegister Reg;
   SMLoc RegStart, RegEnd;
   if (tryParseRegister(Reg, RegStart, RegEnd).isSuccess()) {
@@ -457,10 +556,45 @@ bool BedrockAsmParser::parseOperand(OperandVector &Operands) {
   return false;
 }
 
+// The body of a repeat: an instruction statement in parentheses.
+bool BedrockAsmParser::parseBody(OperandVector &Operands) {
+  SMLoc S = getTok().getLoc();
+  Lex(); // (
+  StringRef Name;
+  SMLoc NameLoc = getTok().getLoc();
+  if (getParser().parseIdentifier(Name))
+    return Error(NameLoc, "expected an instruction statement");
+  SmallVector<std::unique_ptr<MCParsedAsmOperand>, 8> Statement;
+  if (parseStatement(Name, NameLoc, Statement, AsmToken::RParen))
+    return true;
+  SMLoc E = getTok().getEndLoc();
+  Lex(); // )
+  MCInst Inst;
+  if (!findShortest(Statement, Inst)) {
+    uint64_t ErrorInfo;
+    return reportNoMatch(Statement, NameLoc, ErrorInfo, false);
+  }
+  MCInst *Body = getContext().createMCInst();
+  *Body = Inst;
+  Operands.push_back(BedrockOperand::createBody(Body, S, E));
+  return false;
+}
+
 bool BedrockAsmParser::parseInstruction(ParseInstructionInfo &Info,
                                         StringRef Name, SMLoc NameLoc,
                                         OperandVector &Operands) {
-  RequestedLength = 0;
+  if (parseStatement(Name, NameLoc, Operands, AsmToken::EndOfStatement))
+    return true;
+  Lex();
+  return false;
+}
+
+// An instruction statement up to the End token: a length prefix, the mnemonic
+// and the operands.
+bool BedrockAsmParser::parseStatement(StringRef Name, SMLoc NameLoc,
+                                      OperandVector &Operands,
+                                      AsmToken::TokenKind End) {
+  unsigned RequestedLength = 0;
   // A length prefix: LEN, an integer literal and a comma, then the mnemonic.
   if (Name.equals_insensitive("LEN")) {
     int64_t Length;
@@ -480,11 +614,16 @@ bool BedrockAsmParser::parseInstruction(ParseInstructionInfo &Info,
       return Error(NameLoc, "expected a mnemonic after the length");
     RequestedLength = Length;
   }
-  Operands.push_back(BedrockOperand::createToken(Name, NameLoc));
-  if (getLexer().is(AsmToken::EndOfStatement)) {
-    Lex();
+  // Another spelling of a mnemonic (JZ for JEQ, REP for REPT) is the mnemonic.
+  std::string Lower = Name.lower();
+  StringRef Spelling = Lower;
+  applyMnemonicAliases(Spelling, getAvailableFeatures(), 0);
+  if (Spelling != Lower)
+    Name = Spelling;
+  Operands.push_back(
+      BedrockOperand::createToken(Name, NameLoc, RequestedLength));
+  if (getLexer().is(End))
     return false;
-  }
   if (parseOperand(Operands))
     return true;
   while (getLexer().is(AsmToken::Comma)) {
@@ -492,9 +631,8 @@ bool BedrockAsmParser::parseInstruction(ParseInstructionInfo &Info,
     if (parseOperand(Operands))
       return true;
   }
-  if (getLexer().isNot(AsmToken::EndOfStatement))
+  if (getLexer().isNot(End))
     return Error(getTok().getLoc(), "unexpected token in the operand list");
-  Lex();
   return false;
 }
 
@@ -502,7 +640,9 @@ bool BedrockAsmParser::parseInstruction(ParseInstructionInfo &Info,
 // shortest required length; with a LEN prefix, of the encodings with a length
 // field that the requested length holds (Encoding chapter, Assembly Length).
 bool BedrockAsmParser::findShortest(OperandVector &Operands, MCInst &Inst) {
-  StringRef Mnemonic = static_cast<BedrockOperand &>(*Operands[0]).getToken();
+  auto &MnemonicOp = static_cast<BedrockOperand &>(*Operands[0]);
+  StringRef Mnemonic = MnemonicOp.getToken();
+  unsigned RequestedLength = MnemonicOp.getLength();
   std::string Lower = Mnemonic.lower();
   auto Range = std::equal_range(std::begin(MatchTable0), std::end(MatchTable0),
                                 StringRef(Lower), LessOpcode());
@@ -536,6 +676,13 @@ bool BedrockAsmParser::findShortest(OperandVector &Operands, MCInst &Inst) {
     if (RequestedLength && (!Bedrock::hasLengthField(Desc.TSFlags) ||
                             Length > RequestedLength))
       continue;
+    // A body that the Repeat field of the instruction does not allow.
+    if (std::optional<unsigned> Body = Bedrock::bodyOperand(Desc))
+      if (!Bedrock::takesBody(
+              Desc.TSFlags,
+              MII.get(Candidate.getOperand(*Body).getInst()->getOpcode())
+                  .TSFlags))
+        continue;
     if (!BestLength || Length < *BestLength) {
       BestLength = Length;
       Inst = Candidate;
@@ -558,10 +705,20 @@ bool BedrockAsmParser::matchAndEmitInstruction(SMLoc IDLoc, unsigned &Opcode,
     Opcode = Inst.getOpcode();
     return false;
   }
-  // No encoding takes the statement: the generated matcher gives the reason.
+  return reportNoMatch(Operands, IDLoc, ErrorInfo, MatchingInlineAsm);
+}
+
+// No encoding takes the statement: the generated matcher gives the reason,
+// unless its operands match and the length request or the body rules it out.
+bool BedrockAsmParser::reportNoMatch(OperandVector &Operands, SMLoc IDLoc,
+                                     uint64_t &ErrorInfo,
+                                     bool MatchingInlineAsm) {
+  MCInst Inst;
   FeatureBitset MissingFeatures;
   unsigned Result = MatchInstructionImpl(Operands, Inst, ErrorInfo,
                                          MissingFeatures, MatchingInlineAsm);
+  unsigned RequestedLength =
+      static_cast<BedrockOperand &>(*Operands[0]).getLength();
   switch (Result) {
   case Match_MissingFeature: {
     std::string Message = "the instruction requires:";
@@ -585,10 +742,14 @@ bool BedrockAsmParser::matchAndEmitInstruction(SMLoc IDLoc, unsigned &Opcode,
     return Error(Loc, "invalid operand for the instruction");
   }
   default:
-    return Error(IDLoc, RequestedLength
-                            ? "no extended form encodes the operands in "
-                              "the requested length"
-                            : "invalid instruction");
+    if (RequestedLength)
+      return Error(IDLoc, "no extended form encodes the operands in the "
+                          "requested length");
+    for (const auto &Op : Operands)
+      if (static_cast<BedrockOperand &>(*Op).isBody())
+        return Error(Op->getStartLoc(),
+                     "the Repeat field of the body does not allow it here");
+    return Error(IDLoc, "invalid instruction");
   }
 }
 

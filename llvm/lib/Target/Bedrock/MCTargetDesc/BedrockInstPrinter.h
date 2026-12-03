@@ -30,6 +30,11 @@ public:
   static const char *getRegisterName(MCRegister Reg);
 
   void printOperand(const MCInst *MI, unsigned OpNo, raw_ostream &O);
+  // The body of a repeat: its statement in parentheses.
+  void printBody(const MCInst *MI, unsigned OpNo, raw_ostream &O);
+  // The target address of a displacement from the instruction at Address.
+  void printRelative(const MCInst *MI, uint64_t Address, unsigned OpNo,
+                     raw_ostream &O);
   template <unsigned Kind>
   void printEA(const MCInst *MI, unsigned OpNo, raw_ostream &O) {
     printEAOperand(MI, OpNo, Kind, O);
@@ -38,6 +43,9 @@ public:
 private:
   void printEAOperand(const MCInst *MI, unsigned OpNo, unsigned Kind,
                       raw_ostream &O);
+  // The instruction statement, with a LEN prefix when the record is longer
+  // than its required length, without indentation.
+  void printStatement(const MCInst *MI, uint64_t Address, raw_ostream &O);
 };
 
 } // namespace llvm

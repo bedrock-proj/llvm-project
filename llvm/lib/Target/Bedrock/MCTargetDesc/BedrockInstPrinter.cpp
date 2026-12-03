@@ -14,6 +14,7 @@
 #include "BedrockInstPrinter.h"
 #include "BedrockBaseInfo.h"
 #include "BedrockMCTargetDesc.h"
+#include "llvm/ADT/APFloat.h"
 #include "llvm/MC/MCAsmInfo.h"
 #include "llvm/MC/MCExpr.h"
 #include "llvm/MC/MCInst.h"
@@ -27,24 +28,32 @@ using namespace llvm;
 #define PRINT_ALIAS_INSTR
 #include "BedrockGenAsmWriter.inc"
 
-void BedrockInstPrinter::printInst(const MCInst *MI, uint64_t Address,
-                                   StringRef Annot, const MCSubtargetInfo &STI,
-                                   raw_ostream &O) {
+void BedrockInstPrinter::printStatement(const MCInst *MI, uint64_t Address,
+                                        raw_ostream &O) {
   std::string Text;
   raw_string_ostream Statement(Text);
   if (!printAliasInstr(MI, Address, Statement))
     printInstruction(MI, Address, Statement);
   // The disassembler records an encoded length longer than the required
-  // length (Encoding chapter, Assembly Length); the prefix goes before the
-  // mnemonic, after the indentation that the statement starts with.
-  StringRef Line(Text);
-  if (unsigned Length = Bedrock::requestedLength(MI->getFlags())) {
-    StringRef Indent = Line.take_while([](char C) { return C == '\t'; });
-    O << Indent << "LEN " << Length << ", ";
-    Line = Line.drop_front(Indent.size());
-  }
-  O << Line;
+  // length (Encoding chapter, Assembly Length).
+  if (unsigned Length = Bedrock::requestedLength(MI->getFlags()))
+    O << "LEN " << Length << ", ";
+  O << StringRef(Text).ltrim('\t');
+}
+
+void BedrockInstPrinter::printInst(const MCInst *MI, uint64_t Address,
+                                   StringRef Annot, const MCSubtargetInfo &STI,
+                                   raw_ostream &O) {
+  O << '\t';
+  printStatement(MI, Address, O);
   printAnnotation(O, Annot);
+}
+
+void BedrockInstPrinter::printBody(const MCInst *MI, unsigned OpNo,
+                                   raw_ostream &O) {
+  O << '(';
+  printStatement(MI->getOperand(OpNo).getInst(), 0, O);
+  O << ')';
 }
 
 void BedrockInstPrinter::printRegName(raw_ostream &OS, MCRegister Reg) {
@@ -58,6 +67,15 @@ void BedrockInstPrinter::printOperand(const MCInst *MI, unsigned OpNo,
     printRegName(O, Op.getReg());
   else if (Op.isImm())
     O << Op.getImm();
+  else
+    MAI.printExpr(O, *Op.getExpr());
+}
+
+void BedrockInstPrinter::printRelative(const MCInst *MI, uint64_t Address,
+                                       unsigned OpNo, raw_ostream &O) {
+  const MCOperand &Op = MI->getOperand(OpNo);
+  if (Op.isImm())
+    O << formatHex(Address + uint64_t(Op.getImm()));
   else
     MAI.printExpr(O, *Op.getExpr());
 }
@@ -88,8 +106,26 @@ void BedrockInstPrinter::printEAOperand(const MCInst *MI, unsigned OpNo,
   int64_t DescriptorRow = MI->getOperand(OpNo + EADescriptor).getImm();
   const MCOperand &Value = MI->getOperand(OpNo + EAValue);
 
-  if (Selector.Kind == EAImmediate || Selector.Kind == EAFloatImmediate) {
+  if (Selector.Kind == EAImmediate) {
     printValue(Value, MAI, O);
+    return;
+  }
+  // A finite floating-point value is a hexadecimal floating constant; any
+  // other value is ! and its encoding (Assembler Source Grammar).
+  if (Selector.Kind == EAFloatImmediate) {
+    const fltSemantics &Semantics = Selector.PayloadBits == 32
+                                        ? APFloat::IEEEsingle()
+                                        : APFloat::IEEEdouble();
+    APInt Encoding(Selector.PayloadBits, uint64_t(Value.getImm()));
+    APFloat Float(Semantics, Encoding);
+    if (!Float.isFinite()) {
+      O << '!' << formatHex(Encoding.getZExtValue());
+      return;
+    }
+    char Text[64];
+    Float.convertToHexString(Text, 0, /*UpperCase=*/false,
+                             APFloat::rmNearestTiesToEven);
+    O << Text;
     return;
   }
 

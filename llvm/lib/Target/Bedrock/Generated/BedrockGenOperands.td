@@ -59,3 +59,43 @@ def Imm16sW32Payload : BedrockImmOperand<"Imm16sW32Payload", 16, 1, 32, 1>;
 def Imm32sW32Payload : BedrockImmOperand<"Imm32sW32Payload", 32, 1, 32, 1>;
 
 def Imm64uW64Payload : BedrockImmOperand<"Imm64uW64Payload", 64, 0, 64, 1>;
+
+def Rel8Byte1 : BedrockRelOperand<"Rel8Byte1", 8, 0, 1>;
+
+def Rel16Payload : BedrockRelOperand<"Rel16Payload", 16, 1, 0>;
+
+def Rel32Payload : BedrockRelOperand<"Rel32Payload", 32, 1, 0>;
+
+def RegGENERALPairs : BedrockRegOperand<GENERALPairs>;
+
+def Body : BedrockBodyOperand;
+
+def RegFLOATRegs : BedrockRegOperand<FLOATRegs>;
+
+def EAFEAW32Kind : BedrockEAOperandKind<8, "FEA", 33554431, 32>;
+
+def EAFEAW32 : BedrockEAOperand<"EAFEAW32Kind">;
+
+def EAFEAW64Kind : BedrockEAOperandKind<9, "FEA", 33554431, 64>;
+
+def EAFEAW64 : BedrockEAOperand<"EAFEAW64Kind">;
+
+def RegPREDICATERegs : BedrockRegOperand<PREDICATERegs>;
+
+def RegVECTORRegs : BedrockRegOperand<VECTORRegs>;
+
+def EAVEAW8Kind : BedrockEAOperandKind<10, "VEA", 4194303, 8>;
+
+def EAVEAW8 : BedrockEAOperand<"EAVEAW8Kind">;
+
+def EAVEAW16Kind : BedrockEAOperandKind<11, "VEA", 4194303, 16>;
+
+def EAVEAW16 : BedrockEAOperand<"EAVEAW16Kind">;
+
+def EAVEAW32Kind : BedrockEAOperandKind<12, "VEA", 4194303, 32>;
+
+def EAVEAW32 : BedrockEAOperand<"EAVEAW32Kind">;
+
+def EAVEAW64Kind : BedrockEAOperandKind<13, "VEA", 4194303, 64>;
+
+def EAVEAW64 : BedrockEAOperand<"EAVEAW64Kind">;

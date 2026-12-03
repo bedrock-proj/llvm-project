@@ -45,6 +45,7 @@ enum OperandType : unsigned {
   OPERAND_IMMEDIATE,
   OPERAND_PAYLOAD,
   OPERAND_EA,
+  OPERAND_BODY,
 };
 } // namespace Bedrock
 } // namespace llvm

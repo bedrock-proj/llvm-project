@@ -57,13 +57,26 @@ public:
                     SmallVectorImpl<MCFixup> &Fixups,
                     const MCSubtargetInfo &STI) const;
 
+  // A displacement in the header byte at ByteOffset: a fixup that the target
+  // address gives.
+  template <unsigned ByteOffset>
+  uint64_t encodeRelative(const MCInst &MI, unsigned OpNo,
+                          SmallVectorImpl<MCFixup> &Fixups,
+                          const MCSubtargetInfo &STI) const {
+    Fixups.push_back(relativeFixup(MI.getOperand(OpNo), ByteOffset, 1));
+    return 0;
+  }
+
 private:
   unsigned encoding(const MCOperand &Op) const {
     return Ctx.getRegisterInfo()->getEncodingValue(Op.getReg());
   }
 
+  MCFixup relativeFixup(const MCOperand &Op, unsigned Offset,
+                        unsigned Bytes) const;
+
   void writeValue(const MCOperand &Op, unsigned Bytes, unsigned Offset,
-                  SmallVectorImpl<char> &CB,
+                  bool Relative, SmallVectorImpl<char> &CB,
                   SmallVectorImpl<MCFixup> &Fixups) const;
 };
 
@@ -92,11 +105,28 @@ uint64_t BedrockMCCodeEmitter::encodeEA(const MCInst &MI, unsigned OpNo,
   return Bits;
 }
 
+// The displacement is from the address of the instruction (Jcc), and a PC-
+// relative fixup gives the distance from the address of the fixup: the fixup
+// adds the offset of the fixup in the instruction to the target.
+MCFixup BedrockMCCodeEmitter::relativeFixup(const MCOperand &Op,
+                                            unsigned Offset,
+                                            unsigned Bytes) const {
+  const MCExpr *Target =
+      Op.isImm() ? MCConstantExpr::create(Op.getImm(), Ctx) : Op.getExpr();
+  const MCExpr *Value = MCBinaryExpr::createAdd(
+      Target, MCConstantExpr::create(Offset, Ctx), Ctx);
+  return MCFixup::create(Offset, Value, MCFixup::getDataKindForSize(Bytes),
+                         /*PCRel=*/true);
+}
+
 void BedrockMCCodeEmitter::writeValue(const MCOperand &Op, unsigned Bytes,
-                                      unsigned Offset, SmallVectorImpl<char> &CB,
+                                      unsigned Offset, bool Relative,
+                                      SmallVectorImpl<char> &CB,
                                       SmallVectorImpl<MCFixup> &Fixups) const {
   uint64_t Value = 0;
-  if (Op.isImm()) {
+  if (Relative) {
+    Fixups.push_back(relativeFixup(Op, Offset, Bytes));
+  } else if (Op.isImm()) {
     Value = Op.getImm();
   } else {
     Fixups.push_back(MCFixup::create(
@@ -149,28 +179,43 @@ void BedrockMCCodeEmitter::encodeInstruction(const MCInst &MI,
         Rows[MI.getOperand(OpNo + EASelector).getImm()];
     if (Selector.PayloadBits)
       writeValue(MI.getOperand(OpNo + EAValue), Selector.PayloadBits / 8,
-                 CB.size() - Start, CB, Fixups);
+                 CB.size() - Start, /*Relative=*/false, CB, Fixups);
   }
   // Each payload that is not part of an EA operand.
   for (const PayloadSlot &Slot : payloadSlots(Desc.TSFlags))
-    writeValue(MI.getOperand(Slot.Operand), Slot.Bytes, CB.size() - Start, CB,
-               Fixups);
+    writeValue(MI.getOperand(Slot.Operand), Slot.Bytes, CB.size() - Start,
+               Desc.operands()[Slot.Operand].OperandType ==
+                   MCOI::OPERAND_PCREL,
+               CB, Fixups);
 
   unsigned Required = CB.size() - Start;
-  if (!hasLengthField(Desc.TSFlags)) {
+  if (hasLengthField(Desc.TSFlags)) {
+    unsigned Length = requestedLength(MI.getFlags());
+    if (!Length)
+      Length = Required;
+    const BedrockLengthField &Field = lengthField();
+    unsigned L = Length - Field.Base;
+    if (Length < Required || Length < Field.Base ||
+        L > maskTrailingOnes<unsigned>(Field.Bits) || L == Field.Invalid)
+      report_fatal_error("the instruction does not fit an encoded length");
+    CB.append(Length - Required, 0);
+    CB[Start] = char(uint8_t(CB[Start]) | L << Field.Lo);
+  } else {
     assert(!requestedLength(MI.getFlags()) && "no length field to request");
-    return;
   }
-  unsigned Length = requestedLength(MI.getFlags());
-  if (!Length)
-    Length = Required;
-  const BedrockLengthField &Field = lengthField();
-  unsigned L = Length - Field.Base;
-  if (Length < Required || Length < Field.Base ||
-      L > maskTrailingOnes<unsigned>(Field.Bits) || L == Field.Invalid)
-    report_fatal_error("the instruction does not fit an encoded length");
-  CB.append(Length - Required, 0);
-  CB[Start] = char(uint8_t(CB[Start]) | L << Field.Lo);
+
+  // The body of a repeat follows the record.
+  if (std::optional<unsigned> OpNo = bodyOperand(Desc)) {
+    SmallVector<char, 32> Body;
+    SmallVector<MCFixup, 4> BodyFixups;
+    encodeInstruction(*MI.getOperand(*OpNo).getInst(), Body, BodyFixups, STI);
+    unsigned Offset = CB.size() - Start;
+    for (MCFixup Fixup : BodyFixups) {
+      Fixup.setOffset(Fixup.getOffset() + Offset);
+      Fixups.push_back(Fixup);
+    }
+    CB.append(Body.begin(), Body.end());
+  }
 }
 
 #include "BedrockGenMCCodeEmitter.inc"

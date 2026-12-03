@@ -129,6 +129,22 @@ SmallVector<PayloadSlot, 4> payloadSlots(uint64_t TSFlags);
 // Whether the instruction's opcode space has a length field.
 inline bool hasLengthField(uint64_t TSFlags) { return (TSFlags >> 52) & 1; }
 
+// Whether an instruction with BodyFlags can be the body of an instruction with
+// Flags (Repeated Scalar Execution chapter, Repeat Eligibility).
+inline bool takesBody(uint64_t Flags, uint64_t BodyFlags) {
+  switch ((Flags >> 55) & 3) {
+  case 1:
+    return (BodyFlags >> 53) & 1;
+  case 2:
+    return (BodyFlags >> 54) & 1;
+  default:
+    return false;
+  }
+}
+
+// The index of the body operand of the instruction, if it has one.
+std::optional<unsigned> bodyOperand(const MCInstrDesc &Desc);
+
 // The bytes after the opcode space that the EA operand at OpNo selects.
 unsigned eaBytes(const MCInst &MI, unsigned OpNo);
 

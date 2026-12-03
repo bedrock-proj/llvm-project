@@ -107,6 +107,13 @@ SmallVector<Bedrock::PayloadSlot, 4> Bedrock::payloadSlots(uint64_t TSFlags) {
   return Slots;
 }
 
+std::optional<unsigned> Bedrock::bodyOperand(const MCInstrDesc &Desc) {
+  for (unsigned OpNo = 0; OpNo != Desc.getNumOperands(); ++OpNo)
+    if (Desc.operands()[OpNo].OperandType == OPERAND_BODY)
+      return OpNo;
+  return std::nullopt;
+}
+
 unsigned Bedrock::eaBytes(const MCInst &MI, unsigned OpNo) {
   const BedrockEAEncoding &Selector =
       BedrockEAEncodings[MI.getOperand(OpNo + EASelector).getImm()];

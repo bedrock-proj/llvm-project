@@ -24,6 +24,17 @@ class BedrockReg<string name, bits<16> encoding> : Register<name> {
 class BedrockRegClass<list<ValueType> types, dag regs>
     : RegisterClass<"Bedrock", types, 64, regs>;
 
+// A register pair, which a field selects by its pair index: its two registers
+// are its first and second sub-registers.
+class BedrockPairReg<string name, bits<16> encoding, list<Register> regs,
+                     list<SubRegIndex> indices>
+    : RegisterWithSubRegs<name, regs> {
+  let Namespace = "Bedrock";
+  let HWEncoding = encoding;
+  let SubRegIndices = indices;
+  let CoveredBySubRegs = 1;
+}
+
 //===----------------------------------------------------------------------===//
 // Instructions
 //===----------------------------------------------------------------------===//
@@ -40,14 +51,24 @@ class BedrockRegClass<list<ValueType> types, dag regs>
 // declaration order, eight bits each: the MCInst operand index in bits 4-0
 // with 31 for none, log2 of its bytes in bits 6-5 and whether it is signed in
 // bit 7. HasLength is whether the opcode space has a length field.
+// RepEligible and RepccEligible are whether the instruction can be a body of
+// REP and of REPcc; BodyRequires is what a body of this instruction needs:
+// 0 no body, 1 REP eligible, 2 REPcc eligible (Repeated Scalar Execution
+// chapter, Repeat Eligibility).
 class BedrockInst<dag outs, dag ins, string asm> : Instruction {
   let Namespace = "Bedrock";
   bits<20> EAOperands = 0xFFFFF;
   bits<32> Payloads = 0x1F1F1F1F;
   bit HasLength = 0;
+  bit RepEligible = 0;
+  bit RepccEligible = 0;
+  bits<2> BodyRequires = 0;
   let TSFlags{19-0} = EAOperands;
   let TSFlags{51-20} = Payloads;
   let TSFlags{52} = HasLength;
+  let TSFlags{53} = RepEligible;
+  let TSFlags{54} = RepccEligible;
+  let TSFlags{56-55} = BodyRequires;
   let OutOperandList = outs;
   let InOperandList = ins;
   let AsmString = asm;
@@ -105,6 +126,42 @@ class BedrockImmOperand<string name, int numBits, bit signed, int width,
                       # "<" # numBits # ", " # signed # ">";
   let OperandNamespace = "Bedrock";
   let OperandType = !if(payload, "OPERAND_PAYLOAD", "OPERAND_IMMEDIATE");
+}
+
+// The body of a repeat: the instruction that follows, written as an
+// instruction statement in parentheses. It has no bits; the code emitter
+// writes it after the record and the disassembler reads it there.
+def BedrockBodyAsmOperand : AsmOperandClass {
+  let Name = "Body";
+  let PredicateMethod = "isBody";
+  let RenderMethod = "addBodyOperands";
+}
+
+class BedrockBodyOperand : Operand<i64> {
+  let ParserMatchClass = BedrockBodyAsmOperand;
+  let DecoderMethod = "decodeBody";
+  let PrintMethod = "printBody";
+  let OperandNamespace = "Bedrock";
+  let OperandType = "OPERAND_BODY";
+}
+
+// A displacement from the address of the instruction to a target; the assembly
+// operand is the target address. In a field it is the header byte at
+// byteOffset; the code emitter writes a fixup for it.
+class BedrockRelAsmOperand<string name> : AsmOperandClass {
+  let Name = name;
+  let PredicateMethod = "isRelative";
+  let RenderMethod = "addImmOperands";
+}
+
+class BedrockRelOperand<string name, int numBits, bit payload, int byteOffset>
+    : Operand<i64> {
+  let ParserMatchClass = BedrockRelAsmOperand<name>;
+  let OperandType = "OPERAND_PCREL";
+  let EncoderMethod = "encodeRelative<" # byteOffset # ">";
+  let DecoderMethod = !if(payload, "decodePayloadImmediate", "decodeImmediate")
+                      # "<" # numBits # ", 1>";
+  let PrintMethod = "printRelative";
 }
 
 // An effective address: the compact selector in the opcode header, then the
