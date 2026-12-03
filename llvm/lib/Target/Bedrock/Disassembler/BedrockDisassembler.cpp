@@ -155,7 +155,12 @@ static DecodeStatus decodeEA(MCInst &MI, uint64_t Selector, uint64_t,
 namespace {
 // Every opcode header fits a 64-bit integer.
 template <> constexpr uint32_t InsnBitWidth<uint64_t> = 64;
+} // end anonymous namespace
 
+// In a named namespace as in BedrockBaseInfo.cpp: the generated lookup comes
+// with a string accessor that this file does not call.
+namespace llvm {
+namespace Bedrock {
 struct BedrockDecoderTable {
   uint8_t HeaderBytes;
   const uint8_t *Table;
@@ -164,7 +169,8 @@ struct BedrockDecoderTable {
 #define GET_BedrockDecoderTables_DECL
 #define GET_BedrockDecoderTables_IMPL
 #include "BedrockGenSearchableTables.inc"
-} // end anonymous namespace
+} // namespace Bedrock
+} // namespace llvm
 
 static uint64_t readBigEndian(ArrayRef<uint8_t> Bytes) {
   uint64_t Value = 0;
