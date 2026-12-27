@@ -4,7 +4,7 @@ add_llvm_component_library(LLVMBedrockDesc
   BedrockInstPrinter.cpp
   BedrockMCAsmInfo.cpp
   BedrockMCCodeEmitter.cpp
-  BedrockMCEncoding.cpp
+  BedrockBaseInfo.cpp
   BedrockMCTargetDesc.cpp
 
   LINK_COMPONENTS

@@ -25,9 +25,10 @@ ordinary:
 ; ASM: .type `r1`,@function
 ; ASM: `r1`:
 ; ASM: ordinary:
-; ASM: call 0
-; ASM: mov.q [0], r2
+; ASM: call `r1`
+; ASM: mov.q [`r1`], r2
 ; ASM: mov.q [r1], r2
+; ASM: mov.q `r1`@abs64, r3
 ; ASM: `tick\`slash\\name`:
 
 ; SYMBOLS: ordinary

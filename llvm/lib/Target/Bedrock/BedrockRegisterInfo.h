@@ -1,4 +1,4 @@
-//===-- BedrockRegisterInfo.h - Bedrock register information ----*- C++ -*-===//
+//===-- BedrockRegisterInfo.h - Bedrock registers ------------- -*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -16,7 +16,7 @@
 
 namespace llvm {
 
-class BedrockRegisterInfo : public BedrockGenRegisterInfo {
+class BedrockRegisterInfo final : public BedrockGenRegisterInfo {
 public:
   BedrockRegisterInfo();
 
@@ -24,11 +24,10 @@ public:
   const uint32_t *getCallPreservedMask(const MachineFunction &MF,
                                        CallingConv::ID CC) const override;
   BitVector getReservedRegs(const MachineFunction &MF) const override;
-  const TargetRegisterClass *
-  getPointerRegClass(unsigned Kind = 0) const override;
+  const TargetRegisterClass *getPointerRegClass(unsigned) const override;
   bool eliminateFrameIndex(MachineBasicBlock::iterator II, int SPAdj,
                            unsigned FIOperandNum,
-                           RegScavenger *RS = nullptr) const override;
+                           RegScavenger *RS) const override;
   Register getFrameRegister(const MachineFunction &MF) const override;
 };
 

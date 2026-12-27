@@ -1,4 +1,4 @@
-//===-- BedrockSelectionDAGInfo.cpp - Bedrock SelectionDAG info -----------===//
+//===-- BedrockSelectionDAGInfo.cpp - Bedrock SelectionDAG nodes ----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -7,7 +7,6 @@
 //===----------------------------------------------------------------------===//
 
 #include "BedrockSelectionDAGInfo.h"
-#include "llvm/CodeGen/SelectionDAG.h"
 
 #define GET_SDNODE_DESC
 #include "BedrockGenSDNodeInfo.inc"

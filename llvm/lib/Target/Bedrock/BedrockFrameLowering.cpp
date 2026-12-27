@@ -1,4 +1,4 @@
-//===-- BedrockFrameLowering.cpp - Bedrock frame lowering -----------------===//
+//===-- BedrockFrameLowering.cpp - Bedrock stack frames -------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -7,160 +7,152 @@
 //===----------------------------------------------------------------------===//
 
 #include "BedrockFrameLowering.h"
-#include "MCTargetDesc/BedrockMCTargetDesc.h"
+#include "BedrockSubtarget.h"
+#include "llvm/CodeGen/CFIInstBuilder.h"
 #include "llvm/CodeGen/MachineFrameInfo.h"
 #include "llvm/CodeGen/MachineFunction.h"
 #include "llvm/CodeGen/MachineInstrBuilder.h"
-#include "llvm/CodeGen/TargetInstrInfo.h"
 #include "llvm/IR/Module.h"
-#include "llvm/MC/MCDwarf.h"
-#include "llvm/Support/ErrorHandling.h"
 #include "llvm/Target/TargetMachine.h"
 
 using namespace llvm;
 
-static bool needsStackRealignment(const MachineFunction &MF) {
-  // The persistent Bedrock C frame is always kept at 16-byte alignment even
-  // though transient near-call padding makes the generic call-frame quantum
-  // eight bytes.
-  return MF.getFrameInfo().getMaxAlign() > Align(16);
+static constexpr unsigned ReturnAddressBytes = 8;
+static constexpr unsigned FrameAlignment = 16;
+
+// The areas for calls are multiples of 8 bytes.
+BedrockFrameLowering::BedrockFrameLowering()
+    : TargetFrameLowering(StackGrowsDown, Align(8), /*LocalAreaOffset=*/0,
+                          /*TransientStackAlignment=*/Align(8)) {}
+
+bool BedrockFrameLowering::isRealigned(const MachineFunction &MF) const {
+  return MF.getFrameInfo().getMaxAlign() > Align(FrameAlignment);
 }
 
-static bool needsDwarfCFI(const MachineFunction &MF) {
-  // Runtime unwind tables are function properties, while -g requests the
-  // non-allocating .debug_frame through a module compile unit.  Do not use
-  // needsFrameMoves() alone: llc may force frame moves for textual assembly
-  // even when neither output is requested.
+bool BedrockFrameLowering::hasFPImpl(const MachineFunction &MF) const {
+  const MachineFrameInfo &MFI = MF.getFrameInfo();
+  return MF.getTarget().Options.DisableFramePointerElim(MF) ||
+         isRealigned(MF) || MFI.hasVarSizedObjects() ||
+         MFI.isFrameAddressTaken();
+}
+
+bool BedrockFrameLowering::hasReservedCallFrame(
+    const MachineFunction &MF) const {
+  return !MF.getFrameInfo().hasVarSizedObjects() && !isRealigned(MF);
+}
+
+/// If the function has an unwind table, or debug information that needs one.
+/// needsFrameMoves is also true for assembly text with neither.
+static bool needsCFI(const MachineFunction &MF) {
   const Function &F = MF.getFunction();
   return F.hasUWTable() || MF.getTarget().Options.ForceDwarfFrameSection ||
          !F.getParent()->debug_compile_units().empty();
 }
 
-BedrockFrameLowering::BedrockFrameLowering(const BedrockSubtarget &STI)
-    // Generic call-frame tracking rounds adjustments to this value.  Near
-    // calls need an exact eight-byte phase adjustment; emitPrologue aligns the
-    // local-object area to 16 bytes before appending a reserved call frame.
-    : TargetFrameLowering(TargetFrameLowering::StackGrowsDown, Align(8), 0,
-                          Align(8)) {}
+void BedrockFrameLowering::adjustSP(MachineBasicBlock &MBB,
+                                    MachineBasicBlock::iterator I,
+                                    const DebugLoc &DL, int64_t Amount,
+                                    MachineInstr::MIFlag Flag) const {
+  if (Amount == 0)
+    return;
+  const TargetInstrInfo &TII = *MBB.getParent()->getSubtarget().getInstrInfo();
+  bool Down = Amount < 0;
+  int64_t Bytes = Down ? -Amount : Amount;
+  if (Bytes == 8) {
+    BuildMI(MBB, I, DL, TII.get(Down ? Bedrock::SUB_sp_dec8
+                                     : Bedrock::ADD_sp_inc8))
+        .setMIFlag(Flag);
+    return;
+  }
+  if (!isInt<32>(Bytes))
+    report_fatal_error("the stack frame is larger than 2 GiB");
+  unsigned Opcode =
+      isUInt<8>(Bytes)  ? (Down ? Bedrock::SUB_sp_imm8 : Bedrock::ADD_sp_imm8)
+      : isInt<16>(Bytes) ? (Down ? Bedrock::SUB_sp_imm_I16
+                                 : Bedrock::ADD_sp_imm_I16)
+                         : (Down ? Bedrock::SUB_sp_imm_I32
+                                 : Bedrock::ADD_sp_imm_I32);
+  BuildMI(MBB, I, DL, TII.get(Opcode)).addImm(Bytes).setMIFlag(Flag);
+}
 
 void BedrockFrameLowering::emitPrologue(MachineFunction &MF,
                                         MachineBasicBlock &MBB) const {
+  constexpr MachineInstr::MIFlag Flag = MachineInstr::FrameSetup;
   MachineFrameInfo &MFI = MF.getFrameInfo();
   const TargetInstrInfo &TII = *MF.getSubtarget().getInstrInfo();
-  const TargetRegisterInfo &TRI = *MF.getSubtarget().getRegisterInfo();
-  MachineBasicBlock::iterator MBBI = MBB.begin();
-  DebugLoc DL = MBBI != MBB.end() ? MBBI->getDebugLoc() : DebugLoc();
-  const int64_t EntryFrameSize = 8;
-  const bool NeedsFrameMoves = needsDwarfCFI(MF);
+  MachineBasicBlock::iterator I = MBB.begin();
+  DebugLoc DL;
 
-  auto emitCFI = [&](MCCFIInstruction CFI) {
-    if (!NeedsFrameMoves)
-      return;
-    unsigned CFIIndex = MF.addFrameInst(CFI);
-    BuildMI(MBB, MBBI, DL, TII.get(TargetOpcode::CFI_INSTRUCTION))
-        .addCFIIndex(CFIIndex)
-        .setMIFlag(MachineInstr::FrameSetup);
-  };
+  // The offsets of the local objects are aligned from the top of the frame, so
+  // its bottom has to be as aligned as they are.
+  uint64_t FrameBytes =
+      alignTo(MFI.getStackSize(), std::max(Align(FrameAlignment), MFI.getMaxAlign()));
+  if (hasReservedCallFrame(MF))
+    FrameBytes += MFI.getMaxCallFrameSize();
+  MFI.setStackSize(FrameBytes);
 
-  // CALL places the return PC at entry SP. Define the caller's CFA before
-  // describing any persistent body-frame allocation.
-  emitCFI(MCCFIInstruction::cfiDefCfa(
-      nullptr, TRI.getDwarfRegNum(Bedrock::SP, true), EntryFrameSize));
-  emitCFI(MCCFIInstruction::createOffset(
-      nullptr, TRI.getDwarfRegNum(Bedrock::PC, true), -EntryFrameSize));
-  uint64_t StackSize = MFI.getStackSize();
-  // Keep local objects on their ABI-aligned side of the frame, then place the
-  // reserved outgoing-call area below them.  Every Bedrock near-call frame is
-  // eight modulo sixteen bytes: its low eight bytes are alignment padding and
-  // the remaining 16-byte slots hold stack arguments. CALL pushes the return
-  // PC immediately below that reserved area.
-  StackSize = alignTo(StackSize, Align(16));
-  if (hasReservedCallFrame(MF)) {
-    uint64_t CallFrameSize = MFI.getMaxCallFrameSize();
-    assert((CallFrameSize == 0 || CallFrameSize % 16 == 8) &&
-           "invalid Bedrock near-call frame size");
-    StackSize += CallFrameSize;
+  adjustSP(MBB, I, DL, -int64_t(FrameBytes), Flag);
+  CFIInstBuilder CFI(MBB, I, Flag);
+  if (needsCFI(MF)) {
+    // At the entry, the return address is at SP. The assembler has no initial
+    // state for it.
+    CFIInstBuilder Entry(MBB, MBB.begin(), Flag);
+    Entry.buildDefCFA(Bedrock::SP, ReturnAddressBytes);
+    Entry.buildOffset(Bedrock::PC, -int64_t(ReturnAddressBytes));
+    if (FrameBytes)
+      CFI.buildDefCFAOffset(FrameBytes + ReturnAddressBytes);
   }
-  MFI.setStackSize(StackSize);
-  if (StackSize == 0)
+
+  // The saves are already there.
+  std::advance(I, MFI.getCalleeSavedInfo().size());
+  CFI.setInsertPoint(I);
+  if (needsCFI(MF))
+    for (const CalleeSavedInfo &CS : MFI.getCalleeSavedInfo())
+      CFI.buildOffset(CS.getReg(), MFI.getObjectOffset(CS.getFrameIdx()) -
+                                       ReturnAddressBytes);
+
+  if (!hasFP(MF))
     return;
-
-  BuildMI(MBB, MBBI, DL, TII.get(Bedrock::ADJSP_DOWN))
-      .addImm(StackSize)
-      .setMIFlag(MachineInstr::FrameSetup);
-  emitCFI(MCCFIInstruction::cfiDefCfaOffset(nullptr,
-                                            StackSize + EntryFrameSize));
-
-  const auto &CSI = MFI.getCalleeSavedInfo();
-  std::advance(MBBI, CSI.size());
-  for (const CalleeSavedInfo &Info : CSI) {
-    int64_t Offset = MFI.getObjectOffset(Info.getFrameIdx()) - EntryFrameSize;
-    emitCFI(MCCFIInstruction::createOffset(
-        nullptr, TRI.getDwarfRegNum(Info.getReg(), true), Offset));
-  }
-
-  if (hasFP(MF)) {
-    BuildMI(MBB, MBBI, DL, TII.get(Bedrock::MOVQsr), Bedrock::R15)
-        .setMIFlag(MachineInstr::FrameSetup);
-    emitCFI(MCCFIInstruction::cfiDefCfa(nullptr,
-                                        TRI.getDwarfRegNum(Bedrock::R15, true),
-                                        StackSize + EntryFrameSize));
-
-    if (needsStackRealignment(MF)) {
-      BuildMI(MBB, MBBI, DL, TII.get(Bedrock::MOVQsr), Bedrock::R14)
-          .setMIFlag(MachineInstr::FrameSetup);
-      BuildMI(MBB, MBBI, DL, TII.get(Bedrock::ANDQ3ri), Bedrock::R14)
-          .addReg(Bedrock::R14)
-          .addImm(-int64_t(MFI.getMaxAlign().value()))
-          .setMIFlag(MachineInstr::FrameSetup);
-      BuildMI(MBB, MBBI, DL, TII.get(Bedrock::MOVQrs))
-          .addReg(Bedrock::R14)
-          .setMIFlag(MachineInstr::FrameSetup);
-    }
-  }
+  BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_from_sp), FramePointer)
+      .setMIFlag(Flag);
+  if (needsCFI(MF))
+    CFI.buildDefCFARegister(FramePointer);
+  if (!isRealigned(MF))
+    return;
+  BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_from_sp), AlignedPointer)
+      .setMIFlag(Flag);
+  BuildMI(MBB, I, DL, TII.get(Bedrock::AND_imm_reg_Q_I32), AlignedPointer)
+      .addImm(-int64_t(MFI.getMaxAlign().value()))
+      .addReg(AlignedPointer)
+      .setMIFlag(Flag);
+  BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_to_sp))
+      .addReg(AlignedPointer)
+      .setMIFlag(Flag);
 }
 
 void BedrockFrameLowering::emitEpilogue(MachineFunction &MF,
                                         MachineBasicBlock &MBB) const {
+  constexpr MachineInstr::MIFlag Flag = MachineInstr::FrameDestroy;
   const MachineFrameInfo &MFI = MF.getFrameInfo();
-  uint64_t StackSize = MFI.getStackSize();
-  if (StackSize == 0)
-    return;
-
   const TargetInstrInfo &TII = *MF.getSubtarget().getInstrInfo();
-  MachineBasicBlock::iterator MBBI = MBB.getFirstTerminator();
-  DebugLoc DL = MBBI != MBB.end() ? MBBI->getDebugLoc() : DebugLoc();
-  const int64_t EntryFrameSize = 8;
+  MachineBasicBlock::iterator End = MBB.getFirstTerminator();
+  DebugLoc DL = End != MBB.end() ? End->getDebugLoc() : DebugLoc();
+  uint64_t FrameBytes = MFI.getStackSize();
 
   if (hasFP(MF)) {
-    MachineBasicBlock::iterator RestoreI = MBBI;
-    size_t RestoreCount = MFI.getCalleeSavedInfo().size();
-    for (size_t I = 0; I != RestoreCount && RestoreI != MBB.begin(); ++I)
-      --RestoreI;
-    BuildMI(MBB, RestoreI, DL, TII.get(Bedrock::MOVQrs))
-        .addReg(Bedrock::R15)
-        .setMIFlag(MachineInstr::FrameDestroy);
-    const TargetRegisterInfo &TRI = *MF.getSubtarget().getRegisterInfo();
-    if (needsDwarfCFI(MF)) {
-      unsigned CFIIndex = MF.addFrameInst(MCCFIInstruction::cfiDefCfa(
-          nullptr, TRI.getDwarfRegNum(Bedrock::SP, true),
-          StackSize + EntryFrameSize));
-      BuildMI(MBB, RestoreI, DL, TII.get(TargetOpcode::CFI_INSTRUCTION))
-          .addCFIIndex(CFIIndex)
-          .setMIFlag(MachineInstr::FrameDestroy);
-    }
+    // The restores are already there, and they use SP.
+    MachineBasicBlock::iterator Restores = End;
+    std::advance(Restores, -int64_t(MFI.getCalleeSavedInfo().size()));
+    BuildMI(MBB, Restores, DL, TII.get(Bedrock::MOV_to_sp))
+        .addReg(FramePointer)
+        .setMIFlag(Flag);
+    if (needsCFI(MF))
+      CFIInstBuilder(MBB, Restores, Flag)
+          .buildDefCFA(Bedrock::SP, FrameBytes + ReturnAddressBytes);
   }
-
-  BuildMI(MBB, MBBI, DL, TII.get(Bedrock::ADJSP_UP))
-      .addImm(StackSize)
-      .setMIFlag(MachineInstr::FrameDestroy);
-  if (needsDwarfCFI(MF)) {
-    unsigned CFIIndex = MF.addFrameInst(
-        MCCFIInstruction::cfiDefCfaOffset(nullptr, EntryFrameSize));
-    BuildMI(MBB, MBBI, DL, TII.get(TargetOpcode::CFI_INSTRUCTION))
-        .addCFIIndex(CFIIndex)
-        .setMIFlag(MachineInstr::FrameDestroy);
-  }
+  adjustSP(MBB, End, DL, FrameBytes, Flag);
+  if (needsCFI(MF) && FrameBytes)
+    CFIInstBuilder(MBB, End, Flag).buildDefCFAOffset(ReturnAddressBytes);
 }
 
 void BedrockFrameLowering::determineCalleeSaves(MachineFunction &MF,
@@ -168,34 +160,36 @@ void BedrockFrameLowering::determineCalleeSaves(MachineFunction &MF,
                                                 RegScavenger *RS) const {
   TargetFrameLowering::determineCalleeSaves(MF, SavedRegs, RS);
   if (hasFP(MF))
-    SavedRegs.set(Bedrock::R15);
-  if (needsStackRealignment(MF))
-    SavedRegs.set(Bedrock::R14);
+    SavedRegs.set(FramePointer);
+  if (isRealigned(MF))
+    SavedRegs.set(AlignedPointer);
 }
 
 MachineBasicBlock::iterator BedrockFrameLowering::eliminateCallFramePseudoInstr(
     MachineFunction &MF, MachineBasicBlock &MBB,
     MachineBasicBlock::iterator MI) const {
-  int64_t Amount = MI->getOperand(0).getImm();
-  if (Amount != 0 && !hasReservedCallFrame(MF)) {
-    const TargetInstrInfo &TII = *MF.getSubtarget().getInstrInfo();
-    unsigned Opcode = MI->getOpcode() == Bedrock::ADJCALLSTACKDOWN
-                          ? Bedrock::ADJSP_DOWN
-                          : Bedrock::ADJSP_UP;
-    BuildMI(MBB, MI, MI->getDebugLoc(), TII.get(Opcode)).addImm(Amount);
+  if (!hasReservedCallFrame(MF)) {
+    int64_t Bytes = MI->getOperand(0).getImm();
+    adjustSP(MBB, MI, MI->getDebugLoc(),
+             MI->getOpcode() == Bedrock::ADJCALLSTACKDOWN ? -Bytes : Bytes);
   }
   return MBB.erase(MI);
 }
 
-bool BedrockFrameLowering::hasReservedCallFrame(
-    const MachineFunction &MF) const {
+StackOffset
+BedrockFrameLowering::getFrameIndexReference(const MachineFunction &MF, int FI,
+                                             Register &FrameReg) const {
   const MachineFrameInfo &MFI = MF.getFrameInfo();
-  return !MFI.hasVarSizedObjects() && !needsStackRealignment(MF);
-}
-
-bool BedrockFrameLowering::hasFPImpl(const MachineFunction &MF) const {
-  const MachineFrameInfo &MFI = MF.getFrameInfo();
-  return MF.getTarget().Options.DisableFramePointerElim(MF) ||
-         needsStackRealignment(MF) || MFI.hasVarSizedObjects() ||
-         MFI.isFrameAddressTaken();
+  bool IsSavedRegister =
+      any_of(MFI.getCalleeSavedInfo(),
+             [&](const CalleeSavedInfo &CS) { return CS.getFrameIdx() == FI; });
+  if (IsSavedRegister || !hasFP(MF))
+    FrameReg = Bedrock::SP;
+  // How far the arguments are from the aligned pointer depends on the caller.
+  else if (isRealigned(MF) && !MFI.isFixedObjectIndex(FI))
+    FrameReg = AlignedPointer;
+  else
+    FrameReg = FramePointer;
+  return StackOffset::getFixed(MFI.getObjectOffset(FI) + MFI.getStackSize() +
+                               MFI.getOffsetAdjustment());
 }

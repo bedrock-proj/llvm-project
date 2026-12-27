@@ -1,4 +1,4 @@
-//===-- BedrockSubtarget.cpp - Bedrock subtarget information --------------===//
+//===-- BedrockSubtarget.cpp - Bedrock subtarget --------------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -17,18 +17,9 @@ using namespace llvm;
 #define GET_SUBTARGETINFO_CTOR
 #include "BedrockGenSubtargetInfo.inc"
 
-BedrockSubtarget &
-BedrockSubtarget::initializeSubtargetDependencies(StringRef CPU, StringRef FS) {
-  std::string CPUName = CPU.empty() ? "generic" : CPU.str();
-  ParseSubtargetFeatures(CPUName, /*TuneCPU=*/CPUName, FS);
-  return *this;
-}
-
 BedrockSubtarget::BedrockSubtarget(const Triple &TT, StringRef CPU,
-                                   StringRef FS, const TargetMachine &TM,
-                                   const TargetOptions &Options,
-                                   CodeModel::Model CM,
-                                   CodeGenOptLevel OptLevel)
-    : BedrockGenSubtargetInfo(TT, CPU, /*TuneCPU=*/CPU, FS),
-      InstrInfo(initializeSubtargetDependencies(CPU, FS)), FrameLowering(*this),
-      TLInfo(TM, *this) {}
+                                   StringRef FS, const TargetMachine &TM)
+    : BedrockGenSubtargetInfo(TT, CPU, /*TuneCPU=*/CPU, FS), InstrInfo(*this),
+      TLInfo(TM, *this) {
+  ParseSubtargetFeatures(CPU, /*TuneCPU=*/CPU, FS);
+}

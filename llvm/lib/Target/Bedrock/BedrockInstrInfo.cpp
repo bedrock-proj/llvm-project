@@ -1,4 +1,4 @@
-//===-- BedrockInstrInfo.cpp - Bedrock instruction information ------------===//
+//===-- BedrockInstrInfo.cpp - Bedrock instructions -----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -7,13 +7,11 @@
 //===----------------------------------------------------------------------===//
 
 #include "BedrockInstrInfo.h"
+#include "Bedrock.h"
 #include "BedrockSubtarget.h"
-#include "MCTargetDesc/BedrockMCTargetDesc.h"
 #include "llvm/CodeGen/MachineFrameInfo.h"
 #include "llvm/CodeGen/MachineInstrBuilder.h"
-#include "llvm/CodeGen/MachineOutliner.h"
-#include "llvm/IR/Module.h"
-#include "llvm/Support/ErrorHandling.h"
+#include "llvm/CodeGen/MachineMemOperand.h"
 
 using namespace llvm;
 
@@ -22,163 +20,97 @@ using namespace llvm;
 
 BedrockInstrInfo::BedrockInstrInfo(const BedrockSubtarget &STI)
     : BedrockGenInstrInfo(STI, RI, Bedrock::ADJCALLSTACKDOWN,
-                          Bedrock::ADJCALLSTACKUP),
-      RI() {}
-
-static bool isUncondBranchOpcode(unsigned Opc) { return Opc == Bedrock::BR; }
-
-static bool isCondBranchOpcode(unsigned Opc) { return Opc == Bedrock::BRCC; }
-
-static bool isBranchOpcode(unsigned Opc) {
-  return isUncondBranchOpcode(Opc) || isCondBranchOpcode(Opc);
-}
-
-static std::optional<unsigned> getGSSelector(Register Reg) {
-  switch (Reg.id()) {
-  case Bedrock::GS1:
-    return 4;
-  case Bedrock::GS2:
-    return 5;
-  case Bedrock::GS3:
-    return 6;
-  case Bedrock::GS4:
-    return 7;
-  default:
-    return std::nullopt;
-  }
-}
-
-static unsigned getOppositeCondition(unsigned CC) {
-  switch (CC) {
-  case 0x2:
-    return 0x3;
-  case 0x3:
-    return 0x2;
-  case 0x4:
-    return 0x5;
-  case 0x5:
-    return 0x4;
-  case 0x6:
-    return 0x7;
-  case 0x7:
-    return 0x6;
-  case 0x8:
-    return 0x9;
-  case 0x9:
-    return 0x8;
-  case 0xa:
-    return 0xb;
-  case 0xb:
-    return 0xa;
-  case 0xc:
-    return 0xd;
-  case 0xd:
-    return 0xc;
-  case 0xe:
-    return 0xf;
-  case 0xf:
-    return 0xe;
-  default:
-    llvm_unreachable("invalid Bedrock branch condition");
-  }
-}
-
-static bool isCheapConstMaterialization(const MachineInstr &MI) {
-  switch (MI.getOpcode()) {
-  case Bedrock::CONST32:
-  case Bedrock::CONST64:
-    break;
-  default:
-    return false;
-  }
-
-  if (MI.getNumOperands() < 2 || !MI.getOperand(1).isImm())
-    return false;
-
-  int64_t Imm = MI.getOperand(1).getImm();
-  return Imm == 0 || Imm == 1;
-}
+                          Bedrock::ADJCALLSTACKUP) {}
 
 void BedrockInstrInfo::copyPhysReg(MachineBasicBlock &MBB,
                                    MachineBasicBlock::iterator I,
-                                   const DebugLoc &DL, Register DestReg,
-                                   Register SrcReg, bool KillSrc,
+                                   const DebugLoc &DL, Register Dst,
+                                   Register Src, bool KillSrc,
                                    bool RenamableDest,
                                    bool RenamableSrc) const {
-  if (std::optional<unsigned> Selector = getGSSelector(DestReg);
-      Selector && Bedrock::GPR64RegClass.contains(SrcReg)) {
-    BuildMI(MBB, I, DL, get(Bedrock::BEDROCK_WRSEG))
-        .addReg(SrcReg, getKillRegState(KillSrc))
-        .addImm(*Selector)
-        .addReg(DestReg, RegState::Define | RegState::Implicit);
+  bool FromGeneral = Bedrock::GPR64RegClass.contains(Src);
+  if (Bedrock::GPR64RegClass.contains(Dst)) {
+    if (Src == Bedrock::SP)
+      BuildMI(MBB, I, DL, get(Bedrock::MOV_from_sp), Dst);
+    else if (Src == Bedrock::FLAGS)
+      BuildMI(MBB, I, DL, get(Bedrock::RDFLAGS_reg), Dst);
+    else if (FromGeneral)
+      BuildMI(MBB, I, DL, get(Bedrock::MOV_reg_reg_Q), Dst)
+          .addReg(Src, getKillRegState(KillSrc));
+    else
+      llvm_unreachable("no copy from this register");
     return;
   }
+  assert(FromGeneral && "a copy needs a general register");
+  unsigned Opcode = Dst == Bedrock::SP      ? Bedrock::MOV_to_sp
+                    : Dst == Bedrock::FLAGS ? Bedrock::WRFLAGS_reg
+                                            : 0;
+  if (!Opcode)
+    llvm_unreachable("no copy to this register");
+  BuildMI(MBB, I, DL, get(Opcode)).addReg(Src, getKillRegState(KillSrc));
+}
 
-  if (std::optional<unsigned> Selector = getGSSelector(SrcReg);
-      Selector && Bedrock::GPR64RegClass.contains(DestReg)) {
-    BuildMI(MBB, I, DL, get(Bedrock::BEDROCK_RDSEG), DestReg)
-        .addImm(*Selector)
-        .addReg(SrcReg, RegState::Implicit | getKillRegState(KillSrc));
-    return;
-  }
+/// If the EA that starts at operand OpNo is a frame index and nothing else.
+static bool isFrameIndexEA(const MachineInstr &MI, unsigned OpNo, int &FI) {
+  const MachineOperand &Base = MI.getOperand(OpNo + BedrockII::EABase);
+  const MachineOperand &Disp = MI.getOperand(OpNo + BedrockII::EADisplacement);
+  if (!Base.isFI() || MI.getOperand(OpNo + BedrockII::EAIndex).getReg() ||
+      !Disp.isImm() || Disp.getImm() != 0)
+    return false;
+  FI = Base.getIndex();
+  return true;
+}
 
-  if (DestReg == Bedrock::SP && Bedrock::GPR64RegClass.contains(SrcReg)) {
-    BuildMI(MBB, I, DL, get(Bedrock::MOVQrs))
-        .addReg(SrcReg, getKillRegState(KillSrc));
-    return;
-  }
+static const MachineInstrBuilder &addFrameIndexEA(const MachineInstrBuilder &MI,
+                                                  int FrameIndex,
+                                                  MachineMemOperand::Flags F) {
+  MachineFunction &MF = *MI->getMF();
+  const MachineFrameInfo &MFI = MF.getFrameInfo();
+  return MI.addReg(Register())
+      .addFrameIndex(FrameIndex)
+      .addReg(Register())
+      .addImm(BedrockII::makeEAMode(BedrockISA::EAUpdate::None))
+      .addImm(0)
+      .addMemOperand(MF.getMachineMemOperand(
+          MachinePointerInfo::getFixedStack(MF, FrameIndex), F,
+          MFI.getObjectSize(FrameIndex), MFI.getObjectAlign(FrameIndex)));
+}
 
-  if (SrcReg == Bedrock::SP && Bedrock::GPR64RegClass.contains(DestReg)) {
-    BuildMI(MBB, I, DL, get(Bedrock::MOVQsr), DestReg);
-    return;
-  }
+Register BedrockInstrInfo::isLoadFromStackSlot(const MachineInstr &MI,
+                                               int &FrameIndex) const {
+  if (MI.getOpcode() == Bedrock::MOV_ea_reg_Q &&
+      isFrameIndexEA(MI, 1, FrameIndex))
+    return MI.getOperand(0).getReg();
+  return Register();
+}
 
-  if (!Bedrock::GPR64RegClass.contains(DestReg, SrcReg))
-    report_fatal_error("Bedrock only supports same-class register copies");
-
-  BuildMI(MBB, I, DL, get(Bedrock::MOVQrr), DestReg)
-      .addReg(SrcReg, getKillRegState(KillSrc));
+Register BedrockInstrInfo::isStoreToStackSlot(const MachineInstr &MI,
+                                              int &FrameIndex) const {
+  if (MI.getOpcode() == Bedrock::MOV_reg_ea_Q &&
+      isFrameIndexEA(MI, 1, FrameIndex))
+    return MI.getOperand(0).getReg();
+  return Register();
 }
 
 void BedrockInstrInfo::storeRegToStackSlot(
-    MachineBasicBlock &MBB, MachineBasicBlock::iterator MI, Register SrcReg,
+    MachineBasicBlock &MBB, MachineBasicBlock::iterator I, Register Src,
     bool IsKill, int FrameIndex, const TargetRegisterClass *RC, Register VReg,
     MachineInstr::MIFlag Flags) const {
-  DebugLoc DL;
-  if (MI != MBB.end())
-    DL = MI->getDebugLoc();
-
-  if (!Bedrock::GPR64RegClass.hasSubClassEq(RC))
-    report_fatal_error("unsupported Bedrock stack-slot store class");
-
-  BuildMI(MBB, MI, DL, get(Bedrock::STOREQfi))
-      .addReg(SrcReg, getKillRegState(IsKill))
-      .addFrameIndex(FrameIndex)
-      .addImm(0);
+  assert(Bedrock::GPR64RegClass.hasSubClassEq(RC) && "no spill of this class");
+  addFrameIndexEA(BuildMI(MBB, I, DebugLoc(), get(Bedrock::MOV_reg_ea_Q))
+                      .addReg(Src, getKillRegState(IsKill)),
+                  FrameIndex, MachineMemOperand::MOStore)
+      .setMIFlag(Flags);
 }
 
-void BedrockInstrInfo::loadRegFromStackSlot(MachineBasicBlock &MBB,
-                                            MachineBasicBlock::iterator MI,
-                                            Register DestReg, int FrameIndex,
-                                            const TargetRegisterClass *RC,
-                                            Register VReg, unsigned SubReg,
-                                            MachineInstr::MIFlag Flags) const {
-  DebugLoc DL;
-  if (MI != MBB.end())
-    DL = MI->getDebugLoc();
-
-  if (!Bedrock::GPR64RegClass.hasSubClassEq(RC))
-    report_fatal_error("unsupported Bedrock stack-slot load class");
-
-  BuildMI(MBB, MI, DL, get(Bedrock::LOADQfi), DestReg)
-      .addFrameIndex(FrameIndex)
-      .addImm(0);
-}
-
-bool BedrockInstrInfo::isAsCheapAsAMove(const MachineInstr &MI) const {
-  if (isCheapConstMaterialization(MI))
-    return true;
-  return MI.isAsCheapAsAMove();
+void BedrockInstrInfo::loadRegFromStackSlot(
+    MachineBasicBlock &MBB, MachineBasicBlock::iterator I, Register Dst,
+    int FrameIndex, const TargetRegisterClass *RC, Register VReg,
+    unsigned SubReg, MachineInstr::MIFlag Flags) const {
+  assert(Bedrock::GPR64RegClass.hasSubClassEq(RC) && "no spill of this class");
+  addFrameIndexEA(BuildMI(MBB, I, DebugLoc(), get(Bedrock::MOV_ea_reg_Q), Dst),
+                  FrameIndex, MachineMemOperand::MOLoad)
+      .setMIFlag(Flags);
 }
 
 bool BedrockInstrInfo::analyzeBranch(MachineBasicBlock &MBB,
@@ -186,243 +118,69 @@ bool BedrockInstrInfo::analyzeBranch(MachineBasicBlock &MBB,
                                      MachineBasicBlock *&FBB,
                                      SmallVectorImpl<MachineOperand> &Cond,
                                      bool AllowModify) const {
-  MachineBasicBlock::iterator I = MBB.end();
-  MachineBasicBlock::iterator UncondBr = MBB.end();
-
-  while (I != MBB.begin()) {
+  // From the last instruction up. What is after a jump cannot run.
+  for (MachineBasicBlock::iterator I = MBB.end(); I != MBB.begin();) {
     --I;
     if (I->isDebugInstr())
       continue;
-
     if (!isUnpredicatedTerminator(*I))
       break;
-
-    if (!isBranchOpcode(I->getOpcode()))
-      return true;
-
-    if (isUncondBranchOpcode(I->getOpcode())) {
-      UncondBr = I;
-
-      if (!AllowModify) {
-        TBB = I->getOperand(0).getMBB();
-        continue;
-      }
-
-      MBB.erase(std::next(I), MBB.end());
-      Cond.clear();
-      FBB = nullptr;
-
-      if (MBB.isLayoutSuccessor(I->getOperand(0).getMBB())) {
-        TBB = nullptr;
-        I->eraseFromParent();
-        I = MBB.end();
-        UncondBr = MBB.end();
-        continue;
-      }
-
+    if (I->getOpcode() == Bedrock::JMP_rel_I16) {
+      if (AllowModify)
+        MBB.erase(std::next(I), MBB.end());
       TBB = I->getOperand(0).getMBB();
+      FBB = nullptr;
+      Cond.clear();
       continue;
     }
-
-    if (Cond.empty()) {
-      MachineBasicBlock *TargetBB = I->getOperand(0).getMBB();
-      unsigned CC = I->getOperand(1).getImm();
-
-      if (AllowModify && UncondBr != MBB.end() &&
-          MBB.isLayoutSuccessor(TargetBB)) {
-        MachineBasicBlock *NewTarget = UncondBr->getOperand(0).getMBB();
-        DebugLoc DL = MBB.findDebugLoc(I);
-        BuildMI(MBB, UncondBr, DL, get(Bedrock::BRCC))
-            .addMBB(NewTarget)
-            .addImm(getOppositeCondition(CC));
-        I->eraseFromParent();
-        UncondBr->eraseFromParent();
-
-        I = MBB.end();
-        UncondBr = MBB.end();
-        TBB = nullptr;
-        FBB = nullptr;
-        Cond.clear();
-        continue;
-      }
-
-      FBB = TBB;
-      TBB = TargetBB;
-      Cond.push_back(MachineOperand::CreateImm(CC));
-      continue;
-    }
-
-    return true;
+    if (I->getOpcode() != Bedrock::Jcc_rel_I16 || !Cond.empty())
+      return true;
+    Cond.push_back(MachineOperand::CreateImm(I->getOperand(0).getImm()));
+    FBB = TBB;
+    TBB = I->getOperand(1).getMBB();
   }
-
   return false;
 }
 
 unsigned BedrockInstrInfo::removeBranch(MachineBasicBlock &MBB,
                                         int *BytesRemoved) const {
+  assert(!BytesRemoved && "nothing measures branches");
   unsigned Count = 0;
-  MachineBasicBlock::iterator I = MBB.end();
-
-  while (I != MBB.begin()) {
+  for (MachineBasicBlock::iterator I = MBB.end(); I != MBB.begin();) {
     --I;
     if (I->isDebugInstr())
       continue;
-    if (!isBranchOpcode(I->getOpcode()))
+    if (I->getOpcode() != Bedrock::JMP_rel_I16 &&
+        I->getOpcode() != Bedrock::Jcc_rel_I16)
       break;
-
-    I->eraseFromParent();
-    I = MBB.end();
+    I = MBB.erase(I);
     ++Count;
   }
-
-  if (BytesRemoved)
-    *BytesRemoved = Count * 2;
   return Count;
 }
 
-unsigned BedrockInstrInfo::insertBranch(
-    MachineBasicBlock &MBB, MachineBasicBlock *TBB, MachineBasicBlock *FBB,
-    ArrayRef<MachineOperand> Cond, const DebugLoc &DL, int *BytesAdded) const {
-  assert(TBB && "insertBranch must not be told to insert a fallthrough");
-
-  unsigned Count = 0;
+unsigned BedrockInstrInfo::insertBranch(MachineBasicBlock &MBB,
+                                        MachineBasicBlock *TBB,
+                                        MachineBasicBlock *FBB,
+                                        ArrayRef<MachineOperand> Cond,
+                                        const DebugLoc &DL,
+                                        int *BytesAdded) const {
+  assert(TBB && "a fallthrough has no branch");
+  assert(!BytesAdded && "nothing measures branches");
   if (Cond.empty()) {
-    assert(!FBB && "unconditional branch with false target");
-    BuildMI(&MBB, DL, get(Bedrock::BR)).addMBB(TBB);
-    Count = 1;
-  } else {
-    assert(Cond.size() == 1 && "invalid Bedrock branch condition");
-    BuildMI(&MBB, DL, get(Bedrock::BRCC)).addMBB(TBB).add(Cond[0]);
-    Count = 1;
-    if (FBB) {
-      BuildMI(&MBB, DL, get(Bedrock::BR)).addMBB(FBB);
-      ++Count;
-    }
+    BuildMI(&MBB, DL, get(Bedrock::JMP_rel_I16)).addMBB(TBB);
+    return 1;
   }
-
-  if (BytesAdded)
-    *BytesAdded = Count * 2;
-  return Count;
+  BuildMI(&MBB, DL, get(Bedrock::Jcc_rel_I16)).add(Cond[0]).addMBB(TBB);
+  if (!FBB)
+    return 1;
+  BuildMI(&MBB, DL, get(Bedrock::JMP_rel_I16)).addMBB(FBB);
+  return 2;
 }
 
 bool BedrockInstrInfo::reverseBranchCondition(
     SmallVectorImpl<MachineOperand> &Cond) const {
-  if (Cond.size() != 1 || !Cond[0].isImm())
-    return true;
-
-  Cond[0].setImm(getOppositeCondition(Cond[0].getImm()));
+  // A condition and its opposite differ in the lowest bit.
+  Cond[0].setImm(Cond[0].getImm() ^ 1);
   return false;
-}
-
-bool BedrockInstrInfo::isFunctionSafeToOutlineFrom(
-    MachineFunction &MF, bool OutlineFromLinkOnceODRs) const {
-  const Function &F = MF.getFunction();
-  if ((!OutlineFromLinkOnceODRs && F.hasLinkOnceODRLinkage()) ||
-      F.hasSection() || F.hasFnAttribute(Attribute::Naked))
-    return false;
-  return true;
-}
-
-bool BedrockInstrInfo::shouldOutlineFromFunctionByDefault(
-    MachineFunction &MF) const {
-  return MF.getFunction().hasMinSize();
-}
-
-namespace {
-enum BedrockOutlinerConstructionID {
-  BedrockOutlinerDefault,
-  BedrockOutlinerTailCall
-};
-
-static unsigned getOutlinerSizeLowerBound(const MachineInstr &MI) {
-  if (MI.isMetaInstruction())
-    return 0;
-  unsigned Size = MI.getDesc().getSize();
-  return Size ? Size : 2;
-}
-
-static bool isOutlinerStackInstruction(const MachineInstr &MI) {
-  switch (MI.getOpcode()) {
-  case Bedrock::ADJSP_DOWN:
-  case Bedrock::ADJSP_UP:
-  case Bedrock::PUSHr:
-  case Bedrock::PUSHPi:
-  case Bedrock::POPr:
-  case Bedrock::POPPi:
-    return true;
-  default: {
-    const TargetRegisterInfo *TRI =
-        MI.getMF()->getSubtarget().getRegisterInfo();
-    return MI.readsRegister(Bedrock::SP, TRI) ||
-           MI.modifiesRegister(Bedrock::SP, TRI);
-  }
-  }
-}
-} // namespace
-
-std::optional<std::unique_ptr<outliner::OutlinedFunction>>
-BedrockInstrInfo::getOutliningCandidateInfo(
-    const MachineModuleInfo &MMI,
-    std::vector<outliner::Candidate> &RepeatedSequenceLocs,
-    unsigned MinRepeats) const {
-  if (RepeatedSequenceLocs.size() < MinRepeats)
-    return std::nullopt;
-
-  outliner::Candidate &Candidate = RepeatedSequenceLocs.front();
-  unsigned ConstructionID = BedrockOutlinerDefault;
-  // Local CALL/JMP transfers use a three-byte medium opcode followed by a
-  // two-byte PC-relative displacement.
-  unsigned CallOverhead = 5;
-  // Account for both the one-byte return and worst-case function alignment.
-  unsigned FrameOverhead = 2;
-  if (Candidate.back().isReturn()) {
-    ConstructionID = BedrockOutlinerTailCall;
-    FrameOverhead = 1;
-  }
-
-  for (outliner::Candidate &C : RepeatedSequenceLocs)
-    C.setCallInfo(ConstructionID, CallOverhead);
-
-  unsigned SequenceSize = 0;
-  for (const MachineInstr &MI : Candidate)
-    SequenceSize += getOutlinerSizeLowerBound(MI);
-
-  return std::make_unique<outliner::OutlinedFunction>(
-      RepeatedSequenceLocs, SequenceSize, FrameOverhead, ConstructionID);
-}
-
-outliner::InstrType
-BedrockInstrInfo::getOutliningTypeImpl(const MachineModuleInfo &MMI,
-                                       MachineBasicBlock::iterator &MBBI,
-                                       unsigned Flags) const {
-  const MachineInstr &MI = *MBBI;
-  if (MI.isCFIInstruction() || isOutlinerStackInstruction(MI) ||
-      MI.getOpcode() == Bedrock::CONST32 ||
-      MI.getOpcode() == Bedrock::CONST64 || MI.getOpcode() == Bedrock::CLRQr)
-    return outliner::InstrType::Illegal;
-
-  for (const MachineOperand &MO : MI.operands()) {
-    if (MO.isMCSymbol())
-      return outliner::InstrType::Illegal;
-  }
-  return outliner::InstrType::Legal;
-}
-
-void BedrockInstrInfo::buildOutlinedFrame(
-    MachineBasicBlock &MBB, MachineFunction &MF,
-    const outliner::OutlinedFunction &OF) const {
-  if (OF.FrameConstructionID == BedrockOutlinerTailCall)
-    return;
-  BuildMI(MBB, MBB.end(), DebugLoc(), get(Bedrock::RET));
-}
-
-MachineBasicBlock::iterator BedrockInstrInfo::insertOutlinedCall(
-    Module &M, MachineBasicBlock &MBB, MachineBasicBlock::iterator &It,
-    MachineFunction &MF, outliner::Candidate &C) const {
-  unsigned Opcode = C.CallConstructionID == BedrockOutlinerTailCall
-                        ? Bedrock::TAILCALL
-                        : Bedrock::CALL;
-  It = MBB.insert(It, BuildMI(MF, DebugLoc(), get(Opcode))
-                          .addGlobalAddress(M.getNamedValue(MF.getName())));
-  return It;
 }

@@ -1,0 +1,151 @@
+//===-- BedrockOperands.td - Bedrock operands --------------*- tablegen -*-===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+//
+// The operands that the instructions in BedrockGenInstrInfo.td name.
+//
+//===----------------------------------------------------------------------===//
+
+//===----------------------------------------------------------------------===//
+// Memory. The number is the bytes of the access, which also scale the index.
+//===----------------------------------------------------------------------===//
+
+def EAAsmOperand : AsmOperandClass {
+  let Name = "EA";
+}
+
+class EAOperand : Operand<i64> {
+  // The order of BedrockII::EAOperand. A register can be NoRegister.
+  let MIOperandInfo = (ops SREG:$segment, EABase:$base, GPR64:$index,
+                           i32imm:$update, i64imm:$disp);
+  let OperandType = "OPERAND_MEMORY";
+  let ParserMatchClass = EAAsmOperand;
+  let PrintMethod = "printEA";
+  let EncoderMethod = "getEAField";
+  let DecoderMethod = "decodeEAField";
+}
+
+foreach Bytes = [1, 2, 4, 8, 16] in
+  def mem_#Bytes : EAOperand;
+
+//===----------------------------------------------------------------------===//
+// Immediates.
+//===----------------------------------------------------------------------===//
+
+// A class whose operands are all in the classes Supers, which makes the matcher
+// try it before them.
+class ImmAsmOperand<string name, string predicate,
+                    list<AsmOperandClass> supers = []> : AsmOperandClass {
+  let Name = name;
+  let PredicateMethod = predicate;
+  let RenderMethod = "addImmOperands";
+  let SuperClasses = supers;
+}
+
+// An immediate of a payload: Bytes wide in the payload, for an operation on
+// Width bits.
+class PayloadImm<int width, ImmAsmOperand asm> : Operand<i64> {
+  let ParserMatchClass = asm;
+  let PrintMethod = "printImm<"#width#">";
+  let DecoderMethod = "decodePayload";
+}
+
+foreach Width = [8, 16, 32, 64] in {
+  def AsmImmI64W#Width :
+      ImmAsmOperand<"ImmI64W"#Width, "isPayloadImm<64, "#Width#">">;
+  def AsmImmI32W#Width :
+      ImmAsmOperand<"ImmI32W"#Width, "isPayloadImm<32, "#Width#">",
+                    [!cast<ImmAsmOperand>("AsmImmI64W"#Width)]>;
+  def AsmImmI16W#Width :
+      ImmAsmOperand<"ImmI16W"#Width, "isPayloadImm<16, "#Width#">",
+                    [!cast<ImmAsmOperand>("AsmImmI32W"#Width)]>;
+  def AsmImmI8W#Width :
+      ImmAsmOperand<"ImmI8W"#Width, "isPayloadImm<8, "#Width#">",
+                    [!cast<ImmAsmOperand>("AsmImmI16W"#Width)]>;
+  foreach Bits = [8, 16, 32, 64] in
+    def imm_i#Bits#_w#Width :
+        PayloadImm<Width, !cast<ImmAsmOperand>("AsmImmI"#Bits#"W"#Width)>;
+}
+
+// An unsigned immediate in the opcode.
+class FieldImm<int width, int least, string suffix> : Operand<i64> {
+  let ParserMatchClass =
+      ImmAsmOperand<"UImm"#width#suffix, "isUImm<"#width#", "#least#">">;
+  let PrintMethod = "printImm<64>";
+  let DecoderMethod = "decodeUImm<"#least#">";
+}
+
+foreach Bits = [4, 6, 7, 8] in
+  def uimm#Bits : FieldImm<Bits, 0, "">;
+def uimm8_nonzero : FieldImm<8, 1, "Nonzero">;
+
+def selector16 : Operand<i64> {
+  let ParserMatchClass = ImmAsmOperand<"Selector16", "isUImm<16, 0>">;
+  let PrintMethod = "printImm<64>";
+  let DecoderMethod = "decodeUImm<0>";
+}
+
+//===----------------------------------------------------------------------===//
+// Branch targets, relative to the first byte of the instruction.
+//===----------------------------------------------------------------------===//
+
+def AsmRelI32 : ImmAsmOperand<"RelI32", "isRel<32>">;
+def AsmRelI16 : ImmAsmOperand<"RelI16", "isRel<16>", [AsmRelI32]>;
+def AsmRelI8 : ImmAsmOperand<"RelI8", "isRel<8>", [AsmRelI16]>;
+def AsmRelF8 : ImmAsmOperand<"RelF8", "isRelField", [AsmRelI16]>;
+
+class RelOperand<ImmAsmOperand asm> : Operand<OtherVT> {
+  let OperandType = "OPERAND_PCREL";
+  let ParserMatchClass = asm;
+  let PrintMethod = "printRel";
+  let DecoderMethod = "decodePayload";
+}
+
+def rel_i8 : RelOperand<AsmRelI8>;
+def rel_i16 : RelOperand<AsmRelI16>;
+def rel_i32 : RelOperand<AsmRelI32>;
+// The target is in the opcode.
+def rel_f8 : RelOperand<AsmRelF8> {
+  let DecoderMethod = "decodeRelField";
+}
+
+//===----------------------------------------------------------------------===//
+// Conditions, memory orders and register pairs.
+//===----------------------------------------------------------------------===//
+
+class CondAsmOperand<string mask> : AsmOperandClass {
+  let Name = "Cond"#mask;
+  let PredicateMethod = "isCond<0x"#mask#">";
+  let RenderMethod = "addCondOperands";
+}
+
+// A condition whose number is in the 16-bit mask.
+class CondOperand<string mask> : Operand<i32> {
+  let ParserMatchClass = CondAsmOperand<mask>;
+  let PrintMethod = "printCond";
+  let DecoderMethod = "decodeCond<0x"#mask#">";
+}
+
+foreach Mask = ["ffff", "fffc", "fffd"] in
+  def cc_#Mask : CondOperand<Mask>;
+
+def OrderAsmOperand : AsmOperandClass {
+  let Name = "Order";
+}
+
+def order : Operand<i32> {
+  let ParserMatchClass = OrderAsmOperand;
+  let PrintMethod = "printOrder";
+  let DecoderMethod = "decodeOrder";
+}
+
+// The registers of pair N are R(2N) and R(2N + 1).
+def GPRPairOp : Operand<i64> {
+  let ParserMatchClass = ImmAsmOperand<"GPRPair", "isUImm<3, 0>">;
+  let PrintMethod = "printImm<64>";
+  let DecoderMethod = "decodeUImm<0>";
+}

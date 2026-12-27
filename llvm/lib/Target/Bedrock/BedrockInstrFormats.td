@@ -1,0 +1,75 @@
+//===-- BedrockInstrFormats.td - Bedrock instruction classes -*- tablegen -*-=//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+
+// An instruction of BedrockGenInstrInfo.td. Inst holds the header, most
+// significant byte first. What follows it is not in Inst: the descriptors of the
+// EAs, the payloads of the EAs, and the payloads of the instruction.
+class BedrockForm<string instruction, int headerBytes, dag outs, dag ins,
+                  string asm, string constraints> : Instruction {
+  let Namespace = "Bedrock";
+  let OutOperandList = outs;
+  let InOperandList = ins;
+  let AsmString = asm;
+  let Constraints = constraints;
+  let Pattern = [];
+
+  let Size = headerBytes;
+  let DecoderNamespace = "Header"#headerBytes;
+  field bits<48> Inst;
+
+  // These change what an address means, so no access can move over them.
+  bit ChangesAddressing = !or(!eq(instruction, "WRCR"),
+                              !eq(instruction, "WRSEG"));
+  let mayLoad = ChangesAddressing;
+  let mayStore = ChangesAddressing;
+  let hasSideEffects = !eq(instruction, "RDSEG");
+
+  // The MCInst operand where each EA starts, and the MCInst operand and the
+  // size of each payload. 15 is none.
+  bits<4> EALow = 15;
+  bits<4> EAHigh = 15;
+  bits<4> Payload0 = 15;
+  bits<4> Payload0Bytes = 0;
+  bits<4> Payload1 = 15;
+  bits<4> Payload1Bytes = 0;
+
+  // Keep these in step with BedrockII in MCTargetDesc/BedrockBaseInfo.h.
+  let TSFlags{3-0} = EALow;
+  let TSFlags{7-4} = EAHigh;
+  let TSFlags{11-8} = Payload0;
+  let TSFlags{15-12} = Payload0Bytes;
+  let TSFlags{19-16} = Payload1;
+  let TSFlags{23-20} = Payload1Bytes;
+
+  string Form = NAME;
+  let isCommutable =
+      !and(!ne(!find(Form, "_reg_reg"), -1),
+           !ne(!find(" ADD ADC AND OR XOR MUL MULHU MULHS CLMUL CLMULH "
+                     "MAXS MAXU MINS MINU ",
+                     " "#instruction#" "), -1));
+
+  // A constant or an address can be made again where it is used.
+  let isReMaterializable =
+      !or(!ne(!find(Form, "CLR_reg"), -1), !ne(!find(Form, "MOV_imm_reg"), -1),
+          !ne(!find(Form, "LEA_ea_reg"), -1));
+  let isAsCheapAsAMove =
+      !or(!ne(!find(Form, "CLR_reg"), -1), !ne(!find(Form, "MOV_imm_reg"), -1));
+}
+
+// An instruction that only code generation has.
+class BedrockPseudo<dag outs, dag ins, list<dag> pattern = []> : Instruction {
+  let Namespace = "Bedrock";
+  let OutOperandList = outs;
+  let InOperandList = ins;
+  let Pattern = pattern;
+  let isPseudo = 1;
+  let isCodeGenOnly = 1;
+  let mayLoad = 0;
+  let mayStore = 0;
+  let hasSideEffects = 0;
+}

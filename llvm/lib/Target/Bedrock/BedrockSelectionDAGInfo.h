@@ -1,4 +1,4 @@
-//===-- BedrockSelectionDAGInfo.h - Bedrock SelectionDAG info ---*- C++ -*-===//
+//===-- BedrockSelectionDAGInfo.h - Bedrock SelectionDAG nodes  -*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -20,7 +20,6 @@ class BedrockSelectionDAGInfo : public SelectionDAGGenTargetInfo {
 public:
   BedrockSelectionDAGInfo();
   ~BedrockSelectionDAGInfo() override;
-
 };
 
 } // namespace llvm

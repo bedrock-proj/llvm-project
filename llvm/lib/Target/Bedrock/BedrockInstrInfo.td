@@ -1,1240 +1,492 @@
-//===-- BedrockInstrInfo.td - Bedrock instruction defs ------*- tablegen
-//-*-===//
+//===-- BedrockInstrInfo.td - Bedrock instructions ---------*- tablegen -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 //===----------------------------------------------------------------------===//
+//
+// BedrockGenInstrInfo.td defines the instructions. This file has what code
+// generation adds: the nodes, the pseudo instructions and the patterns.
+//
+//===----------------------------------------------------------------------===//
 
-class BedrockInst<dag outs, dag ins, string asm, list<dag> pattern = []>
-    : Instruction {
-  let Namespace = "Bedrock";
-  dag OutOperandList = outs;
-  dag InOperandList = ins;
-  let AsmString = asm;
-  let Pattern = pattern;
-  let Size = 2;
+include "BedrockInstrFormats.td"
+include "BedrockOperands.td"
+include "BedrockGenInstrInfo.td"
 
-  field bits<16> Inst;
-}
+//===----------------------------------------------------------------------===//
+// Nodes.
+//===----------------------------------------------------------------------===//
 
-/// An instruction that is one form of the ISA specification.
-/// BedrockGenForms.def holds the bits.
-class BedrockForm<code form, string operandFields, string constantField = "",
-                  bits<8> constantValue = 0> {
-  Instruction Opcode = !cast<Instruction>(NAME);
-  /// An enumerator of BedrockISA::Form.
-  string Form = !strconcat("BedrockISA::Form::", form);
-  /// The field that each operand gives, one letter for each operand.
-  string OperandFields = operandFields;
-  /// A field that has the same value in every use of the instruction.
-  string ConstantField = constantField;
-  bits<8> ConstantValue = constantValue;
-}
+def SDT_BedrockSymbol : SDTypeProfile<1, 1, [SDTCisVT<0, i64>,
+                                             SDTCisSameAs<0, 1>]>;
+def SDT_BedrockCompare : SDTypeProfile<0, 2, [SDTCisInt<0>,
+                                              SDTCisSameAs<0, 1>]>;
+def SDT_BedrockWithCarry : SDTypeProfile<1, 2, [SDTCisVT<0, i64>,
+                                                SDTCisSameAs<0, 1>,
+                                                SDTCisSameAs<0, 2>]>;
 
-def BedrockFormInsts : GenericTable {
-  let FilterClass = "BedrockForm";
-  let CppTypeName = "FormInst";
-  string TypeOf_Form = "code";
-  let Fields = ["Opcode", "Form", "OperandFields", "ConstantField",
-                "ConstantValue"];
-  let PrimaryKey = ["Opcode"];
-  let PrimaryKeyName = "lookupFormInst";
-}
+// The address of a symbol: its value, or its distance from PC.
+def BedrockABS32 : SDNode<"BedrockISD::ABS32", SDT_BedrockSymbol>;
+def BedrockABS64 : SDNode<"BedrockISD::ABS64", SDT_BedrockSymbol>;
+def BedrockPCREL : SDNode<"BedrockISD::PCREL", SDT_BedrockSymbol>;
+// SP plus a constant, inside a call sequence.
+def BedrockSPOffset : SDNode<"BedrockISD::SP_OFFSET", SDT_BedrockSymbol>;
 
-def SDT_BedrockCallSeqStart : SDCallSeqStart<[SDTCisVT<0, i64>,
-                                               SDTCisVT<1, i64>]>;
-def SDT_BedrockCallSeqEnd : SDCallSeqEnd<[SDTCisVT<0, i64>,
-                                           SDTCisVT<1, i64>]>;
-def SDT_BedrockCall : SDTypeProfile<0, -1, [SDTCisVT<0, iPTR>]>;
-def SDT_BedrockMemset : SDTypeProfile<2, 3, [SDTCisVT<0, i64>,
-                                                 SDTCisVT<1, i64>,
-                                                 SDTCisVT<2, i64>,
-                                                 SDTCisVT<3, i64>,
-                                                 SDTCisVT<4, i64>]>;
-def SDT_BedrockCmp : SDTypeProfile<0, 2, [SDTCisSameAs<0, 1>]>;
-def SDT_BedrockTest : SDTypeProfile<0, 1, [SDTCisInt<0>]>;
-def SDT_BedrockBTest : SDTypeProfile<0, 2, [SDTCisInt<0>,
-                                                  SDTCisVT<1, i64>]>;
-def SDT_BedrockBrCC : SDTypeProfile<0, 2, [SDTCisVT<0, OtherVT>,
-                                           SDTCisVT<1, i32>]>;
-def SDT_BedrockSetCC : SDTypeProfile<1, 1, [SDTCisVT<0, i64>,
-                                            SDTCisVT<1, i32>]>;
-def SDT_BedrockSelectCC : SDTypeProfile<1, 5, [SDTCisSameAs<1, 2>,
-                                               SDTCisSameAs<0, 3>,
-                                               SDTCisSameAs<0, 4>,
-                                               SDTCisVT<5, i32>]>;
-def SDT_BedrockUnaryInt : SDTypeProfile<1, 1, [SDTCisSameAs<0, 1>,
-                                               SDTCisInt<0>]>;
-def SDT_BedrockBinaryInt : SDTypeProfile<1, 2, [SDTCisSameAs<0, 1>,
-                                                SDTCisSameAs<0, 2>,
-                                                SDTCisInt<0>]>;
-def SDT_BedrockAddress : SDTypeProfile<1, 1, [SDTCisSameAs<0, 1>]>;
-def SDT_BedrockTLSDesc : SDTypeProfile<0, 1, [SDTCisPtrTy<0>]>;
+// The linear address of an offset in GS0, which is a symbol or a register.
+def BedrockTLSOffset : SDNode<"BedrockISD::TLS_OFFSET", SDT_BedrockSymbol>;
+def BedrockTLSAddress : SDNode<"BedrockISD::TLS_ADDRESS", SDT_BedrockSymbol>;
+def BedrockTLSDescCall
+    : SDNode<"BedrockISD::TLSDESC_CALL", SDTypeProfile<0, 1, [SDTCisVT<0, i64>]>,
+             [SDNPHasChain, SDNPInGlue, SDNPOutGlue]>;
 
+// Every use of FLAGS is glued to what sets it.
+def BedrockCMP : SDNode<"BedrockISD::CMP", SDT_BedrockCompare, [SDNPOutGlue]>;
+def BedrockSETCC
+    : SDNode<"BedrockISD::SETCC",
+             SDTypeProfile<1, 1, [SDTCisInt<0>, SDTCisVT<1, i32>]>,
+             [SDNPInGlue]>;
+def BedrockSELECT
+    : SDNode<"BedrockISD::SELECT",
+             SDTypeProfile<1, 3, [SDTCisInt<0>, SDTCisSameAs<0, 1>,
+                                  SDTCisSameAs<0, 2>, SDTCisVT<3, i32>]>,
+             [SDNPInGlue]>;
+def BedrockBRCC
+    : SDNode<"BedrockISD::BRCC",
+             SDTypeProfile<0, 2, [SDTCisVT<0, OtherVT>, SDTCisVT<1, i32>]>,
+             [SDNPHasChain, SDNPInGlue]>;
+def BedrockADC : SDNode<"BedrockISD::ADC", SDT_BedrockWithCarry,
+                        [SDNPInGlue, SDNPOutGlue]>;
+def BedrockSBB : SDNode<"BedrockISD::SBB", SDT_BedrockWithCarry,
+                        [SDNPInGlue, SDNPOutGlue]>;
+
+// The low half of two registers, shifted right by a constant.
+def BedrockEXTRACT
+    : SDNode<"BedrockISD::EXTRACT",
+             SDTypeProfile<1, 3, [SDTCisInt<0>, SDTCisSameAs<0, 1>,
+                                  SDTCisSameAs<0, 2>, SDTCisVT<3, i64>]>>;
+
+def SDT_BedrockCall : SDTypeProfile<0, -1, [SDTCisVT<0, i64>]>;
 def BedrockCall : SDNode<"BedrockISD::CALL", SDT_BedrockCall,
                          [SDNPHasChain, SDNPOptInGlue, SDNPOutGlue,
                           SDNPVariadic]>;
-def BedrockCallAddress : SDNode<"BedrockISD::CALL_ADDRESS",
-                                SDT_BedrockAddress>;
-def BedrockTLSAddress : SDNode<"BedrockISD::TLS_ADDRESS",
-                               SDT_BedrockAddress>;
-def BedrockTLSDescCall
-    : SDNode<"BedrockISD::TLSDESC_CALL", SDT_BedrockTLSDesc,
-             [SDNPHasChain, SDNPOptInGlue, SDNPOutGlue, SDNPVariadic]>;
-def BedrockTailCallCandidate
-    : SDNode<"BedrockISD::TAIL_CALL_CANDIDATE", SDT_BedrockCall,
-             [SDNPHasChain, SDNPOptInGlue, SDNPOutGlue, SDNPVariadic]>;
-def BedrockRetFlag : SDNode<"BedrockISD::RET_FLAG", SDTNone,
-                            [SDNPHasChain, SDNPOptInGlue, SDNPVariadic]>;
-def BedrockCmp : SDNode<"BedrockISD::CMP", SDT_BedrockCmp, [SDNPOutGlue]>;
-def BedrockTest : SDNode<"BedrockISD::TEST", SDT_BedrockTest, [SDNPOutGlue]>;
-def BedrockBTest : SDNode<"BedrockISD::BTEST", SDT_BedrockBTest,
-                          [SDNPOutGlue]>;
-def BedrockBrCC : SDNode<"BedrockISD::BR_CC", SDT_BedrockBrCC,
-                         [SDNPHasChain, SDNPInGlue]>;
-def BedrockSetCC : SDNode<"BedrockISD::SET_CC", SDT_BedrockSetCC,
-                          [SDNPInGlue]>;
-def BedrockSelectCC : SDNode<"BedrockISD::SELECT_CC",
-                             SDT_BedrockSelectCC>;
-def BedrockSMax : SDNode<"BedrockISD::SMAX", SDT_BedrockBinaryInt>;
-def BedrockSMin : SDNode<"BedrockISD::SMIN", SDT_BedrockBinaryInt>;
-def BedrockUMax : SDNode<"BedrockISD::UMAX", SDT_BedrockBinaryInt>;
-def BedrockUMin : SDNode<"BedrockISD::UMIN", SDT_BedrockBinaryInt>;
-def BedrockSMaxZero : SDNode<"BedrockISD::SMAX_ZERO", SDT_BedrockUnaryInt>;
-def BedrockSMinZero : SDNode<"BedrockISD::SMIN_ZERO", SDT_BedrockUnaryInt>;
-def BedrockIncF : SDNode<"BedrockISD::INCF", SDT_BedrockUnaryInt,
-                         [SDNPOutGlue]>;
-def BedrockDecF : SDNode<"BedrockISD::DECF", SDT_BedrockUnaryInt,
-                         [SDNPOutGlue]>;
-def BedrockParity : SDNode<"ISD::PARITY", SDTIntUnaryOp>;
-def BedrockExtract : SDNode<"BedrockISD::EXTRACT", SDTIntShiftDOp>;
-def BedrockMulHSU : SDNode<"BedrockISD::MULHSU", SDT_BedrockBinaryInt>;
-def BedrockCallSeqStart : SDNode<"ISD::CALLSEQ_START",
-                                 SDT_BedrockCallSeqStart,
-                                 [SDNPHasChain, SDNPOutGlue]>;
-def BedrockCallSeqEnd : SDNode<"ISD::CALLSEQ_END", SDT_BedrockCallSeqEnd,
-                               [SDNPHasChain, SDNPOptInGlue, SDNPOutGlue]>;
+def BedrockTailCall : SDNode<"BedrockISD::TAIL_CALL", SDT_BedrockCall,
+                             [SDNPHasChain, SDNPOptInGlue, SDNPVariadic]>;
+def BedrockRet : SDNode<"BedrockISD::RET", SDTNone,
+                        [SDNPHasChain, SDNPOptInGlue, SDNPVariadic]>;
 
-let isPseudo = 1, isCodeGenOnly = 1,
-    hasNoSchedulingInfo =
-        1 in def RAW : BedrockInst<(outs), (ins variable_ops), "">;
-let isPseudo = 1, isCodeGenOnly = 1,
-    hasNoSchedulingInfo =
-        1 in def RAW_EXPR : BedrockInst<(outs), (ins variable_ops), "">;
+def parity : SDNode<"ISD::PARITY", SDTIntUnaryOp>;
 
-class BedrockPseudo<dag outs, dag ins, list<dag> pattern = []>
-    : BedrockInst<outs, ins, "", pattern> {
-  let isPseudo = 1;
-  let isCodeGenOnly = 1;
-  let hasNoSchedulingInfo = 1;
+def callseq_start
+    : SDNode<"ISD::CALLSEQ_START",
+             SDCallSeqStart<[SDTCisVT<0, i64>, SDTCisVT<1, i64>]>,
+             [SDNPHasChain, SDNPOutGlue]>;
+def callseq_end
+    : SDNode<"ISD::CALLSEQ_END",
+             SDCallSeqEnd<[SDTCisVT<0, i64>, SDTCisVT<1, i64>]>,
+             [SDNPHasChain, SDNPOptInGlue, SDNPOutGlue]>;
+
+//===----------------------------------------------------------------------===//
+// Pseudo instructions.
+//===----------------------------------------------------------------------===//
+
+let Defs = [SP], Uses = [SP], hasSideEffects = 1 in {
+def ADJCALLSTACKDOWN
+    : BedrockPseudo<(outs), (ins i64imm:$amount, i64imm:$before),
+                    [(callseq_start timm:$amount, timm:$before)]>;
+def ADJCALLSTACKUP
+    : BedrockPseudo<(outs), (ins i64imm:$amount, i64imm:$callee),
+                    [(callseq_end timm:$amount, timm:$callee)]>;
 }
 
-class BedrockShort<bits<14> payload, dag outs, dag ins, string asm,
-                   list<dag> pattern = []>
-    : BedrockInst<outs, ins, asm, pattern> {
-  let Inst{15} = 1;
-  let Inst{14} = 0;
-  let Inst{13 -0} = payload;
+// A jump to a function that returns to the caller of this one.
+let isCall = 1, isReturn = 1, isTerminator = 1, isBarrier = 1, Uses = [SP] in {
+def TAIL_rel : BedrockPseudo<(outs), (ins i64imm:$target)>;
+def TAIL_reg : BedrockPseudo<(outs), (ins TailGPR64:$target)>;
 }
 
-class BedrockExtraShort<bits<7> payload, dag outs, dag ins, string asm,
-                        list<dag> pattern = []>
-    : BedrockInst<outs, ins, asm, pattern> {
-  let Size = 1;
-  let Inst{7} = 0;
-  let Inst{6 -0} = payload;
-}
+// A call of the resolver of a TLS descriptor, which gives an offset in R0.
+let isCall = 1, hasSideEffects = 1, Uses = [SP],
+    Defs = [SP, R0, R1, R2, R3, R4, R5, R6, R7, FLAGS] in
+def TLSDESC_CALL : BedrockPseudo<(outs), (ins i64imm:$symbol),
+                                 [(BedrockTLSDescCall tglobaltlsaddr:$symbol)]>;
 
-class BedrockImmAsmOperand<string name, string predicate> : AsmOperandClass {
-  let Name = name;
-  let RenderMethod = "addImmOperands";
-  let PredicateMethod = predicate;
-}
-
-def UImm8AsmOperand : BedrockImmAsmOperand<"UImm8", "isUImm<8>">;
-def UImm3AsmOperand : BedrockImmAsmOperand<"UImm3", "isUImm<3>">;
-def SImm8AsmOperand : BedrockImmAsmOperand<"SImm8", "isSImm<8>">;
-
-def uimm3 : Operand<i32> { let ParserMatchClass = UImm3AsmOperand; }
-def uimm8 : Operand<i32> { let ParserMatchClass = UImm8AsmOperand; }
-def simm8 : Operand<i32> {
-  let ParserMatchClass = SImm8AsmOperand;
-  let PrintMethod = "printSImm8Operand";
-}
-def brtarget : Operand<OtherVT>;
-
-class BedrockRR<code form, bits<8> size, string asm>
-    : BedrockInst<(outs GPR64:$rd), (ins GPR64:$rs),
-                  !strconcat(asm, "\t$rs, $rd")>,
-      BedrockForm<form, "ds", "z", size>;
-
-class BedrockRRNoOut<code form, bits<8> size, string asm,
-                     list<dag> pattern = []>
-    : BedrockInst<(outs), (ins GPR64:$rs, GPR64:$rd),
-                  !strconcat(asm, "\t$rs, $rd"), pattern>,
-      BedrockForm<form, "sd", "z", size>;
-
-class BedrockSizedReg<code form, bits<8> size, string asm>
-    : BedrockInst<(outs), (ins GPR64:$r), !strconcat(asm, "\t$r")>,
-      BedrockForm<form, "r", "z", size>;
-
-class BedrockExtraShortRegIn<code form, string asm>
-    : BedrockInst<(outs), (ins GPR64:$r), asm>, BedrockForm<form, "r"> {
-  let Size = 1;
-}
-
-class BedrockExtraShortRegOut<code form, string asm>
-    : BedrockInst<(outs GPR64:$r), (ins), asm>, BedrockForm<form, "r"> {
-  let Size = 1;
-}
-
-class BedrockPair<code form, string asm>
-    : BedrockInst<(outs), (ins uimm3:$i), !strconcat(asm, "\t$i")>,
-      BedrockForm<form, "i"> {
-  let Size = 1;
-}
-
-class BedrockImm8<Operand immop, code form, string asm>
-    : BedrockInst<(outs), (ins immop:$i), asm>, BedrockForm<form, "i">;
-
-class BedrockJcc<bits<8> cc, string suffix>
-    : BedrockInst<(outs), (ins simm8:$i), !strconcat("j", suffix, "\t$i")>,
-      BedrockForm<"Jcc_rel_b", "i", "c", cc> {
-  let Uses = [FLAGS];
-}
-
-class BedrockSetcc<bits<8> cc, string suffix>
-    : BedrockInst<(outs), (ins GPR64:$r), !strconcat("set", suffix, "\t$r")>,
-      BedrockForm<"SETcc_reg", "r", "c", cc> {
-  let Uses = [FLAGS];
-}
-
-/// An instruction that has no operands.
-class BedrockFixed<code form, int size, string asm, list<dag> pattern = []>
-    : BedrockInst<(outs), (ins), asm, pattern>, BedrockForm<form, ""> {
-  let Size = size;
-}
-
-def NOP : BedrockFixed<"NOP_none", 1, "nop">;
-let isReturn = 1, isTerminator = 1, isBarrier = 1 in
-def RET : BedrockFixed<"RET_ret", 1, "ret",
-                            [(BedrockRetFlag)]>;
-def LRET : BedrockFixed<"LRET_lret", 1, "lret">;
-def SYSCALL : BedrockFixed<"SYSCALL_syscall", 1, "syscall">;
-def ERET : BedrockFixed<"ERET_eret", 1, "eret">;
-def HALT : BedrockFixed<"HALT_halt", 2, "halt">;
-
+// A segment register by its selector.
 let hasSideEffects = 1 in {
-def BEDROCK_RDSTATUS : BedrockPseudo<(outs GPR64:$dst), (ins),
-                                     [(set i64:$dst,
-                                           (int_bedrock_read_status))]> {
-  let Uses = [STATUS];
-}
-// The timebase advances at a constant rate.
-def BEDROCK_RDTIME : BedrockPseudo<(outs GPR64:$dst), (ins),
-                                   [(set i64:$dst, (readsteadycounter))]>;
-}
-
-class BedrockClmulPseudo<Intrinsic intrinsic>
-    : BedrockPseudo<(outs GPR64:$dst),
-                    (ins GPR64:$lhs, GPR64:$rhs),
-                    [(set i64:$dst, (intrinsic i64:$lhs, i64:$rhs))]> {
-  let Constraints = "$dst = $lhs";
-}
-def BEDROCK_CLMUL_B : BedrockClmulPseudo<int_bedrock_clmul_u8>;
-def BEDROCK_CLMUL_W : BedrockClmulPseudo<int_bedrock_clmul_u16>;
-def BEDROCK_CLMUL_L : BedrockClmulPseudo<int_bedrock_clmul_u32>;
-def BEDROCK_CLMUL_Q : BedrockClmulPseudo<int_bedrock_clmul_u64>;
-
-// The ordering is carried by the MachineMemOperand and encoded by the
-// assembly printer. FETCH* overwrites its source with the old memory value;
-// CMPXCHG likewise overwrites the expected-value register.
-class BedrockAtomicFetchPseudo<PatFrag Op, ValueType VT>
-    : BedrockPseudo<(outs GPR64:$dst),
-                    (ins GPR64:$address, GPR64:$value),
-                    [(set VT:$dst, (Op i64:$address, VT:$value))]> {
-  let Constraints = "$dst = $value";
-  let mayLoad = 1;
-  let mayStore = 1;
+def RDSEG_selector
+    : BedrockPseudo<(outs GPR64:$dst), (ins i32imm:$selector),
+                    [(set i64:$dst, (int_bedrock_read_segment_register
+                                        timm:$selector))]>;
+let mayLoad = 1, mayStore = 1 in
+def WRSEG_selector
+    : BedrockPseudo<(outs), (ins i32imm:$selector, GPR64:$src),
+                    [(int_bedrock_write_segment_register timm:$selector,
+                                                         i64:$src)]>;
 }
 
-class BedrockAtomicCmpXchgPseudo<PatFrag Op, ValueType VT>
-    : BedrockPseudo<(outs GPR64:$dst),
-                    (ins GPR64:$address, GPR64:$expected,
-                         GPR64:$desired),
-                    [(set VT:$dst,
-                          (Op i64:$address, VT:$expected, VT:$desired))]> {
-  let Constraints = "$dst = $expected";
-  let mayLoad = 1;
-  let mayStore = 1;
-  let Defs = [FLAGS];
+//===----------------------------------------------------------------------===//
+// Leaves.
+//===----------------------------------------------------------------------===//
+
+// An EA, where the index counts accesses of the size.
+foreach Bytes = [1, 2, 4, 8] in
+  def addr_#Bytes : ComplexPattern<i64, 5, "selectEA<"#Bytes#">", [], [], 9>;
+
+// The operand of an instruction for a constant of any type.
+def payload : SDNodeXForm<imm, [{
+  return CurDAG->getSignedTargetConstant(N->getSExtValue(), SDLoc(N), MVT::i64);
+}]>;
+class PayloadOf<int width> : SDNodeXForm<imm, [{
+  return CurDAG->getSignedTargetConstant(
+      SignExtend64<}]#width#[{>(N->getZExtValue()), SDLoc(N), MVT::i64);
+}]>;
+foreach Width = [8, 16, 32] in
+  def payload_#Width : PayloadOf<Width>;
+def selector : SDNodeXForm<timm, [{
+  return CurDAG->getTargetConstant(N->getZExtValue(), SDLoc(N), MVT::i64);
+}]>;
+
+// A constant whose low width bits are the sign extension of size bits.
+class SImm<ValueType vt, int size, int width>
+    : PatLeaf<(vt imm), [{
+  return isInt<}]#size#[{>(SignExtend64<}]#width#[{>(N->getZExtValue()));
+}]>;
+def uimm32 : PatLeaf<(i64 imm), [{ return isUInt<32>(N->getZExtValue()); }]>;
+
+// The types that registers hold, and the instructions for them.
+class IntType<ValueType vt, string letter, int width, ComplexPattern addr,
+              list<int> imms> {
+  ValueType VT = vt;
+  string Letter = letter;
+  int Width = width;
+  ComplexPattern Addr = addr;
+  // The sizes of the immediates that can hold a value.
+  list<int> Imms = imms;
+}
+def TypeL : IntType<i32, "L", 32, addr_4, [8, 16, 32]>;
+def TypeQ : IntType<i64, "Q", 64, addr_8, [8, 16, 32, 64]>;
+defvar IntTypes = [TypeL, TypeQ];
+
+// Prefer the smallest immediate.
+class ImmPriority<int size> {
+  int Value = !cond(!eq(size, 8): 4, !eq(size, 16): 3, !eq(size, 32): 2,
+                    true: 1);
 }
 
-multiclass BedrockAtomicFetchPseudos<PatFrag OpB, PatFrag OpW,
-                                     PatFrag OpL, PatFrag OpQ> {
-  def B : BedrockAtomicFetchPseudo<OpB, i32>;
-  def W : BedrockAtomicFetchPseudo<OpW, i32>;
-  def L : BedrockAtomicFetchPseudo<OpL, i32>;
-  def Q : BedrockAtomicFetchPseudo<OpQ, i64>;
+//===----------------------------------------------------------------------===//
+// Constants and addresses.
+//===----------------------------------------------------------------------===//
+
+foreach T = IntTypes in
+  foreach Bits = T.Imms in
+    let AddedComplexity = ImmPriority<Bits>.Value in
+    def : Pat<(SImm<T.VT, Bits, T.Width>:$imm),
+              (!cast<Instruction>("MOV_imm_reg_"#T.Letter#"_I"#Bits)
+                  (payload $imm))>;
+
+let AddedComplexity = 10 in {
+def : Pat<(i32 0), (CLR_reg_l)>;
+def : Pat<(i64 0), (CLR_reg_q)>;
+}
+// The result of a 32-bit operation has a high half of zeros.
+let AddedComplexity = 1 in
+def : Pat<(uimm32:$imm), (MOV_imm_reg_L_I32 (payload_32 $imm))>;
+
+foreach Symbol = [tglobaladdr, texternalsym, tblockaddress, tconstpool,
+                  tjumptable] in {
+  def : Pat<(BedrockABS32 Symbol:$symbol), (MOV_imm_reg_Q_I32 Symbol:$symbol)>;
+  def : Pat<(BedrockABS64 Symbol:$symbol), (MOV_imm_reg_Q_I64 Symbol:$symbol)>;
 }
 
-defm ATOMIC_FETCHADD : BedrockAtomicFetchPseudos<
-    atomic_load_add_i8, atomic_load_add_i16,
-    atomic_load_add_i32, atomic_load_add_i64>;
-defm ATOMIC_FETCHSUB : BedrockAtomicFetchPseudos<
-    atomic_load_sub_i8, atomic_load_sub_i16,
-    atomic_load_sub_i32, atomic_load_sub_i64>;
-defm ATOMIC_FETCHAND : BedrockAtomicFetchPseudos<
-    atomic_load_and_i8, atomic_load_and_i16,
-    atomic_load_and_i32, atomic_load_and_i64>;
-defm ATOMIC_FETCHOR : BedrockAtomicFetchPseudos<
-    atomic_load_or_i8, atomic_load_or_i16,
-    atomic_load_or_i32, atomic_load_or_i64>;
-defm ATOMIC_FETCHXOR : BedrockAtomicFetchPseudos<
-    atomic_load_xor_i8, atomic_load_xor_i16,
-    atomic_load_xor_i32, atomic_load_xor_i64>;
+def : Pat<(BedrockTLSOffset tglobaltlsaddr:$symbol),
+          (SEGLEA_ea_reg_Q GS0, (i64 zero_reg), (i64 zero_reg), (i32 0),
+                           tglobaltlsaddr:$symbol)>;
+def : Pat<(BedrockTLSAddress i64:$offset),
+          (SEGLEA_ea_reg_Q GS0, GPR64:$offset, (i64 zero_reg), (i32 0),
+                           (i64 0))>;
 
-def ATOMIC_CMPXCHG_B : BedrockAtomicCmpXchgPseudo<atomic_cmp_swap_i8, i32>;
-def ATOMIC_CMPXCHG_W : BedrockAtomicCmpXchgPseudo<atomic_cmp_swap_i16, i32>;
-def ATOMIC_CMPXCHG_L : BedrockAtomicCmpXchgPseudo<atomic_cmp_swap_i32, i32>;
-def ATOMIC_CMPXCHG_Q : BedrockAtomicCmpXchgPseudo<atomic_cmp_swap_i64, i64>;
+//===----------------------------------------------------------------------===//
+// Conversions.
+//===----------------------------------------------------------------------===//
 
-let hasSideEffects = 1 in {
-def BEDROCK_WRSTATUS : BedrockPseudo<(outs), (ins GPR64:$src),
-                                     [(int_bedrock_write_status i64:$src)]> {
-  let Defs = [STATUS];
-}
-def BEDROCK_RDCR : BedrockPseudo<(outs GPR64:$dst), (ins i32imm:$selector),
-                                 [(set i64:$dst,
-                                       (int_bedrock_read_control_register
-                                            timm:$selector))]>;
-def BEDROCK_WRCR : BedrockPseudo<(outs),
-                                 (ins GPR64:$src, i32imm:$selector),
-                                 [(int_bedrock_write_control_register
-                                      timm:$selector, i64:$src)]>;
-def BEDROCK_RDSEG : BedrockPseudo<(outs GPR64:$dst), (ins i32imm:$selector),
-                                  [(set i64:$dst,
-                                        (int_bedrock_read_segment_register
-                                             timm:$selector))]> {
-  let hasPostISelHook = 1;
-}
-def BEDROCK_RDSEG_CS : BedrockPseudo<(outs GPR64:$dst), (ins),
-                                     [(set i64:$dst,
-                                           (int_bedrock_read_code_segment))]> {
-  let Uses = [CS];
-}
-def BEDROCK_WRSEG : BedrockPseudo<(outs),
-                                  (ins GPR64:$src, i32imm:$selector),
-                                  [(int_bedrock_write_segment_register
-                                       timm:$selector, i64:$src)]> {
-  let hasPostISelHook = 1;
-}
+def : Pat<(i32 (trunc i64:$src)), (COPY_TO_REGCLASS GPR64:$src, GPR64)>;
+def : Pat<(i64 (anyext i32:$src)), (COPY_TO_REGCLASS GPR64:$src, GPR64)>;
+def : Pat<(i64 (zext i32:$src)), (MOV_reg_reg_L GPR64:$src)>;
+def : Pat<(i64 (sext i32:$src)), (EXTSQ_reg_reg_l GPR64:$src)>;
 
+foreach VT = [i32, i64] in {
+  def : Pat<(VT (sext_inreg VT:$src, i8)), (EXTSQ_reg_reg_B GPR64:$src)>;
+  def : Pat<(VT (sext_inreg VT:$src, i16)), (EXTSQ_reg_reg_W GPR64:$src)>;
+  let AddedComplexity = 10 in {
+  def : Pat<(VT (and VT:$src, 0xff)), (MOV_reg_reg_bw_B GPR64:$src)>;
+  def : Pat<(VT (and VT:$src, 0xffff)), (MOV_reg_reg_bw_W GPR64:$src)>;
+  }
 }
+def : Pat<(sext_inreg i64:$src, i32), (EXTSQ_reg_reg_l GPR64:$src)>;
+let AddedComplexity = 10 in
+def : Pat<(and i64:$src, 0xffffffff), (MOV_reg_reg_L GPR64:$src)>;
 
-def MOVLrr : BedrockRR<"MOV_reg_reg", 0, "mov.l">;
-def MOVQrr : BedrockRR<"MOV_reg_reg", 1, "mov.q">;
-def ADDLrr : BedrockRR<"ADD_reg_reg", 0, "add.l">;
-def ADDQrr : BedrockRR<"ADD_reg_reg", 1, "add.q">;
-def SUBLrr : BedrockRR<"SUB_reg_reg", 0, "sub.l">;
-def SUBQrr : BedrockRR<"SUB_reg_reg", 1, "sub.q">;
-let isCompare = 1, hasSideEffects = 1, Defs = [FLAGS] in {
-def CMPLrr : BedrockRRNoOut<"CMP_reg_reg", 0, "cmp.l",
-                            [(BedrockCmp i32:$rd, i32:$rs)]>;
-def CMPQrr : BedrockRRNoOut<"CMP_reg_reg", 1, "cmp.q",
-                            [(BedrockCmp i64:$rd, i64:$rs)]>;
-def CMPLri : BedrockPseudo<(outs), (ins GPR64:$lhs, i64imm:$imm)>;
-def CMPQri : BedrockPseudo<(outs), (ins GPR64:$lhs, i64imm:$imm)>;
+//===----------------------------------------------------------------------===//
+// Memory.
+//===----------------------------------------------------------------------===//
+
+class LoadPat<ValueType vt, PatFrags load, ComplexPattern addr,
+              Instruction inst>
+    : Pat<(vt (load addr:$ea)), (inst addr:$ea)>;
+
+foreach VT = [i32, i64] in {
+  def : LoadPat<VT, extloadi8, addr_1, MOV_ea_reg_B>;
+  def : LoadPat<VT, zextloadi8, addr_1, MOV_ea_reg_B>;
+  def : LoadPat<VT, sextloadi8, addr_1, EXTSQ_ea_reg_B>;
+  def : LoadPat<VT, extloadi16, addr_2, MOV_ea_reg_W>;
+  def : LoadPat<VT, zextloadi16, addr_2, MOV_ea_reg_W>;
+  def : LoadPat<VT, sextloadi16, addr_2, EXTSQ_ea_reg_W>;
+  def : LoadPat<VT, atomic_load_azext_8, addr_1, MOV_ea_reg_B>;
+  def : LoadPat<VT, atomic_load_sext_8, addr_1, EXTSQ_ea_reg_B>;
+  def : LoadPat<VT, atomic_load_azext_16, addr_2, MOV_ea_reg_W>;
+  def : LoadPat<VT, atomic_load_sext_16, addr_2, EXTSQ_ea_reg_W>;
 }
-def ANDLrr : BedrockRR<"AND_reg_reg", 0, "and.l">;
-def ANDQrr : BedrockRR<"AND_reg_reg", 1, "and.q">;
-def ORLrr : BedrockRR<"OR_reg_reg", 0, "or.l">;
-def ORQrr : BedrockRR<"OR_reg_reg", 1, "or.q">;
-def XORLrr : BedrockRR<"XOR_reg_reg", 0, "xor.l">;
-def XORQrr : BedrockRR<"XOR_reg_reg", 1, "xor.q">;
-let isCompare = 1, hasSideEffects = 1, Defs = [FLAGS] in {
-def TESTLrr : BedrockRRNoOut<"TEST_reg_reg", 0, "test.l">;
-def TESTQrr : BedrockRRNoOut<"TEST_reg_reg", 1, "test.q">;
-}
-def : Pat<(BedrockTest i32:$src), (TESTLrr GPR64:$src, GPR64:$src)>;
-def : Pat<(BedrockTest i64:$src), (TESTQrr GPR64:$src, GPR64:$src)>;
-let isCompare = 1, hasSideEffects = 1, Defs = [FLAGS] in {
-def BTESTLri : BedrockPseudo<(outs), (ins GPR64:$src, i64imm:$bit),
-                             [(BedrockBTest i32:$src,
-                                            (i64 timm:$bit))]>;
-def BTESTQri : BedrockPseudo<(outs), (ins GPR64:$src, i64imm:$bit),
-                             [(BedrockBTest i64:$src,
-                                            (i64 timm:$bit))]>;
+def : LoadPat<i32, load, addr_4, MOV_ea_reg_L>;
+def : LoadPat<i64, load, addr_8, MOV_ea_reg_Q>;
+def : LoadPat<i64, extloadi32, addr_4, MOV_ea_reg_L>;
+def : LoadPat<i64, zextloadi32, addr_4, MOV_ea_reg_L>;
+def : LoadPat<i64, sextloadi32, addr_4, EXTSQ_ea_reg_L>;
+def : LoadPat<i32, atomic_load_nonext_32, addr_4, MOV_ea_reg_L>;
+def : LoadPat<i64, atomic_load_azext_32, addr_4, MOV_ea_reg_L>;
+def : LoadPat<i64, atomic_load_sext_32, addr_4, EXTSQ_ea_reg_L>;
+def : LoadPat<i64, atomic_load_nonext_64, addr_8, MOV_ea_reg_Q>;
+
+multiclass StorePats<ValueType vt, PatFrags store, ComplexPattern addr,
+                     string letter, int width, list<int> imms> {
+  def : Pat<(store vt:$src, addr:$ea),
+            (!cast<Instruction>("MOV_reg_ea_"#letter) GPR64:$src, addr:$ea)>;
+  // An immediate of 64 bits and an EA can be too long for one instruction.
+  foreach Bits = imms in
+    let AddedComplexity = ImmPriority<Bits>.Value in
+    def : Pat<(store SImm<vt, Bits, width>:$src, addr:$ea),
+              (!cast<Instruction>("MOV_imm_ea_"#letter#"_I"#Bits)
+                  (!cast<SDNodeXForm>("payload"#!if(!eq(width, 64), "",
+                                                    "_"#width)) $src),
+                  addr:$ea)>;
+  let AddedComplexity = 10 in
+  def : Pat<(store (vt 0), addr:$ea),
+            (!cast<Instruction>("CLR_ea_"#letter) addr:$ea)>;
 }
 
-let Constraints = "$rd = $lhs", Defs = [FLAGS], hasSideEffects = 1 in {
-def ADDCL3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs),
-                             [(set i32:$rd,
-                                   (addc i32:$lhs, i32:$rhs))]>;
-def ADDCQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs),
-                             [(set i64:$rd,
-                                   (addc i64:$lhs, i64:$rhs))]>;
-def SUBCL3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs),
-                             [(set i32:$rd,
-                                   (subc i32:$lhs, i32:$rhs))]>;
-def SUBCQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs),
-                             [(set i64:$rd,
-                                   (subc i64:$lhs, i64:$rhs))]>;
+foreach VT = [i32, i64] in {
+  defm : StorePats<VT, truncstorei8, addr_1, "B", 8, [8]>;
+  defm : StorePats<VT, truncstorei16, addr_2, "W", 16, [8, 16]>;
 }
+defm : StorePats<i32, store, addr_4, "L", 32, [8, 16, 32]>;
+defm : StorePats<i64, truncstorei32, addr_4, "L", 32, [8, 16, 32]>;
+defm : StorePats<i64, store, addr_8, "Q", 64, [8, 16, 32]>;
+defm : StorePats<i32, atomic_store_8, addr_1, "B", 8, [8]>;
+defm : StorePats<i32, atomic_store_16, addr_2, "W", 16, [8, 16]>;
+defm : StorePats<i32, atomic_store_32, addr_4, "L", 32, [8, 16, 32]>;
+defm : StorePats<i64, atomic_store_64, addr_8, "Q", 64, [8, 16, 32]>;
 
-let Constraints = "$rd = $src", Defs = [FLAGS], hasSideEffects = 1 in {
-def INCFL3r : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src),
-                            [(set i32:$rd, (BedrockIncF i32:$src))]>;
-def INCFQ3r : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src),
-                            [(set i64:$rd, (BedrockIncF i64:$src))]>;
-def DECFL3r : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src),
-                            [(set i32:$rd, (BedrockDecF i32:$src))]>;
-def DECFQ3r : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src),
-                            [(set i64:$rd, (BedrockDecF i64:$src))]>;
+//===----------------------------------------------------------------------===//
+// Arithmetic.
+//===----------------------------------------------------------------------===//
+
+// dst = dst op src, where src can also be an immediate or in memory.
+multiclass BinaryRegPats<SDPatternOperator op, string name> {
+  foreach T = IntTypes in
+    def : Pat<(T.VT (op T.VT:$lhs, T.VT:$rhs)),
+              (!cast<Instruction>(name#"_reg_reg_"#T.Letter)
+                  GPR64:$rhs, GPR64:$lhs)>;
 }
-
-let Constraints = "$rd = $lhs", Uses = [FLAGS], Defs = [FLAGS],
-    hasSideEffects = 1 in {
-def ADCL3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs),
-                            [(set i32:$rd,
-                                  (adde i32:$lhs, i32:$rhs))]>;
-def ADCQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs),
-                            [(set i64:$rd,
-                                  (adde i64:$lhs, i64:$rhs))]>;
-def SBBL3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs),
-                            [(set i32:$rd,
-                                  (sube i32:$lhs, i32:$rhs))]>;
-def SBBQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs),
-                            [(set i64:$rd,
-                                  (sube i64:$lhs, i64:$rhs))]>;
+multiclass BinaryLoadPats<SDPatternOperator op, string name> {
+  foreach T = IntTypes in
+    def : Pat<(T.VT (op T.VT:$lhs, (T.VT (load T.Addr:$rhs)))),
+              (!cast<Instruction>(name#"_ea_reg_"#T.Letter)
+                  T.Addr:$rhs, GPR64:$lhs)>;
 }
-def XCHGLrr : BedrockRR<"XCHG_reg_reg", 0, "xchg.l">;
-def XCHGQrr : BedrockRR<"XCHG_reg_reg", 1, "xchg.q">;
-def SHRLrr : BedrockRR<"SHR_reg_reg", 0, "shr.l">;
-def SHRQrr : BedrockRR<"SHR_reg_reg", 1, "shr.q">;
-def SHLLrr : BedrockRR<"SHL_reg_reg", 0, "shl.l">;
-def SHLQrr : BedrockRR<"SHL_reg_reg", 1, "shl.q">;
-def RORLrr : BedrockRR<"ROR_reg_reg", 0, "ror.l">;
-def RORQrr : BedrockRR<"ROR_reg_reg", 1, "ror.q">;
-def ROLLrr : BedrockRR<"ROL_reg_reg", 0, "rol.l">;
-def ROLQrr : BedrockRR<"ROL_reg_reg", 1, "rol.q">;
-def SARLrr : BedrockRR<"SAR_reg_reg", 0, "sar.l">;
-def SARQrr : BedrockRR<"SAR_reg_reg", 1, "sar.q">;
-def MOVBrr : BedrockRR<"MOV_reg_reg_bw", 0, "mov.b">;
-def MOVWrr : BedrockRR<"MOV_reg_reg_bw", 1, "mov.w">;
-def EXTSQLrr : BedrockInst<(outs GPR64:$rd), (ins GPR64:$rs),
-                           "extsq.l\t$rs, $rd">,
-               BedrockForm<"EXTSQ_reg_reg_l", "ds">;
-
-def EXTSQBrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
-def EXTSQWrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
-
-def MOVQrs : BedrockExtraShortRegIn<"MOV_to_sp", "mov.q\t$r, sp">;
-def MOVQsr : BedrockExtraShortRegOut<"MOV_from_sp", "mov.q\tsp, $r">;
-def PUSHr : BedrockExtraShortRegIn<"PUSH_reg", "push\t$r">;
-def POPr : BedrockExtraShortRegOut<"POP_reg", "pop\t$r">;
-
-def SETr : BedrockInst<(outs), (ins GPR64:$r), "set\t$r">,
-           BedrockForm<"SET_reg", "r">;
-def INCLr : BedrockSizedReg<"INC_reg", 0, "inc.l">;
-def INCQr : BedrockSizedReg<"INC_reg", 1, "inc.q">;
-def DECLr : BedrockSizedReg<"DEC_reg", 0, "dec.l">;
-def DECQr : BedrockSizedReg<"DEC_reg", 1, "dec.q">;
-def NEGLr : BedrockSizedReg<"NEG_reg", 0, "neg.l">;
-def NEGQr : BedrockSizedReg<"NEG_reg", 1, "neg.q">;
-def CLRLr : BedrockInst<(outs), (ins GPR64:$r), "clr.l\t$r">,
-            BedrockForm<"CLR_reg_l", "r">;
-def CLRQr : BedrockExtraShortRegIn<"CLR_reg_q", "clr.q\t$r">;
-def ABSLr : BedrockSizedReg<"ABS_reg", 0, "abs.l">;
-def ABSQr : BedrockSizedReg<"ABS_reg", 1, "abs.q">;
-def NOTLr : BedrockSizedReg<"NOT_reg", 0, "not.l">;
-def NOTQr : BedrockSizedReg<"NOT_reg", 1, "not.q">;
-def REVBYTEWr : BedrockSizedReg<"REVBYTE_reg", 1, "revbyte.w">;
-def REVBYTELr : BedrockSizedReg<"REVBYTE_reg", 2, "revbyte.l">;
-def REVBYTEQr : BedrockSizedReg<"REVBYTE_reg", 3, "revbyte.q">;
-def PUSHPi : BedrockPair<"PUSHP_pair", "pushp">;
-def POPPi : BedrockPair<"POPP_pair", "popp">;
-
-def ADDQisp : BedrockImm8<uimm8, "ADD_sp_imm8", "add.q\t$i, sp">;
-def JMPi : BedrockImm8<simm8, "JMP_rel_b", "jmp\t$i">;
-def SUBQisp : BedrockImm8<uimm8, "SUB_sp_imm8", "sub.q\t$i, sp">;
-
-let isReMaterializable = 1 in {
-def CONST32 : BedrockPseudo<(outs GPR64:$rd), (ins i32imm:$imm)>;
-def CONST64 : BedrockPseudo<(outs GPR64:$rd), (ins i64imm:$imm)>;
+multiclass BinaryImmPats<SDPatternOperator op, string name> {
+  foreach T = IntTypes in
+    foreach Bits = T.Imms in
+      let AddedComplexity = ImmPriority<Bits>.Value in
+      def : Pat<(T.VT (op T.VT:$lhs, SImm<T.VT, Bits, T.Width>:$rhs)),
+                (!cast<Instruction>(name#"_imm_reg_"#T.Letter#"_I"#Bits)
+                    (payload $rhs), GPR64:$lhs)>;
 }
+multiclass BinaryPats<SDPatternOperator op, string name>
+    : BinaryRegPats<op, name>, BinaryLoadPats<op, name>,
+      BinaryImmPats<op, name>;
 
-def : Pat<(i32 imm:$imm), (CONST32 imm:$imm)>;
-def : Pat<(i64 imm:$imm), (CONST64 imm:$imm)>;
-def : Pat<(i64 tglobaladdr:$addr), (CONST64 tglobaladdr:$addr)>;
-def : Pat<(i64 texternalsym:$addr), (CONST64 texternalsym:$addr)>;
-def : Pat<(i64 tblockaddress:$addr), (CONST64 tblockaddress:$addr)>;
-def : Pat<(i64 tconstpool:$addr), (CONST64 tconstpool:$addr)>;
-def : Pat<(i64 tjumptable:$addr), (CONST64 tjumptable:$addr)>;
+// LEA adds a constant. BedrockDAGToDAGISel selects it.
+defm : BinaryRegPats<add, "ADD">;
+defm : BinaryLoadPats<add, "ADD">;
+defm : BinaryRegPats<sub, "SUB">;
+defm : BinaryLoadPats<sub, "SUB">;
+defm : BinaryPats<and, "AND">;
+defm : BinaryPats<or, "OR">;
+defm : BinaryPats<xor, "XOR">;
+defm : BinaryPats<mul, "MUL">;
+defm : BinaryPats<sdiv, "DIVS">;
+defm : BinaryPats<udiv, "DIVU">;
+defm : BinaryPats<srem, "MODS">;
+defm : BinaryPats<urem, "MODU">;
+defm : BinaryPats<smin, "MINS">;
+defm : BinaryPats<umin, "MINU">;
+defm : BinaryPats<smax, "MAXS">;
+defm : BinaryPats<umax, "MAXU">;
+defm : BinaryRegPats<clmul, "CLMUL">;
 
-def : Pat<(i64 (sext i32:$src)), (EXTSQLrr GPR64:$src)>;
-def : Pat<(i64 (zext i32:$src)), (MOVLrr GPR64:$src)>;
-def : Pat<(i64 (anyext i32:$src)), (COPY_TO_REGCLASS $src, GPR64)>;
-def : Pat<(i32 (trunc i64:$src)), (COPY_TO_REGCLASS $src, GPR64)>;
+def : Pat<(mulhs i64:$lhs, i64:$rhs), (MULHS_reg_reg GPR64:$rhs, GPR64:$lhs)>;
+def : Pat<(mulhu i64:$lhs, i64:$rhs), (MULHU_reg_reg GPR64:$rhs, GPR64:$lhs)>;
+def : Pat<(clmulh i64:$lhs, i64:$rhs),
+          (CLMULH_reg_reg GPR64:$rhs, GPR64:$lhs)>;
 
-let Constraints = "$rd = $src" in {
-def INCL3r : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
-def INCQ3r : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
-def DECL3r : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
-def DECQ3r : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
-def NEGL3r : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
-def NEGQ3r : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
-def ABSL3r : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
-def ABSQ3r : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
-def NOTL3r : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
-def NOTQ3r : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
-def BSWAPL3r : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src),
-                             [(set i32:$rd, (bswap i32:$src))]>;
-def BSWAPQ3r : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src),
-                             [(set i64:$rd, (bswap i64:$src))]>;
-def SMAX_ZERO_L : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src),
-                                [(set i32:$rd, (BedrockSMaxZero i32:$src))]>;
-def SMAX_ZERO_Q : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src),
-                                [(set i64:$rd, (BedrockSMaxZero i64:$src))]>;
-def SMIN_ZERO_L : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src),
-                                [(set i32:$rd, (BedrockSMinZero i32:$src))]>;
-def SMIN_ZERO_Q : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src),
-                                [(set i64:$rd, (BedrockSMinZero i64:$src))]>;
-}
+def : Pat<(BedrockADC i64:$lhs, i64:$rhs),
+          (ADC_reg_reg_Q GPR64:$rhs, GPR64:$lhs)>;
+def : Pat<(BedrockSBB i64:$lhs, i64:$rhs),
+          (SBB_reg_reg_Q GPR64:$rhs, GPR64:$lhs)>;
 
-def CLZLrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src),
-                           [(set i32:$rd, (ctlz i32:$src))]>;
-def CLZQrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src),
-                           [(set i64:$rd, (ctlz i64:$src))]>;
-def CTZLrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src),
-                           [(set i32:$rd, (cttz i32:$src))]>;
-def CTZQrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src),
-                           [(set i64:$rd, (cttz i64:$src))]>;
-def POPCNTLrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src),
-                              [(set i32:$rd, (ctpop i32:$src))]>;
-def POPCNTQrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src),
-                              [(set i64:$rd, (ctpop i64:$src))]>;
-def PARITYLrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src),
-                              [(set i32:$rd, (BedrockParity i32:$src))]>;
-def PARITYQrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src),
-                              [(set i64:$rd, (BedrockParity i64:$src))]>;
-def CLSLrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
-def CLSQrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
-def CTSLrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
-def CTSQrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
+foreach T = IntTypes in {
+  def : Pat<(sdivrem T.VT:$lhs, T.VT:$rhs),
+            (!cast<Instruction>("DIVMODS_regs_"#T.Letter)
+                GPR64:$rhs, GPR64:$lhs)>;
+  def : Pat<(udivrem T.VT:$lhs, T.VT:$rhs),
+            (!cast<Instruction>("DIVMODU_regs_"#T.Letter)
+                GPR64:$rhs, GPR64:$lhs)>;
 
-def : Pat<(i32 (ctlz_zero_undef i32:$src)), (CLZLrr GPR64:$src)>;
-def : Pat<(i64 (ctlz_zero_undef i64:$src)), (CLZQrr GPR64:$src)>;
-def : Pat<(i32 (cttz_zero_undef i32:$src)), (CTZLrr GPR64:$src)>;
-def : Pat<(i64 (cttz_zero_undef i64:$src)), (CTZQrr GPR64:$src)>;
-def : Pat<(i32 (ctlz (not i32:$src))), (CLSLrr GPR64:$src)>;
-def : Pat<(i64 (ctlz (not i64:$src))), (CLSQrr GPR64:$src)>;
-def : Pat<(i32 (cttz (not i32:$src))), (CTSLrr GPR64:$src)>;
-def : Pat<(i64 (cttz (not i64:$src))), (CTSQrr GPR64:$src)>;
-def : Pat<(i32 (ctlz_zero_undef (not i32:$src))), (CLSLrr GPR64:$src)>;
-def : Pat<(i64 (ctlz_zero_undef (not i64:$src))), (CLSQrr GPR64:$src)>;
-def : Pat<(i32 (cttz_zero_undef (not i32:$src))), (CTSLrr GPR64:$src)>;
-def : Pat<(i64 (cttz_zero_undef (not i64:$src))), (CTSQrr GPR64:$src)>;
-
-let Constraints = "$rd = $lhs" in {
-def CLMULL3rr : BedrockPseudo<(outs GPR64:$rd),
-                              (ins GPR64:$lhs, GPR64:$rhs),
-                              [(set i32:$rd,
-                                    (clmul i32:$lhs, i32:$rhs))]>;
-def CLMULQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                              (ins GPR64:$lhs, GPR64:$rhs),
-                              [(set i64:$rd,
-                                    (clmul i64:$lhs, i64:$rhs))]>;
-def CLMULHQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                               (ins GPR64:$lhs, GPR64:$rhs),
-                               [(set i64:$rd,
-                                     (clmulh i64:$lhs, i64:$rhs))]>;
-def MULHSUQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                               (ins GPR64:$lhs, GPR64:$rhs),
-                               [(set i64:$rd,
-                                     (BedrockMulHSU i64:$lhs,
-                                                     i64:$rhs))]>;
-def MULHUQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                              (ins GPR64:$lhs, GPR64:$rhs),
-                              [(set i64:$rd, (mulhu i64:$lhs, i64:$rhs))]>;
-def MULHSQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                              (ins GPR64:$lhs, GPR64:$rhs),
-                              [(set i64:$rd, (mulhs i64:$lhs, i64:$rhs))]>;
-}
-
-let Constraints = "$quotient = $dividend,@earlyclobber $remainder" in {
-def DIVMODULrr
-    : BedrockPseudo<(outs GPR64:$quotient, GPR64:$remainder),
-                    (ins GPR64:$dividend, GPR64:$divisor),
-                    [(set i32:$quotient, i32:$remainder,
-                          (udivrem i32:$dividend, i32:$divisor))]>;
-def DIVMODUQrr
-    : BedrockPseudo<(outs GPR64:$quotient, GPR64:$remainder),
-                    (ins GPR64:$dividend, GPR64:$divisor),
-                    [(set i64:$quotient, i64:$remainder,
-                          (udivrem i64:$dividend, i64:$divisor))]>;
-def DIVMODSLrr
-    : BedrockPseudo<(outs GPR64:$quotient, GPR64:$remainder),
-                    (ins GPR64:$dividend, GPR64:$divisor),
-                    [(set i32:$quotient, i32:$remainder,
-                          (sdivrem i32:$dividend, i32:$divisor))]>;
-def DIVMODSQrr
-    : BedrockPseudo<(outs GPR64:$quotient, GPR64:$remainder),
-                    (ins GPR64:$dividend, GPR64:$divisor),
-                    [(set i64:$quotient, i64:$remainder,
-                          (sdivrem i64:$dividend, i64:$divisor))]>;
-}
-
-let Constraints = "$rd = $low" in {
-def EXTRACTBrrri
-    : BedrockPseudo<(outs GPR64:$rd),
-                    (ins GPR64:$high, GPR64:$low, i64imm:$offset)>;
-def EXTRACTLrrri
-    : BedrockPseudo<(outs GPR64:$rd),
-                    (ins GPR64:$high, GPR64:$low, i64imm:$offset),
-                    [(set i32:$rd,
-                          (BedrockExtract i32:$high, i32:$low,
-                                          (i64 timm:$offset)))]>;
-def EXTRACTQrrri
-    : BedrockPseudo<(outs GPR64:$rd),
-                    (ins GPR64:$high, GPR64:$low, i64imm:$offset),
-                    [(set i64:$rd,
-                          (BedrockExtract i64:$high, i64:$low,
-                                          (i64 timm:$offset)))]>;
-}
-
-let Constraints = "$rd = $src", Defs = [FLAGS] in
-def BSETL3ri : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$src, i64imm:$imm)>;
-let Constraints = "$rd = $src", Defs = [FLAGS] in
-def BSETQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$src, i64imm:$imm)>;
-let Constraints = "$rd = $src", Defs = [FLAGS] in
-def BSET2Q3ri : BedrockPseudo<(outs GPR64:$rd),
-                              (ins GPR64:$src, i64imm:$imm0, i64imm:$imm1)>;
-let Constraints = "$rd = $src", Defs = [FLAGS] in
-def BCLRL3ri : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$src, i64imm:$imm)>;
-let Constraints = "$rd = $src", Defs = [FLAGS] in
-def BCLRQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$src, i64imm:$imm)>;
-let Constraints = "$rd = $src", Defs = [FLAGS] in
-def BCHGL3ri : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$src, i64imm:$imm)>;
-let Constraints = "$rd = $src", Defs = [FLAGS] in
-def BCHGQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$src, i64imm:$imm)>;
-
-let Constraints = "$rd = $lhs" in {
-let isCommutable = 1 in {
-def ADDL3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-def ADDQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-}
-def ADDL3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-def ADDQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-def SUBL3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-def SUBQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-def SUBL3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-def SUBQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-let isCommutable = 1 in {
-def ANDL3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-def ANDQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-}
-def ANDL3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-def ANDQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-let isCommutable = 1 in {
-def ORL3rr : BedrockPseudo<(outs GPR64:$rd),
-                           (ins GPR64:$lhs, GPR64:$rhs)>;
-def ORQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                           (ins GPR64:$lhs, GPR64:$rhs)>;
-}
-def ORL3ri : BedrockPseudo<(outs GPR64:$rd),
-                           (ins GPR64:$lhs, i64imm:$imm)>;
-def ORQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                           (ins GPR64:$lhs, i64imm:$imm)>;
-let isCommutable = 1 in {
-def XORL3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-def XORQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-}
-def XORL3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-def XORQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-def SHLL3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-def SHLQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-def SHLL3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-def SHLQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-def ROLL3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-def ROLQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-def ROLB3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-def ROLL3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-def ROLQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-def RORL3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-def RORQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-def RORL3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-def RORQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-let isCommutable = 1 in {
-def MINUL3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs),
-                             [(set i32:$rd,
-                                   (BedrockUMin i32:$lhs, i32:$rhs))]>;
-let isCommutable = 0 in
-def MINUL3ri : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, i64imm:$imm)>;
-def MINUQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs),
-                             [(set i64:$rd,
-                                   (BedrockUMin i64:$lhs, i64:$rhs))]>;
-let isCommutable = 0 in
-def MINUQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, i64imm:$imm)>;
-def MINSL3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs),
-                             [(set i32:$rd,
-                                   (BedrockSMin i32:$lhs, i32:$rhs))]>;
-let isCommutable = 0 in
-def MINSL3ri : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, i64imm:$imm)>;
-def MINSQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs),
-                             [(set i64:$rd,
-                                   (BedrockSMin i64:$lhs, i64:$rhs))]>;
-let isCommutable = 0 in
-def MINSQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, i64imm:$imm)>;
-def MAXUL3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs),
-                             [(set i32:$rd,
-                                   (BedrockUMax i32:$lhs, i32:$rhs))]>;
-let isCommutable = 0 in
-def MAXUL3ri : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, i64imm:$imm)>;
-def MAXUQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs),
-                             [(set i64:$rd,
-                                   (BedrockUMax i64:$lhs, i64:$rhs))]>;
-let isCommutable = 0 in
-def MAXUQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, i64imm:$imm)>;
-def MAXSL3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs),
-                             [(set i32:$rd,
-                                   (BedrockSMax i32:$lhs, i32:$rhs))]>;
-let isCommutable = 0 in
-def MAXSL3ri : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, i64imm:$imm)>;
-def MAXSQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs),
-                             [(set i64:$rd,
-                                   (BedrockSMax i64:$lhs, i64:$rhs))]>;
-let isCommutable = 0 in
-def MAXSQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, i64imm:$imm)>;
-}
-def SHRL3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-def SHRQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-def SHRL3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-def SHRQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-def SARL3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-def SARQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-def SARL3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-def SARQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-let isCommutable = 1 in {
-def MULL3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-def MULQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, GPR64:$rhs)>;
-}
-def MULL3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-def MULQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$lhs, i64imm:$imm)>;
-def DIVUL3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs)>;
-def DIVUQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs)>;
-def DIVSL3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs)>;
-def DIVSQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs)>;
-def DIVSL3ri : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, i64imm:$imm)>;
-def DIVSQ3ri : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, i64imm:$imm)>;
-def MODUL3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs)>;
-def MODUQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs)>;
-def MODSL3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs)>;
-def MODSQ3rr : BedrockPseudo<(outs GPR64:$rd),
-                             (ins GPR64:$lhs, GPR64:$rhs)>;
-
-multiclass BedrockBinaryMemPseudos {
-  def rm : BedrockPseudo<(outs GPR64:$rd),
-                         (ins GPR64:$lhs, GPR64:$base)>;
-  def rmx : BedrockPseudo<(outs GPR64:$rd),
-                          (ins GPR64:$lhs, GPR64:$base, GPR64:$index)>;
-  def rmo : BedrockPseudo<(outs GPR64:$rd),
-                          (ins GPR64:$lhs, GPR64:$base, i64imm:$offset)>;
-  def rmfi : BedrockPseudo<(outs GPR64:$rd),
-                           (ins GPR64:$lhs, i64imm:$base, i64imm:$offset)>;
-}
-
-multiclass BedrockBinaryMemDestPseudos {
-  let Constraints = "" in {
-  def mr : BedrockPseudo<(outs), (ins GPR64:$src, GPR64:$base)>;
-  def mro : BedrockPseudo<(outs),
-                          (ins GPR64:$src, GPR64:$base, i64imm:$offset)>;
-  def mfi : BedrockPseudo<(outs),
-                          (ins GPR64:$src, i64imm:$base, i64imm:$offset)>;
+  let AddedComplexity = 30 in {
+  def : Pat<(T.VT (add T.VT:$src, 1)),
+            (!cast<Instruction>("INC_reg_"#T.Letter) GPR64:$src)>;
+  def : Pat<(T.VT (add T.VT:$src, -1)),
+            (!cast<Instruction>("DEC_reg_"#T.Letter) GPR64:$src)>;
+  }
+  let AddedComplexity = 10 in {
+  def : Pat<(T.VT (sub 0, T.VT:$src)),
+            (!cast<Instruction>("NEG_reg_"#T.Letter) GPR64:$src)>;
+  def : Pat<(T.VT (xor T.VT:$src, -1)),
+            (!cast<Instruction>("NOT_reg_"#T.Letter) GPR64:$src)>;
+  def : Pat<(T.VT (and T.VT:$lhs, (xor T.VT:$rhs, -1))),
+            (!cast<Instruction>("BIC_reg_reg_"#T.Letter)
+                GPR64:$rhs, GPR64:$lhs)>;
   }
 }
 
-defm ADDL3 : BedrockBinaryMemPseudos;
-defm ADDQ3 : BedrockBinaryMemPseudos;
-defm SUBL3 : BedrockBinaryMemPseudos;
-defm SUBQ3 : BedrockBinaryMemPseudos;
-defm ANDL3 : BedrockBinaryMemPseudos;
-defm ANDQ3 : BedrockBinaryMemPseudos;
-defm ORL3 : BedrockBinaryMemPseudos;
-defm ORQ3 : BedrockBinaryMemPseudos;
-defm XORL3 : BedrockBinaryMemPseudos;
-defm XORQ3 : BedrockBinaryMemPseudos;
-defm MULL3 : BedrockBinaryMemPseudos;
-defm MULQ3 : BedrockBinaryMemPseudos;
-defm MINUL3 : BedrockBinaryMemPseudos;
-defm MINUQ3 : BedrockBinaryMemPseudos;
-defm MINSL3 : BedrockBinaryMemPseudos;
-defm MINSQ3 : BedrockBinaryMemPseudos;
-defm MAXUL3 : BedrockBinaryMemPseudos;
-defm MAXUQ3 : BedrockBinaryMemPseudos;
-defm MAXSL3 : BedrockBinaryMemPseudos;
-defm MAXSQ3 : BedrockBinaryMemPseudos;
-defm DIVUL3 : BedrockBinaryMemPseudos;
-defm DIVUQ3 : BedrockBinaryMemPseudos;
-defm DIVSL3 : BedrockBinaryMemPseudos;
-defm DIVSQ3 : BedrockBinaryMemPseudos;
-defm MODUL3 : BedrockBinaryMemPseudos;
-defm MODUQ3 : BedrockBinaryMemPseudos;
-defm MODSL3 : BedrockBinaryMemPseudos;
-defm MODSQ3 : BedrockBinaryMemPseudos;
-} // Constraints
-
-let mayLoad = 1, mayStore = 1 in {
-defm ADDL3 : BedrockBinaryMemDestPseudos;
-defm ADDQ3 : BedrockBinaryMemDestPseudos;
-defm SUBL3 : BedrockBinaryMemDestPseudos;
-defm SUBQ3 : BedrockBinaryMemDestPseudos;
-defm ANDL3 : BedrockBinaryMemDestPseudos;
-defm ANDQ3 : BedrockBinaryMemDestPseudos;
-defm ORL3 : BedrockBinaryMemDestPseudos;
-defm ORQ3 : BedrockBinaryMemDestPseudos;
-defm XORL3 : BedrockBinaryMemDestPseudos;
-defm XORQ3 : BedrockBinaryMemDestPseudos;
-defm MINUL3 : BedrockBinaryMemDestPseudos;
-defm MINUQ3 : BedrockBinaryMemDestPseudos;
-defm MINSL3 : BedrockBinaryMemDestPseudos;
-defm MINSQ3 : BedrockBinaryMemDestPseudos;
-defm MAXUL3 : BedrockBinaryMemDestPseudos;
-defm MAXUQ3 : BedrockBinaryMemDestPseudos;
-defm MAXSL3 : BedrockBinaryMemDestPseudos;
-defm MAXSQ3 : BedrockBinaryMemDestPseudos;
+multiclass UnaryPats<SDPatternOperator op, string name> {
+  foreach T = IntTypes in
+    def : Pat<(T.VT (op T.VT:$src)),
+              (!cast<Instruction>(name#"_"#T.Letter) GPR64:$src)>;
 }
+defm : UnaryPats<abs, "ABS_reg">;
+defm : UnaryPats<bswap, "REVBYTE_reg">;
+defm : UnaryPats<bitreverse, "REVBIT_reg">;
+defm : UnaryPats<ctlz, "CLZ_reg_reg">;
+defm : UnaryPats<cttz, "CTZ_reg_reg">;
+defm : UnaryPats<ctpop, "POPCNT_reg_reg">;
+defm : UnaryPats<parity, "PARITY_reg_reg">;
 
-multiclass BedrockCmpMemPseudos {
-  let Defs = [FLAGS] in {
-  def mr : BedrockPseudo<(outs), (ins GPR64:$base, GPR64:$rhs)>;
-  def mxr : BedrockPseudo<(outs),
-                          (ins GPR64:$base, GPR64:$index, GPR64:$rhs)>;
-  def mor : BedrockPseudo<(outs),
-                          (ins GPR64:$base, i64imm:$offset, GPR64:$rhs)>;
-  def mabsr : BedrockPseudo<(outs), (ins i64imm:$addr, GPR64:$rhs)>;
-  def mfir : BedrockPseudo<(outs),
-                           (ins i64imm:$base, i64imm:$offset, GPR64:$rhs)>;
-  def rm : BedrockPseudo<(outs), (ins GPR64:$lhs, GPR64:$base)>;
-  def rmx : BedrockPseudo<(outs),
-                          (ins GPR64:$lhs, GPR64:$base, GPR64:$index)>;
-  def rmo : BedrockPseudo<(outs),
-                          (ins GPR64:$lhs, GPR64:$base, i64imm:$offset)>;
-  def rmabs : BedrockPseudo<(outs), (ins GPR64:$lhs, i64imm:$addr)>;
-  def rmfi : BedrockPseudo<(outs),
-                           (ins GPR64:$lhs, i64imm:$base, i64imm:$offset)>;
+//===----------------------------------------------------------------------===//
+// Shifts.
+//===----------------------------------------------------------------------===//
+
+multiclass ShiftPats<SDPatternOperator op, string name> {
+  foreach T = IntTypes in
+    def : Pat<(T.VT (op T.VT:$src, i32:$amount)),
+              (!cast<Instruction>(name#"_reg_reg_"#T.Letter)
+                  GPR64:$amount, GPR64:$src)>;
+}
+defm : ShiftPats<shl, "SHL">;
+defm : ShiftPats<srl, "SHR">;
+defm : ShiftPats<sra, "SAR">;
+defm : ShiftPats<rotl, "ROL">;
+defm : ShiftPats<rotr, "ROR">;
+
+// The bits that a right shift by a constant keeps are a field that ends at the
+// highest bit. The instruction takes the width less one.
+class FieldWidth<int width> : SDNodeXForm<imm, [{
+  return CurDAG->getTargetConstant(}]#width#[{ - 1 - N->getZExtValue(),
+                                   SDLoc(N), MVT::i64);
+}]>;
+foreach T = IntTypes in {
+  def field_width_#T.Letter : FieldWidth<T.Width>;
+  defvar Amount = PatLeaf<(i32 imm), [{
+    return N->getZExtValue() < }]#T.Width#[{;
+  }]>;
+  let AddedComplexity = 10 in {
+  def : Pat<(T.VT (srl T.VT:$src, Amount:$amount)),
+            (!cast<Instruction>("BFEXTU_regs_"#T.Letter)
+                (payload $amount),
+                (!cast<SDNodeXForm>("field_width_"#T.Letter) $amount),
+                GPR64:$src)>;
+  def : Pat<(T.VT (sra T.VT:$src, Amount:$amount)),
+            (!cast<Instruction>("BFEXTS_regs_"#T.Letter)
+                (payload $amount),
+                (!cast<SDNodeXForm>("field_width_"#T.Letter) $amount),
+                GPR64:$src)>;
+  def : Pat<(T.VT (shl T.VT:$src, (i32 1))),
+            (!cast<Instruction>("ADD_reg_reg_"#T.Letter)
+                GPR64:$src, GPR64:$src)>;
   }
+  def : Pat<(T.VT (BedrockEXTRACT T.VT:$high, T.VT:$low, timm:$count)),
+            (!cast<Instruction>("EXTRACT_regs_"#T.Letter)
+                GPR64:$high, GPR64:$low, timm:$count)>;
 }
 
-let mayLoad = 1 in {
-defm CMPL : BedrockCmpMemPseudos;
-defm CMPQ : BedrockCmpMemPseudos;
+//===----------------------------------------------------------------------===//
+// Comparisons, branches and returns.
+//===----------------------------------------------------------------------===//
 
-let Defs = [FLAGS] in {
-def CMPLmfmf : BedrockPseudo<(outs), (ins i64imm:$srcbase,
-                                           i64imm:$srcoffset,
-                                           i64imm:$dstbase,
-                                           i64imm:$dstoffset)>;
-def CMPQmfmf : BedrockPseudo<(outs), (ins i64imm:$srcbase,
-                                           i64imm:$srcoffset,
-                                           i64imm:$dstbase,
-                                           i64imm:$dstoffset)>;
+foreach T = IntTypes in {
+  def : Pat<(BedrockCMP T.VT:$lhs, T.VT:$rhs),
+            (!cast<Instruction>("CMP_reg_reg_"#T.Letter)
+                GPR64:$rhs, GPR64:$lhs)>;
+  def : Pat<(BedrockCMP T.VT:$lhs, (T.VT (load T.Addr:$rhs))),
+            (!cast<Instruction>("CMP_ea_reg_"#T.Letter)
+                T.Addr:$rhs, GPR64:$lhs)>;
+  foreach Bits = T.Imms in
+    let AddedComplexity = ImmPriority<Bits>.Value in
+    def : Pat<(BedrockCMP T.VT:$lhs, SImm<T.VT, Bits, T.Width>:$rhs),
+              (!cast<Instruction>("CMP_imm_reg_"#T.Letter#"_I"#Bits)
+                  (payload $rhs), GPR64:$lhs)>;
+  // TEST clears C and V, as a comparison with zero does.
+  let AddedComplexity = 10 in {
+  def : Pat<(BedrockCMP T.VT:$src, (T.VT 0)),
+            (!cast<Instruction>("TEST_reg_reg_"#T.Letter)
+                GPR64:$src, GPR64:$src)>;
+  def : Pat<(BedrockCMP (T.VT (and T.VT:$lhs, T.VT:$rhs)), (T.VT 0)),
+            (!cast<Instruction>("TEST_reg_reg_"#T.Letter)
+                GPR64:$rhs, GPR64:$lhs)>;
+  foreach Bits = T.Imms in
+    let AddedComplexity = !add(10, ImmPriority<Bits>.Value) in
+    def : Pat<(BedrockCMP (T.VT (and T.VT:$lhs,
+                                     SImm<T.VT, Bits, T.Width>:$rhs)),
+                          (T.VT 0)),
+              (!cast<Instruction>("TEST_imm_reg_"#T.Letter#"_I"#Bits)
+                  (payload $rhs), GPR64:$lhs)>;
+  }
+
+  def : Pat<(T.VT (BedrockSETCC timm:$cc)), (SETcc_reg timm:$cc)>;
+  def : Pat<(T.VT (BedrockSELECT T.VT:$true, T.VT:$false, timm:$cc)),
+            (MOVcc_reg_reg_Q timm:$cc, GPR64:$true, GPR64:$false)>;
 }
-}
+def : Pat<(i64 (zext (i32 (BedrockSETCC timm:$cc)))), (SETcc_reg timm:$cc)>;
 
-let mayLoad = 1 in {
-def LOADB_Zrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$base)>;
-def LOADW_Zrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$base)>;
-def LOADL_Zrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$base)>;
-def LOADB_Srr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$base)>;
-def LOADW_Srr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$base)>;
-def LOADL_Srr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$base)>;
-def LOADLrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$base)>;
-def LOADQrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$base)>;
+def : Pat<(br bb:$target), (JMP_rel_I16 bb:$target)>;
+def : Pat<(BedrockBRCC bb:$target, timm:$cc), (Jcc_rel_I16 timm:$cc, bb:$target)>;
+def : Pat<(brind i64:$target), (JMP_reg_Q GPR64:$target)>;
+def : Pat<(BedrockRet), (RET_ret)>;
 
-def LOADB_Zrx : BedrockPseudo<(outs GPR64:$rd),
-                              (ins GPR64:$base, GPR64:$index)>;
-def LOADW_Zrx : BedrockPseudo<(outs GPR64:$rd),
-                              (ins GPR64:$base, GPR64:$index)>;
-def LOADL_Zrx : BedrockPseudo<(outs GPR64:$rd),
-                              (ins GPR64:$base, GPR64:$index)>;
-def LOADB_Srx : BedrockPseudo<(outs GPR64:$rd),
-                              (ins GPR64:$base, GPR64:$index)>;
-def LOADW_Srx : BedrockPseudo<(outs GPR64:$rd),
-                              (ins GPR64:$base, GPR64:$index)>;
-def LOADL_Srx : BedrockPseudo<(outs GPR64:$rd),
-                              (ins GPR64:$base, GPR64:$index)>;
-def LOADLrx : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$base, GPR64:$index)>;
-def LOADQrx : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$base, GPR64:$index)>;
+//===----------------------------------------------------------------------===//
+// The state of the processor.
+//===----------------------------------------------------------------------===//
 
-def LOADB_Zspx : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$index)>;
-def LOADW_Zspx : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$index)>;
-def LOADL_Zspx : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$index)>;
-def LOADB_Sspx : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$index)>;
-def LOADW_Sspx : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$index)>;
-def LOADL_Sspx : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$index)>;
-def LOADLspx : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$index)>;
-def LOADQspx : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$index)>;
-
-def LOADB_Zro : BedrockPseudo<(outs GPR64:$rd),
-                              (ins GPR64:$base, i64imm:$offset)>;
-def LOADW_Zro : BedrockPseudo<(outs GPR64:$rd),
-                              (ins GPR64:$base, i64imm:$offset)>;
-def LOADL_Zro : BedrockPseudo<(outs GPR64:$rd),
-                              (ins GPR64:$base, i64imm:$offset)>;
-def LOADB_Sro : BedrockPseudo<(outs GPR64:$rd),
-                              (ins GPR64:$base, i64imm:$offset)>;
-def LOADW_Sro : BedrockPseudo<(outs GPR64:$rd),
-                              (ins GPR64:$base, i64imm:$offset)>;
-def LOADL_Sro : BedrockPseudo<(outs GPR64:$rd),
-                              (ins GPR64:$base, i64imm:$offset)>;
-def LOADLro : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$base, i64imm:$offset)>;
-def LOADQro : BedrockPseudo<(outs GPR64:$rd),
-                            (ins GPR64:$base, i64imm:$offset)>;
-
-def LOADB_Zabs : BedrockPseudo<(outs GPR64:$rd), (ins i64imm:$addr)>;
-def LOADW_Zabs : BedrockPseudo<(outs GPR64:$rd), (ins i64imm:$addr)>;
-def LOADL_Zabs : BedrockPseudo<(outs GPR64:$rd), (ins i64imm:$addr)>;
-def LOADB_Sabs : BedrockPseudo<(outs GPR64:$rd), (ins i64imm:$addr)>;
-def LOADW_Sabs : BedrockPseudo<(outs GPR64:$rd), (ins i64imm:$addr)>;
-def LOADL_Sabs : BedrockPseudo<(outs GPR64:$rd), (ins i64imm:$addr)>;
-def LOADLabs : BedrockPseudo<(outs GPR64:$rd), (ins i64imm:$addr)>;
-def LOADQabs : BedrockPseudo<(outs GPR64:$rd), (ins i64imm:$addr)>;
-
-def LOADB_Zfi : BedrockPseudo<(outs GPR64:$rd),
-                              (ins i64imm:$base, i64imm:$offset)>;
-def LOADW_Zfi : BedrockPseudo<(outs GPR64:$rd),
-                              (ins i64imm:$base, i64imm:$offset)>;
-def LOADL_Zfi : BedrockPseudo<(outs GPR64:$rd),
-                              (ins i64imm:$base, i64imm:$offset)>;
-def LOADB_Sfi : BedrockPseudo<(outs GPR64:$rd),
-                              (ins i64imm:$base, i64imm:$offset)>;
-def LOADW_Sfi : BedrockPseudo<(outs GPR64:$rd),
-                              (ins i64imm:$base, i64imm:$offset)>;
-def LOADL_Sfi : BedrockPseudo<(outs GPR64:$rd),
-                              (ins i64imm:$base, i64imm:$offset)>;
-def LOADLfi : BedrockPseudo<(outs GPR64:$rd),
-                            (ins i64imm:$base, i64imm:$offset)>;
-def LOADQfi : BedrockPseudo<(outs GPR64:$rd),
-                            (ins i64imm:$base, i64imm:$offset)>;
-}
-
-def LEAfi : BedrockPseudo<(outs GPR64:$rd),
-                          (ins i64imm:$base, i64imm:$offset)>;
-def LEAro : BedrockPseudo<(outs GPR64:$rd),
-                          (ins GPR64:$base, i64imm:$offset)>;
-def LEArx : BedrockPseudo<(outs GPR64:$rd),
-                          (ins GPR64:$base, GPR64:$index)>;
-
-let mayLoad = 1, mayStore = 1 in {
-def MOVLmmrr : BedrockPseudo<(outs), (ins GPR64:$srcbase, GPR64:$dstbase)>;
-def MOVQmmrr : BedrockPseudo<(outs), (ins GPR64:$srcbase, GPR64:$dstbase)>;
-def INCLm : BedrockPseudo<(outs), (ins GPR64:$base)>;
-def INCQm : BedrockPseudo<(outs), (ins GPR64:$base)>;
-def DECLm : BedrockPseudo<(outs), (ins GPR64:$base)>;
-def DECQm : BedrockPseudo<(outs), (ins GPR64:$base)>;
-def INCLmo : BedrockPseudo<(outs), (ins GPR64:$base, i64imm:$offset)>;
-def INCQmo : BedrockPseudo<(outs), (ins GPR64:$base, i64imm:$offset)>;
-def DECLmo : BedrockPseudo<(outs), (ins GPR64:$base, i64imm:$offset)>;
-def DECQmo : BedrockPseudo<(outs), (ins GPR64:$base, i64imm:$offset)>;
-def INCLfi : BedrockPseudo<(outs), (ins i64imm:$base, i64imm:$offset)>;
-def INCQfi : BedrockPseudo<(outs), (ins i64imm:$base, i64imm:$offset)>;
-def DECLfi : BedrockPseudo<(outs), (ins i64imm:$base, i64imm:$offset)>;
-def DECQfi : BedrockPseudo<(outs), (ins i64imm:$base, i64imm:$offset)>;
-def INCLabs : BedrockPseudo<(outs), (ins i64imm:$addr)>;
-def INCQabs : BedrockPseudo<(outs), (ins i64imm:$addr)>;
-def DECLabs : BedrockPseudo<(outs), (ins i64imm:$addr)>;
-def DECQabs : BedrockPseudo<(outs), (ins i64imm:$addr)>;
-}
-
-let mayStore = 1 in {
-def STOREBrr : BedrockPseudo<(outs), (ins GPR64:$src, GPR64:$base)>;
-def STOREWrr : BedrockPseudo<(outs), (ins GPR64:$src, GPR64:$base)>;
-def STORELrr : BedrockPseudo<(outs), (ins GPR64:$src, GPR64:$base)>;
-def STOREQrr : BedrockPseudo<(outs), (ins GPR64:$src, GPR64:$base)>;
-def STOREBrx : BedrockPseudo<(outs),
-                             (ins GPR64:$src, GPR64:$base, GPR64:$index)>;
-def STOREWrx : BedrockPseudo<(outs),
-                             (ins GPR64:$src, GPR64:$base, GPR64:$index)>;
-def STORELrx : BedrockPseudo<(outs),
-                             (ins GPR64:$src, GPR64:$base, GPR64:$index)>;
-def STOREQrx : BedrockPseudo<(outs),
-                             (ins GPR64:$src, GPR64:$base, GPR64:$index)>;
-def STOREBspx : BedrockPseudo<(outs), (ins GPR64:$src, GPR64:$index)>;
-def STOREWspx : BedrockPseudo<(outs), (ins GPR64:$src, GPR64:$index)>;
-def STORELspx : BedrockPseudo<(outs), (ins GPR64:$src, GPR64:$index)>;
-def STOREQspx : BedrockPseudo<(outs), (ins GPR64:$src, GPR64:$index)>;
-
-def STOREB_Immrr : BedrockPseudo<(outs), (ins i64imm:$imm, GPR64:$base)>;
-def STOREW_Immrr : BedrockPseudo<(outs), (ins i64imm:$imm, GPR64:$base)>;
-def STOREL_Immrr : BedrockPseudo<(outs), (ins i64imm:$imm, GPR64:$base)>;
-def STOREQ_Immrr : BedrockPseudo<(outs), (ins i64imm:$imm, GPR64:$base)>;
-
-def STOREBro : BedrockPseudo<(outs),
-                             (ins GPR64:$src, GPR64:$base, i64imm:$offset)>;
-def STOREWro : BedrockPseudo<(outs),
-                             (ins GPR64:$src, GPR64:$base, i64imm:$offset)>;
-def STORELro : BedrockPseudo<(outs),
-                             (ins GPR64:$src, GPR64:$base, i64imm:$offset)>;
-def STOREQro : BedrockPseudo<(outs),
-                             (ins GPR64:$src, GPR64:$base, i64imm:$offset)>;
-
-def STOREB_Immro : BedrockPseudo<(outs),
-                                 (ins i64imm:$imm, GPR64:$base,
-                                      i64imm:$offset)>;
-def STOREW_Immro : BedrockPseudo<(outs),
-                                 (ins i64imm:$imm, GPR64:$base,
-                                      i64imm:$offset)>;
-def STOREL_Immro : BedrockPseudo<(outs),
-                                 (ins i64imm:$imm, GPR64:$base,
-                                      i64imm:$offset)>;
-def STOREQ_Immro : BedrockPseudo<(outs),
-                                 (ins i64imm:$imm, GPR64:$base,
-                                      i64imm:$offset)>;
-
-def STOREBabs : BedrockPseudo<(outs), (ins GPR64:$src, i64imm:$addr)>;
-def STOREWabs : BedrockPseudo<(outs), (ins GPR64:$src, i64imm:$addr)>;
-def STORELabs : BedrockPseudo<(outs), (ins GPR64:$src, i64imm:$addr)>;
-def STOREQabs : BedrockPseudo<(outs), (ins GPR64:$src, i64imm:$addr)>;
-
-def STOREB_Immabs : BedrockPseudo<(outs), (ins i64imm:$imm, i64imm:$addr)>;
-def STOREW_Immabs : BedrockPseudo<(outs), (ins i64imm:$imm, i64imm:$addr)>;
-def STOREL_Immabs : BedrockPseudo<(outs), (ins i64imm:$imm, i64imm:$addr)>;
-def STOREQ_Immabs : BedrockPseudo<(outs), (ins i64imm:$imm, i64imm:$addr)>;
-
-def STOREBfi : BedrockPseudo<(outs),
-                             (ins GPR64:$src, i64imm:$base, i64imm:$offset)>;
-def STOREWfi : BedrockPseudo<(outs),
-                             (ins GPR64:$src, i64imm:$base, i64imm:$offset)>;
-def STORELfi : BedrockPseudo<(outs),
-                             (ins GPR64:$src, i64imm:$base, i64imm:$offset)>;
-def STOREQfi : BedrockPseudo<(outs),
-                             (ins GPR64:$src, i64imm:$base, i64imm:$offset)>;
-
-def STOREB_Immfi : BedrockPseudo<(outs),
-                                 (ins i64imm:$imm, i64imm:$base,
-                                      i64imm:$offset)>;
-def STOREW_Immfi : BedrockPseudo<(outs),
-                                 (ins i64imm:$imm, i64imm:$base,
-                                      i64imm:$offset)>;
-def STOREL_Immfi : BedrockPseudo<(outs),
-                                 (ins i64imm:$imm, i64imm:$base,
-                                      i64imm:$offset)>;
-def STOREQ_Immfi : BedrockPseudo<(outs),
-                                 (ins i64imm:$imm, i64imm:$base,
-                                      i64imm:$offset)>;
-}
-
-// AtomicExpand brackets ordered loads/stores with AFENCE and reduces the
-// memory operation itself to monotonic. Reuse the ordinary naturally aligned
-// load/store encoding for that operation.
-def : Pat<(i32 (atomic_load_azext_8 GPR64:$base)),
-          (LOADB_Zrr GPR64:$base)>;
-def : Pat<(i32 (atomic_load_azext_16 GPR64:$base)),
-          (LOADW_Zrr GPR64:$base)>;
-def : Pat<(i32 (atomic_load_nonext_32 GPR64:$base)),
-          (LOADLrr GPR64:$base)>;
-def : Pat<(i64 (atomic_load_nonext_64 GPR64:$base)),
-          (LOADQrr GPR64:$base)>;
-def : Pat<(atomic_store_8 i32:$src, GPR64:$base),
-          (STOREBrr GPR64:$src, GPR64:$base)>;
-def : Pat<(atomic_store_16 i32:$src, GPR64:$base),
-          (STOREWrr GPR64:$src, GPR64:$base)>;
-def : Pat<(atomic_store_32 i32:$src, GPR64:$base),
-          (STORELrr GPR64:$src, GPR64:$base)>;
-def : Pat<(atomic_store_64 i64:$src, GPR64:$base),
-          (STOREQrr GPR64:$src, GPR64:$base)>;
-
-let hasSideEffects = 1 in {
-def ADJSP_DOWN : BedrockPseudo<(outs), (ins i64imm:$amount)>;
-def ADJSP_UP : BedrockPseudo<(outs), (ins i64imm:$amount)>;
-}
-
-let isBranch = 1, isTerminator = 1 in {
-let isBarrier = 1 in
-def BR : BedrockPseudo<(outs), (ins brtarget:$dst), [(br bb:$dst)]>;
-let Uses = [FLAGS] in
-def BRCC : BedrockPseudo<(outs), (ins brtarget:$dst, i32imm:$cc),
-                         [(BedrockBrCC bb:$dst, imm:$cc)]>;
-let isBarrier = 1, isIndirectBranch = 1 in
-def BRIND : BedrockPseudo<(outs), (ins GPR64:$dst), [(brind GPR64:$dst)]>;
-}
-
-let hasSideEffects = 1, Uses = [FLAGS] in
-def SETCC : BedrockPseudo<(outs GPR64:$rd), (ins i32imm:$cc),
-                          [(set i64:$rd, (BedrockSetCC imm:$cc))]>;
-
-let usesCustomInserter = 1 in {
-def SELECT_CC_L : BedrockPseudo<(outs GPR64:$rd),
-                                (ins GPR64:$lhs, GPR64:$rhs, GPR64:$tval,
-                                     GPR64:$fval, i32imm:$cc),
-                                [(set i32:$rd,
-                                      (BedrockSelectCC i32:$lhs, i32:$rhs,
-                                                       i32:$tval, i32:$fval,
-                                                       imm:$cc))]>;
-def SELECT_CC_Q : BedrockPseudo<(outs GPR64:$rd),
-                                (ins GPR64:$lhs, GPR64:$rhs, GPR64:$tval,
-                                     GPR64:$fval, i32imm:$cc),
-                                [(set i64:$rd,
-                                      (BedrockSelectCC i64:$lhs, i64:$rhs,
-                                                       i64:$tval, i64:$fval,
-                                                       imm:$cc))]>;
-}
-
-let isCall = 1, Defs = [R0, R1, R2, R3, R4, R5, R6, R7, FLAGS,
-                        GS1, GS2, GS3, GS4, STATUS] in {
-def CALL : BedrockPseudo<(outs), (ins i64imm:$dst)>;
-def CALLr : BedrockPseudo<(outs), (ins GPR64:$dst)>;
-// These retain ordinary call semantics until the late pass verifies that the
-// generated epilogue restores the frame immediately before the transfer.
-def CALL_TAIL : BedrockPseudo<(outs), (ins i64imm:$dst)>;
-def CALLr_TAIL : BedrockPseudo<(outs), (ins GPR64:$dst)>;
-}
-
-let isCall = 1, hasSideEffects = 1,
-    Defs = [R0, R1, R2, R3, R4, R5, R6, R7, FLAGS,
-            GS1, GS2, GS3, GS4, STATUS] in
-def TLSDESC_CALL : BedrockPseudo<(outs), (ins i64imm:$sym)>;
-
-let isBranch = 1, isTerminator = 1, isBarrier = 1 in
-def TAILCALL : BedrockPseudo<(outs), (ins i64imm:$dst)>;
-let hasSideEffects = 1 in {
-def ADJCALLSTACKDOWN : BedrockPseudo<(outs), (ins i64imm:$amt1, i64imm:$amt2),
-                                     [(BedrockCallSeqStart timm:$amt1,
-                                                            timm:$amt2)]>;
-def ADJCALLSTACKUP : BedrockPseudo<(outs), (ins i64imm:$amt1, i64imm:$amt2),
-                                   [(BedrockCallSeqEnd timm:$amt1,
-                                                       timm:$amt2)]>;
-}
-
-def : Pat<(BedrockCall (i64 tglobaladdr:$dst)), (CALL tglobaladdr:$dst)>;
-def : Pat<(BedrockCall (i64 texternalsym:$dst)), (CALL texternalsym:$dst)>;
-def : Pat<(BedrockCall GPR64:$dst), (CALLr GPR64:$dst)>;
-def : Pat<(BedrockCallAddress (i64 tglobaladdr:$dst)),
-          (CONST64 tglobaladdr:$dst)>;
-def : Pat<(BedrockCallAddress (i64 texternalsym:$dst)),
-          (CONST64 texternalsym:$dst)>;
-def : Pat<(BedrockTLSAddress (i64 tglobaltlsaddr:$sym)),
-          (CONST64 tglobaltlsaddr:$sym)>;
-def : Pat<(BedrockTLSDescCall (i64 tglobaltlsaddr:$sym)),
-          (TLSDESC_CALL tglobaltlsaddr:$sym)>;
-def : Pat<(BedrockTailCallCandidate (i64 tglobaladdr:$dst)),
-          (CALL_TAIL tglobaladdr:$dst)>;
-def : Pat<(BedrockTailCallCandidate (i64 texternalsym:$dst)),
-          (CALL_TAIL texternalsym:$dst)>;
-def : Pat<(BedrockTailCallCandidate GPR64:$dst),
-          (CALLr_TAIL GPR64:$dst)>;
-def SET_EQ : BedrockSetcc<0x2, "eq">;
-def SET_NE : BedrockSetcc<0x3, "ne">;
-def SET_ULT : BedrockSetcc<0x4, "ult">;
-def SET_UGE : BedrockSetcc<0x5, "uge">;
-def SET_MI : BedrockSetcc<0x6, "mi">;
-def SET_PL : BedrockSetcc<0x7, "pl">;
-def SET_VS : BedrockSetcc<0x8, "vs">;
-def SET_VC : BedrockSetcc<0x9, "vc">;
-def SET_ULE : BedrockSetcc<0xa, "ule">;
-def SET_UGT : BedrockSetcc<0xb, "ugt">;
-def SET_LT : BedrockSetcc<0xc, "lt">;
-def SET_GE : BedrockSetcc<0xd, "ge">;
-def SET_LE : BedrockSetcc<0xe, "le">;
-def SET_GT : BedrockSetcc<0xf, "gt">;
-
-def J_EQ : BedrockJcc<0x2, "eq">;
-def J_NE : BedrockJcc<0x3, "ne">;
-def J_ULT : BedrockJcc<0x4, "ult">;
-def J_UGE : BedrockJcc<0x5, "uge">;
-def J_MI : BedrockJcc<0x6, "mi">;
-def J_PL : BedrockJcc<0x7, "pl">;
-def J_VS : BedrockJcc<0x8, "vs">;
-def J_VC : BedrockJcc<0x9, "vc">;
-def J_ULE : BedrockJcc<0xa, "ule">;
-def J_UGT : BedrockJcc<0xb, "ugt">;
-def J_LT : BedrockJcc<0xc, "lt">;
-def J_GE : BedrockJcc<0xd, "ge">;
-def J_LE : BedrockJcc<0xe, "le">;
-def J_GT : BedrockJcc<0xf, "gt">;
+def : Pat<(i64 (readsteadycounter)), (RDTIME_reg)>;
+def : Pat<(int_bedrock_read_status), (RDSTATUS_reg)>;
+def : Pat<(int_bedrock_write_status i64:$src), (WRSTATUS_reg GPR64:$src)>;
+def : Pat<(int_bedrock_read_control_register timm:$reg),
+          (RDCR_selector_reg (selector $reg))>;
+def : Pat<(int_bedrock_write_control_register timm:$reg, i64:$src),
+          (WRCR_reg_selector GPR64:$src, (selector $reg))>;
+def : Pat<(int_bedrock_read_code_segment), (RDSEG_cs)>;
+foreach Clmul = [["8", "B"], ["16", "W"], ["32", "L"], ["64", "Q"]] in
+  def : Pat<(!cast<Intrinsic>("int_bedrock_clmul_u"#Clmul[0]) i64:$lhs,
+                                                             i64:$rhs),
+            (!cast<Instruction>("CLMUL_reg_reg_"#Clmul[1])
+                GPR64:$rhs, GPR64:$lhs)>;

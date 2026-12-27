@@ -31,19 +31,40 @@ enum class Form : uint16_t {
 };
 
 enum class EAForm : uint8_t {
-#define BEDROCK_EA_FORM(NAME, COMPACT, DESCRIPTOR) NAME,
+#define BEDROCK_EA_FORM(NAME, COMPACT, DESCRIPTOR, SEGMENT, BASE, INDEX,       \
+                        UPDATE)                                                \
+  NAME,
 #include "llvm/BinaryFormat/BedrockGenForms.def"
+};
+
+/// The register that an EA changes, and how.
+enum class EAUpdate : uint8_t {
+  None,
+  IncrementBase,
+  DecrementBase,
+  IncrementIndex,
+  DecrementIndex,
 };
 
 struct EAFormBits {
   EAForm Form;
   StringLiteral Compact;
   StringLiteral Descriptor;
+  /// The field of the segment register, or 0 if the form has none.
+  char Segment;
+  /// The field of the base register, '0' for none, 'S' for SP or 'P' for PC.
+  char Base;
+  /// The field of the index register, or 0 if the form has none.
+  char Index;
+  EAUpdate Update;
+
+  bool hasDisplacement() const { return Compact.back() == 'd'; }
 };
 
 inline constexpr EAFormBits EAForms[] = {
-#define BEDROCK_EA_FORM(NAME, COMPACT, DESCRIPTOR)                             \
-  {EAForm::NAME, COMPACT, DESCRIPTOR},
+#define BEDROCK_EA_FORM(NAME, COMPACT, DESCRIPTOR, SEGMENT, BASE, INDEX,       \
+                        UPDATE)                                                \
+  {EAForm::NAME, COMPACT, DESCRIPTOR, SEGMENT, BASE, INDEX, EAUpdate::UPDATE},
 #include "llvm/BinaryFormat/BedrockGenForms.def"
 };
 

@@ -1,0 +1,165 @@
+//===-- BedrockBaseInfo.h - What MC and CodeGen share -----------*- C++ -*-===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+//
+// The parts of an instruction as an MCInst or a MachineInstr holds them.
+//
+//===----------------------------------------------------------------------===//
+
+#ifndef LLVM_LIB_TARGET_BEDROCK_MCTARGETDESC_BEDROCKBASEINFO_H
+#define LLVM_LIB_TARGET_BEDROCK_MCTARGETDESC_BEDROCKBASEINFO_H
+
+#include "llvm/ADT/ArrayRef.h"
+#include "llvm/ADT/SmallVector.h"
+#include "llvm/BinaryFormat/BedrockForms.h"
+#include "llvm/MC/MCInstrDesc.h"
+#include <optional>
+
+namespace llvm {
+
+class MCExpr;
+class MCInst;
+class MCInstrInfo;
+class MCRegisterInfo;
+
+namespace BedrockII {
+
+/// The operands of an EA.
+enum EAOperand : unsigned {
+  EASegment,      ///< A segment register, or NoRegister for the default.
+  EABase,         ///< A general register, SP, PC, or NoRegister for zero.
+  EAIndex,        ///< A general register, or NoRegister.
+  EAMode,         ///< An EAUpdate, and the size of the displacement.
+  EADisplacement, ///< An immediate or an expression.
+  NumEAOperands,
+};
+
+/// The mode of an EA. DisplacementBytes is the least size that the displacement
+/// takes. With 0, a displacement of zero has no payload.
+inline unsigned makeEAMode(BedrockISA::EAUpdate Update,
+                           unsigned DisplacementBytes = 0) {
+  return static_cast<unsigned>(Update) | DisplacementBytes << 3;
+}
+inline BedrockISA::EAUpdate getEAUpdate(unsigned Mode) {
+  return static_cast<BedrockISA::EAUpdate>(Mode & 7);
+}
+inline unsigned getEADisplacementBytes(unsigned Mode) { return Mode >> 3; }
+
+/// No operand has this number in the fields of TSFlags.
+constexpr unsigned NoOperand = 15;
+
+/// The operand where the EA of the low (0) or high (1) field starts.
+inline unsigned getEAOperand(const MCInstrDesc &Desc, unsigned High) {
+  return (Desc.TSFlags >> (High ? 4 : 0)) & 15;
+}
+
+constexpr unsigned MaxPayloads = 2;
+
+inline unsigned getPayloadOperand(const MCInstrDesc &Desc, unsigned Payload) {
+  return (Desc.TSFlags >> (8 + 8 * Payload)) & 15;
+}
+inline unsigned getPayloadBytes(const MCInstrDesc &Desc, unsigned Payload) {
+  return (Desc.TSFlags >> (12 + 8 * Payload)) & 15;
+}
+
+/// What a symbol reference stands for. A machine operand has it as its target
+/// flag, and an MC expression has it as its specifier. The number in a name is
+/// the width of the field.
+enum Specifier : unsigned {
+  S_None,
+  S_ABS64,
+  S_PCREL32,
+  S_PCREL64,
+  S_GOTPCREL32,
+  S_GOTPCREL64,
+  S_PLT32,
+  S_PLT64,
+  S_TLS_OFFSET32,
+  S_TLS_OFFSET64,
+  S_TLSDESC32,
+  S_TLSDESC64,
+};
+
+/// The bytes of the field of a specifier, or 0 if the operand chooses.
+unsigned getSpecifierBytes(unsigned Specifier);
+
+} // namespace BedrockII
+
+namespace BedrockMC {
+
+/// Condition numbers, as the instructions hold them.
+enum CondCode : unsigned {
+  COND_T,
+  COND_F,
+  COND_EQ,
+  COND_NE,
+  COND_ULT,
+  COND_UGE,
+  COND_MI,
+  COND_PL,
+  COND_VS,
+  COND_VC,
+  COND_ULE,
+  COND_UGT,
+  COND_LT,
+  COND_GE,
+  COND_LE,
+  COND_GT,
+};
+
+StringRef getCondName(unsigned Cond);
+std::optional<unsigned> parseCondName(StringRef Name);
+
+StringRef getOrderName(unsigned Order);
+std::optional<unsigned> parseOrderName(StringRef Name);
+
+/// If the assembler reads Name as something other than a symbol.
+bool isReservedName(StringRef Name);
+
+/// The specifier of a symbol reference in an expression.
+unsigned getSpecifier(const MCExpr *Expr);
+
+struct EncodedEA {
+  /// The field in the opcode.
+  uint8_t Field = 0;
+  SmallVector<uint8_t, 2> Descriptor;
+  unsigned DisplacementBytes = 0;
+};
+
+/// The shortest encoding of the EA that starts at operand OpNo, if there is one.
+std::optional<EncodedEA> encodeEA(const MCInst &MI, unsigned OpNo,
+                                  const MCRegisterInfo &MRI);
+
+/// The bytes that the encoding needs, without the padding that LEN asks for.
+unsigned getRequiredBytes(const MCInst &MI, const MCInstrInfo &MCII,
+                          const MCRegisterInfo &MRI);
+
+/// The bytes that the assembler takes for the printed text of MI, whose operands
+/// are all immediates and registers. MI can have a wider payload than it needs.
+unsigned getAssembledBytes(const MCInst &MI, const MCInstrInfo &MCII,
+                           const MCRegisterInfo &MRI);
+
+/// An instruction with a relative target has forms for more than one width.
+struct RelativeForm {
+  unsigned Opcode;
+  /// The bits of the target.
+  unsigned Bits;
+};
+
+/// All widths of a relative instruction, narrowest first, or nothing if the
+/// instruction has no relative target. The target is the last operand.
+ArrayRef<RelativeForm> getRelativeForms(unsigned Opcode);
+
+/// Change a relative instruction to its widest form that takes at most Length
+/// bytes, if there is one.
+void widenRelativeForm(MCInst &MI, unsigned Length, const MCInstrInfo &MCII,
+                       const MCRegisterInfo &MRI);
+
+} // namespace BedrockMC
+} // namespace llvm
+
+#endif // LLVM_LIB_TARGET_BEDROCK_MCTARGETDESC_BEDROCKBASEINFO_H

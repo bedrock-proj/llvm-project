@@ -9,6 +9,7 @@
 #ifndef LLVM_LIB_TARGET_BEDROCK_MCTARGETDESC_BEDROCKMCTARGETDESC_H
 #define LLVM_LIB_TARGET_BEDROCK_MCTARGETDESC_BEDROCKMCTARGETDESC_H
 
+#include "llvm/MC/MCRegister.h"
 #include "llvm/Support/DataTypes.h"
 #include <memory>
 
@@ -22,6 +23,7 @@ class MCObjectTargetWriter;
 class MCRegisterInfo;
 class MCSubtargetInfo;
 class MCTargetOptions;
+class StringRef;
 class Target;
 
 MCCodeEmitter *createBedrockMCCodeEmitter(const MCInstrInfo &MCII,
@@ -31,6 +33,9 @@ MCAsmBackend *createBedrockAsmBackend(const Target &T,
                                       const MCSubtargetInfo &STI,
                                       const MCRegisterInfo &MRI,
                                       const MCTargetOptions &Options);
+
+/// The register that a lower-case name names, or NoRegister.
+MCRegister MatchBedrockRegisterName(StringRef Name);
 
 std::unique_ptr<MCObjectTargetWriter>
 createBedrockELFObjectWriter(uint8_t OSABI);

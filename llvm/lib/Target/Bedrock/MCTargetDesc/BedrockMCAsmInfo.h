@@ -1,4 +1,4 @@
-//===-- BedrockMCAsmInfo.h - Bedrock asm properties ------------*- C++ -*--===//
+//===-- BedrockMCAsmInfo.h - Bedrock assembly properties --------*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -25,4 +25,4 @@ public:
 
 } // namespace llvm
 
-#endif
+#endif // LLVM_LIB_TARGET_BEDROCK_MCTARGETDESC_BEDROCKMCASMINFO_H

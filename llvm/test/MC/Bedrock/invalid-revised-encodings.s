@@ -62,13 +62,13 @@ djf r1, r2
 ; CHECK: error: invalid instruction mnemonic
 
 ijf r1, r2, r3
-; CHECK: error: invalid operand for instruction
+; CHECK: error: invalid instruction mnemonic
 
 pop cs
 ; CHECK: error: invalid operand for instruction
 
 wrseg r0, cs
-; CHECK: error: invalid instruction mnemonic
+; CHECK: error: invalid operand for instruction
 
 jmp r1
 ; CHECK: error: invalid operand for instruction

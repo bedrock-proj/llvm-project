@@ -1,4 +1,4 @@
-//===-- BedrockTargetMachine.h - Bedrock target machine ---------*- C++ -*-===//
+//===-- BedrockTargetMachine.h - Bedrock target machine ------- -*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -15,8 +15,6 @@
 
 namespace llvm {
 
-class PassBuilder;
-
 class BedrockTargetMachine : public CodeGenTargetMachineImpl {
   std::unique_ptr<TargetLoweringObjectFile> TLOF;
   mutable StringMap<std::unique_ptr<BedrockSubtarget>> SubtargetMap;
@@ -29,19 +27,13 @@ public:
                        bool JIT);
 
   const BedrockSubtarget *getSubtargetImpl(const Function &F) const override;
-
   TargetTransformInfo getTargetTransformInfo(const Function &F) const override;
-
-  void registerPassBuilderCallbacks(PassBuilder &PB) override;
-
   TargetLoweringObjectFile *getObjFileLowering() const override {
     return TLOF.get();
   }
-
   MachineFunctionInfo *
   createMachineFunctionInfo(BumpPtrAllocator &Allocator, const Function &F,
                             const TargetSubtargetInfo *STI) const override;
-
   TargetPassConfig *createPassConfig(PassManagerBase &PM) override;
 };
 

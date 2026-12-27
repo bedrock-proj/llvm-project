@@ -1,4 +1,4 @@
-//===-- Bedrock.td - Describe the Bedrock target ------------*- tablegen -*-===//
+//===-- Bedrock.td - Describe the Bedrock target -----------*- tablegen -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -7,17 +7,12 @@
 //===----------------------------------------------------------------------===//
 
 include "llvm/Target/Target.td"
-include "llvm/TableGen/SearchableTable.td"
 
-class Proc<string Name, list<SubtargetFeature> Features>
-    : Processor<Name, NoItineraries, Features>;
-
-def : Proc<"generic", []>;
+def : Processor<"generic", NoItineraries, []>;
 
 include "BedrockRegisterInfo.td"
 include "BedrockCallingConv.td"
 include "BedrockInstrInfo.td"
-include "BedrockGenISACatalog.td"
 
 defm : RemapAllTargetPseudoPointerOperands<GPR64>;
 
@@ -30,6 +25,8 @@ def BedrockAsmWriter : AsmWriter {
 
 def BedrockAsmParser : AsmParser {
   let ShouldEmitMatchRegisterName = 1;
+  // An instruction can have a shorter form of the same operation.
+  let PreferSmallerInstructions = 1;
 }
 
 def Bedrock : Target {

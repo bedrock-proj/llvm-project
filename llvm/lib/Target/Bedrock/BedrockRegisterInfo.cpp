@@ -1,4 +1,4 @@
-//===-- BedrockRegisterInfo.cpp - Bedrock register information ------------===//
+//===-- BedrockRegisterInfo.cpp - Bedrock registers -----------------------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -7,14 +7,10 @@
 //===----------------------------------------------------------------------===//
 
 #include "BedrockRegisterInfo.h"
-#include "BedrockFrameLowering.h"
-#include "MCTargetDesc/BedrockMCTargetDesc.h"
-#include "llvm/ADT/BitVector.h"
+#include "Bedrock.h"
+#include "BedrockSubtarget.h"
 #include "llvm/CodeGen/MachineFrameInfo.h"
 #include "llvm/CodeGen/MachineFunction.h"
-#include "llvm/CodeGen/TargetInstrInfo.h"
-#include "llvm/CodeGen/TargetSubtargetInfo.h"
-#include "llvm/Support/ErrorHandling.h"
 
 using namespace llvm;
 
@@ -37,132 +33,58 @@ BedrockRegisterInfo::getCallPreservedMask(const MachineFunction &MF,
 
 BitVector
 BedrockRegisterInfo::getReservedRegs(const MachineFunction &MF) const {
+  const BedrockFrameLowering &TFL =
+      *MF.getSubtarget<BedrockSubtarget>().getFrameLowering();
   BitVector Reserved(getNumRegs());
-
-  Reserved.set(Bedrock::SP);
-  Reserved.set(Bedrock::R15);
-  if (MF.getFrameInfo().getMaxAlign() > Align(16))
-    Reserved.set(Bedrock::R14);
-  for (MCPhysReg Reg :
-       {Bedrock::PC, Bedrock::FLAGS, Bedrock::STATUS, Bedrock::CS, Bedrock::DS,
-        Bedrock::SS, Bedrock::XS, Bedrock::GS0, Bedrock::GS1, Bedrock::GS2, Bedrock::GS3,
-        Bedrock::GS4})
+  for (MCRegister Reg : {Bedrock::SP, Bedrock::PC, Bedrock::FLAGS,
+                         Bedrock::STATUS, Bedrock::CS})
     Reserved.set(Reg);
-
+  for (MCRegister Reg : Bedrock::SREGRegClass)
+    Reserved.set(Reg);
+  if (TFL.hasFP(MF))
+    Reserved.set(BedrockFrameLowering::FramePointer);
+  if (TFL.isRealigned(MF))
+    Reserved.set(BedrockFrameLowering::AlignedPointer);
   return Reserved;
 }
 
 const TargetRegisterClass *
-BedrockRegisterInfo::getPointerRegClass(unsigned Kind) const {
+BedrockRegisterInfo::getPointerRegClass(unsigned) const {
   return &Bedrock::GPR64RegClass;
 }
 
 bool BedrockRegisterInfo::eliminateFrameIndex(MachineBasicBlock::iterator II,
                                               int SPAdj, unsigned FIOperandNum,
                                               RegScavenger *RS) const {
+  assert(SPAdj == 0 && "the call frame pseudos are gone");
   MachineInstr &MI = *II;
-  MachineFunction &MF = *MI.getParent()->getParent();
-  MachineFrameInfo &MFI = MF.getFrameInfo();
+  const MachineFunction &MF = *MI.getMF();
+  const BedrockFrameLowering &TFL =
+      *MF.getSubtarget<BedrockSubtarget>().getFrameLowering();
 
-  int FrameIndex = MI.getOperand(FIOperandNum).getIndex();
-  int64_t ExtraOffset = MI.getOperand(FIOperandNum + 1).getImm();
-  int64_t Offset =
-      MFI.getObjectOffset(FrameIndex) + MFI.getStackSize() + ExtraOffset +
-      SPAdj;
-
-  const BedrockFrameLowering *TFI = static_cast<const BedrockFrameLowering *>(
-      MF.getSubtarget().getFrameLowering());
-  bool IsCalleeSave =
-      llvm::any_of(MFI.getCalleeSavedInfo(), [&](const CalleeSavedInfo &Info) {
-        return Info.getFrameIdx() == FrameIndex;
-      });
-  if (TFI->hasFP(MF) && !IsCalleeSave) {
-    // Inline assembly takes any base register as it is.
-    unsigned RegisterBaseOpcode = MI.getOpcode();
-    switch (MI.getOpcode()) {
-    case Bedrock::LOADB_Zfi:
-      RegisterBaseOpcode = Bedrock::LOADB_Zro;
-      break;
-    case Bedrock::LOADW_Zfi:
-      RegisterBaseOpcode = Bedrock::LOADW_Zro;
-      break;
-    case Bedrock::LOADL_Zfi:
-      RegisterBaseOpcode = Bedrock::LOADL_Zro;
-      break;
-    case Bedrock::LOADB_Sfi:
-      RegisterBaseOpcode = Bedrock::LOADB_Sro;
-      break;
-    case Bedrock::LOADW_Sfi:
-      RegisterBaseOpcode = Bedrock::LOADW_Sro;
-      break;
-    case Bedrock::LOADL_Sfi:
-      RegisterBaseOpcode = Bedrock::LOADL_Sro;
-      break;
-    case Bedrock::LOADLfi:
-      RegisterBaseOpcode = Bedrock::LOADLro;
-      break;
-    case Bedrock::LOADQfi:
-      RegisterBaseOpcode = Bedrock::LOADQro;
-      break;
-    case Bedrock::STOREBfi:
-      RegisterBaseOpcode = Bedrock::STOREBro;
-      break;
-    case Bedrock::STOREWfi:
-      RegisterBaseOpcode = Bedrock::STOREWro;
-      break;
-    case Bedrock::STORELfi:
-      RegisterBaseOpcode = Bedrock::STORELro;
-      break;
-    case Bedrock::STOREQfi:
-      RegisterBaseOpcode = Bedrock::STOREQro;
-      break;
-    case Bedrock::STOREB_Immfi:
-      RegisterBaseOpcode = Bedrock::STOREB_Immro;
-      break;
-    case Bedrock::STOREW_Immfi:
-      RegisterBaseOpcode = Bedrock::STOREW_Immro;
-      break;
-    case Bedrock::STOREL_Immfi:
-      RegisterBaseOpcode = Bedrock::STOREL_Immro;
-      break;
-    case Bedrock::STOREQ_Immfi:
-      RegisterBaseOpcode = Bedrock::STOREQ_Immro;
-      break;
-    case Bedrock::LEAfi:
-      RegisterBaseOpcode = Bedrock::LEAro;
-      break;
-    case TargetOpcode::INLINEASM:
-    case TargetOpcode::INLINEASM_BR:
-      break;
-    default:
-      report_fatal_error("unsupported Bedrock frame-pointer reference");
-    }
-    MI.setDesc(MF.getSubtarget().getInstrInfo()->get(RegisterBaseOpcode));
-    // R14 names the dynamically aligned local-frame base, while R15 retains
-    // the unaligned body SP established before realignment.  Incoming fixed
-    // objects remain relative to the entry SP and therefore must use R15;
-    // their distance from R14 depends on the caller's incoming alignment.
-    Register FrameBase = MFI.getMaxAlign() > Align(16) &&
-                                 !MFI.isFixedObjectIndex(FrameIndex)
-                             ? Bedrock::R14
-                             : Bedrock::R15;
-    MI.getOperand(FIOperandNum).ChangeToRegister(FrameBase, false);
-    MI.getOperand(FIOperandNum + 1).ChangeToImmediate(Offset);
-    return false;
-  }
-
-  if (MI.isInlineAsm()) {
-    MI.getOperand(FIOperandNum).ChangeToRegister(Bedrock::SP, false);
-    MI.getOperand(FIOperandNum + 1).ChangeToImmediate(Offset);
-    return false;
-  }
-
-  MI.getOperand(FIOperandNum).ChangeToImmediate(Offset);
-  MI.getOperand(FIOperandNum + 1).ChangeToImmediate(0);
+  // The frame index is the base of an EA.
+  auto EA = [&](unsigned Operand) -> MachineOperand & {
+    return MI.getOperand(FIOperandNum - BedrockII::EABase + Operand);
+  };
+  Register Base;
+  int64_t Offset = TFL.getFrameIndexReference(
+                          MF, EA(BedrockII::EABase).getIndex(), Base)
+                       .getFixed();
+  EA(BedrockII::EABase).ChangeToRegister(Base, /*isDef=*/false);
+  MachineOperand &Displacement = EA(BedrockII::EADisplacement);
+  if (Displacement.isImm())
+    Displacement.setImm(Displacement.getImm() + Offset);
+  else
+    Displacement.setOffset(Displacement.getOffset() + Offset);
+  // Only an EA with a segment can have a general register and an index.
+  if (EA(BedrockII::EAIndex).getReg() && Base != Bedrock::SP)
+    EA(BedrockII::EASegment).setReg(Bedrock::DS);
   return false;
 }
 
 Register
 BedrockRegisterInfo::getFrameRegister(const MachineFunction &MF) const {
-  return Bedrock::R15;
+  return MF.getSubtarget().getFrameLowering()->hasFP(MF)
+             ? Register(BedrockFrameLowering::FramePointer)
+             : Register(Bedrock::SP);
 }

@@ -1,4 +1,4 @@
-//===-- BedrockISelLowering.cpp - Bedrock DAG lowering --------------------===//
+//===-- BedrockISelLowering.cpp - How Bedrock lowers operations -----------===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -11,24 +11,18 @@
 #include "BedrockCallingConv.h"
 #include "BedrockMachineFunctionInfo.h"
 #include "BedrockSubtarget.h"
-#include "MCTargetDesc/BedrockMCTargetDesc.h"
-#include "llvm/CodeGen/CallingConvLower.h"
-#include "llvm/CodeGen/MachineJumpTableInfo.h"
 #include "llvm/CodeGen/MachineFrameInfo.h"
-#include "llvm/CodeGen/MachineFunction.h"
-#include "llvm/CodeGen/MachineInstrBuilder.h"
+#include "llvm/CodeGen/MachineJumpTableInfo.h"
 #include "llvm/CodeGen/MachineRegisterInfo.h"
-#include "llvm/IR/Function.h"
+#include "llvm/CodeGen/SelectionDAG.h"
 #include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/Instructions.h"
-#include "llvm/IR/IntrinsicsBedrock.h"
-#include "llvm/Support/ErrorHandling.h"
+#include "llvm/Support/KnownBits.h"
 #include "llvm/Target/TargetMachine.h"
-#include <optional>
 
 using namespace llvm;
 
-#define DEBUG_TYPE "bedrock-isel-lowering"
+#define DEBUG_TYPE "bedrock-lower"
 
 #include "BedrockGenCallingConv.inc"
 
@@ -37,1063 +31,537 @@ BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
     : TargetLowering(TM, STI), Subtarget(STI) {
   addRegisterClass(MVT::i32, &Bedrock::GPR64RegClass);
   addRegisterClass(MVT::i64, &Bedrock::GPR64RegClass);
-
+  computeRegisterProperties(STI.getRegisterInfo());
+  setStackPointerRegisterToSaveRestore(Bedrock::SP);
   setBooleanContents(ZeroOrOneBooleanContent);
-  for (MVT VT : {MVT::i32, MVT::i64}) {
-    setOperationAction(ISD::ABS, VT, Legal);
-    setOperationAction(ISD::BR_CC, VT, Custom);
-    setOperationAction(ISD::ROTL, VT, Legal);
-    setOperationAction(ISD::ROTR, VT, Legal);
-    setOperationAction(ISD::SETCC, VT, Custom);
-    setOperationAction(ISD::SELECT, VT, Custom);
-    setOperationAction(ISD::SELECT_CC, VT, Custom);
-    setOperationAction(ISD::SMAX, VT, Custom);
-    setOperationAction(ISD::SMIN, VT, Custom);
-    setOperationAction(ISD::UMAX, VT, Custom);
-    setOperationAction(ISD::UMIN, VT, Custom);
-    setOperationAction(ISD::SIGN_EXTEND_INREG, VT, Custom);
-    setOperationAction(ISD::CTLZ, VT, Legal);
-    setOperationAction(ISD::CTLZ_ZERO_UNDEF, VT, Legal);
-    setOperationAction(ISD::CTTZ, VT, Legal);
-    setOperationAction(ISD::CTTZ_ZERO_UNDEF, VT, Legal);
-    setOperationAction(ISD::CTPOP, VT, Legal);
-    setOperationAction(ISD::PARITY, VT, Legal);
-    setOperationAction(ISD::BSWAP, VT, Legal);
-    setOperationAction(ISD::FSHL, VT, Custom);
-    setOperationAction(ISD::FSHR, VT, Custom);
-    setOperationAction(ISD::ADDC, VT, Legal);
-    setOperationAction(ISD::ADDE, VT, Legal);
-    setOperationAction(ISD::SUBC, VT, Legal);
-    setOperationAction(ISD::SUBE, VT, Legal);
-    setOperationAction(ISD::CLMUL, VT, Legal);
-    setOperationAction(ISD::SADDO, VT, Custom);
-    setOperationAction(ISD::SSUBO, VT, Custom);
-    setOperationAction(ISD::UADDO, VT, Custom);
-    setOperationAction(ISD::USUBO, VT, Custom);
-
-    setLoadExtAction(ISD::EXTLOAD, VT, MVT::i1, Promote);
-    setLoadExtAction(ISD::SEXTLOAD, VT, MVT::i1, Promote);
-    setLoadExtAction(ISD::ZEXTLOAD, VT, MVT::i1, Promote);
-    setLoadExtAction(ISD::EXTLOAD, VT, MVT::i8, Legal);
-    setLoadExtAction(ISD::SEXTLOAD, VT, MVT::i8, Legal);
-    setLoadExtAction(ISD::ZEXTLOAD, VT, MVT::i8, Legal);
-    setLoadExtAction(ISD::EXTLOAD, VT, MVT::i16, Legal);
-    setLoadExtAction(ISD::SEXTLOAD, VT, MVT::i16, Legal);
-    setLoadExtAction(ISD::ZEXTLOAD, VT, MVT::i16, Legal);
-  }
-  setOperationAction(ISD::MULHU, MVT::i32, Expand);
-  setOperationAction(ISD::MULHS, MVT::i32, Expand);
-  setOperationAction(ISD::UMUL_LOHI, MVT::i32, Expand);
-  setOperationAction(ISD::SMUL_LOHI, MVT::i32, Expand);
-  setOperationAction(ISD::MULHU, MVT::i64, Legal);
-  setOperationAction(ISD::MULHS, MVT::i64, Legal);
-  setOperationAction(ISD::CLMULH, MVT::i64, Legal);
-  setOperationAction(ISD::UDIVREM, MVT::i32, Legal);
-  setOperationAction(ISD::UDIVREM, MVT::i64, Legal);
-  setOperationAction(ISD::SDIVREM, MVT::i32, Legal);
-  setOperationAction(ISD::SDIVREM, MVT::i64, Legal);
-  setTargetDAGCombine({ISD::ADD, ISD::UDIV, ISD::UREM, ISD::SDIV, ISD::SREM,
-                       ISD::UINT_TO_FP, ISD::STRICT_UINT_TO_FP});
-  setOperationAction(ISD::UMUL_LOHI, MVT::i64, Expand);
-  setOperationAction(ISD::SMUL_LOHI, MVT::i64, Expand);
-  setOperationAction(ISD::SHL_PARTS, MVT::i64, Expand);
-  setOperationAction(ISD::SRA_PARTS, MVT::i64, Expand);
-  setOperationAction(ISD::SRL_PARTS, MVT::i64, Expand);
-
-  setLoadExtAction(ISD::EXTLOAD, MVT::i64, MVT::i32, Legal);
-  setLoadExtAction(ISD::SEXTLOAD, MVT::i64, MVT::i32, Legal);
-  setLoadExtAction(ISD::ZEXTLOAD, MVT::i64, MVT::i32, Legal);
-
-  setTruncStoreAction(MVT::i32, MVT::i8, Legal);
-  setTruncStoreAction(MVT::i32, MVT::i16, Legal);
-  setTruncStoreAction(MVT::i64, MVT::i8, Legal);
-  setTruncStoreAction(MVT::i64, MVT::i16, Legal);
-  setTruncStoreAction(MVT::i64, MVT::i32, Legal);
-  setOperationAction(ISD::SIGN_EXTEND_INREG, MVT::i1, Custom);
-  // No form of the ISA specification stops for a debugger or reads a cycle
-  // counter, and ILLEGAL has no form either.
-  setOperationAction(ISD::TRAP, MVT::Other, Expand);
-  setOperationAction(ISD::DEBUGTRAP, MVT::Other, Expand);
-  setOperationAction(ISD::READCYCLECOUNTER, MVT::i64, Expand);
-  setOperationAction(ISD::READSTEADYCOUNTER, MVT::i64, Legal);
-  setOperationAction(ISD::BR_JT, MVT::Other, Expand);
-  setOperationAction(ISD::BRCOND, MVT::Other, Custom);
-  setOperationAction(ISD::VASTART, MVT::Other, Custom);
-  setOperationAction(ISD::VAEND, MVT::Other, Expand);
-  setOperationAction(ISD::VACOPY, MVT::Other, Expand);
-  setOperationAction(ISD::DYNAMIC_STACKALLOC, MVT::i64, Custom);
-  setOperationAction(ISD::GlobalTLSAddress, MVT::i64, Custom);
-  setOperationAction(ISD::ATOMIC_FENCE, MVT::Other, Custom);
-  setMaxAtomicSizeInBitsSupported(64);
-  setMinimumJumpTableEntries(16);
   setMinFunctionAlignment(Align(2));
+  setMinStackArgumentAlignment(Align(BedrockCABI::ArgumentSlot));
 
-  computeRegisterProperties(Subtarget.getRegisterInfo());
-}
+  for (MVT VT : {MVT::i32, MVT::i64}) {
+    // A comparison and what uses its flags.
+    setOperationAction({ISD::SETCC, ISD::SELECT_CC, ISD::BR_CC}, VT, Custom);
+    setOperationAction(ISD::SELECT, VT, Expand);
 
-bool BedrockTargetLowering::isCheapToSpeculateCtlz(Type *Ty) const {
-  return Ty->isIntegerTy(32) || Ty->isIntegerTy(64);
-}
-
-bool BedrockTargetLowering::isCheapToSpeculateCttz(Type *Ty) const {
-  return Ty->isIntegerTy(32) || Ty->isIntegerTy(64);
-}
-
-bool BedrockTargetLowering::shouldSignExtendTypeInLibCall(Type *Ty,
-                                                          bool IsSigned) const {
-  // Every baseline libcall parameter with C type int follows the Bedrock C
-  // ABI's signed GENERAL rule, even when the operation producing the libcall
-  // otherwise has unsigned semantics. In particular, the shift-count argument
-  // of __ashlti3 and __lshrti3 is signed int.
-  if (Ty->isIntegerTy(32))
-    return true;
-  return IsSigned;
-}
-
-SDValue BedrockTargetLowering::PerformDAGCombine(SDNode *N,
-                                                 DAGCombinerInfo &DCI) const {
-  SelectionDAG &DAG = DCI.DAG;
-  SDLoc DL(N);
-  switch (N->getOpcode()) {
-  case ISD::UINT_TO_FP:
-  case ISD::STRICT_UINT_TO_FP: {
-    // shouldSignExtendTypeInLibCall takes every 32-bit argument of a library
-    // call for an int. The conversion of an unsigned int goes through the
-    // helper of the 64-bit type, which takes the whole register.
-    const bool IsStrict = N->isStrictFPOpcode();
-    SDValue Source = N->getOperand(IsStrict ? 1 : 0);
-    if (Source.getValueType() != MVT::i32)
-      return {};
-    Source = DAG.getNode(ISD::ZERO_EXTEND, DL, MVT::i64, Source);
-    if (IsStrict)
-      return DAG.getNode(N->getOpcode(), DL, N->getVTList(),
-                         {N->getOperand(0), Source});
-    return DAG.getNode(N->getOpcode(), DL, N->getValueType(0), Source);
+    setOperationAction({ISD::CTPOP, ISD::CTLZ, ISD::CTTZ, ISD::PARITY,
+                        ISD::BSWAP, ISD::BITREVERSE, ISD::ABS, ISD::ROTL,
+                        ISD::ROTR, ISD::SMIN, ISD::SMAX, ISD::UMIN, ISD::UMAX,
+                        ISD::CLMUL, ISD::SDIVREM, ISD::UDIVREM},
+                       VT, Legal);
+    setOperationAction({ISD::FSHL, ISD::FSHR}, VT, Custom);
+    setOperationAction({ISD::SMUL_LOHI, ISD::UMUL_LOHI, ISD::SHL_PARTS,
+                        ISD::SRA_PARTS, ISD::SRL_PARTS},
+                       VT, Expand);
+    setOperationAction(ISD::SIGN_EXTEND_INREG, VT, Legal);
+    for (auto Ext : {ISD::EXTLOAD, ISD::SEXTLOAD, ISD::ZEXTLOAD})
+      setLoadExtAction(Ext, VT, MVT::i1, Promote);
   }
-  case ISD::ADD: {
-    if (N->getValueType(0) != MVT::i64)
-      return {};
+  setOperationAction(ISD::SIGN_EXTEND_INREG, MVT::i1, Expand);
+  setOperationAction({ISD::MULHS, ISD::MULHU}, MVT::i32, Expand);
+  setOperationAction(ISD::CLMULH, MVT::i64, Legal);
+  // The halves of an __int128.
+  setOperationAction({ISD::ADDC, ISD::ADDE, ISD::SUBC, ISD::SUBE}, MVT::i64,
+                     Custom);
 
-    auto matchMixedHighMultiply = [&](SDValue High, SDValue Correction,
-                                      SDValue &Signed,
-                                      SDValue &Unsigned) -> bool {
-      if (High.getOpcode() != ISD::MULHU || Correction.getOpcode() != ISD::MUL)
-        return false;
+  setOperationAction({ISD::BRCOND, ISD::BR_JT}, MVT::Other, Expand);
 
-      auto matchSignMask = [](SDValue Mask, SDValue Value) {
-        if (Mask.getOpcode() != ISD::SRA || Mask.getOperand(0) != Value)
-          return false;
-        auto *Shift = dyn_cast<ConstantSDNode>(Mask.getOperand(1));
-        return Shift && Shift->getZExtValue() == 63;
-      };
+  setOperationAction({ISD::GlobalAddress, ISD::ExternalSymbol,
+                      ISD::BlockAddress, ISD::ConstantPool, ISD::JumpTable,
+                      ISD::GlobalTLSAddress},
+                     MVT::i64, Custom);
+  setOperationAction(ISD::DYNAMIC_STACKALLOC, MVT::i64, Custom);
+  setOperationAction({ISD::STACKSAVE, ISD::STACKRESTORE}, MVT::Other, Expand);
+  setOperationAction(ISD::VASTART, MVT::Other, Custom);
+  setOperationAction({ISD::VAARG, ISD::VACOPY, ISD::VAEND}, MVT::Other, Expand);
+  setOperationAction(ISD::ATOMIC_FENCE, MVT::Other, Custom);
+  setOperationAction(ISD::READSTEADYCOUNTER, MVT::i64, Legal);
 
-      SDValue HighLHS = High.getOperand(0);
-      SDValue HighRHS = High.getOperand(1);
-      SDValue CorrLHS = Correction.getOperand(0);
-      SDValue CorrRHS = Correction.getOperand(1);
-      if (matchSignMask(CorrLHS, HighLHS) && CorrRHS == HighRHS) {
-        Signed = HighLHS;
-        Unsigned = HighRHS;
-        return true;
-      }
-      if (matchSignMask(CorrRHS, HighLHS) && CorrLHS == HighRHS) {
-        Signed = HighLHS;
-        Unsigned = HighRHS;
-        return true;
-      }
-      if (matchSignMask(CorrLHS, HighRHS) && CorrRHS == HighLHS) {
-        Signed = HighRHS;
-        Unsigned = HighLHS;
-        return true;
-      }
-      if (matchSignMask(CorrRHS, HighRHS) && CorrLHS == HighLHS) {
-        Signed = HighRHS;
-        Unsigned = HighLHS;
-        return true;
-      }
-      return false;
-    };
-
-    SDValue Signed;
-    SDValue Unsigned;
-    if (matchMixedHighMultiply(N->getOperand(0), N->getOperand(1), Signed,
-                               Unsigned) ||
-        matchMixedHighMultiply(N->getOperand(1), N->getOperand(0), Signed,
-                               Unsigned))
-      return DAG.getNode(BedrockISD::MULHSU, DL, MVT::i64, Signed, Unsigned);
-    return {};
-  }
-  case ISD::UDIV:
-  case ISD::UREM:
-  case ISD::SDIV:
-  case ISD::SREM: {
-    unsigned Opcode = N->getOpcode();
-    bool IsSigned = Opcode == ISD::SDIV || Opcode == ISD::SREM;
-    bool IsDivision = Opcode == ISD::UDIV || Opcode == ISD::SDIV;
-    unsigned OtherOpcode = IsSigned ? (IsDivision ? ISD::SREM : ISD::SDIV)
-                                    : (IsDivision ? ISD::UREM : ISD::UDIV);
-    unsigned DivRemOpcode = IsSigned ? ISD::SDIVREM : ISD::UDIVREM;
-    SDValue Dividend = N->getOperand(0);
-    SDValue Divisor = N->getOperand(1);
-    for (SDNode *User : Dividend->users()) {
-      if (User == N || User->getOpcode() != OtherOpcode || User->use_empty() ||
-          User->getOperand(0) != Dividend || User->getOperand(1) != Divisor)
-        continue;
-      EVT VT = N->getValueType(0);
-      SDValue Pair = DAG.getNode(DivRemOpcode, DL, DAG.getVTList(VT, VT),
-                                 Dividend, Divisor);
-      DCI.CombineTo(User, IsDivision ? Pair.getValue(1) : Pair);
-      return IsDivision ? Pair : Pair.getValue(1);
-    }
-    return {};
-  }
-  default:
-    return {};
-  }
+  setMaxAtomicSizeInBitsSupported(64);
 }
 
-namespace {
-
-enum class BedrockCAtomicOrder {
-#define BEDROCK_C_MEMORY_ORDER(ID, INSTRUCTION_ORDER, HAS_LOAD, HAS_STORE) ID,
-#include "llvm/TargetParser/BedrockGenCABI.inc"
-#undef BEDROCK_C_MEMORY_ORDER
-};
-
-enum class BedrockCAtomicAccess { LOAD, STORE, THREAD_FENCE };
-enum class BedrockCAtomicStepKind { ACCESS, INSTRUCTION };
-enum class BedrockCAtomicInstruction { NONE, AFENCE };
-
-struct BedrockCAtomicStep {
-  BedrockCAtomicOrder Order;
-  BedrockCAtomicAccess Access;
-  unsigned Index;
-  BedrockCAtomicStepKind Kind;
-  BedrockCAtomicInstruction Instruction;
-};
-
-constexpr BedrockCAtomicStep BedrockCAtomicSteps[] = {
-#define BEDROCK_C_MEMORY_ORDER_STEP(ID, ACCESS, INDEX, KIND, VALUE)            \
-  {BedrockCAtomicOrder::ID, BedrockCAtomicAccess::ACCESS, INDEX,               \
-   BedrockCAtomicStepKind::KIND, BedrockCAtomicInstruction::VALUE},
-#include "llvm/TargetParser/BedrockGenCABI.inc"
-#undef BEDROCK_C_MEMORY_ORDER_STEP
-};
-
-static BedrockCAtomicOrder getBedrockCAtomicOrder(AtomicOrdering Order) {
-  switch (Order) {
-  case AtomicOrdering::NotAtomic:
-  case AtomicOrdering::Unordered:
-  case AtomicOrdering::Monotonic:
-    return BedrockCAtomicOrder::RELAXED;
-  case AtomicOrdering::Acquire:
-    return BedrockCAtomicOrder::ACQUIRE;
-  case AtomicOrdering::Release:
-    return BedrockCAtomicOrder::RELEASE;
-  case AtomicOrdering::AcquireRelease:
-    return BedrockCAtomicOrder::ACQ_REL;
-  case AtomicOrdering::SequentiallyConsistent:
-    return BedrockCAtomicOrder::SEQ_CST;
-  }
-  llvm_unreachable("unknown C atomic ordering");
-}
-
-static bool hasBedrockCAtomicFence(AtomicOrdering Order,
-                                   BedrockCAtomicAccess Access,
-                                   bool BeforeAccess) {
-  BedrockCAtomicOrder COrder = getBedrockCAtomicOrder(Order);
-  std::optional<unsigned> AccessIndex;
-  for (const BedrockCAtomicStep &Step : BedrockCAtomicSteps)
-    if (Step.Order == COrder && Step.Access == Access &&
-        Step.Kind == BedrockCAtomicStepKind::ACCESS) {
-      AccessIndex = Step.Index;
-      break;
-    }
-  if (!AccessIndex)
-    return false;
-  for (const BedrockCAtomicStep &Step : BedrockCAtomicSteps)
-    if (Step.Order == COrder && Step.Access == Access &&
-        Step.Kind == BedrockCAtomicStepKind::INSTRUCTION &&
-        Step.Instruction == BedrockCAtomicInstruction::AFENCE &&
-        ((BeforeAccess && Step.Index < *AccessIndex) ||
-         (!BeforeAccess && Step.Index > *AccessIndex)))
-      return true;
-  return false;
-}
-
-enum class BedrockCAtomicStrategy {
-  ALIGNED_ACCESS,
-  INSTRUCTION,
-  COMPARE_EXCHANGE_LOOP,
-};
-
-#define BEDROCK_C_ATOMIC_LOWERING(ID, STRATEGY)                                \
-  [[maybe_unused]] static constexpr BedrockCAtomicStrategy                     \
-      BedrockAtomicStrategy_##ID = BedrockCAtomicStrategy::STRATEGY;
-#include "llvm/TargetParser/BedrockGenCABI.inc"
-#undef BEDROCK_C_ATOMIC_LOWERING
-
-static BedrockCAtomicStrategy
-getBedrockCAtomicRMWStrategy(AtomicRMWInst::BinOp Operation) {
-#define BEDROCK_C_ATOMIC_CASE_ATOMIC_LOAD(ID)
-#define BEDROCK_C_ATOMIC_CASE_ATOMIC_STORE(ID)
-#define BEDROCK_C_ATOMIC_CASE_ATOMIC_COMPARE_EXCHANGE(ID)
-#define BEDROCK_C_ATOMIC_CASE_ATOMIC_EXCHANGE(ID)                              \
-  case AtomicRMWInst::Xchg:                                                    \
-    return BedrockAtomicStrategy_##ID;
-#define BEDROCK_C_ATOMIC_CASE_ATOMIC_FETCH_ADD(ID)                             \
-  case AtomicRMWInst::Add:                                                     \
-    return BedrockAtomicStrategy_##ID;
-#define BEDROCK_C_ATOMIC_CASE_ATOMIC_FETCH_SUB(ID)                             \
-  case AtomicRMWInst::Sub:                                                     \
-    return BedrockAtomicStrategy_##ID;
-#define BEDROCK_C_ATOMIC_CASE_ATOMIC_FETCH_AND(ID)                             \
-  case AtomicRMWInst::And:                                                     \
-    return BedrockAtomicStrategy_##ID;
-#define BEDROCK_C_ATOMIC_CASE_ATOMIC_FETCH_OR(ID)                              \
-  case AtomicRMWInst::Or:                                                      \
-    return BedrockAtomicStrategy_##ID;
-#define BEDROCK_C_ATOMIC_CASE_ATOMIC_FETCH_XOR(ID)                             \
-  case AtomicRMWInst::Xor:                                                     \
-    return BedrockAtomicStrategy_##ID;
-#define BEDROCK_C_ATOMIC_OPERATION(ID, OPERATION)                              \
-  BEDROCK_C_ATOMIC_CASE_##OPERATION(ID)
-  switch (Operation) {
-#include "llvm/TargetParser/BedrockGenCABI.inc"
-  default:
-    return BedrockCAtomicStrategy::COMPARE_EXCHANGE_LOOP;
-  }
-#undef BEDROCK_C_ATOMIC_OPERATION
-#undef BEDROCK_C_ATOMIC_CASE_ATOMIC_LOAD
-#undef BEDROCK_C_ATOMIC_CASE_ATOMIC_STORE
-#undef BEDROCK_C_ATOMIC_CASE_ATOMIC_COMPARE_EXCHANGE
-#undef BEDROCK_C_ATOMIC_CASE_ATOMIC_EXCHANGE
-#undef BEDROCK_C_ATOMIC_CASE_ATOMIC_FETCH_ADD
-#undef BEDROCK_C_ATOMIC_CASE_ATOMIC_FETCH_SUB
-#undef BEDROCK_C_ATOMIC_CASE_ATOMIC_FETCH_AND
-#undef BEDROCK_C_ATOMIC_CASE_ATOMIC_FETCH_OR
-#undef BEDROCK_C_ATOMIC_CASE_ATOMIC_FETCH_XOR
-}
-
-} // namespace
-
-bool BedrockTargetLowering::shouldInsertFencesForAtomic(
-    const Instruction *I) const {
-  // FETCH* and CMPXCHG carry the requested memory order in the instruction.
-  // Plain loads and stores use AFENCE sequences around an otherwise relaxed
-  // memory operation.
-  return isa<LoadInst, StoreInst>(I);
-}
-
-Instruction *BedrockTargetLowering::emitLeadingFence(IRBuilderBase &Builder,
-                                                     Instruction *Inst,
-                                                     AtomicOrdering Ord) const {
-  BedrockCAtomicAccess Access = isa<LoadInst>(Inst)
-                                    ? BedrockCAtomicAccess::LOAD
-                                    : BedrockCAtomicAccess::STORE;
-  if (hasBedrockCAtomicFence(Ord, Access, true))
-    return Builder.CreateFence(AtomicOrdering::SequentiallyConsistent);
-  return nullptr;
-}
-
-Instruction *BedrockTargetLowering::emitTrailingFence(
-    IRBuilderBase &Builder, Instruction *Inst, AtomicOrdering Ord) const {
-  BedrockCAtomicAccess Access = isa<LoadInst>(Inst)
-                                    ? BedrockCAtomicAccess::LOAD
-                                    : BedrockCAtomicAccess::STORE;
-  if (hasBedrockCAtomicFence(Ord, Access, false))
-    return Builder.CreateFence(AtomicOrdering::SequentiallyConsistent);
-  return nullptr;
-}
-
-TargetLowering::AtomicExpansionKind
-BedrockTargetLowering::shouldExpandAtomicRMWInIR(AtomicRMWInst *RMW) const {
-  switch (getBedrockCAtomicRMWStrategy(RMW->getOperation())) {
-  case BedrockCAtomicStrategy::INSTRUCTION:
-    return AtomicExpansionKind::None;
-  case BedrockCAtomicStrategy::COMPARE_EXCHANGE_LOOP:
-    // Bedrock has no native exchange/min/max/nand operation. AtomicExpand
-    // builds the required retry loop from the native CMPXCHG instruction.
-    return AtomicExpansionKind::CmpXChg;
-  case BedrockCAtomicStrategy::ALIGNED_ACCESS:
-    llvm_unreachable("atomic RMW cannot use aligned-access lowering");
-  }
-  llvm_unreachable("unknown Bedrock C atomic lowering strategy");
-}
-
-const char *BedrockTargetLowering::getTargetNodeName(unsigned Opcode) const {
-  switch (Opcode) {
-  case BedrockISD::RET_FLAG:
-    return "BedrockISD::RET_FLAG";
-  case BedrockISD::CALL:
-    return "BedrockISD::CALL";
-  case BedrockISD::CALL_ADDRESS:
-    return "BedrockISD::CALL_ADDRESS";
-  case BedrockISD::TLS_ADDRESS:
-    return "BedrockISD::TLS_ADDRESS";
-  case BedrockISD::TLSDESC_CALL:
-    return "BedrockISD::TLSDESC_CALL";
-  case BedrockISD::TAIL_CALL_CANDIDATE:
-    return "BedrockISD::TAIL_CALL_CANDIDATE";
-  case BedrockISD::CMP:
-    return "BedrockISD::CMP";
-  case BedrockISD::TEST:
-    return "BedrockISD::TEST";
-  case BedrockISD::BTEST:
-    return "BedrockISD::BTEST";
-  case BedrockISD::BR_CC:
-    return "BedrockISD::BR_CC";
-  case BedrockISD::SET_CC:
-    return "BedrockISD::SET_CC";
-  case BedrockISD::SELECT_CC:
-    return "BedrockISD::SELECT_CC";
-  case BedrockISD::SMAX:
-    return "BedrockISD::SMAX";
-  case BedrockISD::SMIN:
-    return "BedrockISD::SMIN";
-  case BedrockISD::UMAX:
-    return "BedrockISD::UMAX";
-  case BedrockISD::UMIN:
-    return "BedrockISD::UMIN";
-  case BedrockISD::SMAX_ZERO:
-    return "BedrockISD::SMAX_ZERO";
-  case BedrockISD::SMIN_ZERO:
-    return "BedrockISD::SMIN_ZERO";
-  case BedrockISD::INCF:
-    return "BedrockISD::INCF";
-  case BedrockISD::DECF:
-    return "BedrockISD::DECF";
-  case BedrockISD::EXTRACT:
-    return "BedrockISD::EXTRACT";
-  case BedrockISD::MULHSU:
-    return "BedrockISD::MULHSU";
-  default:
-    return nullptr;
-  }
-}
+//===----------------------------------------------------------------------===//
+// Types, costs and addresses.
+//===----------------------------------------------------------------------===//
 
 EVT BedrockTargetLowering::getSetCCResultType(const DataLayout &DL,
                                               LLVMContext &Context,
                                               EVT VT) const {
-  return MVT::i64;
+  return VT.isVector() ? VT.changeVectorElementTypeToInteger() : MVT::i32;
 }
 
-MVT BedrockTargetLowering::getScalarShiftAmountTy(const DataLayout &DL,
-                                                  EVT VT) const {
-  return MVT::i64;
+bool BedrockTargetLowering::isTruncateFree(Type *From, Type *To) const {
+  return From->isIntegerTy() && To->isIntegerTy() &&
+         From->getPrimitiveSizeInBits() > To->getPrimitiveSizeInBits();
 }
 
-SDValue
-BedrockTargetLowering::BuildSDIVPow2(SDNode *N, const APInt &Divisor,
-                                     SelectionDAG &DAG,
-                                     SmallVectorImpl<SDNode *> &) const {
-  EVT VT = N->getValueType(0);
-  const Function &F = DAG.getMachineFunction().getFunction();
-  if ((VT != MVT::i32 && VT != MVT::i64) ||
-      (!F.hasMinSize() && !F.hasOptSize()))
-    return SDValue();
+bool BedrockTargetLowering::isTruncateFree(EVT From, EVT To) const {
+  return From.isScalarInteger() && To.isScalarInteger() &&
+         From.getFixedSizeInBits() > To.getFixedSizeInBits();
+}
 
-  unsigned ImmBytes = Divisor.isSignedIntN(8)    ? 1
-                      : Divisor.isSignedIntN(16) ? 2
-                      : Divisor.isSignedIntN(32) ? 4
-                                                 : 8;
-  constexpr unsigned LongDivBytes = 4;
-  constexpr unsigned WorstCaseCopyBytes = 2;
-  constexpr unsigned ExpandedSDIVPow2Bytes = 16;
-  if (LongDivBytes + ImmBytes + WorstCaseCopyBytes >= ExpandedSDIVPow2Bytes)
-    return SDValue();
+bool BedrockTargetLowering::isLegalAddressingMode(const DataLayout &DL,
+                                                  const AddrMode &AM, Type *Ty,
+                                                  unsigned AddrSpace,
+                                                  Instruction *I) const {
+  if (AM.BaseGV || AM.ScalableOffset || !isInt<32>(AM.BaseOffs))
+    return false;
+  if (AM.Scale == 0 || (AM.Scale == 1 && !AM.HasBaseReg))
+    return true;
+  // An index counts accesses.
+  return Ty->isSized() && !DL.getTypeAllocSize(Ty).isScalable() &&
+         isPowerOf2_64(DL.getTypeAllocSize(Ty)) &&
+         DL.getTypeAllocSize(Ty) <= 8 &&
+         AM.Scale == int64_t(DL.getTypeAllocSize(Ty).getFixedValue());
+}
 
-  // At -Oz/-Os the immediate DIVS is smaller even when two-address lowering
-  // needs a copy. Non-size builds keep the shift expansion for lower latency.
-  return SDValue(N, 0);
+bool BedrockTargetLowering::allowsMisalignedMemoryAccesses(
+    EVT VT, unsigned AddrSpace, Align Alignment, MachineMemOperand::Flags Flags,
+    unsigned *Fast) const {
+  // Only MMIO and atomic accesses need alignment.
+  if (Fast)
+    *Fast = 1;
+  return VT.isScalarInteger();
 }
 
 unsigned BedrockTargetLowering::getJumpTableEncoding() const {
   return MachineJumpTableInfo::EK_LabelDifference32;
 }
 
-static unsigned getBedrockCondCode(ISD::CondCode CC) {
+void BedrockTargetLowering::computeKnownBitsForTargetNode(
+    const SDValue Op, KnownBits &Known, const APInt &DemandedElts,
+    const SelectionDAG &DAG, unsigned Depth) const {
+  Known.resetAll();
+  if (Op.getOpcode() == BedrockISD::SETCC)
+    Known.Zero.setBitsFrom(1);
+}
+
+namespace {
+/// How code gets the address of a symbol.
+struct SymbolAccess {
+  enum { Absolute, PCRelative, GOT } Way;
+  /// If the field has 64 bits.
+  bool IsWide;
+};
+} // namespace
+
+/// GV is null for code, and for data that is next to code.
+static SymbolAccess getSymbolAccess(const TargetMachine &TM,
+                                    const GlobalValue *GV) {
+  CodeModel::Model CM = TM.getCodeModel();
+  bool IsLarge = CM == CodeModel::Large;
+  bool IsFarData =
+      CM == CodeModel::Medium && GV && !GV->getValueType()->isFunctionTy();
+  if (TM.isPositionIndependent()) {
+    if (GV && (!GV->isDSOLocal() || IsFarData))
+      return {SymbolAccess::GOT, IsLarge};
+    return {SymbolAccess::PCRelative, IsLarge};
+  }
+  if (CM == CodeModel::Tiny)
+    return {SymbolAccess::Absolute, false};
+  // In the kernel model, only what this file defines is known to be near.
+  if (IsLarge || IsFarData ||
+      (CM == CodeModel::Kernel && GV && GV->isDeclarationForLinker()))
+    return {SymbolAccess::Absolute, true};
+  return {SymbolAccess::PCRelative, false};
+}
+
+bool BedrockTargetLowering::isOffsetFoldingLegal(
+    const GlobalAddressSDNode *GA) const {
+  return !GA->getGlobal()->isThreadLocal() &&
+         getSymbolAccess(getTargetMachine(), GA->getGlobal()).Way !=
+             SymbolAccess::GOT;
+}
+
+/// The target node for the symbol of Op, with a target flag.
+static SDValue getTargetSymbol(SDValue Op, SelectionDAG &DAG, unsigned Flag) {
+  SDLoc DL(Op);
+  EVT VT = Op.getValueType();
+  if (auto *N = dyn_cast<GlobalAddressSDNode>(Op))
+    return DAG.getTargetGlobalAddress(N->getGlobal(), DL, VT, N->getOffset(),
+                                      Flag);
+  if (auto *N = dyn_cast<ExternalSymbolSDNode>(Op))
+    return DAG.getTargetExternalSymbol(N->getSymbol(), VT, Flag);
+  if (auto *N = dyn_cast<BlockAddressSDNode>(Op))
+    return DAG.getTargetBlockAddress(N->getBlockAddress(), VT, N->getOffset(),
+                                     Flag);
+  if (auto *N = dyn_cast<ConstantPoolSDNode>(Op))
+    return DAG.getTargetConstantPool(N->getConstVal(), VT, N->getAlign(),
+                                     N->getOffset(), Flag);
+  return DAG.getTargetJumpTable(cast<JumpTableSDNode>(Op)->getIndex(), VT,
+                                Flag);
+}
+
+SDValue BedrockTargetLowering::lowerSymbol(SDValue Op,
+                                           SelectionDAG &DAG) const {
+  SDLoc DL(Op);
+  const TargetMachine &TM = getTargetMachine();
+  auto *GA = dyn_cast<GlobalAddressSDNode>(Op);
+  SymbolAccess Access = getSymbolAccess(TM, GA ? GA->getGlobal() : nullptr);
+  // Nothing says where a function of the runtime library is.
+  if (isa<ExternalSymbolSDNode>(Op)) {
+    if (TM.isPositionIndependent())
+      Access.Way = SymbolAccess::GOT;
+    else if (TM.getCodeModel() == CodeModel::Kernel)
+      Access = {SymbolAccess::Absolute, true};
+  }
+
+  switch (Access.Way) {
+  case SymbolAccess::Absolute:
+    return Access.IsWide
+               ? DAG.getNode(BedrockISD::ABS64, DL, MVT::i64,
+                             getTargetSymbol(Op, DAG, BedrockII::S_ABS64))
+               : DAG.getNode(BedrockISD::ABS32, DL, MVT::i64,
+                             getTargetSymbol(Op, DAG, BedrockII::S_None));
+  case SymbolAccess::PCRelative:
+    return DAG.getNode(
+        BedrockISD::PCREL, DL, MVT::i64,
+        getTargetSymbol(Op, DAG,
+                        Access.IsWide ? BedrockII::S_PCREL64
+                                      : BedrockII::S_None));
+  case SymbolAccess::GOT:
+    assert((!GA || GA->getOffset() == 0) && "an offset in a GOT access");
+    SDValue Entry = DAG.getNode(
+        BedrockISD::PCREL, DL, MVT::i64,
+        getTargetSymbol(Op, DAG,
+                        Access.IsWide ? BedrockII::S_GOTPCREL64
+                                      : BedrockII::S_GOTPCREL32));
+    return DAG.getLoad(MVT::i64, DL, DAG.getEntryNode(), Entry,
+                       MachinePointerInfo::getGOT(DAG.getMachineFunction()),
+                       Align(8),
+                       MachineMemOperand::MODereferenceable |
+                           MachineMemOperand::MOInvariant);
+  }
+  llvm_unreachable("unknown access");
+}
+
+SDValue BedrockTargetLowering::lowerThreadLocal(SDValue Op,
+                                                SelectionDAG &DAG) const {
+  auto *GA = cast<GlobalAddressSDNode>(Op);
+  SDLoc DL(Op);
+  bool IsWide = getTargetMachine().getCodeModel() == CodeModel::Large;
+  assert(GA->getOffset() == 0 && "an offset in a thread-local access");
+
+  if (getTargetMachine().getTLSModel(GA->getGlobal()) == TLSModel::LocalExec)
+    return DAG.getNode(
+        BedrockISD::TLS_OFFSET, DL, MVT::i64,
+        getTargetSymbol(Op, DAG,
+                        IsWide ? BedrockII::S_TLS_OFFSET64
+                               : BedrockII::S_TLS_OFFSET32));
+
+  // The linker decides how to get the offset, and changes the descriptor and
+  // the call together.
+  DAG.getMachineFunction().getFrameInfo().setHasCalls(true);
+  uint64_t CallBytes = BedrockCABI::ReturnAddress;
+  SDValue Chain =
+      DAG.getCALLSEQ_START(DAG.getEntryNode(), CallBytes, 0, DL);
+  SDValue Symbol = getTargetSymbol(
+      Op, DAG, IsWide ? BedrockII::S_TLSDESC64 : BedrockII::S_TLSDESC32);
+  Chain = DAG.getNode(BedrockISD::TLSDESC_CALL, DL,
+                      DAG.getVTList(MVT::Other, MVT::Glue), Chain, Symbol,
+                      Chain.getValue(1));
+  Chain = DAG.getCALLSEQ_END(Chain, CallBytes, 0, Chain.getValue(1), DL);
+  SDValue Offset = DAG.getCopyFromReg(Chain, DL, Bedrock::R0, MVT::i64,
+                                      Chain.getValue(1));
+  return DAG.getNode(BedrockISD::TLS_ADDRESS, DL, MVT::i64, Offset);
+}
+
+//===----------------------------------------------------------------------===//
+// Atomic operations.
+//===----------------------------------------------------------------------===//
+
+bool BedrockTargetLowering::shouldInsertFencesForAtomic(
+    const Instruction *I) const {
+  // CMPXCHG and the FETCH instructions have an order. MOV has none.
+  return isa<LoadInst, StoreInst>(I);
+}
+
+namespace {
+enum class AtomicAccess { LOAD, STORE, THREAD_FENCE };
+enum class AtomicStep { ACCESS, INSTRUCTION };
+enum class AtomicStrategy {
+  ALIGNED_ACCESS,
+  INSTRUCTION,
+  COMPARE_EXCHANGE_LOOP,
+};
+} // namespace
+
+/// If the C ABI puts a fence before (or after) an access with this order.
+static bool hasFence(AtomicOrdering Ordering, AtomicAccess Access,
+                     bool IsBefore) {
+  auto IsOrder = [&](StringRef Name) {
+    return Name == StringSwitch<StringRef>(toIRString(Ordering))
+                       .Case("acquire", "ACQUIRE")
+                       .Case("release", "RELEASE")
+                       .Case("acq_rel", "ACQ_REL")
+                       .Case("seq_cst", "SEQ_CST")
+                       .Default("RELAXED");
+  };
+  bool SeenAccess = false;
+#define BEDROCK_C_MEMORY_ORDER_STEP(ORDER, ACCESS_NAME, INDEX, STEP, NAME)     \
+  if (IsOrder(#ORDER) && Access == AtomicAccess::ACCESS_NAME) {                \
+    if (AtomicStep::STEP == AtomicStep::ACCESS)                                \
+      SeenAccess = true;                                                       \
+    else if (SeenAccess != IsBefore)                                           \
+      return true;                                                             \
+  }
+#include "llvm/TargetParser/BedrockGenCABI.inc"
+#undef BEDROCK_C_MEMORY_ORDER_STEP
+  return false;
+}
+
+static AtomicAccess getAtomicAccess(const Instruction *I) {
+  return isa<LoadInst>(I) ? AtomicAccess::LOAD : AtomicAccess::STORE;
+}
+
+Instruction *BedrockTargetLowering::emitLeadingFence(IRBuilderBase &Builder,
+                                                     Instruction *Inst,
+                                                     AtomicOrdering Ord) const {
+  if (!hasFence(Ord, getAtomicAccess(Inst), /*IsBefore=*/true))
+    return nullptr;
+  return Builder.CreateFence(AtomicOrdering::SequentiallyConsistent);
+}
+
+Instruction *
+BedrockTargetLowering::emitTrailingFence(IRBuilderBase &Builder,
+                                         Instruction *Inst,
+                                         AtomicOrdering Ord) const {
+  if (!hasFence(Ord, getAtomicAccess(Inst), /*IsBefore=*/false))
+    return nullptr;
+  return Builder.CreateFence(AtomicOrdering::SequentiallyConsistent);
+}
+
+TargetLowering::AtomicExpansionKind
+BedrockTargetLowering::shouldExpandAtomicRMWInIR(AtomicRMWInst *RMW) const {
+  StringRef Name;
+  switch (RMW->getOperation()) {
+  case AtomicRMWInst::Xchg:
+    Name = "EXCHANGE";
+    break;
+  case AtomicRMWInst::Add:
+    Name = "FETCH_ADD";
+    break;
+  case AtomicRMWInst::Sub:
+    Name = "FETCH_SUB";
+    break;
+  case AtomicRMWInst::And:
+    Name = "FETCH_AND";
+    break;
+  case AtomicRMWInst::Or:
+    Name = "FETCH_OR";
+    break;
+  case AtomicRMWInst::Xor:
+    Name = "FETCH_XOR";
+    break;
+  default:
+    break;
+  }
+#define BEDROCK_C_ATOMIC_LOWERING(OPERATION, STRATEGY)                         \
+  if (Name == #OPERATION)                                                      \
+    return AtomicStrategy::STRATEGY == AtomicStrategy::INSTRUCTION             \
+               ? AtomicExpansionKind::None                                     \
+               : AtomicExpansionKind::CmpXChg;
+#include "llvm/TargetParser/BedrockGenCABI.inc"
+#undef BEDROCK_C_ATOMIC_LOWERING
+  // The C ABI has no other operation.
+  return AtomicExpansionKind::CmpXChg;
+}
+
+//===----------------------------------------------------------------------===//
+// Inline assembly.
+//===----------------------------------------------------------------------===//
+
+std::pair<unsigned, const TargetRegisterClass *>
+BedrockTargetLowering::getRegForInlineAsmConstraint(
+    const TargetRegisterInfo *TRI, StringRef Constraint, MVT VT) const {
+  if (Constraint == "r" && (VT == MVT::Other || VT.getSizeInBits() <= 64))
+    return {0U, &Bedrock::GPR64RegClass};
+  return TargetLowering::getRegForInlineAsmConstraint(TRI, Constraint, VT);
+}
+
+//===----------------------------------------------------------------------===//
+// Operations.
+//===----------------------------------------------------------------------===//
+
+static BedrockMC::CondCode getCondCode(ISD::CondCode CC) {
   switch (CC) {
   case ISD::SETEQ:
-    return 0x2;
+    return BedrockMC::COND_EQ;
   case ISD::SETNE:
-    return 0x3;
-  case ISD::SETULT:
-    return 0x4;
-  case ISD::SETUGE:
-    return 0x5;
-  case ISD::SETULE:
-    return 0xa;
-  case ISD::SETUGT:
-    return 0xb;
+    return BedrockMC::COND_NE;
   case ISD::SETLT:
-    return 0xc;
-  case ISD::SETGE:
-    return 0xd;
+    return BedrockMC::COND_LT;
   case ISD::SETLE:
-    return 0xe;
+    return BedrockMC::COND_LE;
   case ISD::SETGT:
-    return 0xf;
+    return BedrockMC::COND_GT;
+  case ISD::SETGE:
+    return BedrockMC::COND_GE;
+  case ISD::SETULT:
+    return BedrockMC::COND_ULT;
+  case ISD::SETULE:
+    return BedrockMC::COND_ULE;
+  case ISD::SETUGT:
+    return BedrockMC::COND_UGT;
+  case ISD::SETUGE:
+    return BedrockMC::COND_UGE;
   default:
-    report_fatal_error("unsupported Bedrock integer condition code");
+    llvm_unreachable("not an integer condition");
   }
 }
 
-static ISD::CondCode getCondCodeOperand(SDValue Op, StringRef Context) {
-  if (auto *CC = dyn_cast<CondCodeSDNode>(Op))
-    return CC->get();
-  report_fatal_error(Twine("Bedrock expected condition code in ") + Context);
+/// A comparison, which gives glue, and the condition to test after it.
+static std::pair<SDValue, SDValue> getCompare(SDValue LHS, SDValue RHS,
+                                              SDValue Cond, const SDLoc &DL,
+                                              SelectionDAG &DAG) {
+  ISD::CondCode CC = cast<CondCodeSDNode>(Cond)->get();
+  // An immediate can only be on the right.
+  if (isa<ConstantSDNode>(LHS) && !isa<ConstantSDNode>(RHS)) {
+    std::swap(LHS, RHS);
+    CC = ISD::getSetCCSwappedOperands(CC);
+  }
+  return {DAG.getNode(BedrockISD::CMP, DL, MVT::Glue, LHS, RHS),
+          DAG.getTargetConstant(getCondCode(CC), DL, MVT::i32)};
 }
 
-static EVT getVTSDNodeOperand(SDValue Op, StringRef Context) {
-  if (auto *VT = dyn_cast<VTSDNode>(Op))
-    return VT->getVT();
-  report_fatal_error(Twine("Bedrock expected value type in ") + Context);
+SDValue BedrockTargetLowering::lowerFunnelShift(SDValue Op,
+                                                SelectionDAG &DAG) const {
+  auto *Amount = dyn_cast<ConstantSDNode>(Op.getOperand(2));
+  if (!Amount)
+    return SDValue();
+  SDLoc DL(Op);
+  unsigned Width = Op.getValueSizeInBits();
+  unsigned Count = Amount->getAPIntValue().urem(Width);
+  bool IsLeft = Op.getOpcode() == ISD::FSHL;
+  if (Count == 0)
+    return Op.getOperand(IsLeft ? 0 : 1);
+  return DAG.getNode(BedrockISD::EXTRACT, DL, Op.getValueType(),
+                     Op.getOperand(0), Op.getOperand(1),
+                     DAG.getTargetConstant(IsLeft ? Width - Count : Count, DL,
+                                           MVT::i64));
+}
+
+SDValue BedrockTargetLowering::lowerDynamicAlloca(SDValue Op,
+                                                  SelectionDAG &DAG) const {
+  SDLoc DL(Op);
+  uint64_t Alignment = std::max<uint64_t>(BedrockCABI::EntryAlignment,
+                                          Op.getConstantOperandVal(2));
+  SDValue SP =
+      DAG.getCopyFromReg(Op.getOperand(0), DL, Bedrock::SP, MVT::i64);
+  SDValue Result =
+      DAG.getNode(ISD::SUB, DL, MVT::i64, SP, Op.getOperand(1));
+  Result = DAG.getNode(ISD::AND, DL, MVT::i64, Result,
+                       DAG.getSignedConstant(-Alignment, DL, MVT::i64));
+  SDValue Chain = DAG.getCopyToReg(SP.getValue(1), DL, Bedrock::SP, Result);
+  return DAG.getMergeValues({Result, Chain}, DL);
+}
+
+SDValue BedrockTargetLowering::lowerVAStart(SDValue Op,
+                                            SelectionDAG &DAG) const {
+  auto FI = DAG.getMachineFunction()
+                .getInfo<BedrockMachineFunctionInfo>()
+                ->VarArgsFrameIndex;
+  if (!FI)
+    report_fatal_error("va_start in a function without unnamed arguments");
+  return DAG.getStore(
+      Op.getOperand(0), SDLoc(Op), DAG.getFrameIndex(*FI, MVT::i64),
+      Op.getOperand(1),
+      MachinePointerInfo(cast<SrcValueSDNode>(Op.getOperand(2))->getValue()));
 }
 
 SDValue BedrockTargetLowering::LowerOperation(SDValue Op,
                                               SelectionDAG &DAG) const {
+  SDLoc DL(Op);
+  EVT VT = Op.getValueType();
+  SDVTList WithGlue = DAG.getVTList(MVT::i64, MVT::Glue);
   switch (Op.getOpcode()) {
-  case ISD::BRCOND:
-    return LowerBRCOND(Op, DAG);
-  case ISD::BR_CC:
-    return LowerBR_CC(Op, DAG);
-  case ISD::SETCC:
-    return LowerSETCC(Op, DAG);
-  case ISD::SELECT:
-    return LowerSELECT(Op, DAG);
-  case ISD::SELECT_CC:
-    return LowerSELECT_CC(Op, DAG);
-  case ISD::SMAX:
-  case ISD::SMIN:
-  case ISD::UMAX:
-  case ISD::UMIN:
-    return LowerMinMax(Op, DAG);
-  case ISD::SIGN_EXTEND_INREG:
-    return LowerSIGN_EXTEND_INREG(Op, DAG);
-  case ISD::FSHR:
-    return LowerFSHR(Op, DAG);
-  case ISD::FSHL:
-    return LowerFSHL(Op, DAG);
-  case ISD::SADDO:
-  case ISD::SSUBO:
-  case ISD::UADDO:
-  case ISD::USUBO:
-    return LowerOverflow(Op, DAG);
-  case ISD::VASTART:
-    return LowerVASTART(Op, DAG);
-  case ISD::DYNAMIC_STACKALLOC:
-    return LowerDYNAMIC_STACKALLOC(Op, DAG);
+  case ISD::GlobalAddress:
+  case ISD::ExternalSymbol:
+  case ISD::BlockAddress:
+  case ISD::ConstantPool:
+  case ISD::JumpTable:
+    return lowerSymbol(Op, DAG);
   case ISD::GlobalTLSAddress:
-    return LowerGlobalTLSAddress(Op, DAG);
+    return lowerThreadLocal(Op, DAG);
+
+  case ISD::SETCC: {
+    auto [Glue, CC] = getCompare(Op.getOperand(0), Op.getOperand(1),
+                                 Op.getOperand(2), DL, DAG);
+    return DAG.getNode(BedrockISD::SETCC, DL, VT, CC, Glue);
+  }
+  case ISD::SELECT_CC: {
+    auto [Glue, CC] = getCompare(Op.getOperand(0), Op.getOperand(1),
+                                 Op.getOperand(4), DL, DAG);
+    return DAG.getNode(BedrockISD::SELECT, DL, VT, Op.getOperand(2),
+                       Op.getOperand(3), CC, Glue);
+  }
+  case ISD::BR_CC: {
+    auto [Glue, CC] = getCompare(Op.getOperand(2), Op.getOperand(3),
+                                 Op.getOperand(1), DL, DAG);
+    return DAG.getNode(BedrockISD::BRCC, DL, MVT::Other, Op.getOperand(0),
+                       Op.getOperand(4), CC, Glue);
+  }
+
+  // ADD and SUB leave the flags alone. A comparison of the low half gives the
+  // carry: a + b carries if it is less than a, and a - b borrows if a < b.
+  case ISD::ADDC: {
+    SDValue Sum = DAG.getNode(ISD::ADD, DL, MVT::i64, Op.getOperand(0),
+                              Op.getOperand(1));
+    SDValue Carry = DAG.getNode(BedrockISD::CMP, DL, MVT::Glue, Sum,
+                                Op.getOperand(0));
+    return DAG.getMergeValues({Sum, Carry}, DL);
+  }
+  case ISD::SUBC: {
+    SDValue Difference = DAG.getNode(ISD::SUB, DL, MVT::i64, Op.getOperand(0),
+                                     Op.getOperand(1));
+    SDValue Borrow = DAG.getNode(BedrockISD::CMP, DL, MVT::Glue,
+                                 Op.getOperand(0), Op.getOperand(1));
+    return DAG.getMergeValues({Difference, Borrow}, DL);
+  }
+  case ISD::ADDE:
+    return DAG.getNode(BedrockISD::ADC, DL, WithGlue, Op.getOperand(0),
+                       Op.getOperand(1), Op.getOperand(2));
+  case ISD::SUBE:
+    return DAG.getNode(BedrockISD::SBB, DL, WithGlue, Op.getOperand(0),
+                       Op.getOperand(1), Op.getOperand(2));
+
+  case ISD::FSHL:
+  case ISD::FSHR:
+    return lowerFunnelShift(Op, DAG);
+  case ISD::DYNAMIC_STACKALLOC:
+    return lowerDynamicAlloca(Op, DAG);
+  case ISD::VASTART:
+    return lowerVAStart(Op, DAG);
+
   case ISD::ATOMIC_FENCE:
-    // A C atomic_signal_fence synchronizes only with signal handlers in the
-    // current thread, which takes no more than compiler ordering. AFENCE has
-    // no form in the ISA specification, so any other fence is a library call.
+    if (Op.getConstantOperandVal(2) == SyncScope::SingleThread)
+      return DAG.getNode(ISD::MEMBARRIER, DL, MVT::Other, Op.getOperand(0));
     // TODO: Lower every other fence to AFENCE when the ISA specification has a
     // form of it. Until then no instruction orders a normal-memory access with
     // an MMIO access, which a driver needs before it starts a device.
-    if (static_cast<SyncScope::ID>(Op.getConstantOperandVal(2)) ==
-        SyncScope::SingleThread)
-      return DAG.getNode(ISD::MEMBARRIER, SDLoc(Op), MVT::Other,
-                         Op.getOperand(0));
     return SDValue();
-  default:
-    llvm_unreachable("unhandled Bedrock lowering operation");
   }
+  llvm_unreachable("this operation is not custom");
 }
 
-SDValue BedrockTargetLowering::LowerOverflow(SDValue Op,
-                                             SelectionDAG &DAG) const {
-  SDLoc DL(Op);
-  EVT VT = Op->getValueType(0);
-  bool IsAdd = Op.getOpcode() == ISD::SADDO || Op.getOpcode() == ISD::UADDO;
-  bool IsSigned =
-      Op.getOpcode() == ISD::SADDO || Op.getOpcode() == ISD::SSUBO;
-  unsigned Opcode = IsAdd ? ISD::ADDC : ISD::SUBC;
-  SDValue Arithmetic;
-  SDValue LHS = Op.getOperand(0);
-  SDValue RHS = Op.getOperand(1);
-  auto *Constant = dyn_cast<ConstantSDNode>(RHS);
-  if (IsAdd && !Constant) {
-    Constant = dyn_cast<ConstantSDNode>(LHS);
-    if (Constant)
-      std::swap(LHS, RHS);
-  }
+//===----------------------------------------------------------------------===//
+// Calls.
+//===----------------------------------------------------------------------===//
 
-  unsigned UnaryOpcode = 0;
-  if (Constant && Constant->isOne() &&
-      (IsSigned || Op.getOpcode() == ISD::UADDO))
-    UnaryOpcode = BedrockISD::INCF;
-  else if (Constant && Constant->isOne() && Op.getOpcode() == ISD::USUBO)
-    UnaryOpcode = BedrockISD::DECF;
-  else if (Constant && Constant->isAllOnes() && IsSigned && IsAdd)
-    UnaryOpcode = BedrockISD::DECF;
-
-  if (UnaryOpcode)
-    Arithmetic =
-        DAG.getNode(UnaryOpcode, DL, DAG.getVTList(VT, MVT::Glue), LHS);
-  else
-    Arithmetic = DAG.getNode(Opcode, DL, DAG.getVTList(VT, MVT::Glue), LHS,
-                             RHS);
-  SDValue Overflow = DAG.getNode(BedrockISD::SET_CC, DL, MVT::i64,
-                                 DAG.getConstant(IsSigned ? /*VS=*/0x8
-                                                          : /*ULT/CS=*/0x4,
-                                                 DL, MVT::i32),
-                                 Arithmetic.getValue(1));
-  assert(Op->getValueType(1) == MVT::i64 &&
-         "expected promoted Bedrock overflow result");
-  return DAG.getMergeValues({Arithmetic, Overflow}, DL);
-}
-
-SDValue BedrockTargetLowering::LowerFSHR(SDValue Op, SelectionDAG &DAG) const {
-  auto *Amount = dyn_cast<ConstantSDNode>(Op.getOperand(2));
-  if (!Amount)
-    return expandFunnelShift(Op.getNode(), DAG);
-
-  SDLoc DL(Op);
-  EVT VT = Op.getValueType();
-  uint64_t Offset = Amount->getZExtValue() % VT.getSizeInBits();
-  return DAG.getNode(BedrockISD::EXTRACT, DL, VT, Op.getOperand(0),
-                     Op.getOperand(1),
-                     DAG.getTargetConstant(Offset, DL, MVT::i64));
-}
-
-SDValue BedrockTargetLowering::LowerFSHL(SDValue Op, SelectionDAG &DAG) const {
-  auto *Amount = dyn_cast<ConstantSDNode>(Op.getOperand(2));
-  if (!Amount)
-    return expandFunnelShift(Op.getNode(), DAG);
-
-  SDLoc DL(Op);
-  EVT VT = Op.getValueType();
-  uint64_t Width = VT.getSizeInBits();
-  uint64_t Shift = Amount->getZExtValue() % Width;
-  uint64_t Offset = Shift == 0 ? Width : Width - Shift;
-  return DAG.getNode(BedrockISD::EXTRACT, DL, VT, Op.getOperand(0),
-                     Op.getOperand(1),
-                     DAG.getTargetConstant(Offset, DL, MVT::i64));
-}
-
-SDValue
-BedrockTargetLowering::LowerDYNAMIC_STACKALLOC(SDValue Op,
-                                               SelectionDAG &DAG) const {
-  SDLoc DL(Op);
-  SDValue Chain = Op.getOperand(0);
-  SDValue Size = Op.getOperand(1);
-  uint64_t Alignment = Op.getConstantOperandVal(2);
-  if (Alignment < 16)
-    Alignment = 16;
-
-  SDValue SP = DAG.getCopyFromReg(Chain, DL, Bedrock::SP, MVT::i64);
-  Chain = SP.getValue(1);
-  SDValue Result = DAG.getNode(ISD::SUB, DL, MVT::i64, SP, Size);
-  Result =
-      DAG.getNode(ISD::AND, DL, MVT::i64, Result,
-                  DAG.getSignedConstant(-int64_t(Alignment), DL, MVT::i64));
-  Chain = DAG.getCopyToReg(Chain, DL, Bedrock::SP, Result);
-  return DAG.getMergeValues({Result, Chain}, DL);
-}
-
-static SDValue emitCompare(SDValue LHS, SDValue RHS, const SDLoc &DL,
-                           SelectionDAG &DAG) {
-  if (isNullConstant(RHS))
-    return DAG.getNode(BedrockISD::TEST, DL, MVT::Glue, LHS);
-  return DAG.getNode(BedrockISD::CMP, DL, MVT::Glue, LHS, RHS);
-}
-
-static SDValue emitSingleBitCompare(SDValue LHS, SDValue RHS, ISD::CondCode CC,
-                                    const SDLoc &DL, SelectionDAG &DAG) {
-  if (CC != ISD::SETEQ && CC != ISD::SETNE)
-    return {};
-  if (isNullConstant(LHS))
-    std::swap(LHS, RHS);
-  if (!isNullConstant(RHS) || LHS.getOpcode() != ISD::AND)
-    return {};
-
-  SDValue Value = LHS.getOperand(0);
-  auto *Mask = dyn_cast<ConstantSDNode>(LHS.getOperand(1));
-  if (!Mask) {
-    Value = LHS.getOperand(1);
-    Mask = dyn_cast<ConstantSDNode>(LHS.getOperand(0));
-  }
-  if (!Mask || !Mask->getAPIntValue().isPowerOf2())
-    return {};
-
-  unsigned Bit = Mask->getAPIntValue().countr_zero();
-  return DAG.getNode(BedrockISD::BTEST, DL, MVT::Glue, Value,
-                     DAG.getTargetConstant(Bit, DL, MVT::i64));
-}
-
-SDValue BedrockTargetLowering::LowerBRCOND(SDValue Op,
-                                           SelectionDAG &DAG) const {
-  SDValue Cond = Op.getOperand(1);
-  SDValue Chain = Op.getOperand(0);
-  SDValue Dest = Op.getOperand(2);
-  SDLoc DL(Op);
-  SDValue TargetCC;
-  SDValue Glue;
-  if (Cond.getOpcode() == BedrockISD::SET_CC && Cond.hasOneUse()) {
-    TargetCC = Cond.getOperand(0);
-    Glue = Cond.getOperand(1);
-  } else {
-    TargetCC = DAG.getConstant(getBedrockCondCode(ISD::SETNE), DL, MVT::i32);
-    Glue = emitCompare(Cond, DAG.getConstant(0, DL, Cond.getValueType()), DL,
-                       DAG);
-  }
-  return DAG.getNode(BedrockISD::BR_CC, DL, MVT::Other, Chain, Dest, TargetCC,
-                     Glue);
-}
-
-SDValue BedrockTargetLowering::LowerBR_CC(SDValue Op, SelectionDAG &DAG) const {
-  SDValue Chain = Op.getOperand(0);
-  ISD::CondCode CC = getCondCodeOperand(Op.getOperand(1), "BR_CC");
-  SDValue LHS = Op.getOperand(2);
-  SDValue RHS = Op.getOperand(3);
-  SDValue Dest = Op.getOperand(4);
-  SDLoc DL(Op);
-
-  SDValue TargetCC = DAG.getConstant(getBedrockCondCode(CC), DL, MVT::i32);
-  SDValue Glue = emitSingleBitCompare(LHS, RHS, CC, DL, DAG);
-  if (!Glue)
-    Glue = emitCompare(LHS, RHS, DL, DAG);
-  return DAG.getNode(BedrockISD::BR_CC, DL, Op.getValueType(), Chain, Dest,
-                     TargetCC, Glue);
-}
-
-SDValue BedrockTargetLowering::LowerSETCC(SDValue Op, SelectionDAG &DAG) const {
-  SDValue LHS = Op.getOperand(0);
-  SDValue RHS = Op.getOperand(1);
-  ISD::CondCode CC = getCondCodeOperand(Op.getOperand(2), "SETCC");
-  SDLoc DL(Op);
-
-  SDValue TargetCC = DAG.getConstant(getBedrockCondCode(CC), DL, MVT::i32);
-  SDValue Glue = emitSingleBitCompare(LHS, RHS, CC, DL, DAG);
-  if (!Glue)
-    Glue = emitCompare(LHS, RHS, DL, DAG);
-  return DAG.getNode(BedrockISD::SET_CC, DL, Op.getValueType(), TargetCC, Glue);
-}
-
-static SDValue fitIntegerToVT(SDValue Value, EVT VT, const SDLoc &DL,
-                              SelectionDAG &DAG) {
-  EVT ValueVT = Value.getValueType();
-  if (ValueVT == VT)
-    return Value;
-  if (ValueVT.bitsLT(VT))
-    return DAG.getNode(ISD::ZERO_EXTEND, DL, VT, Value);
-  return DAG.getNode(ISD::TRUNCATE, DL, VT, Value);
-}
-
-static SDValue lowerSelectFromZeroOrOne(SDValue Cond, SDValue TrueValue,
-                                        SDValue FalseValue, const SDLoc &DL,
-                                        SelectionDAG &DAG) {
-  EVT VT = TrueValue.getValueType();
-  if (!VT.isInteger())
-    report_fatal_error("Bedrock only supports integer select lowering");
-
-  Cond = fitIntegerToVT(Cond, VT, DL, DAG);
-  SDValue Zero = DAG.getConstant(0, DL, VT);
-  SDValue Mask = DAG.getNode(ISD::SUB, DL, VT, Zero, Cond);
-  SDValue InvertedMask = DAG.getNode(ISD::XOR, DL, VT, Mask,
-                                     DAG.getAllOnesConstant(DL, VT));
-  SDValue TruePart = DAG.getNode(ISD::AND, DL, VT, TrueValue, Mask);
-  SDValue FalsePart = DAG.getNode(ISD::AND, DL, VT, FalseValue, InvertedMask);
-  return DAG.getNode(ISD::OR, DL, VT, TruePart, FalsePart);
-}
-
-static bool isNonConstantRegisterValue(SDValue Value) {
-  return !isa<ConstantSDNode>(Value);
-}
-
-static unsigned getBedrockMinMaxOpcode(unsigned Opcode) {
-  switch (Opcode) {
-  case ISD::SMAX:
-    return BedrockISD::SMAX;
-  case ISD::SMIN:
-    return BedrockISD::SMIN;
-  case ISD::UMAX:
-    return BedrockISD::UMAX;
-  case ISD::UMIN:
-    return BedrockISD::UMIN;
-  default:
-    llvm_unreachable("unexpected Bedrock min/max opcode");
-  }
-}
-
-static SDValue lowerSelectCCToMinMax(SDValue LHS, SDValue RHS,
-                                     SDValue TrueValue, SDValue FalseValue,
-                                     ISD::CondCode CC, const SDLoc &DL,
-                                     SelectionDAG &DAG) {
-  EVT VT = TrueValue.getValueType();
-  if (!VT.isInteger() || FalseValue.getValueType() != VT ||
-      LHS.getValueType() != VT ||
-      RHS.getValueType() != VT)
-    return SDValue();
-
-  auto GetDirectOpcode = [&]() -> unsigned {
-    switch (CC) {
-    case ISD::SETGT:
-    case ISD::SETGE:
-      return BedrockISD::SMAX;
-    case ISD::SETLT:
-    case ISD::SETLE:
-      return BedrockISD::SMIN;
-    case ISD::SETUGT:
-    case ISD::SETUGE:
-      return BedrockISD::UMAX;
-    case ISD::SETULT:
-    case ISD::SETULE:
-      return BedrockISD::UMIN;
-    default:
-      return 0;
-    }
-  };
-
-  auto GetSwappedOpcode = [&]() -> unsigned {
-    switch (CC) {
-    case ISD::SETGT:
-    case ISD::SETGE:
-      return BedrockISD::SMIN;
-    case ISD::SETLT:
-    case ISD::SETLE:
-      return BedrockISD::SMAX;
-    case ISD::SETUGT:
-    case ISD::SETUGE:
-      return BedrockISD::UMIN;
-    case ISD::SETULT:
-    case ISD::SETULE:
-      return BedrockISD::UMAX;
-    default:
-      return 0;
-    }
-  };
-
-  if (TrueValue == LHS && FalseValue == RHS) {
-    if (unsigned Opc = GetDirectOpcode())
-      return DAG.getNode(Opc, DL, VT, LHS, RHS);
-  }
-  if (TrueValue == RHS && FalseValue == LHS) {
-    if (unsigned Opc = GetSwappedOpcode())
-      return DAG.getNode(Opc, DL, VT, LHS, RHS);
-  }
-
-  return SDValue();
-}
-
-SDValue BedrockTargetLowering::LowerMinMax(SDValue Op,
-                                           SelectionDAG &DAG) const {
-  SDValue LHS = Op.getOperand(0);
-  SDValue RHS = Op.getOperand(1);
-  SDLoc DL(Op);
-
-  if (Op.getOpcode() == ISD::SMAX || Op.getOpcode() == ISD::SMIN) {
-    unsigned ZeroOpc = Op.getOpcode() == ISD::SMAX ? BedrockISD::SMAX_ZERO
-                                                   : BedrockISD::SMIN_ZERO;
-    if (isNullConstant(RHS))
-      return DAG.getNode(ZeroOpc, DL, Op.getValueType(), LHS);
-    if (isNullConstant(LHS))
-      return DAG.getNode(ZeroOpc, DL, Op.getValueType(), RHS);
-  }
-
-  return DAG.getNode(getBedrockMinMaxOpcode(Op.getOpcode()), DL,
-                     Op.getValueType(), LHS, RHS);
-}
-
-static SDValue lowerRegisterSelectCC(SDValue LHS, SDValue RHS,
-                                     SDValue TrueValue, SDValue FalseValue,
-                                     ISD::CondCode CC, const SDLoc &DL,
-                                     SelectionDAG &DAG) {
-  EVT CmpVT = LHS.getValueType();
-  EVT VT = TrueValue.getValueType();
-  // One pseudo gives the width of both the comparison and the values.
-  if (CmpVT != VT || (VT != MVT::i32 && VT != MVT::i64))
-    return SDValue();
-  if (!isNonConstantRegisterValue(TrueValue) ||
-      !isNonConstantRegisterValue(FalseValue))
-    return SDValue();
-
-  SDValue TargetCC = DAG.getConstant(getBedrockCondCode(CC), DL, MVT::i32);
-  return DAG.getNode(BedrockISD::SELECT_CC, DL, VT, LHS, RHS, TrueValue,
-                     FalseValue, TargetCC);
-}
-
-SDValue BedrockTargetLowering::LowerSELECT(SDValue Op,
-                                           SelectionDAG &DAG) const {
-  SDLoc DL(Op);
-  SDValue Cond = Op.getOperand(0);
-  SDValue TrueValue = Op.getOperand(1);
-  SDValue FalseValue = Op.getOperand(2);
-
-  if (Cond.getOpcode() == ISD::SETCC) {
-    if (SDValue MinMax = lowerSelectCCToMinMax(
-            Cond.getOperand(0), Cond.getOperand(1), TrueValue, FalseValue,
-            getCondCodeOperand(Cond.getOperand(2), "SELECT"), DL, DAG))
-      return MinMax;
-    if (SDValue Select = lowerRegisterSelectCC(
-            Cond.getOperand(0), Cond.getOperand(1), TrueValue, FalseValue,
-            getCondCodeOperand(Cond.getOperand(2), "SELECT"), DL, DAG))
-      return Select;
-  }
-
-  return lowerSelectFromZeroOrOne(Op.getOperand(0), Op.getOperand(1),
-                                  Op.getOperand(2), DL, DAG);
-}
-
-SDValue BedrockTargetLowering::LowerSELECT_CC(SDValue Op,
-                                              SelectionDAG &DAG) const {
-  SDValue LHS = Op.getOperand(0);
-  SDValue RHS = Op.getOperand(1);
-  SDValue TrueValue = Op.getOperand(2);
-  SDValue FalseValue = Op.getOperand(3);
-  SDValue CC = Op.getOperand(4);
-  SDLoc DL(Op);
-
-  if (SDValue MinMax = lowerSelectCCToMinMax(
-          LHS, RHS, TrueValue, FalseValue, getCondCodeOperand(CC, "SELECT_CC"),
-          DL, DAG))
-    return MinMax;
-
-  if (SDValue Select =
-          lowerRegisterSelectCC(LHS, RHS, TrueValue, FalseValue,
-                                getCondCodeOperand(CC, "SELECT_CC"), DL, DAG))
-    return Select;
-
-  SDValue Cond =
-      DAG.getSetCC(DL, MVT::i64, LHS, RHS, getCondCodeOperand(CC, "SELECT_CC"));
-  return lowerSelectFromZeroOrOne(Cond, TrueValue, FalseValue, DL, DAG);
-}
-
-static Register getSegmentRegister(unsigned Selector) {
-  switch (Selector) {
-  case 0:
-    return Bedrock::DS;
-  case 1:
-    return Bedrock::SS;
-  case 2:
-    return Bedrock::XS;
-  case 3:
-    return Bedrock::GS0;
-  case 4:
-    return Bedrock::GS1;
-  case 5:
-    return Bedrock::GS2;
-  case 6:
-    return Bedrock::GS3;
-  case 7:
-    return Bedrock::GS4;
-  default:
-    llvm_unreachable("invalid Bedrock segment-register selector");
-  }
-}
-
-void BedrockTargetLowering::AdjustInstrPostInstrSelection(
-    MachineInstr &MI, SDNode *) const {
-  bool IsDef;
-  switch (MI.getOpcode()) {
-  case Bedrock::BEDROCK_RDSEG:
-    IsDef = false;
-    break;
-  case Bedrock::BEDROCK_WRSEG:
-    IsDef = true;
-    break;
-  default:
-    llvm_unreachable("unexpected Bedrock post-isel instruction");
-  }
-
-  assert(MI.getOperand(1).isImm() && "segment selector must be immediate");
-  Register Segment = getSegmentRegister(MI.getOperand(1).getImm());
-  MI.addOperand(MachineOperand::CreateReg(Segment, IsDef, /*IsImp=*/true));
-}
-
-MachineBasicBlock *BedrockTargetLowering::EmitInstrWithCustomInserter(
-    MachineInstr &MI, MachineBasicBlock *MBB) const {
-  assert((MI.getOpcode() == Bedrock::SELECT_CC_L ||
-          MI.getOpcode() == Bedrock::SELECT_CC_Q) &&
-         "unexpected Bedrock custom inserter opcode");
-
-  const TargetInstrInfo &TII = *Subtarget.getInstrInfo();
-  DebugLoc DL = MI.getDebugLoc();
-  const BasicBlock *LLVM_BB = MBB->getBasicBlock();
-  MachineFunction *MF = MBB->getParent();
-  MachineFunction::iterator InsertPt = ++MBB->getIterator();
-
-  MachineBasicBlock *ThisMBB = MBB;
-  MachineBasicBlock *FalseMBB = MF->CreateMachineBasicBlock(LLVM_BB);
-  MachineBasicBlock *SinkMBB = MF->CreateMachineBasicBlock(LLVM_BB);
-  MF->insert(InsertPt, FalseMBB);
-  MF->insert(InsertPt, SinkMBB);
-
-  SinkMBB->splice(SinkMBB->begin(), MBB,
-                  std::next(MachineBasicBlock::iterator(MI)), MBB->end());
-  SinkMBB->transferSuccessorsAndUpdatePHIs(MBB);
-
-  MBB->addSuccessor(FalseMBB);
-  MBB->addSuccessor(SinkMBB);
-
-  Register Dst = MI.getOperand(0).getReg();
-
-  Register LHS = MI.getOperand(1).getReg();
-  Register RHS = MI.getOperand(2).getReg();
-  Register TrueValue = MI.getOperand(3).getReg();
-  Register FalseValue = MI.getOperand(4).getReg();
-  int64_t CC = MI.getOperand(5).getImm();
-  unsigned CmpOpcode = MI.getOpcode() == Bedrock::SELECT_CC_L
-                           ? Bedrock::CMPLrr
-                           : Bedrock::CMPQrr;
-
-  BuildMI(*MBB, MI, DL, TII.get(CmpOpcode)).addReg(RHS).addReg(LHS);
-  BuildMI(*MBB, MI, DL, TII.get(Bedrock::BRCC)).addMBB(SinkMBB).addImm(CC);
-
-  FalseMBB->addSuccessor(SinkMBB);
-
-  BuildMI(*SinkMBB, SinkMBB->begin(), DL, TII.get(Bedrock::PHI), Dst)
-      .addReg(FalseValue)
-      .addMBB(FalseMBB)
-      .addReg(TrueValue)
-      .addMBB(ThisMBB);
-
-  MI.eraseFromParent();
-  return SinkMBB;
-}
-
-SDValue BedrockTargetLowering::LowerSIGN_EXTEND_INREG(SDValue Op,
-                                                      SelectionDAG &DAG) const {
-  SDValue Value = Op.getOperand(0);
-  EVT VT = Value.getValueType();
-  EVT ExtVT = getVTSDNodeOperand(Op.getOperand(1), "SIGN_EXTEND_INREG");
-  SDLoc DL(Op);
-
-  unsigned Shift = VT.getScalarSizeInBits() - ExtVT.getScalarSizeInBits();
-  EVT ShiftVT = getScalarShiftAmountTy(DAG.getDataLayout(), VT);
-  SDValue ShiftValue = DAG.getConstant(Shift, DL, ShiftVT);
-  SDValue Shifted = DAG.getNode(ISD::SHL, DL, VT, Value, ShiftValue);
-  return DAG.getNode(ISD::SRA, DL, VT, Shifted, ShiftValue);
-}
-
-static SDValue convertLocVT(SDValue Value, const CCValAssign &VA,
+/// The value of an argument or a result from its location.
+static SDValue fromLocation(SDValue Value, const CCValAssign &VA,
                             const SDLoc &DL, SelectionDAG &DAG) {
-  switch (VA.getLocInfo()) {
-  case CCValAssign::Full:
+  if (VA.getLocVT() == VA.getValVT())
     return Value;
-  case CCValAssign::SExt:
-    Value = DAG.getNode(ISD::AssertSext, DL, VA.getLocVT(), Value,
+  if (VA.getLocInfo() != CCValAssign::AExt)
+    Value = DAG.getNode(VA.getLocInfo() == CCValAssign::SExt ? ISD::AssertSext
+                                                             : ISD::AssertZext,
+                        DL, VA.getLocVT(), Value,
                         DAG.getValueType(VA.getValVT()));
-    return DAG.getNode(ISD::TRUNCATE, DL, VA.getValVT(), Value);
-  case CCValAssign::ZExt:
-    Value = DAG.getNode(ISD::AssertZext, DL, VA.getLocVT(), Value,
-                        DAG.getValueType(VA.getValVT()));
-    return DAG.getNode(ISD::TRUNCATE, DL, VA.getValVT(), Value);
-  case CCValAssign::AExt:
-    return DAG.getNode(ISD::TRUNCATE, DL, VA.getValVT(), Value);
-  default:
-    llvm_unreachable("unknown argument location info");
-  }
+  return DAG.getNode(ISD::TRUNCATE, DL, VA.getValVT(), Value);
 }
 
-static SDValue promoteToLocVT(SDValue Value, const CCValAssign &VA,
-                              const SDLoc &DL, SelectionDAG &DAG) {
+static SDValue toLocation(SDValue Value, const CCValAssign &VA, const SDLoc &DL,
+                          SelectionDAG &DAG) {
   switch (VA.getLocInfo()) {
-  case CCValAssign::Full:
-    return Value;
   case CCValAssign::SExt:
     return DAG.getNode(ISD::SIGN_EXTEND, DL, VA.getLocVT(), Value);
   case CCValAssign::ZExt:
@@ -1101,346 +569,220 @@ static SDValue promoteToLocVT(SDValue Value, const CCValAssign &VA,
   case CCValAssign::AExt:
     return DAG.getNode(ISD::ANY_EXTEND, DL, VA.getLocVT(), Value);
   default:
-    llvm_unreachable("unknown argument location info");
+    return Value;
   }
 }
 
-static bool isSupportedCallingConv(CallingConv::ID CallConv) {
-  return CallConv == CallingConv::C || CallConv == CallingConv::Fast;
-}
-
-static bool referencesFrameIndex(SDValue Value,
-                                 SmallPtrSetImpl<SDNode *> &Visited) {
-  SDNode *Node = Value.getNode();
-  if (!Node || !Visited.insert(Node).second)
-    return false;
-  if (isa<FrameIndexSDNode>(Node))
-    return true;
-  return any_of(Node->ops(), [&](const SDUse &Use) {
-    return referencesFrameIndex(Use.get(), Visited);
-  });
+static void checkCallingConv(CallingConv::ID CallConv) {
+  if (CallConv != CallingConv::C && CallConv != CallingConv::Fast)
+    report_fatal_error("Bedrock only has the C calling convention");
 }
 
 SDValue BedrockTargetLowering::LowerFormalArguments(
     SDValue Chain, CallingConv::ID CallConv, bool IsVarArg,
     const SmallVectorImpl<ISD::InputArg> &Ins, const SDLoc &DL,
     SelectionDAG &DAG, SmallVectorImpl<SDValue> &InVals) const {
-  if (!isSupportedCallingConv(CallConv))
-    report_fatal_error("Bedrock only supports C-compatible calling conventions");
+  checkCallingConv(CallConv);
   MachineFunction &MF = DAG.getMachineFunction();
   MachineFrameInfo &MFI = MF.getFrameInfo();
-  MachineRegisterInfo &RegInfo = MF.getRegInfo();
+  auto &Info = *MF.getInfo<BedrockMachineFunctionInfo>();
 
-  SmallVector<CCValAssign, 16> ArgLocs;
-  BedrockCCState CCInfo(CallConv, IsVarArg, MF, ArgLocs, *DAG.getContext());
+  SmallVector<CCValAssign, 16> Locations;
+  BedrockCCState CCInfo(CallConv, IsVarArg, MF, Locations, *DAG.getContext());
   CCInfo.AnalyzeFormalArguments(Ins, CC_Bedrock);
 
-  if (IsVarArg) {
-    // Named stack arguments precede the unnamed area. The fixed object uses
-    // the callee's entry-SP view, where ordinary arguments start at entry
-    // SP + 16 after the return address and alignment padding.
-    int64_t EntryOffset = 16 + CCInfo.getStackSize();
-    int FI = MFI.CreateFixedObject(1, EntryOffset, /*IsImmutable=*/true);
-    MFI.setObjectAlignment(FI, commonAlignment(Align(16), EntryOffset));
-    MF.getInfo<BedrockMachineFunctionInfo>()->setVarArgsFrameIndex(FI);
-  }
-
-  SmallVector<SDValue, 8> ArgChains;
-  for (unsigned I = 0, E = ArgLocs.size(); I != E; ++I) {
-    const CCValAssign &VA = ArgLocs[I];
-    SDValue ArgValue;
+  SmallVector<SDValue, 8> Chains{Chain};
+  for (const CCValAssign &VA : Locations) {
+    SDValue Value;
     if (VA.isRegLoc()) {
-      Register VReg = RegInfo.createVirtualRegister(&Bedrock::GPR64RegClass);
-      RegInfo.addLiveIn(VA.getLocReg(), VReg);
-      ArgValue = DAG.getCopyFromReg(Chain, DL, VReg, VA.getLocVT());
-      ArgChains.push_back(ArgValue.getValue(1));
+      Register Reg =
+          MF.addLiveIn(VA.getLocReg(), &Bedrock::GPR64RegClass);
+      Value = DAG.getCopyFromReg(Chain, DL, Reg, VA.getLocVT());
     } else {
-      assert(VA.isMemLoc() && "argument must be in a register or on stack");
-      int64_t EntryOffset = 16 + VA.getLocMemOffset();
-      uint64_t ObjSize = VA.getLocVT().getStoreSize();
-      int FI = MFI.CreateFixedObject(ObjSize, EntryOffset, /*IsImmutable=*/true);
-      MFI.setObjectAlignment(FI, commonAlignment(Align(16), EntryOffset));
-      SDValue FIN = DAG.getFrameIndex(FI, getPointerTy(DAG.getDataLayout()));
-      ArgValue = DAG.getLoad(
-          VA.getLocVT(), DL, Chain, FIN,
-          MachinePointerInfo::getFixedStack(MF, FI));
-      ArgChains.push_back(ArgValue.getValue(1));
+      int FI = MFI.CreateFixedObject(
+          VA.getLocVT().getStoreSize(),
+          BedrockCABI::FirstArgumentOffset + VA.getLocMemOffset(),
+          /*IsImmutable=*/true);
+      Value = DAG.getLoad(VA.getLocVT(), DL, Chain,
+                          DAG.getFrameIndex(FI, MVT::i64),
+                          MachinePointerInfo::getFixedStack(MF, FI));
     }
-    InVals.push_back(convertLocVT(ArgValue, VA, DL, DAG));
+    Chains.push_back(Value.getValue(1));
+    InVals.push_back(fromLocation(Value, VA, DL, DAG));
   }
 
-  if (!ArgChains.empty())
-    Chain = DAG.getNode(ISD::TokenFactor, DL, MVT::Other, ArgChains);
+  // The unnamed arguments follow the named ones on the stack.
+  if (IsVarArg)
+    Info.VarArgsFrameIndex = MFI.CreateFixedObject(
+        1, BedrockCABI::FirstArgumentOffset + CCInfo.getStackSize(),
+        /*IsImmutable=*/true);
 
-  for (unsigned I = 0, E = Ins.size(); I != E; ++I) {
-    if (!Ins[I].Flags.isSRet())
+  // The return gives back the address of the structure.
+  for (const auto &[Argument, Value] : zip(Ins, InVals)) {
+    if (!Argument.Flags.isSRet())
       continue;
-    auto *FuncInfo = MF.getInfo<BedrockMachineFunctionInfo>();
-    Register SRetReg = RegInfo.createVirtualRegister(&Bedrock::GPR64RegClass);
-    FuncInfo->setSRetReturnReg(SRetReg);
-    SDValue Copy = DAG.getCopyToReg(DAG.getEntryNode(), DL, SRetReg, InVals[I]);
-    Chain = DAG.getNode(ISD::TokenFactor, DL, MVT::Other, Chain, Copy);
-    break;
+    Info.StructReturn =
+        MF.getRegInfo().createVirtualRegister(&Bedrock::GPR64RegClass);
+    Chains.push_back(DAG.getCopyToReg(Chain, DL, Info.StructReturn, Value));
   }
-  return Chain;
+  return DAG.getNode(ISD::TokenFactor, DL, MVT::Other, Chains);
+}
+
+/// If Value can be an address in the frame of this function.
+static bool usesFrameIndex(SDValue Value, SmallPtrSetImpl<SDNode *> &Visited) {
+  if (!Visited.insert(Value.getNode()).second)
+    return false;
+  return isa<FrameIndexSDNode>(Value) ||
+         any_of(Value->op_values(),
+                [&](SDValue Op) { return usesFrameIndex(Op, Visited); });
+}
+
+bool BedrockTargetLowering::isTailCall(const CallLoweringInfo &CLI,
+                                       const CCState &CCInfo) const {
+  const Function &Caller = CLI.DAG.getMachineFunction().getFunction();
+  if (!CLI.IsTailCall || CLI.CallConv != Caller.getCallingConv() ||
+      CCInfo.getStackSize() != 0)
+    return false;
+  bool HasStructReturn = false;
+  for (const auto &[Argument, Value] : zip(CLI.Outs, CLI.OutVals)) {
+    HasStructReturn |= Argument.Flags.isSRet();
+    // The frame of this function is gone when the callee runs.
+    SmallPtrSet<SDNode *, 16> Visited;
+    if (Argument.Flags.isByVal() ||
+        (Argument.OrigTy && Argument.OrigTy->isPointerTy() &&
+         usesFrameIndex(Value, Visited)))
+      return false;
+  }
+  // The callee returns to the caller of this function, in its place.
+  if (HasStructReturn != Caller.hasStructRetAttr() ||
+      (!Caller.getReturnType()->isVoidTy() &&
+       CLI.OrigRetTy != Caller.getReturnType()) ||
+      CLI.RetSExt != Caller.hasRetAttribute(Attribute::SExt) ||
+      CLI.RetZExt != Caller.hasRetAttribute(Attribute::ZExt))
+    return false;
+  // An address in a register needs one that no argument uses.
+  bool IsDirect = isa<GlobalAddressSDNode, ExternalSymbolSDNode>(CLI.Callee) &&
+                  getTargetMachine().getCodeModel() != CodeModel::Large;
+  return IsDirect || !CCInfo.isAllocated(Bedrock::R7);
 }
 
 SDValue
-BedrockTargetLowering::LowerCall(TargetLowering::CallLoweringInfo &CLI,
+BedrockTargetLowering::LowerCall(CallLoweringInfo &CLI,
                                  SmallVectorImpl<SDValue> &InVals) const {
+  checkCallingConv(CLI.CallConv);
   SelectionDAG &DAG = CLI.DAG;
-  SDLoc &DL = CLI.DL;
-  SmallVectorImpl<ISD::OutputArg> &Outs = CLI.Outs;
-  SmallVectorImpl<SDValue> &OutVals = CLI.OutVals;
-  SmallVectorImpl<ISD::InputArg> &Ins = CLI.Ins;
-  SDValue Chain = CLI.Chain;
-  SDValue Callee = CLI.Callee;
-  CallingConv::ID CallConv = CLI.CallConv;
-  bool IsVarArg = CLI.IsVarArg;
-  bool TailCallRequested = CLI.IsTailCall;
-  CLI.IsTailCall = false;
-
-  if (!isSupportedCallingConv(CallConv))
-    report_fatal_error("Bedrock only supports C-compatible calling conventions");
-
-  // Opaque pointers allow hand-written IR to omit the variadic call type even
-  // when the directly referenced declaration is variadic. Recover the fixed
-  // prefix so such calls still obey the target ABI.
-  if (auto *G = dyn_cast<GlobalAddressSDNode>(Callee)) {
-    if (const auto *F = dyn_cast<Function>(G->getGlobal());
-        F && F->isVarArg()) {
-      IsVarArg = true;
-      for (ISD::OutputArg &Out : Outs)
-        if (Out.OrigArgIndex >= F->arg_size())
-          Out.Flags.setVarArg();
-    }
-  }
+  const SDLoc &DL = CLI.DL;
   MachineFunction &MF = DAG.getMachineFunction();
-  SmallVector<CCValAssign, 16> ArgLocs;
-  BedrockCCState CCInfo(CallConv, IsVarArg, MF, ArgLocs, *DAG.getContext());
-  CCInfo.AnalyzeCallOperands(Outs, CC_Bedrock);
+  SDValue Chain = CLI.Chain;
+  auto *Global = dyn_cast<GlobalAddressSDNode>(CLI.Callee);
 
-  bool HasByVal = any_of(Outs, [](const ISD::OutputArg &Out) {
-    return Out.Flags.isByVal();
-  });
-  bool CalleeUsesSRet = any_of(Outs, [](const ISD::OutputArg &Out) {
-    return Out.Flags.isSRet();
-  });
-  bool PassesCallerFrameAddress = false;
-  for (unsigned I = 0, E = Outs.size(); I != E; ++I) {
-    if (!Outs[I].OrigTy || !Outs[I].OrigTy->isPointerTy())
-      continue;
-    SmallPtrSet<SDNode *, 8> Visited;
-    PassesCallerFrameAddress |= referencesFrameIndex(OutVals[I], Visited);
+  // The type of the call can hide that the function is variadic.
+  if (auto *F = Global ? dyn_cast<Function>(Global->getGlobal()) : nullptr;
+      F && F->isVarArg()) {
+    CLI.IsVarArg = true;
+    for (ISD::OutputArg &Out : CLI.Outs)
+      if (Out.OrigArgIndex >= F->arg_size())
+        Out.Flags.setVarArg();
   }
-  const Function &Caller = MF.getFunction();
-  bool TailCallEligible =
-      TailCallRequested && CallConv == Caller.getCallingConv() &&
-      CCInfo.getStackSize() == 0 && !HasByVal && !PassesCallerFrameAddress &&
-      Caller.hasStructRetAttr() == CalleeUsesSRet &&
-      (Caller.getReturnType()->isVoidTy() ||
-       CLI.OrigRetTy == Caller.getReturnType()) &&
-      Caller.hasRetAttribute(Attribute::SExt) == CLI.RetSExt &&
-      Caller.hasRetAttribute(Attribute::ZExt) == CLI.RetZExt;
-  if (!TailCallEligible && CLI.CB && CLI.CB->isMustTailCall())
+
+  SmallVector<CCValAssign, 16> Locations;
+  BedrockCCState CCInfo(CLI.CallConv, CLI.IsVarArg, MF, Locations,
+                        *DAG.getContext());
+  CCInfo.AnalyzeCallOperands(CLI.Outs, CC_Bedrock);
+  CLI.IsTailCall = isTailCall(CLI, CCInfo);
+  if (!CLI.IsTailCall && CLI.CB && CLI.CB->isMustTailCall())
     report_fatal_error("failed to perform Bedrock tail call elimination on a "
                        "call site marked musttail");
 
-  SmallVector<SDValue, 16> ArgValues(OutVals.begin(), OutVals.end());
-  for (unsigned I = 0, E = Outs.size(); I != E; ++I) {
-    ISD::ArgFlagsTy Flags = Outs[I].Flags;
-    if (!Flags.isByVal())
+  // The callee can change a structure that it gets, so it gets a copy.
+  for (auto [Argument, Value] : zip(CLI.Outs, CLI.OutVals)) {
+    if (!Argument.Flags.isByVal())
       continue;
-
-    unsigned Size = Flags.getByValSize();
-    Align Alignment(16);
-    int FI = MF.getFrameInfo().CreateStackObject(Size, Alignment,
-                                                  /*isSpillSlot=*/false);
-    SDValue FIPtr =
-        DAG.getFrameIndex(FI, getPointerTy(DAG.getDataLayout()));
-    SDValue SizeNode = DAG.getConstant(Size, DL, MVT::i64);
-    Chain = DAG.getMemcpy(Chain, DL, FIPtr, ArgValues[I], SizeNode, Alignment,
-                          /*IsVolatile=*/false, /*AlwaysInline=*/false,
-                          /*CI=*/nullptr, std::nullopt, MachinePointerInfo(),
+    uint64_t Bytes = Argument.Flags.getByValSize();
+    Align Alignment = std::max(Argument.Flags.getNonZeroByValAlign(),
+                               Align(BedrockCABI::ArgumentSlot));
+    int FI = MF.getFrameInfo().CreateStackObject(Bytes, Alignment,
+                                                 /*isSpillSlot=*/false);
+    SDValue Copy = DAG.getFrameIndex(FI, MVT::i64);
+    Chain = DAG.getMemcpy(Chain, DL, Copy, Value,
+                          DAG.getConstant(Bytes, DL, MVT::i64), Alignment,
+                          /*isVol=*/false, /*AlwaysInline=*/false,
+                          /*CI=*/nullptr, std::nullopt,
+                          MachinePointerInfo::getFixedStack(MF, FI),
                           MachinePointerInfo());
-    ArgValues[I] = FIPtr;
+    Value = Copy;
   }
 
-  uint64_t CallFrameSize = 8 + CCInfo.getStackSize();
-  Chain = DAG.getCALLSEQ_START(Chain, CallFrameSize, 0, DL);
+  // The return address goes below the arguments.
+  uint64_t CallBytes = BedrockCABI::FirstArgumentOffset -
+                       BedrockCABI::ReturnAddress + CCInfo.getStackSize();
+  if (!CLI.IsTailCall)
+    Chain = DAG.getCALLSEQ_START(Chain, CallBytes, 0, DL);
 
-  SmallVector<std::pair<Register, SDValue>, 8> RegsToPass;
-  struct StackArgStore {
-    int64_t Offset;
-    SDValue Value;
-    SDValue Address;
-  };
-  SmallVector<StackArgStore, 8> StackArgs;
-  SDValue StackPtr;
-  for (unsigned I = 0, E = ArgLocs.size(); I != E; ++I) {
-    const CCValAssign &VA = ArgLocs[I];
-    SDValue ArgValue = promoteToLocVT(ArgValues[I], VA, DL, DAG);
+  // The C ABI writes the stack arguments from right to left, which a signal
+  // handler can see.
+  SmallVector<std::pair<MCRegister, SDValue>, 8> Registers;
+  for (const auto &[VA, Value] : reverse(zip_equal(Locations, CLI.OutVals))) {
+    SDValue Located = toLocation(Value, VA, DL, DAG);
     if (VA.isRegLoc()) {
-      RegsToPass.push_back({VA.getLocReg(), ArgValue});
+      Registers.emplace_back(VA.getLocReg(), Located);
       continue;
     }
-
-    assert(VA.isMemLoc() && "argument must be in a register or on stack");
-    if (!StackPtr.getNode())
-      StackPtr = DAG.getCopyFromReg(
-          Chain, DL, Bedrock::SP, getPointerTy(DAG.getDataLayout()));
-    int64_t CallerOffset = 8 + VA.getLocMemOffset();
-    SDValue Address = DAG.getNode(
-        ISD::ADD, DL, getPointerTy(DAG.getDataLayout()), StackPtr,
-        DAG.getIntPtrConstant(CallerOffset, DL));
-    StackArgs.push_back({CallerOffset, ArgValue, Address});
+    int64_t Offset = BedrockCABI::FirstArgumentOffset -
+                     BedrockCABI::ReturnAddress + VA.getLocMemOffset();
+    SDValue Address =
+        DAG.getNode(BedrockISD::SP_OFFSET, DL, MVT::i64,
+                    DAG.getTargetConstant(Offset, DL, MVT::i64));
+    Chain = DAG.getStore(Chain, DL, Located, Address,
+                         MachinePointerInfo::getStack(MF, Offset),
+                         MaybeAlign(), MachineMemOperand::MOVolatile);
   }
 
-  // The C ABI makes the right-to-left materialization order observable even
-  // though the stack slots do not alias. Chain the stores so later scheduling
-  // cannot reorder them as independent memory operations.
-  llvm::sort(StackArgs, [](const StackArgStore &LHS,
-                           const StackArgStore &RHS) {
-    return LHS.Offset > RHS.Offset;
-  });
-  for (const StackArgStore &Store : StackArgs)
-    Chain = DAG.getStore(Chain, DL, Store.Value, Store.Address,
-                         MachinePointerInfo(), std::nullopt,
-                         MachineMemOperand::MOVolatile);
-
-  SDValue InGlue;
-  for (const auto &[Reg, Value] : RegsToPass) {
-    Chain = DAG.getCopyToReg(Chain, DL, Reg, Value, InGlue);
-    InGlue = Chain.getValue(1);
-  }
-
-  if (auto *G = dyn_cast<GlobalAddressSDNode>(Callee)) {
-    bool IsLarge = DAG.getTarget().getCodeModel() == CodeModel::Large;
-    if (IsLarge) {
-      unsigned Flag;
-      if (!DAG.getTarget().isPositionIndependent())
-        Flag = BedrockII::MO_ABS64;
-      else if (G->getGlobal()->isDSOLocal())
-        Flag = BedrockII::MO_PCREL64;
-      else
-        Flag = BedrockII::MO_GOTPCREL64;
-      SDValue Symbol = DAG.getTargetGlobalAddress(
-          G->getGlobal(), DL, getPointerTy(DAG.getDataLayout()),
-          G->getOffset(), Flag);
-      Callee = DAG.getNode(BedrockISD::CALL_ADDRESS, DL,
-                           getPointerTy(DAG.getDataLayout()), Symbol);
+  // A symbol that the call can reach is in the instruction.
+  SDValue Callee = CLI.Callee;
+  if (isa<GlobalAddressSDNode, ExternalSymbolSDNode>(Callee)) {
+    if (getTargetMachine().getCodeModel() == CodeModel::Large) {
+      Callee = lowerSymbol(Callee, DAG);
     } else {
-      unsigned Flag = DAG.getTarget().isPositionIndependent() &&
-                              !G->getGlobal()->isDSOLocal()
-                          ? BedrockII::MO_PLT32
-                          : BedrockII::MO_NONE;
-      Callee = DAG.getTargetGlobalAddress(
-          G->getGlobal(), DL, getPointerTy(DAG.getDataLayout()),
-          G->getOffset(), Flag);
-    }
-  } else if (auto *E = dyn_cast<ExternalSymbolSDNode>(Callee)) {
-    bool IsLarge = DAG.getTarget().getCodeModel() == CodeModel::Large;
-    if (IsLarge) {
-      unsigned Flag = DAG.getTarget().isPositionIndependent()
-                          ? BedrockII::MO_GOTPCREL64
-                          : BedrockII::MO_ABS64;
-      SDValue Symbol = DAG.getTargetExternalSymbol(
-          E->getSymbol(), getPointerTy(DAG.getDataLayout()), Flag);
-      Callee = DAG.getNode(BedrockISD::CALL_ADDRESS, DL,
-                           getPointerTy(DAG.getDataLayout()), Symbol);
-    } else {
-      unsigned Flag = DAG.getTarget().isPositionIndependent()
-                          ? BedrockII::MO_PLT32
-                          : BedrockII::MO_NONE;
-      Callee = DAG.getTargetExternalSymbol(
-          E->getSymbol(), getPointerTy(DAG.getDataLayout()), Flag);
+      bool IsLocal = !getTargetMachine().isPositionIndependent() ||
+                     (Global && Global->getGlobal()->isDSOLocal());
+      Callee = getTargetSymbol(
+          Callee, DAG, IsLocal ? BedrockII::S_None : BedrockII::S_PLT32);
     }
   }
 
-  const BedrockRegisterInfo *TRI = Subtarget.getRegisterInfo();
-  const uint32_t *Mask = TRI->getCallPreservedMask(MF, CallConv);
-  assert(Mask && "missing Bedrock call preserved mask");
-
-  SDVTList NodeTys = DAG.getVTList(MVT::Other, MVT::Glue);
-  SmallVector<SDValue, 16> Ops;
-  Ops.push_back(Chain);
-  Ops.push_back(Callee);
-  Ops.push_back(DAG.getRegisterMask(Mask));
-  for (const auto &[Reg, Value] : RegsToPass)
+  SDValue Glue;
+  for (const auto &[Reg, Value] : Registers) {
+    Chain = DAG.getCopyToReg(Chain, DL, Reg, Value, Glue);
+    Glue = Chain.getValue(1);
+  }
+  SmallVector<SDValue, 16> Ops{Chain, Callee};
+  for (const auto &[Reg, Value] : Registers)
     Ops.push_back(DAG.getRegister(Reg, Value.getValueType()));
-  if (InGlue.getNode())
-    Ops.push_back(InGlue);
+  Ops.push_back(DAG.getRegisterMask(
+      Subtarget.getRegisterInfo()->getCallPreservedMask(MF, CLI.CallConv)));
+  if (Glue)
+    Ops.push_back(Glue);
 
-  unsigned CallOpcode = TailCallEligible ? BedrockISD::TAIL_CALL_CANDIDATE
-                                         : BedrockISD::CALL;
-  Chain = DAG.getNode(CallOpcode, DL, NodeTys, Ops);
-  InGlue = Chain.getValue(1);
-
-  Chain = DAG.getCALLSEQ_END(Chain, CallFrameSize, 0, InGlue, DL);
-  InGlue = Chain.getValue(1);
-
-  return LowerCallResult(Chain, InGlue, CallConv, IsVarArg, Ins, DL, DAG,
-                         InVals);
-}
-
-SDValue BedrockTargetLowering::LowerVASTART(SDValue Op,
-                                             SelectionDAG &DAG) const {
-  MachineFunction &MF = DAG.getMachineFunction();
-  auto *FuncInfo = MF.getInfo<BedrockMachineFunctionInfo>();
-  if (!FuncInfo->hasVarArgsFrameIndex())
-    report_fatal_error("va_start used in a non-variadic Bedrock function");
-  int FI = FuncInfo->getVarArgsFrameIndex();
-
-  SDValue ListAddress = Op.getOperand(1);
-  SDValue FirstUnnamed = DAG.getFrameIndex(FI, ListAddress.getValueType());
-  const Value *SV = cast<SrcValueSDNode>(Op.getOperand(2))->getValue();
-  return DAG.getStore(Op.getOperand(0), SDLoc(Op), FirstUnnamed, ListAddress,
-                      MachinePointerInfo(SV));
-}
-
-SDValue BedrockTargetLowering::LowerGlobalTLSAddress(
-    SDValue Op, SelectionDAG &DAG) const {
-  auto *GA = cast<GlobalAddressSDNode>(Op);
-  const GlobalValue *GV = GA->getGlobal();
-  SDLoc DL(Op);
-  EVT PtrVT = getPointerTy(DAG.getDataLayout());
-  TLSModel::Model Model = getTargetMachine().getTLSModel(GV);
-  bool Is64BitField = DAG.getTarget().getCodeModel() == CodeModel::Large;
-
-  if (Model == TLSModel::LocalExec) {
-    unsigned Flag = Is64BitField ? BedrockII::MO_TLS_LE64
-                                 : BedrockII::MO_TLS_LE32;
-    SDValue Symbol =
-        DAG.getTargetGlobalAddress(GV, DL, PtrVT, GA->getOffset(), Flag);
-    return DAG.getNode(BedrockISD::TLS_ADDRESS, DL, PtrVT, Symbol);
+  if (CLI.IsTailCall) {
+    MF.getFrameInfo().setHasTailCall();
+    return DAG.getNode(BedrockISD::TAIL_CALL, DL, MVT::Other, Ops);
   }
+  Chain = DAG.getNode(BedrockISD::CALL, DL,
+                      DAG.getVTList(MVT::Other, MVT::Glue), Ops);
+  Chain = DAG.getCALLSEQ_END(Chain, CallBytes, 0, Chain.getValue(1), DL);
+  Glue = Chain.getValue(1);
 
-  unsigned Flag = Is64BitField ? BedrockII::MO_TLSDESC64
-                               : BedrockII::MO_TLSDESC32;
-  SDValue Symbol =
-      DAG.getTargetGlobalAddress(GV, DL, PtrVT, GA->getOffset(), Flag);
-  SDVTList NodeTys = DAG.getVTList(MVT::Other, MVT::Glue);
-  SDValue Chain = DAG.getNode(BedrockISD::TLSDESC_CALL, DL, NodeTys,
-                              DAG.getEntryNode(), Symbol);
-  return DAG.getCopyFromReg(Chain, DL, Bedrock::R0, PtrVT, Chain.getValue(1));
-}
-
-SDValue BedrockTargetLowering::LowerCallResult(
-    SDValue Chain, SDValue InGlue, CallingConv::ID CallConv, bool IsVarArg,
-    const SmallVectorImpl<ISD::InputArg> &Ins, const SDLoc &DL,
-    SelectionDAG &DAG, SmallVectorImpl<SDValue> &InVals) const {
-  SmallVector<CCValAssign, 4> RVLocs;
-  CCState CCInfo(CallConv, IsVarArg, DAG.getMachineFunction(), RVLocs,
-                 *DAG.getContext());
-  CCInfo.AnalyzeCallResult(Ins, RetCC_Bedrock);
-
-  for (unsigned I = 0, E = RVLocs.size(); I != E; ++I) {
-    const CCValAssign &VA = RVLocs[I];
-    SDValue RetValue =
-        DAG.getCopyFromReg(Chain, DL, VA.getLocReg(), VA.getLocVT(), InGlue);
-    Chain = RetValue.getValue(1);
-    InGlue = RetValue.getValue(2);
-    InVals.push_back(convertLocVT(RetValue, VA, DL, DAG));
+  SmallVector<CCValAssign, 4> Results;
+  CCState ResultInfo(CLI.CallConv, CLI.IsVarArg, MF, Results,
+                     *DAG.getContext());
+  ResultInfo.AnalyzeCallResult(CLI.Ins, RetCC_Bedrock);
+  for (const CCValAssign &VA : Results) {
+    SDValue Value =
+        DAG.getCopyFromReg(Chain, DL, VA.getLocReg(), VA.getLocVT(), Glue);
+    Chain = Value.getValue(1);
+    Glue = Value.getValue(2);
+    InVals.push_back(fromLocation(Value, VA, DL, DAG));
   }
   return Chain;
 }
@@ -1449,8 +791,8 @@ bool BedrockTargetLowering::CanLowerReturn(
     CallingConv::ID CallConv, MachineFunction &MF, bool IsVarArg,
     const SmallVectorImpl<ISD::OutputArg> &Outs, LLVMContext &Context,
     const Type *RetTy) const {
-  SmallVector<CCValAssign, 4> RVLocs;
-  CCState CCInfo(CallConv, IsVarArg, MF, RVLocs, Context);
+  SmallVector<CCValAssign, 4> Locations;
+  CCState CCInfo(CallConv, IsVarArg, MF, Locations, Context);
   return CCInfo.CheckReturn(Outs, RetCC_Bedrock);
 }
 
@@ -1460,45 +802,30 @@ BedrockTargetLowering::LowerReturn(SDValue Chain, CallingConv::ID CallConv,
                                    const SmallVectorImpl<ISD::OutputArg> &Outs,
                                    const SmallVectorImpl<SDValue> &OutVals,
                                    const SDLoc &DL, SelectionDAG &DAG) const {
-  SmallVector<CCValAssign, 4> RVLocs;
-  CCState CCInfo(CallConv, IsVarArg, DAG.getMachineFunction(), RVLocs,
-                 *DAG.getContext());
+  MachineFunction &MF = DAG.getMachineFunction();
+  SmallVector<CCValAssign, 4> Locations;
+  CCState CCInfo(CallConv, IsVarArg, MF, Locations, *DAG.getContext());
   CCInfo.AnalyzeReturn(Outs, RetCC_Bedrock);
 
+  SmallVector<std::pair<MCRegister, SDValue>, 2> Registers;
+  for (const auto &[VA, Value] : zip_equal(Locations, OutVals))
+    Registers.emplace_back(VA.getLocReg(), toLocation(Value, VA, DL, DAG));
+  if (Register Struct =
+          MF.getInfo<BedrockMachineFunctionInfo>()->StructReturn) {
+    SDValue Address = DAG.getCopyFromReg(Chain, DL, Struct, MVT::i64);
+    Chain = Address.getValue(1);
+    Registers.emplace_back(BedrockCABI::StructReturnRegister, Address);
+  }
+
   SDValue Glue;
-  SmallVector<SDValue, 8> RetOps(1, Chain);
-  for (unsigned I = 0, E = RVLocs.size(); I != E; ++I) {
-    const CCValAssign &VA = RVLocs[I];
-    SDValue Value = promoteToLocVT(OutVals[I], VA, DL, DAG);
-    Chain = DAG.getCopyToReg(Chain, DL, VA.getLocReg(), Value, Glue);
+  SmallVector<SDValue, 4> Ops{SDValue()};
+  for (const auto &[Reg, Value] : Registers) {
+    Chain = DAG.getCopyToReg(Chain, DL, Reg, Value, Glue);
     Glue = Chain.getValue(1);
-    RetOps.push_back(DAG.getRegister(VA.getLocReg(), VA.getLocVT()));
+    Ops.push_back(DAG.getRegister(Reg, Value.getValueType()));
   }
-
-  MachineFunction &MF = DAG.getMachineFunction();
-  if (MF.getFunction().hasStructRetAttr()) {
-    Register SRetReg =
-        MF.getInfo<BedrockMachineFunctionInfo>()->getSRetReturnReg();
-    if (!SRetReg)
-      report_fatal_error("missing Bedrock sret return register");
-
-    SDValue SRetValue = DAG.getCopyFromReg(Chain, DL, SRetReg, MVT::i64);
-    Chain = SRetValue.getValue(1);
-    Chain = DAG.getCopyToReg(Chain, DL, Bedrock::R0, SRetValue, Glue);
-    Glue = Chain.getValue(1);
-    RetOps.push_back(DAG.getRegister(Bedrock::R0, MVT::i64));
-  }
-
-  RetOps[0] = Chain;
-  if (Glue.getNode())
-    RetOps.push_back(Glue);
-  return DAG.getNode(BedrockISD::RET_FLAG, DL, MVT::Other, RetOps);
-}
-
-std::pair<unsigned, const TargetRegisterClass *>
-BedrockTargetLowering::getRegForInlineAsmConstraint(
-    const TargetRegisterInfo *TRI, StringRef Constraint, MVT VT) const {
-  if (Constraint == "r" && (VT == MVT::Other || VT.getSizeInBits() <= 64))
-    return {0U, &Bedrock::GPR64RegClass};
-  return TargetLowering::getRegForInlineAsmConstraint(TRI, Constraint, VT);
+  Ops[0] = Chain;
+  if (Glue)
+    Ops.push_back(Glue);
+  return DAG.getNode(BedrockISD::RET, DL, MVT::Other, Ops);
 }

@@ -1,4 +1,4 @@
-//===-- BedrockMachineFunctionInfo.h - Bedrock function info ----*- C++ -*-===//
+//===-- BedrockMachineFunctionInfo.h - What a function needs to remember  -*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -10,15 +10,18 @@
 #define LLVM_LIB_TARGET_BEDROCK_BEDROCKMACHINEFUNCTIONINFO_H
 
 #include "llvm/CodeGen/MachineFunction.h"
+#include <optional>
 
 namespace llvm {
 
 class BedrockMachineFunctionInfo final : public MachineFunctionInfo {
-  Register SRetReturnReg;
-  int VarArgsFrameIndex = 0;
-  bool HasVarArgsFrameIndex = false;
-
 public:
+  /// Where the caller wants a returned structure. The function returns it.
+  Register StructReturn;
+
+  /// The first unnamed argument of a variadic function.
+  std::optional<int> VarArgsFrameIndex;
+
   BedrockMachineFunctionInfo(const Function &F,
                              const TargetSubtargetInfo *STI) {}
 
@@ -27,16 +30,6 @@ public:
         const DenseMap<MachineBasicBlock *, MachineBasicBlock *> &Src2DstMBB)
       const override {
     return DestMF.cloneInfo<BedrockMachineFunctionInfo>(*this);
-  }
-
-  Register getSRetReturnReg() const { return SRetReturnReg; }
-  void setSRetReturnReg(Register Reg) { SRetReturnReg = Reg; }
-
-  int getVarArgsFrameIndex() const { return VarArgsFrameIndex; }
-  bool hasVarArgsFrameIndex() const { return HasVarArgsFrameIndex; }
-  void setVarArgsFrameIndex(int Index) {
-    VarArgsFrameIndex = Index;
-    HasVarArgsFrameIndex = true;
   }
 };
 

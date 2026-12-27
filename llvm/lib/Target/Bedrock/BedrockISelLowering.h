@@ -1,4 +1,4 @@
-//===-- BedrockISelLowering.h - Bedrock DAG lowering interface --*- C++ -*-===//
+//===-- BedrockISelLowering.h - How Bedrock lowers operations - -*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -9,8 +9,6 @@
 #ifndef LLVM_LIB_TARGET_BEDROCK_BEDROCKISELLOWERING_H
 #define LLVM_LIB_TARGET_BEDROCK_BEDROCKISELLOWERING_H
 
-#include "BedrockSelectionDAGInfo.h"
-#include "llvm/CodeGen/SelectionDAG.h"
 #include "llvm/CodeGen/TargetLowering.h"
 
 namespace llvm {
@@ -23,25 +21,32 @@ class BedrockTargetLowering : public TargetLowering {
 public:
   BedrockTargetLowering(const TargetMachine &TM, const BedrockSubtarget &STI);
 
-  const char *getTargetNodeName(unsigned Opcode) const override;
+  // Types, costs and addresses.
   EVT getSetCCResultType(const DataLayout &DL, LLVMContext &Context,
                          EVT VT) const override;
-  MVT getScalarShiftAmountTy(const DataLayout &DL, EVT VT) const override;
-  SDValue BuildSDIVPow2(SDNode *N, const APInt &Divisor, SelectionDAG &DAG,
-                        SmallVectorImpl<SDNode *> &Created) const override;
+  MVT getScalarShiftAmountTy(const DataLayout &DL, EVT VT) const override {
+    return MVT::i32;
+  }
+  bool isTruncateFree(Type *From, Type *To) const override;
+  bool isTruncateFree(EVT From, EVT To) const override;
+  bool isCheapToSpeculateCttz(Type *Ty) const override { return true; }
+  bool isCheapToSpeculateCtlz(Type *Ty) const override { return true; }
+  bool isLegalAddressingMode(const DataLayout &DL, const AddrMode &AM, Type *Ty,
+                             unsigned AddrSpace,
+                             Instruction *I) const override;
+  bool allowsMisalignedMemoryAccesses(EVT VT, unsigned AddrSpace,
+                                      Align Alignment,
+                                      MachineMemOperand::Flags Flags,
+                                      unsigned *Fast) const override;
+  bool isOffsetFoldingLegal(const GlobalAddressSDNode *GA) const override;
   unsigned getJumpTableEncoding() const override;
   bool isJumpTableRelative() const override { return true; }
-  bool isCheapToSpeculateCtlz(Type *Ty) const override;
-  bool isCheapToSpeculateCttz(Type *Ty) const override;
-  bool isCtlzFast() const override { return true; }
-  bool shouldSignExtendTypeInLibCall(Type *Ty,
-                                     bool IsSigned) const override;
-  void AdjustInstrPostInstrSelection(MachineInstr &MI,
-                                     SDNode *Node) const override;
-  MachineBasicBlock *
-  EmitInstrWithCustomInserter(MachineInstr &MI,
-                              MachineBasicBlock *MBB) const override;
+  void computeKnownBitsForTargetNode(const SDValue Op, KnownBits &Known,
+                                     const APInt &DemandedElts,
+                                     const SelectionDAG &DAG,
+                                     unsigned Depth) const override;
 
+  // Atomic operations.
   bool shouldInsertFencesForAtomic(const Instruction *I) const override;
   Instruction *emitLeadingFence(IRBuilderBase &Builder, Instruction *Inst,
                                 AtomicOrdering Ord) const override;
@@ -49,51 +54,39 @@ public:
                                  AtomicOrdering Ord) const override;
   AtomicExpansionKind
   shouldExpandAtomicRMWInIR(AtomicRMWInst *RMW) const override;
+
+  // Inline assembly.
   std::pair<unsigned, const TargetRegisterClass *>
   getRegForInlineAsmConstraint(const TargetRegisterInfo *TRI,
                                StringRef Constraint, MVT VT) const override;
 
-private:
-  SDValue PerformDAGCombine(SDNode *N,
-                            DAGCombinerInfo &DCI) const override;
+  // Operations.
   SDValue LowerOperation(SDValue Op, SelectionDAG &DAG) const override;
+
+private:
+  SDValue lowerSymbol(SDValue Op, SelectionDAG &DAG) const;
+  SDValue lowerThreadLocal(SDValue Op, SelectionDAG &DAG) const;
+  SDValue lowerFunnelShift(SDValue Op, SelectionDAG &DAG) const;
+  SDValue lowerDynamicAlloca(SDValue Op, SelectionDAG &DAG) const;
+  SDValue lowerVAStart(SDValue Op, SelectionDAG &DAG) const;
+
+  // Calls.
+  bool isTailCall(const CallLoweringInfo &CLI, const CCState &CCInfo) const;
+  SDValue LowerCall(CallLoweringInfo &CLI,
+                    SmallVectorImpl<SDValue> &InVals) const override;
   SDValue LowerFormalArguments(SDValue Chain, CallingConv::ID CallConv,
                                bool IsVarArg,
                                const SmallVectorImpl<ISD::InputArg> &Ins,
                                const SDLoc &DL, SelectionDAG &DAG,
                                SmallVectorImpl<SDValue> &InVals) const override;
-
-  SDValue LowerCall(TargetLowering::CallLoweringInfo &CLI,
-                    SmallVectorImpl<SDValue> &InVals) const override;
-
-  SDValue LowerReturn(SDValue Chain, CallingConv::ID CallConv, bool IsVarArg,
-                      const SmallVectorImpl<ISD::OutputArg> &Outs,
-                      const SmallVectorImpl<SDValue> &OutVals, const SDLoc &DL,
-                      SelectionDAG &DAG) const override;
-
   bool CanLowerReturn(CallingConv::ID CallConv, MachineFunction &MF,
                       bool IsVarArg,
                       const SmallVectorImpl<ISD::OutputArg> &Outs,
                       LLVMContext &Context, const Type *RetTy) const override;
-
-  SDValue LowerCallResult(SDValue Chain, SDValue InGlue,
-                          CallingConv::ID CallConv, bool IsVarArg,
-                          const SmallVectorImpl<ISD::InputArg> &Ins,
-                          const SDLoc &DL, SelectionDAG &DAG,
-                          SmallVectorImpl<SDValue> &InVals) const;
-  SDValue LowerBRCOND(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerBR_CC(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerSETCC(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerSELECT(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerSELECT_CC(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerMinMax(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerSIGN_EXTEND_INREG(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerFSHR(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerFSHL(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerOverflow(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerVASTART(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerDYNAMIC_STACKALLOC(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerGlobalTLSAddress(SDValue Op, SelectionDAG &DAG) const;
+  SDValue LowerReturn(SDValue Chain, CallingConv::ID CallConv, bool IsVarArg,
+                      const SmallVectorImpl<ISD::OutputArg> &Outs,
+                      const SmallVectorImpl<SDValue> &OutVals, const SDLoc &DL,
+                      SelectionDAG &DAG) const override;
 };
 
 } // namespace llvm

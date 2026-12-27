@@ -1,4 +1,4 @@
-//===-- BedrockSubtarget.h - Bedrock subtarget information ------*- C++ -*-===//
+//===-- BedrockSubtarget.h - Bedrock subtarget ---------------- -*- C++ -*-===//
 //
 // Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
 // See https://llvm.org/LICENSE.txt for license information.
@@ -14,7 +14,6 @@
 #include "BedrockInstrInfo.h"
 #include "BedrockSelectionDAGInfo.h"
 #include "llvm/CodeGen/TargetSubtargetInfo.h"
-#include "llvm/Target/TargetMachine.h"
 
 #define GET_SUBTARGETINFO_HEADER
 #include "BedrockGenSubtargetInfo.inc"
@@ -29,15 +28,13 @@ class BedrockSubtarget : public BedrockGenSubtargetInfo {
 
 public:
   BedrockSubtarget(const Triple &TT, StringRef CPU, StringRef FS,
-                   const TargetMachine &TM, const TargetOptions &Options,
-                   CodeModel::Model CM, CodeGenOptLevel OptLevel);
+                   const TargetMachine &TM);
 
+  /// Generated.
   void ParseSubtargetFeatures(StringRef CPU, StringRef TuneCPU, StringRef FS);
-  BedrockSubtarget &initializeSubtargetDependencies(StringRef CPU,
-                                                    StringRef FS);
 
   const BedrockInstrInfo *getInstrInfo() const override { return &InstrInfo; }
-  const TargetFrameLowering *getFrameLowering() const override {
+  const BedrockFrameLowering *getFrameLowering() const override {
     return &FrameLowering;
   }
   const BedrockRegisterInfo *getRegisterInfo() const override {
