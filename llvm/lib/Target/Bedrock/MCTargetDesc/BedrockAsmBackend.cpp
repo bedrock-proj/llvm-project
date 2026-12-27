@@ -206,7 +206,8 @@ void BedrockAsmBackend::applyFixup(const MCFragment &F, const MCFixup &Fixup,
         MCFixup::create(Fixup.getOffset(), nullptr, ELF::R_BEDROCK_RELAX),
         MCValue::get(nullptr), Ignored);
   }
-  if (mc::isRelocation(Fixup.getKind()))
+  // relaxLEB128 already gave the field its value.
+  if (mc::isRelocation(Fixup.getKind()) || Fixup.getKind() == FK_Data_leb128)
     return;
 
   unsigned Bits = getFixupKindInfo(Fixup.getKind()).TargetSize;

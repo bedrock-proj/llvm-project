@@ -756,32 +756,30 @@ void MCAssembler::relaxInstruction(MCFragment &F) {
          "Expected CodeEmitter defined for relaxInstruction");
   // If this inst doesn't ever need relaxation, ignore it. This occurs when we
   // are intentionally pushing out inst fragments, or because we relaxed a
-  // previous instruction to one that doesn't need relaxation.
-  if (!getBackend().mayNeedRelaxation(F.getOpcode(), F.getOperands(),
-                                      *F.getSubtargetInfo()))
-    return;
+  // previous instruction to one that doesn't need relaxation. An instruction
+  // can have more than one longer form. Find the final one now, because
+  // relaxOnce assumes that each of its iterations finalizes a fragment.
+  while (getBackend().mayNeedRelaxation(F.getOpcode(), F.getOperands(),
+                                        *F.getSubtargetInfo()) &&
+         any_of(F.getVarFixups(), [&](const MCFixup &Fixup) {
+           return fixupNeedsRelaxation(F, Fixup);
+         })) {
+    ++stats::RelaxedInstructions;
 
-  bool DoRelax = false;
-  for (const MCFixup &Fixup : F.getVarFixups())
-    if ((DoRelax = fixupNeedsRelaxation(F, Fixup)))
-      break;
-  if (!DoRelax)
-    return;
+    // TODO Refactor relaxInstruction to accept MCFragment and remove
+    // `setInst`.
+    MCInst Relaxed = F.getInst();
+    getBackend().relaxInstruction(Relaxed, *F.getSubtargetInfo());
 
-  ++stats::RelaxedInstructions;
-
-  // TODO Refactor relaxInstruction to accept MCFragment and remove
-  // `setInst`.
-  MCInst Relaxed = F.getInst();
-  getBackend().relaxInstruction(Relaxed, *F.getSubtargetInfo());
-
-  // Encode the new instruction.
-  F.setInst(Relaxed);
-  SmallVector<char, 16> Data;
-  SmallVector<MCFixup, 1> Fixups;
-  getEmitter().encodeInstruction(Relaxed, Data, Fixups, *F.getSubtargetInfo());
-  F.setVarContents(Data);
-  F.setVarFixups(Fixups);
+    // Encode the new instruction.
+    F.setInst(Relaxed);
+    SmallVector<char, 16> Data;
+    SmallVector<MCFixup, 1> Fixups;
+    getEmitter().encodeInstruction(Relaxed, Data, Fixups,
+                                   *F.getSubtargetInfo());
+    F.setVarContents(Data);
+    F.setVarFixups(Fixups);
+  }
 }
 
 void MCAssembler::relaxLEB(MCFragment &F) {
