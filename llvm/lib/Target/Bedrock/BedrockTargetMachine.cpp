@@ -23,7 +23,9 @@ extern "C" LLVM_ABI LLVM_EXTERNAL_VISIBILITY void
 LLVMInitializeBedrockTarget() {
   RegisterTargetMachine<BedrockTargetMachine> X(getTheBedrockTarget());
   PassRegistry &PR = *PassRegistry::getPassRegistry();
+  initializeBedrockAddressUpdatePass(PR);
   initializeBedrockAsmPrinterPass(PR);
+  initializeBedrockCompareJumpPass(PR);
   initializeBedrockDAGToDAGISelLegacyPass(PR);
 }
 
@@ -85,6 +87,12 @@ public:
   bool addInstSelector() override {
     addPass(createBedrockISelDag(getTM<BedrockTargetMachine>(), getOptLevel()));
     return false;
+  }
+  void addPreEmitPass() override {
+    if (getOptLevel() == CodeGenOptLevel::None)
+      return;
+    addPass(createBedrockAddressUpdatePass());
+    addPass(createBedrockCompareJumpPass());
   }
 };
 } // namespace

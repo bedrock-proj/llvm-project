@@ -16,8 +16,10 @@ tablegen(LLVM BedrockGenSubtargetInfo.inc -gen-subtarget)
 add_public_tablegen_target(BedrockCommonTableGen)
 
 add_llvm_target(BedrockCodeGen
+  BedrockAddressUpdate.cpp
   BedrockAsmPrinter.cpp
   BedrockCallingConv.cpp
+  BedrockCompareJump.cpp
   BedrockFrameLowering.cpp
   BedrockInstrInfo.cpp
   BedrockISelDAGToDAG.cpp

@@ -24,7 +24,8 @@ class EAOperand<int bytes> : Operand<i64> {
   // The order of BedrockII::EAOperand. A register can be NoRegister.
   let MIOperandInfo = (ops SREG:$segment, EABase:$base, GPR64:$index,
                            i32imm:$update, i64imm:$disp);
-  let OperandType = "OPERAND_MEMORY";
+  let OperandNamespace = "BedrockII";
+  let OperandType = "OPERAND_EA_"#bytes;
   let ParserMatchClass = EAAsmOperand<bytes>;
   let PrintMethod = "printEA<"#bytes#">";
   let EncoderMethod = "getEAField";

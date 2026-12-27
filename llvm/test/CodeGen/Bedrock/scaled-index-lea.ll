@@ -49,8 +49,7 @@ define ptr @gep_i32_commuted(ptr %base, i64 %index) nounwind {
 define void @shared_scaled_index(ptr %dst, ptr %src, i64 %index) nounwind {
 ; CHECK-LABEL: shared_scaled_index:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.q [ds:r1 + r2 * 8], r1
-; CHECK-NEXT:    mov.q r1, [ds:r0 + r2 * 8]
+; CHECK-NEXT:    mov.q [ds:r1 + r2 * 8], [ds:r0 + r2 * 8]
 ; CHECK-NEXT:    ret
   %src.element = getelementptr i64, ptr %src, i64 %index
   %value = load i64, ptr %src.element, align 8
@@ -77,8 +76,8 @@ define i32 @pointer_integer_mix(ptr %base, ptr %end, i32 %count,
 ; CHECK-LABEL: pointer_integer_mix:
 ; CHECK:       ; %bb.0: ; %entry
 ; CHECK-NEXT:    cmp.l 1, r2
-; CHECK-NEXT:    jlt .LBB6_1
-; CHECK-NEXT:  ; %bb.2: ; %preheader
+; CHECK-NEXT:    jlt .LBB6_4
+; CHECK-NEXT:  ; %bb.1: ; %preheader
 ; CHECK-NEXT:    sub.q r0, r1
 ; CHECK-NEXT:    bfexts.q 2, 61, r1, r1
 ; CHECK-NEXT:    bfexts.q 63, 0, r3, r4
@@ -93,20 +92,18 @@ define i32 @pointer_integer_mix(ptr %base, ptr %end, i32 %count,
 ; CHECK-NEXT:    add.q r0, r4
 ; CHECK-NEXT:    clr.l r6
 ; CHECK-NEXT:    clr.q r5
-; CHECK-NEXT:  .LBB6_3: ; %loop
+; CHECK-NEXT:  .LBB6_2: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    cmp.q r1, r5
 ; CHECK-NEXT:    setlt r0
 ; CHECK-NEXT:    add.l r6, r0
 ; CHECK-NEXT:    add.l [ds:r3 + r5 * 4], r0
-; CHECK-NEXT:    add.l [ds:r4 + r5 * 4], r0
-; CHECK-NEXT:    inc.q r5
-; CHECK-NEXT:    cmp.q r5, r2
+; CHECK-NEXT:    add.l [ds:r4 + r5++ * 4], r0
 ; CHECK-NEXT:    mov.q r0, r6
-; CHECK-NEXT:    jne .LBB6_3
-; CHECK-NEXT:  ; %bb.4: ; %exit
+; CHECK-NEXT:    cmpjne.q r5, r2, .LBB6_2
+; CHECK-NEXT:  ; %bb.3: ; %exit
 ; CHECK-NEXT:    ret
-; CHECK-NEXT:  .LBB6_1:
+; CHECK-NEXT:  .LBB6_4:
 ; CHECK-NEXT:    clr.l r0
 ; CHECK-NEXT:    ret
                                 i64 %byte_offset) minsize optsize nounwind {

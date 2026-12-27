@@ -112,8 +112,7 @@ define i32 @add_load_offset_rhs(ptr %p, i32 %a) nounwind {
 define void @add_mem_dest(ptr %p, i32 %a) nounwind {
 ; CHECK-LABEL: add_mem_dest:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    add.l [r0], r1
-; CHECK-NEXT:    mov.l r1, [r0]
+; CHECK-NEXT:    add.l r1, [r0]
 ; CHECK-NEXT:    ret
   %v = load i32, ptr %p, align 4
   %r = add i32 %v, %a
@@ -125,8 +124,7 @@ define void @add_mem_source_store_offset(ptr %p, i64 %a, i64 %b) nounwind {
 ; CHECK-LABEL: add_mem_source_store_offset:
 ; CHECK:       ; %bb.0:
 ; CHECK-NEXT:    add.q r2, r1
-; CHECK-NEXT:    add.q [r0 + 40], r1
-; CHECK-NEXT:    mov.q r1, [r0 + 40]
+; CHECK-NEXT:    add.q r1, [r0 + 40]
 ; CHECK-NEXT:    ret
   %sum = add i64 %a, %b
   %q = getelementptr i8, ptr %p, i64 40
@@ -145,8 +143,7 @@ define i32 @add_mem_source_store_across_load(ptr %ip, ptr %lp, i32 %n) nounwind 
 ; CHECK-NEXT:    add.l r2, r3
 ; CHECK-NEXT:    add.l [r0 + 28], r3
 ; CHECK-NEXT:    add.q [r1 + 16], r4
-; CHECK-NEXT:    add.q [r1 + 40], r4
-; CHECK-NEXT:    mov.q r4, [r1 + 40]
+; CHECK-NEXT:    add.q r4, [r1 + 40]
 ; CHECK-NEXT:    mov.l r3, [r0 + 28]
 ; CHECK-NEXT:    add.l [r0], r3
 ; CHECK-NEXT:    mov.q r3, r0
@@ -192,8 +189,7 @@ define i64 @add_mem_source_store_return(ptr %p, i64 %a, i64 %b) nounwind {
 define void @or_mem_dest_offset(ptr %p, i32 %a) nounwind {
 ; CHECK-LABEL: or_mem_dest_offset:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    or.l [r0 + 4], r1
-; CHECK-NEXT:    mov.l r1, [r0 + 4]
+; CHECK-NEXT:    or.l r1, [r0 + 4]
 ; CHECK-NEXT:    ret
   %q = getelementptr i8, ptr %p, i64 4
   %v = load i32, ptr %q, align 4
@@ -205,8 +201,7 @@ define void @or_mem_dest_offset(ptr %p, i32 %a) nounwind {
 define i32 @cmp_load_lhs(ptr %p, i32 %a) nounwind {
 ; CHECK-LABEL: cmp_load_lhs:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.l [r0], r0
-; CHECK-NEXT:    cmp.l r1, r0
+; CHECK-NEXT:    cmp.l r1, [r0]
 ; CHECK-NEXT:    setlt r0
 ; CHECK-NEXT:    ret
   %v = load i32, ptr %p, align 4
@@ -230,8 +225,7 @@ define i32 @cmp_load_rhs(ptr %p, i32 %a) nounwind {
 define i32 @cmp_abs_lhs(i32 %a) nounwind {
 ; CHECK-LABEL: cmp_abs_lhs:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.l [g32], r1
-; CHECK-NEXT:    cmp.l r0, r1
+; CHECK-NEXT:    cmp.l r0, [g32]
 ; CHECK-NEXT:    setlt r0
 ; CHECK-NEXT:    ret
   %v = load i32, ptr @g32, align 4
@@ -255,8 +249,7 @@ define i64 @cmp_abs_rhs(i64 %a) nounwind {
 define i32 @cmp_abs_imm_one() nounwind {
 ; CHECK-LABEL: cmp_abs_imm_one:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.l [g32], r0
-; CHECK-NEXT:    cmp.l 1, r0
+; CHECK-NEXT:    cmp.l 1, [g32]
 ; CHECK-NEXT:    seteq r0
 ; CHECK-NEXT:    ret
   %v = load i32, ptr @g32, align 4
@@ -269,17 +262,14 @@ define i32 @sum_postinc_alu(ptr %p, i32 %n) nounwind {
 ; CHECK-LABEL: sum_postinc_alu:
 ; CHECK:       ; %bb.0: ; %entry
 ; CHECK-NEXT:    clr.l r2
-; CHECK-NEXT:    test.l r1, r1
-; CHECK-NEXT:    jeq .LBB18_3
+; CHECK-NEXT:    testjeq.l r1, r1, .LBB18_3
 ; CHECK-NEXT:  ; %bb.1: ; %loop.preheader
 ; CHECK-NEXT:    clr.l r3
 ; CHECK-NEXT:  .LBB18_2: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    add.l [r0], r2
-; CHECK-NEXT:    lea.q [r0 + 4], r0
+; CHECK-NEXT:    add.l [r0++], r2
 ; CHECK-NEXT:    inc.l r3
-; CHECK-NEXT:    cmp.l r1, r3
-; CHECK-NEXT:    jult .LBB18_2
+; CHECK-NEXT:    cmpjult.l r1, r3, .LBB18_2
 ; CHECK-NEXT:  .LBB18_3: ; %done
 ; CHECK-NEXT:    mov.q r2, r0
 ; CHECK-NEXT:    ret
@@ -306,24 +296,20 @@ done:
 define i32 @scale_store_postinc(ptr %dst, ptr %src, i32 %n) nounwind {
 ; CHECK-LABEL: scale_store_postinc:
 ; CHECK:       ; %bb.0: ; %entry
-; CHECK-NEXT:    test.l r2, r2
-; CHECK-NEXT:    jeq .LBB19_1
-; CHECK-NEXT:  ; %bb.2: ; %loop.preheader
+; CHECK-NEXT:    testjeq.l r2, r2, .LBB19_4
+; CHECK-NEXT:  ; %bb.1: ; %loop.preheader
 ; CHECK-NEXT:    clr.l r3
-; CHECK-NEXT:  .LBB19_3: ; %loop
+; CHECK-NEXT:  .LBB19_2: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    mov.l [r1], r4
+; CHECK-NEXT:    mov.l [r1++], r4
 ; CHECK-NEXT:    lea.l [ds:0 + r4 * 4 + 1], r4
-; CHECK-NEXT:    mov.l r4, [r0]
-; CHECK-NEXT:    lea.q [r1 + 4], r1
-; CHECK-NEXT:    lea.q [r0 + 4], r0
+; CHECK-NEXT:    mov.l r4, [r0++]
 ; CHECK-NEXT:    inc.l r3
-; CHECK-NEXT:    cmp.l r2, r3
-; CHECK-NEXT:    jult .LBB19_3
-; CHECK-NEXT:  ; %bb.4: ; %done
+; CHECK-NEXT:    cmpjult.l r2, r3, .LBB19_2
+; CHECK-NEXT:  ; %bb.3: ; %done
 ; CHECK-NEXT:    mov.q r2, r0
 ; CHECK-NEXT:    ret
-; CHECK-NEXT:  .LBB19_1:
+; CHECK-NEXT:  .LBB19_4:
 ; CHECK-NEXT:    clr.l r2
 ; CHECK-NEXT:    mov.q r2, r0
 ; CHECK-NEXT:    ret
@@ -353,8 +339,7 @@ done:
 define i32 @load_postinc_keep_base(ptr %p, ptr %slot) nounwind {
 ; CHECK-LABEL: load_postinc_keep_base:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.l [r0], r2
-; CHECK-NEXT:    lea.q [r0 + 4], r0
+; CHECK-NEXT:    mov.l [r0++], r2
 ; CHECK-NEXT:    mov.q r0, [r1]
 ; CHECK-NEXT:    mov.q r2, r0
 ; CHECK-NEXT:    ret

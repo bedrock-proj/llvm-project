@@ -22,7 +22,12 @@ class PassRegistry;
 FunctionPass *createBedrockISelDag(BedrockTargetMachine &TM,
                                    CodeGenOptLevel OptLevel);
 
+FunctionPass *createBedrockAddressUpdatePass();
+FunctionPass *createBedrockCompareJumpPass();
+
+void initializeBedrockAddressUpdatePass(PassRegistry &);
 void initializeBedrockAsmPrinterPass(PassRegistry &);
+void initializeBedrockCompareJumpPass(PassRegistry &);
 void initializeBedrockDAGToDAGISelLegacyPass(PassRegistry &);
 
 } // namespace llvm

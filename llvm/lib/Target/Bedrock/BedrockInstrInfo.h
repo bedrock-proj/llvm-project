@@ -46,6 +46,8 @@ public:
                             Register VReg, unsigned SubReg,
                             MachineInstr::MIFlag Flags) const override;
 
+  unsigned getInstSizeInBytes(const MachineInstr &MI) const override;
+
   // The condition of a branch is one operand, a BedrockMC::CondCode.
   bool analyzeBranch(MachineBasicBlock &MBB, MachineBasicBlock *&TBB,
                      MachineBasicBlock *&FBB,

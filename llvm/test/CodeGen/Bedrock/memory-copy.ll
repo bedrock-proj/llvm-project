@@ -8,8 +8,7 @@
 define ptr @copy_word(ptr %dst, ptr %src) nounwind {
 ; CHECK-LABEL: copy_word:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.l [r1], r1
-; CHECK-NEXT:    mov.l r1, [r0]
+; CHECK-NEXT:    mov.l [r1], [r0]
 ; CHECK-NEXT:    ret
   %v = load i32, ptr %src, align 4
   store i32 %v, ptr %dst, align 4
@@ -19,8 +18,7 @@ define ptr @copy_word(ptr %dst, ptr %src) nounwind {
 define ptr @copy_quad(ptr %dst, ptr %src) nounwind {
 ; CHECK-LABEL: copy_quad:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.q [r1], r1
-; CHECK-NEXT:    mov.q r1, [r0]
+; CHECK-NEXT:    mov.q [r1], [r0]
 ; CHECK-NEXT:    ret
   %v = load i64, ptr %src, align 8
   store i64 %v, ptr %dst, align 8
@@ -30,8 +28,7 @@ define ptr @copy_quad(ptr %dst, ptr %src) nounwind {
 define void @copy_global_quad() nounwind {
 ; CHECK-LABEL: copy_global_quad:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.q [src64], r0
-; CHECK-NEXT:    mov.q r0, [dst64]
+; CHECK-NEXT:    mov.q [src64], [dst64]
 ; CHECK-NEXT:    ret
   %v = load i64, ptr @src64, align 8
   store i64 %v, ptr @dst64, align 8
@@ -41,20 +38,15 @@ define void @copy_global_quad() nounwind {
 define ptr @copy_words_postinc(ptr %dst, ptr %src, i32 %n) nounwind {
 ; CHECK-LABEL: copy_words_postinc:
 ; CHECK:       ; %bb.0: ; %entry
-; CHECK-NEXT:    test.l r2, r2
-; CHECK-NEXT:    jeq .LBB3_3
+; CHECK-NEXT:    testjeq.l r2, r2, .LBB3_3
 ; CHECK-NEXT:  ; %bb.1: ; %loop.preheader
 ; CHECK-NEXT:    clr.l r3
 ; CHECK-NEXT:    mov.q r0, r4
 ; CHECK-NEXT:  .LBB3_2: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    mov.l [r1], r5
-; CHECK-NEXT:    mov.l r5, [r4]
-; CHECK-NEXT:    lea.q [r1 + 4], r1
-; CHECK-NEXT:    lea.q [r4 + 4], r4
+; CHECK-NEXT:    mov.l [r1++], [r4++]
 ; CHECK-NEXT:    inc.l r3
-; CHECK-NEXT:    cmp.l r2, r3
-; CHECK-NEXT:    jult .LBB3_2
+; CHECK-NEXT:    cmpjult.l r2, r3, .LBB3_2
 ; CHECK-NEXT:  .LBB3_3: ; %done
 ; CHECK-NEXT:    ret
 entry:
@@ -83,16 +75,13 @@ define i32 @copy_countdown(ptr %dst, ptr %src, i32 %n) nounwind {
 ; CHECK-NEXT:    cmp.l 1, r2
 ; CHECK-NEXT:    jlt .LBB4_4
 ; CHECK-NEXT:  ; %bb.1: ; %pre
-; CHECK-NEXT:    mov.l r2, r3
+; CHECK-NEXT:    clr.q r3
+; CHECK-NEXT:    mov.l r2, r4
 ; CHECK-NEXT:  .LBB4_2: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    mov.q [r1], r4
-; CHECK-NEXT:    mov.q r4, [r0]
-; CHECK-NEXT:    lea.q [r1 + 8], r1
-; CHECK-NEXT:    lea.q [r0 + 8], r0
-; CHECK-NEXT:    dec.q r3
-; CHECK-NEXT:    test.q r3, r3
-; CHECK-NEXT:    jne .LBB4_2
+; CHECK-NEXT:    mov.q [ds:r1 + r3 * 8], [ds:r0 + r3 * 8]
+; CHECK-NEXT:    inc.q r3
+; CHECK-NEXT:    cmpjne.q r3, r4, .LBB4_2
 ; CHECK-NEXT:  ; %bb.3: ; %done
 ; CHECK-NEXT:    mov.q r2, r0
 ; CHECK-NEXT:    ret
@@ -133,15 +122,13 @@ define i32 @scan_postinc_across_exit(ptr %p, i32 %n) nounwind {
 ; CHECK-NEXT:    clr.l r0
 ; CHECK-NEXT:  .LBB5_1: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    mov.l [r2], r3
-; CHECK-NEXT:    test.l r3, r3
+; CHECK-NEXT:    cmp.l 0, [r2]
 ; CHECK-NEXT:    jeq .LBB5_3
 ; CHECK-NEXT:  ; %bb.2: ; %cont
 ; CHECK-NEXT:    ; in Loop: Header=BB5_1 Depth=1
 ; CHECK-NEXT:    lea.q [r2 + 4], r2
 ; CHECK-NEXT:    inc.l r0
-; CHECK-NEXT:    cmp.l r1, r0
-; CHECK-NEXT:    jult .LBB5_1
+; CHECK-NEXT:    cmpjult.l r1, r0, .LBB5_1
 ; CHECK-NEXT:  .LBB5_3: ; %done
 ; CHECK-NEXT:    ret
 entry:

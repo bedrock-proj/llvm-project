@@ -30,6 +30,7 @@ void BedrockMCAsmInfo::anchor() {}
 BedrockMCAsmInfo::BedrockMCAsmInfo(const Triple &TT) {
   CodePointerSize = 8;
   CalleeSaveStackSlotSize = 8;
+  MaxInstLength = BedrockISA::MaxInstructionBytes;
   CommentString = ";";
   SymbolQuoteCharacter = '`';
   UsesELFSectionDirectiveForBSS = true;

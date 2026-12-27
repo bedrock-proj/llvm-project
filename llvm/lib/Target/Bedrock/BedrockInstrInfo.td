@@ -76,6 +76,22 @@ def BedrockTailCall : SDNode<"BedrockISD::TAIL_CALL", SDT_BedrockCall,
 def BedrockRet : SDNode<"BedrockISD::RET", SDTNone,
                         [SDNPHasChain, SDNPOptInGlue, SDNPVariadic]>;
 
+// REP of a move that steps its addresses. The operands are the count, the
+// destination and the source or the value. The results are what is left in the
+// registers of the count and of the addresses.
+def BedrockREP_COPY
+    : SDNode<"BedrockISD::REP_COPY",
+             SDTypeProfile<3, 3, [SDTCisVT<0, i64>, SDTCisVT<1, i64>,
+                                  SDTCisVT<2, i64>, SDTCisVT<3, i64>,
+                                  SDTCisVT<4, i64>, SDTCisVT<5, i64>]>,
+             [SDNPHasChain, SDNPMayLoad, SDNPMayStore]>;
+def BedrockREP_FILL
+    : SDNode<"BedrockISD::REP_FILL",
+             SDTypeProfile<2, 3, [SDTCisVT<0, i64>, SDTCisVT<1, i64>,
+                                  SDTCisVT<2, i64>, SDTCisVT<3, i64>,
+                                  SDTCisVT<4, i32>]>,
+             [SDNPHasChain, SDNPMayStore]>;
+
 def parity : SDNode<"ISD::PARITY", SDTIntUnaryOp>;
 
 def callseq_start
@@ -111,6 +127,28 @@ let isCall = 1, hasSideEffects = 1, Uses = [SP],
     Defs = [SP, R0, R1, R2, R3, R4, R5, R6, R7, FLAGS] in
 def TLSDESC_CALL : BedrockPseudo<(outs), (ins i64imm:$symbol),
                                  [(BedrockTLSDescCall tglobaltlsaddr:$symbol)]>;
+
+// A repeated move of bytes.
+let Constraints = "$count_out = $count, $dst_out = $dst", mayStore = 1 in {
+let Constraints = "$count_out = $count, $dst_out = $dst, $src_out = $src",
+    mayLoad = 1 in
+def REP_COPY
+    : BedrockPseudo<(outs GPR64:$count_out, GPR64:$dst_out, GPR64:$src_out),
+                    (ins GPR64:$count, GPR64:$dst, GPR64:$src),
+                    [(set i64:$count_out, i64:$dst_out, i64:$src_out,
+                          (BedrockREP_COPY i64:$count, i64:$dst, i64:$src))]>;
+def REP_FILL
+    : BedrockPseudo<(outs GPR64:$count_out, GPR64:$dst_out),
+                    (ins GPR64:$count, GPR64:$dst, GPR64:$value),
+                    [(set i64:$count_out, i64:$dst_out,
+                          (BedrockREP_FILL i64:$count, i64:$dst, i32:$value))]>;
+let AddedComplexity = 10 in
+def REP_CLEAR
+    : BedrockPseudo<(outs GPR64:$count_out, GPR64:$dst_out),
+                    (ins GPR64:$count, GPR64:$dst),
+                    [(set i64:$count_out, i64:$dst_out,
+                          (BedrockREP_FILL i64:$count, i64:$dst, (i32 0)))]>;
+}
 
 // A segment register by its selector.
 let hasSideEffects = 1 in {
@@ -382,6 +420,81 @@ defm : UnaryPats<cttz, "CTZ_reg_reg">;
 defm : UnaryPats<ctpop, "POPCNT_reg_reg">;
 defm : UnaryPats<parity, "PARITY_reg_reg">;
 
+foreach T = IntTypes in {
+  def : Pat<(T.VT (ctlz (T.VT (load T.Addr:$src)))),
+            (!cast<Instruction>("CLZ_ea_reg_"#T.Letter) T.Addr:$src)>;
+  def : Pat<(T.VT (cttz (T.VT (load T.Addr:$src)))),
+            (!cast<Instruction>("CTZ_ea_reg_"#T.Letter) T.Addr:$src)>;
+  def : Pat<(T.VT (ctpop (T.VT (load T.Addr:$src)))),
+            (!cast<Instruction>("POPCNT_ea_reg_"#T.Letter) T.Addr:$src)>;
+}
+
+//===----------------------------------------------------------------------===//
+// Operations on a value in memory, and copies from memory to memory.
+//===----------------------------------------------------------------------===//
+
+// A load of the bits, where what is above them does not matter.
+class LoadBits<ValueType memory>
+    : PatFrag<(ops node:$ptr), (unindexedload node:$ptr)> {
+  let IsLoad = 1;
+  let MemoryVT = memory;
+}
+def load_bits_8 : LoadBits<i8>;
+def load_bits_16 : LoadBits<i16>;
+def load_bits_32 : LoadBits<i32>;
+def load_bits_64 : LoadBits<i64>;
+
+// The number num in the low width bits.
+class LowBits<ValueType vt, int width, int num> : PatLeaf<(vt imm), [{
+  return SignExtend64<}]#width#[{>(N->getZExtValue()) == }]#num#[{;
+}]>;
+
+// The values of type vt whose low width bits an instruction reads and writes.
+multiclass MemoryPats<ValueType vt, PatFrags store, PatFrag load,
+                      ComplexPattern addr, string letter, int width,
+                      list<int> imms> {
+  def : Pat<(store (vt (load addr:$src)), addr:$dst),
+            (!cast<Instruction>("MOV_ea_ea_"#letter) addr:$src, addr:$dst)>;
+
+  foreach op = [add, sub, and, or, xor] in {
+    defvar Name = !toupper(!cast<string>(op));
+    def : Pat<(store (vt (op (vt (load addr:$ea)), vt:$src)), addr:$ea),
+              (!cast<Instruction>(Name#"_reg_ea_"#letter)
+                  GPR64:$src, addr:$ea)>;
+    foreach Bits = imms in
+      let AddedComplexity = ImmPriority<Bits>.Value in
+      def : Pat<(store (vt (op (vt (load addr:$ea)),
+                               SImm<vt, Bits, width>:$imm)), addr:$ea),
+                (!cast<Instruction>(Name#"_imm"#Bits#"_ea_"#letter)
+                    (!cast<SDNodeXForm>("payload"#!if(!eq(width, 64), "",
+                                                      "_"#width)) $imm),
+                    addr:$ea)>;
+  }
+
+  let AddedComplexity = 30 in {
+  def : Pat<(store (vt (add (vt (load addr:$ea)), LowBits<vt, width, 1>)),
+                   addr:$ea),
+            (!cast<Instruction>("INC_ea_"#letter) addr:$ea)>;
+  def : Pat<(store (vt (add (vt (load addr:$ea)), LowBits<vt, width, -1>)),
+                   addr:$ea),
+            (!cast<Instruction>("DEC_ea_"#letter) addr:$ea)>;
+  def : Pat<(store (vt (sub 0, (vt (load addr:$ea)))), addr:$ea),
+            (!cast<Instruction>("NEG_ea_"#letter) addr:$ea)>;
+  def : Pat<(store (vt (xor (vt (load addr:$ea)), LowBits<vt, width, -1>)),
+                   addr:$ea),
+            (!cast<Instruction>("NOT_ea_"#letter) addr:$ea)>;
+  }
+}
+
+foreach VT = [i32, i64] in {
+  defm : MemoryPats<VT, truncstorei8, load_bits_8, addr_1, "B", 8, [8]>;
+  defm : MemoryPats<VT, truncstorei16, load_bits_16, addr_2, "W", 16, [8, 16]>;
+}
+defm : MemoryPats<i32, store, load_bits_32, addr_4, "L", 32, [8, 16, 32]>;
+defm : MemoryPats<i64, truncstorei32, load_bits_32, addr_4, "L", 32,
+                  [8, 16, 32]>;
+defm : MemoryPats<i64, store, load_bits_64, addr_8, "Q", 64, [8, 16, 32]>;
+
 //===----------------------------------------------------------------------===//
 // Shifts.
 //===----------------------------------------------------------------------===//
@@ -433,6 +546,44 @@ foreach T = IntTypes in {
 // Comparisons, branches and returns.
 //===----------------------------------------------------------------------===//
 
+// Two extended values compare as the narrow values do, for a condition that is
+// signed as the extension is, or that only asks if they are equal.
+def BedrockCMPUnsigned
+    : PatFrag<(ops node:$lhs, node:$rhs), (BedrockCMP node:$lhs, node:$rhs),
+              [{ return isUsedForCondition(N, /*IsSigned=*/false); }]>;
+def BedrockCMPSigned
+    : PatFrag<(ops node:$lhs, node:$rhs), (BedrockCMP node:$lhs, node:$rhs),
+              [{ return isUsedForCondition(N, /*IsSigned=*/true); }]>;
+
+// A constant that is the zero extension of width bits, and those bits are the
+// sign extension of size bits.
+class ZExtImm<ValueType vt, int size, int width> : PatLeaf<(vt imm), [{
+  return isUInt<}]#width#[{>(N->getZExtValue()) &&
+         isInt<}]#size#[{>(SignExtend64<}]#width#[{>(N->getZExtValue()));
+}]>;
+
+multiclass NarrowComparePats<ValueType vt, int vtwidth, PatFrags zextload,
+                             PatFrags sextload, ComplexPattern addr,
+                             string letter, int width, list<int> imms> {
+  def : Pat<(BedrockCMPUnsigned (vt (zextload addr:$lhs)),
+                                (vt (zextload addr:$rhs))),
+            (!cast<Instruction>("CMP_ea_ea_"#letter) addr:$rhs, addr:$lhs)>;
+  def : Pat<(BedrockCMPSigned (vt (sextload addr:$lhs)),
+                              (vt (sextload addr:$rhs))),
+            (!cast<Instruction>("CMP_ea_ea_"#letter) addr:$rhs, addr:$lhs)>;
+  foreach Bits = imms in
+    let AddedComplexity = !add(10, ImmPriority<Bits>.Value) in {
+    def : Pat<(BedrockCMPUnsigned (vt (zextload addr:$lhs)),
+                                  ZExtImm<vt, Bits, width>:$rhs),
+              (!cast<Instruction>("CMP_imm_ea_"#letter#"_I"#Bits)
+                  (!cast<SDNodeXForm>("payload_"#width) $rhs), addr:$lhs)>;
+    def : Pat<(BedrockCMPSigned (vt (sextload addr:$lhs)),
+                                SImm<vt, Bits, vtwidth>:$rhs),
+              (!cast<Instruction>("CMP_imm_ea_"#letter#"_I"#Bits)
+                  (payload $rhs), addr:$lhs)>;
+    }
+}
+
 foreach T = IntTypes in {
   def : Pat<(BedrockCMP T.VT:$lhs, T.VT:$rhs),
             (!cast<Instruction>("CMP_reg_reg_"#T.Letter)
@@ -461,6 +612,29 @@ foreach T = IntTypes in {
               (!cast<Instruction>("TEST_imm_reg_"#T.Letter#"_I"#Bits)
                   (payload $rhs), GPR64:$lhs)>;
   }
+
+  // The left side in memory, or both.
+  def : Pat<(BedrockCMP (T.VT (load T.Addr:$lhs)), T.VT:$rhs),
+            (!cast<Instruction>("CMP_reg_ea_"#T.Letter)
+                GPR64:$rhs, T.Addr:$lhs)>;
+  def : Pat<(BedrockCMP (T.VT (load T.Addr:$lhs)), (T.VT (load T.Addr:$rhs))),
+            (!cast<Instruction>("CMP_ea_ea_"#T.Letter)
+                T.Addr:$rhs, T.Addr:$lhs)>;
+  def : Pat<(BedrockCMP (T.VT (and T.VT:$lhs, (T.VT (load T.Addr:$rhs)))),
+                        (T.VT 0)),
+            (!cast<Instruction>("TEST_ea_reg_"#T.Letter)
+                T.Addr:$rhs, GPR64:$lhs)>;
+  foreach Bits = [8, 16, 32] in
+    let AddedComplexity = ImmPriority<Bits>.Value in
+    def : Pat<(BedrockCMP (T.VT (load T.Addr:$lhs)),
+                          SImm<T.VT, Bits, T.Width>:$rhs),
+              (!cast<Instruction>("CMP_imm_ea_"#T.Letter#"_I"#Bits)
+                  (payload $rhs), T.Addr:$lhs)>;
+
+  defm : NarrowComparePats<T.VT, T.Width, zextloadi8, sextloadi8, addr_1, "B",
+                           8, [8]>;
+  defm : NarrowComparePats<T.VT, T.Width, zextloadi16, sextloadi16, addr_2,
+                           "W", 16, [8, 16]>;
 
   def : Pat<(T.VT (BedrockSETCC timm:$cc)), (SETcc_reg timm:$cc)>;
   def : Pat<(T.VT (BedrockSELECT T.VT:$true, T.VT:$false, timm:$cc)),

@@ -45,6 +45,7 @@ private:
   MCSymbol *getOperandSymbol(const MachineOperand &MO);
   MCOperand lowerOperand(const MachineOperand &MO);
   void emitTLSDescCall(const MachineInstr &MI);
+  void emitRepeatedMove(const MachineInstr &MI);
 };
 
 } // end anonymous namespace
@@ -119,6 +120,40 @@ static MCRegister getSegmentRegister(const MachineOperand &MO) {
   return Bedrock::SREGRegClass.getRegister(Selector);
 }
 
+/// REP of a move of bytes that increments its addresses.
+void BedrockAsmPrinter::emitRepeatedMove(const MachineInstr &MI) {
+  auto GetIncremented = [](const MachineOperand &Address) {
+    return std::array{
+        MCOperand::createReg(MCRegister()),
+        MCOperand::createReg(Address.getReg()),
+        MCOperand::createReg(MCRegister()),
+        MCOperand::createImm(
+            BedrockII::makeEAMode(BedrockISA::EAUpdate::IncrementBase)),
+        MCOperand::createImm(0)};
+  };
+  MCInst *Move = OutContext.createMCInst();
+  switch (MI.getOpcode()) {
+  case Bedrock::REP_COPY:
+    Move->setOpcode(Bedrock::MOV_ea_ea_B);
+    for (const MCOperand &Op : GetIncremented(MI.getOperand(2)))
+      Move->addOperand(Op);
+    break;
+  case Bedrock::REP_FILL:
+    Move->setOpcode(Bedrock::MOV_reg_ea_B);
+    Move->addOperand(lowerOperand(MI.getOperand(4)));
+    break;
+  case Bedrock::REP_CLEAR:
+    Move->setOpcode(Bedrock::CLR_ea_B);
+    break;
+  }
+  for (const MCOperand &Op : GetIncremented(MI.getOperand(1)))
+    Move->addOperand(Op);
+  EmitToStreamer(*OutStreamer, MCInstBuilder(Bedrock::REPcc_reg)
+                                   .addImm(BedrockMC::COND_T)
+                                   .addReg(MI.getOperand(0).getReg())
+                                   .addInst(Move));
+}
+
 void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
   Bedrock_MC::verifyInstructionPredicates(MI->getOpcode(),
                                           getSubtargetInfo().getFeatureBits());
@@ -131,6 +166,11 @@ void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
   switch (MI->getOpcode()) {
   case Bedrock::TLSDESC_CALL:
     emitTLSDescCall(*MI);
+    return;
+  case Bedrock::REP_COPY:
+  case Bedrock::REP_FILL:
+  case Bedrock::REP_CLEAR:
+    emitRepeatedMove(*MI);
     return;
   case Bedrock::TAIL_rel:
     Inst.setOpcode(Bedrock::JMP_rel_I16);

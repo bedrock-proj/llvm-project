@@ -97,10 +97,8 @@ define i64 @aggregate_arguments_are_caller_copies(ptr %source) nounwind {
 ; CHECK-LABEL: aggregate_arguments_are_caller_copies:
 ; CHECK:       ; %bb.0:
 ; CHECK-NEXT:    sub.q 24, sp
-; CHECK-NEXT:    mov.q [r0], r1
-; CHECK-NEXT:    mov.q r1, [sp + 8]
-; CHECK-NEXT:    mov.q [r0 + 8], r0
-; CHECK-NEXT:    mov.q r0, [sp + 16]
+; CHECK-NEXT:    mov.q [r0], [sp + 8]
+; CHECK-NEXT:    mov.q [r0 + 8], [sp + 16]
 ; CHECK-NEXT:    lea.q [sp + 8], r0
 ; CHECK-NEXT:    call sink_byval
 ; CHECK-NEXT:    inc.q r0

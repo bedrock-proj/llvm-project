@@ -54,6 +54,18 @@ inline unsigned getEADisplacementBytes(unsigned Mode) {
 }
 inline bool isEADisplacementExact(unsigned Mode) { return (Mode >> 7) & 1; }
 
+/// The type of an EA operand gives the bytes of its access.
+enum OperandType : unsigned {
+  OPERAND_EA_1 = MCOI::OPERAND_FIRST_TARGET,
+  OPERAND_EA_2,
+  OPERAND_EA_4,
+  OPERAND_EA_8,
+  OPERAND_EA_16,
+};
+inline unsigned getAccessBytes(const MCInstrDesc &Desc, unsigned OpNo) {
+  return 1 << (Desc.operands()[OpNo].OperandType - OPERAND_EA_1);
+}
+
 /// No operand has this number in the fields of TSFlags.
 constexpr unsigned NoOperand = 15;
 

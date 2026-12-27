@@ -12,6 +12,7 @@
 #include "llvm/CodeGen/MachineFrameInfo.h"
 #include "llvm/CodeGen/MachineInstrBuilder.h"
 #include "llvm/CodeGen/MachineMemOperand.h"
+#include "llvm/Target/TargetMachine.h"
 
 using namespace llvm;
 
@@ -111,6 +112,29 @@ void BedrockInstrInfo::loadRegFromStackSlot(
   addFrameIndexEA(BuildMI(MBB, I, DebugLoc(), get(Bedrock::MOV_ea_reg_Q), Dst),
                   FrameIndex, MachineMemOperand::MOLoad)
       .setMIFlag(Flags);
+}
+
+/// At most so many bytes, whatever the assembler and the linker choose.
+unsigned BedrockInstrInfo::getInstSizeInBytes(const MachineInstr &MI) const {
+  if (MI.isMetaInstruction())
+    return 0;
+  if (MI.isInlineAsm())
+    return getInlineAsmLength(
+        MI.getOperand(0).getSymbolName(),
+        *MI.getMF()->getTarget().getMCAsmInfo(), &MI.getMF()->getSubtarget());
+  // The longest pseudo instruction becomes the two of a TLS descriptor call.
+  if (MI.isPseudo())
+    return 2 * BedrockISA::MaxInstructionBytes;
+  const MCInstrDesc &Desc = MI.getDesc();
+  // A relative target can become 4 bytes, and an EA adds a descriptor of 2
+  // bytes and a displacement of 8.
+  unsigned Bytes = Desc.getSize() + (MI.isBranch() || MI.isCall() ? 4 : 0);
+  for (unsigned High : {0, 1})
+    if (BedrockII::getEAOperand(Desc, High) != BedrockII::NoOperand)
+      Bytes += 10;
+  for (unsigned I = 0; I != BedrockII::MaxPayloads; ++I)
+    Bytes += BedrockII::getPayloadBytes(Desc, I);
+  return Bytes;
 }
 
 bool BedrockInstrInfo::analyzeBranch(MachineBasicBlock &MBB,

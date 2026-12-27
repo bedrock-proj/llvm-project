@@ -18,6 +18,7 @@ namespace llvm {
 /// The costs that follow from which operations are legal.
 class BedrockTTIImpl final : public BasicTTIImplBase<BedrockTTIImpl> {
   using BaseT = BasicTTIImplBase<BedrockTTIImpl>;
+  using TTI = TargetTransformInfo;
   friend BaseT;
 
   const BedrockSubtarget *ST;
@@ -30,6 +31,23 @@ public:
   BedrockTTIImpl(const BedrockTargetMachine *TM, const Function &F)
       : BaseT(TM, F.getDataLayout()), ST(TM->getSubtargetImpl(F)),
         TLI(ST->getTargetLowering()) {}
+
+  // The number of instructions in the loop comes first.
+  bool isLSRCostLess(const TTI::LSRCost &A,
+                     const TTI::LSRCost &B) const override {
+    return std::tie(A.Insns, A.NumRegs, A.AddRecCost, A.NumIVMuls,
+                    A.NumBaseAdds, A.ScaleCost, A.ImmCost, A.SetupCost) <
+           std::tie(B.Insns, B.NumRegs, B.AddRecCost, B.NumIVMuls,
+                    B.NumBaseAdds, B.ScaleCost, B.ImmCost, B.SetupCost);
+  }
+
+  // BedrockAddressUpdate lets accesses step their addresses.
+  bool isIndexedLoadLegal(TTI::MemIndexedMode Mode, Type *Ty) const override {
+    return Mode == TTI::MIM_PostInc && (Ty->isIntegerTy() || Ty->isPointerTy());
+  }
+  bool isIndexedStoreLegal(TTI::MemIndexedMode Mode, Type *Ty) const override {
+    return isIndexedLoadLegal(Mode, Ty);
+  }
 };
 
 } // namespace llvm

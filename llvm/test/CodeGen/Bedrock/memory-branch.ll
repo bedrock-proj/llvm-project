@@ -42,8 +42,7 @@ define i64 @narrow(ptr %p) nounwind {
 define i64 @branch(i64 %a, i64 %b) nounwind {
 ; CHECK-LABEL: branch:
 ; CHECK:       ; %bb.0: ; %entry
-; CHECK-NEXT:    cmp.q r1, r0
-; CHECK-NEXT:    juge .LBB2_2
+; CHECK-NEXT:    cmpjuge.q r1, r0, .LBB2_2
 ; CHECK-NEXT:  ; %bb.1: ; %lt
 ; CHECK-NEXT:    mov.q 1, r0
 ; CHECK-NEXT:    ret
@@ -76,8 +75,7 @@ define i64 @medium_branch(i64 %a, ptr %p) nounwind {
 ; CHECK-NEXT:    sub.q 24, sp
 ; CHECK-NEXT:    mov.q r8, [sp + 16] ; 8-byte Folded Spill
 ; CHECK-NEXT:    mov.q r1, r8
-; CHECK-NEXT:    test.q r0, r0
-; CHECK-NEXT:    jeq .LBB4_2
+; CHECK-NEXT:    testjeq.q r0, r0, .LBB4_2
 ; CHECK-NEXT:  ; %bb.1: ; %body
 ; CHECK-NEXT:    mov.q r8, r0
 ; CHECK-NEXT:    call use

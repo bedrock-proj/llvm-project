@@ -50,9 +50,8 @@ define dso_local i64 @replaceable_call(i64 %x) noinline {
 
 define dso_local i64 @local_branch(i64 %x) noinline {
 ; OBJ-LABEL: <local_branch>:
-; OBJ: test.q r0, r0
-; OBJ-NEXT: jeq
-; OBJ-NEXT: {{.*}}R_BEDROCK_BRDISP16S{{.*}}.L
+; OBJ: testjeq.q r0, r0,
+; OBJ-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}.L
   %is.zero = icmp eq i64 %x, 0
   br i1 %is.zero, label %zero, label %nonzero
 
@@ -65,14 +64,12 @@ nonzero:
 
 define dso_local void @local_index_loop(ptr %dst, i64 %count) noinline {
 ; CHECK-LABEL: local_index_loop:
-; CHECK: inc.q [[INDEX:r[0-9]+]]
-; CHECK-NEXT: cmp.q [[BOUND:r[0-9]+]], [[INDEX]]
-; CHECK-NEXT: jult
+; CHECK: mov.b 1, [ds:r0 + [[INDEX:r[0-9]+]]++ * 1]
+; CHECK-NEXT: cmpjult.q r1, [[INDEX]], .L
 ; CHECK: ret
 ; OBJ-LABEL: <local_index_loop>:
-; OBJ: inc.q [[OBJ_INDEX:r[0-9]+]]
-; OBJ-NEXT: cmp.q [[OBJ_BOUND:r[0-9]+]], [[OBJ_INDEX]]
-; OBJ-NEXT: jult
+; OBJ: mov.b 1, [ds:r0 + [[OBJ_INDEX:r[0-9]+]]++ * 1]
+; OBJ-NEXT: cmpjult.q r1, [[OBJ_INDEX]],
 ; OBJ: ret
 entry:
   br label %loop

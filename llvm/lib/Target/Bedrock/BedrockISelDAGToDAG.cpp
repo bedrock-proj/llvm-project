@@ -61,6 +61,8 @@ private:
   bool trySelectAtomic(SDNode *N);
   void selectCall(SDNode *N);
 
+  static bool isUsedForCondition(const SDNode *Compare, bool IsSigned);
+
 #include "BedrockGenDAGISel.inc"
 };
 
@@ -238,6 +240,43 @@ bool BedrockDAGToDAGISel::trySelectLEA(SDNode *N) {
       N, VT == MVT::i32 ? Bedrock::LEA_ea_reg_L : Bedrock::LEA_ea_reg_Q, VT,
       Ops);
   return true;
+}
+
+/// If everything that uses the flags of a comparison asks for equality, or for
+/// an order with this signedness.
+bool BedrockDAGToDAGISel::isUsedForCondition(const SDNode *Compare,
+                                             bool IsSigned) {
+  return all_of(Compare->users(), [&](const SDNode *User) {
+    // Selection goes from the uses to the definitions, so the user is an
+    // instruction by now.
+    if (!User->isMachineOpcode())
+      return false;
+    switch (User->getMachineOpcode()) {
+    default:
+      return false;
+    case Bedrock::SETcc_reg:
+    case Bedrock::MOVcc_reg_reg_Q:
+    case Bedrock::Jcc_rel_I16:
+      break;
+    }
+    switch (User->getConstantOperandVal(0)) {
+    case BedrockMC::COND_EQ:
+    case BedrockMC::COND_NE:
+      return true;
+    case BedrockMC::COND_ULT:
+    case BedrockMC::COND_UGE:
+    case BedrockMC::COND_ULE:
+    case BedrockMC::COND_UGT:
+      return !IsSigned;
+    case BedrockMC::COND_LT:
+    case BedrockMC::COND_GE:
+    case BedrockMC::COND_LE:
+    case BedrockMC::COND_GT:
+      return IsSigned;
+    default:
+      return false;
+    }
+  });
 }
 
 static unsigned getOrder(AtomicOrdering Ordering) {
