@@ -456,7 +456,7 @@ define i64 @fshr_i64_37(i64 %high, i64 %low) nounwind {
 define i64 @fshr_i64_variable(i64 %high, i64 %low, i64 %amount) nounwind {
 ; CHECK-LABEL: fshr_i64_variable:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.l 63, r3
+; CHECK-NEXT:    mov 63, r3
 ; CHECK-NEXT:    bic.l r2, r3
 ; CHECK-NEXT:    add.q r0, r0
 ; CHECK-NEXT:    shl.q r3, r0

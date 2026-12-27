@@ -30,7 +30,7 @@ define void @fill(ptr %d, i8 %v, i64 %n) nounwind {
 define void @clear(ptr %d) nounwind {
 ; CHECK-LABEL: clear:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.q 4096, r1
+; CHECK-NEXT:    mov 4096, r1
 ; CHECK-NEXT:    rep r1, clr.b [r0++]
 ; CHECK-NEXT:    ret
   call void @llvm.memset.p0.i64(ptr %d, i8 0, i64 4096, i1 false)

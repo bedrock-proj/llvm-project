@@ -5,7 +5,7 @@
 define void @unread(ptr %p) nounwind {
 ; CHECK-LABEL: unread:
 ; CHECK:       ; %bb.0: ; %entry
-; CHECK-NEXT:    mov.l 200, r1
+; CHECK-NEXT:    mov 200, r1
 ; CHECK-NEXT:  .LBB0_1: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    mov.l 7, [r0]
@@ -33,7 +33,7 @@ define i32 @read(ptr %p, i32 %k) nounwind {
 ; CHECK:       ; %bb.0: ; %entry
 ; CHECK-NEXT:    mov.q r0, r2
 ; CHECK-NEXT:    clr.l r0
-; CHECK-NEXT:    mov.l 200, r3
+; CHECK-NEXT:    mov 200, r3
 ; CHECK-NEXT:  .LBB1_1: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    mov.l r0, r4
@@ -43,7 +43,7 @@ define i32 @read(ptr %p, i32 %k) nounwind {
 ; CHECK-NEXT:    ; in Loop: Header=BB1_1 Depth=1
 ; CHECK-NEXT:    ijne.l r0, r3, .LBB1_1
 ; CHECK-NEXT:  ; %bb.3:
-; CHECK-NEXT:    mov.l -1, r0
+; CHECK-NEXT:    mov -1, r0
 ; CHECK-NEXT:  .LBB1_4: ; %done
 ; CHECK-NEXT:    ret
 entry:
@@ -70,7 +70,7 @@ define void @call() nounwind {
 ; CHECK-LABEL: call:
 ; CHECK:       ; %bb.0: ; %entry
 ; CHECK-NEXT:    push r8
-; CHECK-NEXT:    mov.l 20, r8
+; CHECK-NEXT:    mov 20, r8
 ; CHECK-NEXT:  .LBB2_1: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    call g
@@ -96,7 +96,7 @@ define void @end_with_switch(ptr %p) nounwind {
 ; CHECK:       ; %bb.0: ; %entry
 ; CHECK-NEXT:  .LBB3_1: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    mov.l 4, r1
+; CHECK-NEXT:    mov 4, r1
 ; CHECK-NEXT:    or.l [r0], r1
 ; CHECK-NEXT:    cmp.l 5, r1
 ; CHECK-NEXT:    jne .LBB3_1

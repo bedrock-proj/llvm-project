@@ -720,7 +720,7 @@ bool Bedrock::synthesizeAlign(uint64_t &dot, InputSection *sec) {
   return false;
 }
 
-// Replace the TLSDESC sequence with MOV.Q tpoff, R0. The instruction covers the
+// Replace the TLSDESC sequence with MOV tpoff, R0. The instruction covers the
 // bytes of LEA and CALL.
 static void relaxTlsDescToLe(Ctx &ctx, uint8_t *loc, const Relocation &rel,
                              uint64_t val, unsigned fieldSize) {
@@ -736,8 +736,8 @@ static void relaxTlsDescToLe(Ctx &ctx, uint8_t *loc, const Relocation &rel,
   for (unsigned i = 0; i != fieldSize; ++i)
     field.push_back(tpoff >> (i * 8));
   auto mov = BedrockISA::encodeForm(
-      BedrockISA::Form::MOV_imm_reg,
-      {{'z', 3}, {'d', 0}, {'w', Log2_32(fieldSize)}}, field);
+      BedrockISA::Form::MOV_simm_reg,
+      {{'d', 0}, {'w', Log2_32(fieldSize)}}, field);
   assert(mov.size() <= size && "the replacement does not fit");
   mov.resize(size, 0);
   mov[0] = (mov[0] & 0xc3) | ((size - 3) << 2);

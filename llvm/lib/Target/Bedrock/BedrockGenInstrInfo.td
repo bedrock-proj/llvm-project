@@ -12373,134 +12373,6 @@ def EXTSL_ea_ea_W : BedrockForm<"EXTSL", 4, (outs), (ins mem_2:$src, mem_4:$dst)
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def EXTSL_imm_ea_B_I8 : BedrockForm<"EXTSL", 5, (outs), (ins imm_i8_w8:$src, mem_4:$dst),
-    "extsl.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000101;
-  let Inst{9} = 0b0;
-  let Inst{8-7} = 0b00;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 1;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSL_imm_ea_B_I16 : BedrockForm<"EXTSL", 5, (outs), (ins imm_i16_w8:$src, mem_4:$dst),
-    "extsl.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000101;
-  let Inst{9} = 0b0;
-  let Inst{8-7} = 0b01;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 2;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSL_imm_ea_B_I32 : BedrockForm<"EXTSL", 5, (outs), (ins imm_i32_w8:$src, mem_4:$dst),
-    "extsl.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000101;
-  let Inst{9} = 0b0;
-  let Inst{8-7} = 0b10;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 4;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSL_imm_ea_B_I64 : BedrockForm<"EXTSL", 5, (outs), (ins imm_i64_w8:$src, mem_4:$dst),
-    "extsl.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000101;
-  let Inst{9} = 0b0;
-  let Inst{8-7} = 0b11;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 8;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSL_imm_ea_W_I8 : BedrockForm<"EXTSL", 5, (outs), (ins imm_i8_w16:$src, mem_4:$dst),
-    "extsl.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000101;
-  let Inst{9} = 0b1;
-  let Inst{8-7} = 0b00;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 1;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSL_imm_ea_W_I16 : BedrockForm<"EXTSL", 5, (outs), (ins imm_i16_w16:$src, mem_4:$dst),
-    "extsl.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000101;
-  let Inst{9} = 0b1;
-  let Inst{8-7} = 0b01;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 2;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSL_imm_ea_W_I32 : BedrockForm<"EXTSL", 5, (outs), (ins imm_i32_w16:$src, mem_4:$dst),
-    "extsl.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000101;
-  let Inst{9} = 0b1;
-  let Inst{8-7} = 0b10;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 4;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSL_imm_ea_W_I64 : BedrockForm<"EXTSL", 5, (outs), (ins imm_i64_w16:$src, mem_4:$dst),
-    "extsl.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000101;
-  let Inst{9} = 0b1;
-  let Inst{8-7} = 0b11;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 8;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
 def EXTSL_reg_ea_B : BedrockForm<"EXTSL", 4, (outs), (ins GPR64:$src, mem_4:$dst),
     "extsl.b\t$src, $dst", ""> {
   bits<4> src;
@@ -12618,354 +12490,6 @@ def EXTSQ_ea_reg_L : BedrockForm<"EXTSQ", 3, (outs GPR64:$dst), (ins mem_4:$src)
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def EXTSQ_imm_ea_b_I8 : BedrockForm<"EXTSQ", 5, (outs), (ins imm_i8_w8:$src, mem_8:$dst),
-    "extsq.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010001110;
-  let Inst{8-7} = 0b00;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 1;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_ea_b_I16 : BedrockForm<"EXTSQ", 5, (outs), (ins imm_i16_w8:$src, mem_8:$dst),
-    "extsq.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010001110;
-  let Inst{8-7} = 0b01;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 2;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_ea_b_I32 : BedrockForm<"EXTSQ", 5, (outs), (ins imm_i32_w8:$src, mem_8:$dst),
-    "extsq.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010001110;
-  let Inst{8-7} = 0b10;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 4;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_ea_b_I64 : BedrockForm<"EXTSQ", 5, (outs), (ins imm_i64_w8:$src, mem_8:$dst),
-    "extsq.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010001110;
-  let Inst{8-7} = 0b11;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 8;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_ea_l_I8 : BedrockForm<"EXTSQ", 5, (outs), (ins imm_i8_w32:$src, mem_8:$dst),
-    "extsq.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010010000;
-  let Inst{8-7} = 0b00;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 1;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_ea_l_I16 : BedrockForm<"EXTSQ", 5, (outs), (ins imm_i16_w32:$src, mem_8:$dst),
-    "extsq.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010010000;
-  let Inst{8-7} = 0b01;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 2;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_ea_l_I32 : BedrockForm<"EXTSQ", 5, (outs), (ins imm_i32_w32:$src, mem_8:$dst),
-    "extsq.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010010000;
-  let Inst{8-7} = 0b10;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 4;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_ea_l_I64 : BedrockForm<"EXTSQ", 5, (outs), (ins imm_i64_w32:$src, mem_8:$dst),
-    "extsq.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010010000;
-  let Inst{8-7} = 0b11;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 8;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_ea_w_I8 : BedrockForm<"EXTSQ", 5, (outs), (ins imm_i8_w16:$src, mem_8:$dst),
-    "extsq.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010001111;
-  let Inst{8-7} = 0b00;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 1;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_ea_w_I16 : BedrockForm<"EXTSQ", 5, (outs), (ins imm_i16_w16:$src, mem_8:$dst),
-    "extsq.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010001111;
-  let Inst{8-7} = 0b01;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 2;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_ea_w_I32 : BedrockForm<"EXTSQ", 5, (outs), (ins imm_i32_w16:$src, mem_8:$dst),
-    "extsq.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010001111;
-  let Inst{8-7} = 0b10;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 4;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_ea_w_I64 : BedrockForm<"EXTSQ", 5, (outs), (ins imm_i64_w16:$src, mem_8:$dst),
-    "extsq.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010001111;
-  let Inst{8-7} = 0b11;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 8;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_reg_B_I8 : BedrockForm<"EXTSQ", 5, (outs GPR64:$dst), (ins imm_i8_w8:$src),
-    "extsq.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100110101;
-  let Inst{7-6} = 0b00;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b00;
-  let Payload0 = 1;
-  let Payload0Bytes = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_reg_B_I16 : BedrockForm<"EXTSQ", 5, (outs GPR64:$dst), (ins imm_i16_w8:$src),
-    "extsq.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100110101;
-  let Inst{7-6} = 0b00;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b01;
-  let Payload0 = 1;
-  let Payload0Bytes = 2;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_reg_B_I32 : BedrockForm<"EXTSQ", 5, (outs GPR64:$dst), (ins imm_i32_w8:$src),
-    "extsq.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100110101;
-  let Inst{7-6} = 0b00;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b10;
-  let Payload0 = 1;
-  let Payload0Bytes = 4;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_reg_B_I64 : BedrockForm<"EXTSQ", 5, (outs GPR64:$dst), (ins imm_i64_w8:$src),
-    "extsq.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100110101;
-  let Inst{7-6} = 0b00;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b11;
-  let Payload0 = 1;
-  let Payload0Bytes = 8;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_reg_W_I8 : BedrockForm<"EXTSQ", 5, (outs GPR64:$dst), (ins imm_i8_w16:$src),
-    "extsq.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100110101;
-  let Inst{7-6} = 0b01;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b00;
-  let Payload0 = 1;
-  let Payload0Bytes = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_reg_W_I16 : BedrockForm<"EXTSQ", 5, (outs GPR64:$dst), (ins imm_i16_w16:$src),
-    "extsq.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100110101;
-  let Inst{7-6} = 0b01;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b01;
-  let Payload0 = 1;
-  let Payload0Bytes = 2;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_reg_W_I32 : BedrockForm<"EXTSQ", 5, (outs GPR64:$dst), (ins imm_i32_w16:$src),
-    "extsq.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100110101;
-  let Inst{7-6} = 0b01;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b10;
-  let Payload0 = 1;
-  let Payload0Bytes = 4;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_reg_W_I64 : BedrockForm<"EXTSQ", 5, (outs GPR64:$dst), (ins imm_i64_w16:$src),
-    "extsq.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100110101;
-  let Inst{7-6} = 0b01;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b11;
-  let Payload0 = 1;
-  let Payload0Bytes = 8;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_reg_L_I8 : BedrockForm<"EXTSQ", 5, (outs GPR64:$dst), (ins imm_i8_w32:$src),
-    "extsq.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100110101;
-  let Inst{7-6} = 0b10;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b00;
-  let Payload0 = 1;
-  let Payload0Bytes = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_reg_L_I16 : BedrockForm<"EXTSQ", 5, (outs GPR64:$dst), (ins imm_i16_w32:$src),
-    "extsq.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100110101;
-  let Inst{7-6} = 0b10;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b01;
-  let Payload0 = 1;
-  let Payload0Bytes = 2;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_reg_L_I32 : BedrockForm<"EXTSQ", 5, (outs GPR64:$dst), (ins imm_i32_w32:$src),
-    "extsq.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100110101;
-  let Inst{7-6} = 0b10;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b10;
-  let Payload0 = 1;
-  let Payload0Bytes = 4;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSQ_imm_reg_L_I64 : BedrockForm<"EXTSQ", 5, (outs GPR64:$dst), (ins imm_i64_w32:$src),
-    "extsq.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100110101;
-  let Inst{7-6} = 0b10;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b11;
-  let Payload0 = 1;
-  let Payload0Bytes = 8;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
 def EXTSQ_reg_ea_B : BedrockForm<"EXTSQ", 4, (outs), (ins GPR64:$src, mem_8:$dst),
     "extsq.b\t$src, $dst", ""> {
   bits<4> src;
@@ -13062,66 +12586,6 @@ def EXTSW_ea_ea : BedrockForm<"EXTSW", 4, (outs), (ins mem_1:$src, mem_2:$dst),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def EXTSW_imm_ea_I8 : BedrockForm<"EXTSW", 5, (outs), (ins imm_i8_w8:$src, mem_2:$dst),
-    "extsw.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010010001;
-  let Inst{8-7} = 0b00;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 1;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSW_imm_ea_I16 : BedrockForm<"EXTSW", 5, (outs), (ins imm_i16_w8:$src, mem_2:$dst),
-    "extsw.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010010001;
-  let Inst{8-7} = 0b01;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 2;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSW_imm_ea_I32 : BedrockForm<"EXTSW", 5, (outs), (ins imm_i32_w8:$src, mem_2:$dst),
-    "extsw.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010010001;
-  let Inst{8-7} = 0b10;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 4;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTSW_imm_ea_I64 : BedrockForm<"EXTSW", 5, (outs), (ins imm_i64_w8:$src, mem_2:$dst),
-    "extsw.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010010001;
-  let Inst{8-7} = 0b11;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 8;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
 def EXTSW_reg_ea : BedrockForm<"EXTSW", 4, (outs), (ins GPR64:$src, mem_2:$dst),
     "extsw.b\t$src, $dst", ""> {
   bits<4> src;
@@ -13163,134 +12627,6 @@ def EXTZL_ea_ea_W : BedrockForm<"EXTZL", 4, (outs), (ins mem_2:$src, mem_4:$dst)
   let EALow = 5;
   let EAHigh = 0;
   let mayLoad = 1;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZL_imm_ea_B_I8 : BedrockForm<"EXTZL", 5, (outs), (ins imm_i8_w8:$src, mem_4:$dst),
-    "extzl.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000110;
-  let Inst{9} = 0b0;
-  let Inst{8-7} = 0b00;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 1;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZL_imm_ea_B_I16 : BedrockForm<"EXTZL", 5, (outs), (ins imm_i16_w8:$src, mem_4:$dst),
-    "extzl.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000110;
-  let Inst{9} = 0b0;
-  let Inst{8-7} = 0b01;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 2;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZL_imm_ea_B_I32 : BedrockForm<"EXTZL", 5, (outs), (ins imm_i32_w8:$src, mem_4:$dst),
-    "extzl.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000110;
-  let Inst{9} = 0b0;
-  let Inst{8-7} = 0b10;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 4;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZL_imm_ea_B_I64 : BedrockForm<"EXTZL", 5, (outs), (ins imm_i64_w8:$src, mem_4:$dst),
-    "extzl.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000110;
-  let Inst{9} = 0b0;
-  let Inst{8-7} = 0b11;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 8;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZL_imm_ea_W_I8 : BedrockForm<"EXTZL", 5, (outs), (ins imm_i8_w16:$src, mem_4:$dst),
-    "extzl.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000110;
-  let Inst{9} = 0b1;
-  let Inst{8-7} = 0b00;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 1;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZL_imm_ea_W_I16 : BedrockForm<"EXTZL", 5, (outs), (ins imm_i16_w16:$src, mem_4:$dst),
-    "extzl.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000110;
-  let Inst{9} = 0b1;
-  let Inst{8-7} = 0b01;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 2;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZL_imm_ea_W_I32 : BedrockForm<"EXTZL", 5, (outs), (ins imm_i32_w16:$src, mem_4:$dst),
-    "extzl.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000110;
-  let Inst{9} = 0b1;
-  let Inst{8-7} = 0b10;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 4;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZL_imm_ea_W_I64 : BedrockForm<"EXTZL", 5, (outs), (ins imm_i64_w16:$src, mem_4:$dst),
-    "extzl.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000110;
-  let Inst{9} = 0b1;
-  let Inst{8-7} = 0b11;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 8;
   let mayStore = 1;
   let RepeatBody = RepeatBody_REPcc;
 }
@@ -13373,198 +12709,6 @@ def EXTZQ_ea_ea_L : BedrockForm<"EXTZQ", 4, (outs), (ins mem_4:$src, mem_8:$dst)
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def EXTZQ_imm_ea_B_I8 : BedrockForm<"EXTZQ", 5, (outs), (ins imm_i8_w8:$src, mem_8:$dst),
-    "extzq.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100000;
-  let Inst{10-9} = 0b00;
-  let Inst{8-7} = 0b00;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 1;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZQ_imm_ea_B_I16 : BedrockForm<"EXTZQ", 5, (outs), (ins imm_i16_w8:$src, mem_8:$dst),
-    "extzq.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100000;
-  let Inst{10-9} = 0b00;
-  let Inst{8-7} = 0b01;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 2;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZQ_imm_ea_B_I32 : BedrockForm<"EXTZQ", 5, (outs), (ins imm_i32_w8:$src, mem_8:$dst),
-    "extzq.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100000;
-  let Inst{10-9} = 0b00;
-  let Inst{8-7} = 0b10;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 4;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZQ_imm_ea_B_I64 : BedrockForm<"EXTZQ", 5, (outs), (ins imm_i64_w8:$src, mem_8:$dst),
-    "extzq.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100000;
-  let Inst{10-9} = 0b00;
-  let Inst{8-7} = 0b11;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 8;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZQ_imm_ea_W_I8 : BedrockForm<"EXTZQ", 5, (outs), (ins imm_i8_w16:$src, mem_8:$dst),
-    "extzq.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100000;
-  let Inst{10-9} = 0b01;
-  let Inst{8-7} = 0b00;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 1;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZQ_imm_ea_W_I16 : BedrockForm<"EXTZQ", 5, (outs), (ins imm_i16_w16:$src, mem_8:$dst),
-    "extzq.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100000;
-  let Inst{10-9} = 0b01;
-  let Inst{8-7} = 0b01;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 2;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZQ_imm_ea_W_I32 : BedrockForm<"EXTZQ", 5, (outs), (ins imm_i32_w16:$src, mem_8:$dst),
-    "extzq.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100000;
-  let Inst{10-9} = 0b01;
-  let Inst{8-7} = 0b10;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 4;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZQ_imm_ea_W_I64 : BedrockForm<"EXTZQ", 5, (outs), (ins imm_i64_w16:$src, mem_8:$dst),
-    "extzq.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100000;
-  let Inst{10-9} = 0b01;
-  let Inst{8-7} = 0b11;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 8;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZQ_imm_ea_L_I8 : BedrockForm<"EXTZQ", 5, (outs), (ins imm_i8_w32:$src, mem_8:$dst),
-    "extzq.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100000;
-  let Inst{10-9} = 0b10;
-  let Inst{8-7} = 0b00;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 1;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZQ_imm_ea_L_I16 : BedrockForm<"EXTZQ", 5, (outs), (ins imm_i16_w32:$src, mem_8:$dst),
-    "extzq.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100000;
-  let Inst{10-9} = 0b10;
-  let Inst{8-7} = 0b01;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 2;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZQ_imm_ea_L_I32 : BedrockForm<"EXTZQ", 5, (outs), (ins imm_i32_w32:$src, mem_8:$dst),
-    "extzq.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100000;
-  let Inst{10-9} = 0b10;
-  let Inst{8-7} = 0b10;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 4;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZQ_imm_ea_L_I64 : BedrockForm<"EXTZQ", 5, (outs), (ins imm_i64_w32:$src, mem_8:$dst),
-    "extzq.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100000;
-  let Inst{10-9} = 0b10;
-  let Inst{8-7} = 0b11;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 8;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
 def EXTZQ_reg_ea_B : BedrockForm<"EXTZQ", 4, (outs), (ins GPR64:$src, mem_8:$dst),
     "extzq.b\t$src, $dst", ""> {
   bits<4> src;
@@ -13621,66 +12765,6 @@ def EXTZW_ea_ea : BedrockForm<"EXTZW", 4, (outs), (ins mem_1:$src, mem_2:$dst),
   let EALow = 5;
   let EAHigh = 0;
   let mayLoad = 1;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZW_imm_ea_I8 : BedrockForm<"EXTZW", 5, (outs), (ins imm_i8_w8:$src, mem_2:$dst),
-    "extzw.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010010010;
-  let Inst{8-7} = 0b00;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 1;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZW_imm_ea_I16 : BedrockForm<"EXTZW", 5, (outs), (ins imm_i16_w8:$src, mem_2:$dst),
-    "extzw.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010010010;
-  let Inst{8-7} = 0b01;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 2;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZW_imm_ea_I32 : BedrockForm<"EXTZW", 5, (outs), (ins imm_i32_w8:$src, mem_2:$dst),
-    "extzw.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010010010;
-  let Inst{8-7} = 0b10;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 4;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def EXTZW_imm_ea_I64 : BedrockForm<"EXTZW", 5, (outs), (ins imm_i64_w8:$src, mem_2:$dst),
-    "extzw.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-9} = 0b1111110100000000010010010;
-  let Inst{8-7} = 0b11;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 8;
   let mayStore = 1;
   let RepeatBody = RepeatBody_REPcc;
 }
@@ -18724,486 +17808,6 @@ def MOV_from_sp : BedrockForm<"MOV", 1, (outs GPR64:$dst), (ins),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def MOV_imm_ea_B_I8 : BedrockForm<"MOV", 5, (outs), (ins imm_i8_w8:$src, mem_1:$dst),
-    "mov.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100001;
-  let Inst{10-9} = 0b00;
-  let Inst{8-7} = 0b00;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 1;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_ea_B_I16 : BedrockForm<"MOV", 5, (outs), (ins imm_i16_w8:$src, mem_1:$dst),
-    "mov.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100001;
-  let Inst{10-9} = 0b00;
-  let Inst{8-7} = 0b01;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 2;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_ea_B_I32 : BedrockForm<"MOV", 5, (outs), (ins imm_i32_w8:$src, mem_1:$dst),
-    "mov.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100001;
-  let Inst{10-9} = 0b00;
-  let Inst{8-7} = 0b10;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 4;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_ea_B_I64 : BedrockForm<"MOV", 5, (outs), (ins imm_i64_w8:$src, mem_1:$dst),
-    "mov.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100001;
-  let Inst{10-9} = 0b00;
-  let Inst{8-7} = 0b11;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 8;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_ea_W_I8 : BedrockForm<"MOV", 5, (outs), (ins imm_i8_w16:$src, mem_2:$dst),
-    "mov.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100001;
-  let Inst{10-9} = 0b01;
-  let Inst{8-7} = 0b00;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 1;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_ea_W_I16 : BedrockForm<"MOV", 5, (outs), (ins imm_i16_w16:$src, mem_2:$dst),
-    "mov.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100001;
-  let Inst{10-9} = 0b01;
-  let Inst{8-7} = 0b01;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 2;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_ea_W_I32 : BedrockForm<"MOV", 5, (outs), (ins imm_i32_w16:$src, mem_2:$dst),
-    "mov.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100001;
-  let Inst{10-9} = 0b01;
-  let Inst{8-7} = 0b10;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 4;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_ea_W_I64 : BedrockForm<"MOV", 5, (outs), (ins imm_i64_w16:$src, mem_2:$dst),
-    "mov.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100001;
-  let Inst{10-9} = 0b01;
-  let Inst{8-7} = 0b11;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 8;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_ea_L_I8 : BedrockForm<"MOV", 5, (outs), (ins imm_i8_w32:$src, mem_4:$dst),
-    "mov.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100001;
-  let Inst{10-9} = 0b10;
-  let Inst{8-7} = 0b00;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 1;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_ea_L_I16 : BedrockForm<"MOV", 5, (outs), (ins imm_i16_w32:$src, mem_4:$dst),
-    "mov.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100001;
-  let Inst{10-9} = 0b10;
-  let Inst{8-7} = 0b01;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 2;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_ea_L_I32 : BedrockForm<"MOV", 5, (outs), (ins imm_i32_w32:$src, mem_4:$dst),
-    "mov.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100001;
-  let Inst{10-9} = 0b10;
-  let Inst{8-7} = 0b10;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 4;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_ea_L_I64 : BedrockForm<"MOV", 5, (outs), (ins imm_i64_w32:$src, mem_4:$dst),
-    "mov.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100001;
-  let Inst{10-9} = 0b10;
-  let Inst{8-7} = 0b11;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 8;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_ea_Q_I8 : BedrockForm<"MOV", 5, (outs), (ins imm_i8_w64:$src, mem_8:$dst),
-    "mov.q\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100001;
-  let Inst{10-9} = 0b11;
-  let Inst{8-7} = 0b00;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 1;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_ea_Q_I16 : BedrockForm<"MOV", 5, (outs), (ins imm_i16_w64:$src, mem_8:$dst),
-    "mov.q\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100001;
-  let Inst{10-9} = 0b11;
-  let Inst{8-7} = 0b01;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 2;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_ea_Q_I32 : BedrockForm<"MOV", 5, (outs), (ins imm_i32_w64:$src, mem_8:$dst),
-    "mov.q\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100001;
-  let Inst{10-9} = 0b11;
-  let Inst{8-7} = 0b10;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 4;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_ea_Q_I64 : BedrockForm<"MOV", 5, (outs), (ins imm_i64_w64:$src, mem_8:$dst),
-    "mov.q\t$src, $dst", ""> {
-  bits<0> src;
-  bits<7> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-11} = 0b11111101000000000100001;
-  let Inst{10-9} = 0b11;
-  let Inst{8-7} = 0b11;
-  let Inst{6-0} = dst{6-0};
-  let EALow = 1;
-  let Payload0 = 0;
-  let Payload0Bytes = 8;
-  let mayStore = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_reg_B_I8 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i8_w8:$src),
-    "mov.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100111100;
-  let Inst{7-6} = 0b00;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b00;
-  let Payload0 = 1;
-  let Payload0Bytes = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_reg_B_I16 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i16_w8:$src),
-    "mov.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100111100;
-  let Inst{7-6} = 0b00;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b01;
-  let Payload0 = 1;
-  let Payload0Bytes = 2;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_reg_B_I32 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i32_w8:$src),
-    "mov.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100111100;
-  let Inst{7-6} = 0b00;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b10;
-  let Payload0 = 1;
-  let Payload0Bytes = 4;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_reg_B_I64 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i64_w8:$src),
-    "mov.b\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100111100;
-  let Inst{7-6} = 0b00;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b11;
-  let Payload0 = 1;
-  let Payload0Bytes = 8;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_reg_W_I8 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i8_w16:$src),
-    "mov.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100111100;
-  let Inst{7-6} = 0b01;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b00;
-  let Payload0 = 1;
-  let Payload0Bytes = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_reg_W_I16 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i16_w16:$src),
-    "mov.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100111100;
-  let Inst{7-6} = 0b01;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b01;
-  let Payload0 = 1;
-  let Payload0Bytes = 2;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_reg_W_I32 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i32_w16:$src),
-    "mov.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100111100;
-  let Inst{7-6} = 0b01;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b10;
-  let Payload0 = 1;
-  let Payload0Bytes = 4;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_reg_W_I64 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i64_w16:$src),
-    "mov.w\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100111100;
-  let Inst{7-6} = 0b01;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b11;
-  let Payload0 = 1;
-  let Payload0Bytes = 8;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_reg_L_I8 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i8_w32:$src),
-    "mov.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100111100;
-  let Inst{7-6} = 0b10;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b00;
-  let Payload0 = 1;
-  let Payload0Bytes = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_reg_L_I16 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i16_w32:$src),
-    "mov.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100111100;
-  let Inst{7-6} = 0b10;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b01;
-  let Payload0 = 1;
-  let Payload0Bytes = 2;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_reg_L_I32 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i32_w32:$src),
-    "mov.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100111100;
-  let Inst{7-6} = 0b10;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b10;
-  let Payload0 = 1;
-  let Payload0Bytes = 4;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_reg_L_I64 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i64_w32:$src),
-    "mov.l\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100111100;
-  let Inst{7-6} = 0b10;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b11;
-  let Payload0 = 1;
-  let Payload0Bytes = 8;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_reg_Q_I8 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i8_w64:$src),
-    "mov.q\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100111100;
-  let Inst{7-6} = 0b11;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b00;
-  let Payload0 = 1;
-  let Payload0Bytes = 1;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_reg_Q_I16 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i16_w64:$src),
-    "mov.q\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100111100;
-  let Inst{7-6} = 0b11;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b01;
-  let Payload0 = 1;
-  let Payload0Bytes = 2;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_reg_Q_I32 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i32_w64:$src),
-    "mov.q\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100111100;
-  let Inst{7-6} = 0b11;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b10;
-  let Payload0 = 1;
-  let Payload0Bytes = 4;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
-def MOV_imm_reg_Q_I64 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i64_w64:$src),
-    "mov.q\t$src, $dst", ""> {
-  bits<0> src;
-  bits<4> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-8} = 0b11111101000000000100111100;
-  let Inst{7-6} = 0b11;
-  let Inst{5-2} = dst{3-0};
-  let Inst{1-0} = 0b11;
-  let Payload0 = 1;
-  let Payload0Bytes = 8;
-  let RepeatBody = RepeatBody_REPcc;
-}
-
 def MOV_reg_ea_B : BedrockForm<"MOV", 3, (outs), (ins GPR64:$src, mem_1:$dst),
     "mov.b\t$src, $dst", ""> {
   bits<4> src;
@@ -19304,12 +17908,551 @@ def MOV_reg_reg_bw_W : BedrockForm<"MOV", 2, (outs GPR64:$dst), (ins GPR64:$src)
   let RepeatBody = RepeatBody_REPcc;
 }
 
+def MOV_simm_ea_B_I8 : BedrockForm<"MOV", 5, (outs), (ins imm_i8_w8:$src, mem_1:$dst),
+    "mov.b\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100001;
+  let Inst{10-9} = 0b00;
+  let Inst{8-7} = 0b00;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 1;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_ea_B_I16 : BedrockForm<"MOV", 5, (outs), (ins imm_i16_w8:$src, mem_1:$dst),
+    "mov.b\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100001;
+  let Inst{10-9} = 0b00;
+  let Inst{8-7} = 0b01;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 2;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_ea_B_I32 : BedrockForm<"MOV", 5, (outs), (ins imm_i32_w8:$src, mem_1:$dst),
+    "mov.b\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100001;
+  let Inst{10-9} = 0b00;
+  let Inst{8-7} = 0b10;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 4;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_ea_B_I64 : BedrockForm<"MOV", 5, (outs), (ins imm_i64_w8:$src, mem_1:$dst),
+    "mov.b\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100001;
+  let Inst{10-9} = 0b00;
+  let Inst{8-7} = 0b11;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 8;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_ea_W_I8 : BedrockForm<"MOV", 5, (outs), (ins imm_i8_w16:$src, mem_2:$dst),
+    "mov.w\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100001;
+  let Inst{10-9} = 0b01;
+  let Inst{8-7} = 0b00;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 1;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_ea_W_I16 : BedrockForm<"MOV", 5, (outs), (ins imm_i16_w16:$src, mem_2:$dst),
+    "mov.w\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100001;
+  let Inst{10-9} = 0b01;
+  let Inst{8-7} = 0b01;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 2;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_ea_W_I32 : BedrockForm<"MOV", 5, (outs), (ins imm_i32_w16:$src, mem_2:$dst),
+    "mov.w\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100001;
+  let Inst{10-9} = 0b01;
+  let Inst{8-7} = 0b10;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 4;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_ea_W_I64 : BedrockForm<"MOV", 5, (outs), (ins imm_i64_w16:$src, mem_2:$dst),
+    "mov.w\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100001;
+  let Inst{10-9} = 0b01;
+  let Inst{8-7} = 0b11;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 8;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_ea_L_I8 : BedrockForm<"MOV", 5, (outs), (ins imm_i8_w32:$src, mem_4:$dst),
+    "mov.l\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100001;
+  let Inst{10-9} = 0b10;
+  let Inst{8-7} = 0b00;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 1;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_ea_L_I16 : BedrockForm<"MOV", 5, (outs), (ins imm_i16_w32:$src, mem_4:$dst),
+    "mov.l\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100001;
+  let Inst{10-9} = 0b10;
+  let Inst{8-7} = 0b01;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 2;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_ea_L_I32 : BedrockForm<"MOV", 5, (outs), (ins imm_i32_w32:$src, mem_4:$dst),
+    "mov.l\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100001;
+  let Inst{10-9} = 0b10;
+  let Inst{8-7} = 0b10;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 4;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_ea_L_I64 : BedrockForm<"MOV", 5, (outs), (ins imm_i64_w32:$src, mem_4:$dst),
+    "mov.l\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100001;
+  let Inst{10-9} = 0b10;
+  let Inst{8-7} = 0b11;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 8;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_ea_Q_I8 : BedrockForm<"MOV", 5, (outs), (ins imm_i8_w64:$src, mem_8:$dst),
+    "mov.q\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100001;
+  let Inst{10-9} = 0b11;
+  let Inst{8-7} = 0b00;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 1;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_ea_Q_I16 : BedrockForm<"MOV", 5, (outs), (ins imm_i16_w64:$src, mem_8:$dst),
+    "mov.q\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100001;
+  let Inst{10-9} = 0b11;
+  let Inst{8-7} = 0b01;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 2;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_ea_Q_I32 : BedrockForm<"MOV", 5, (outs), (ins imm_i32_w64:$src, mem_8:$dst),
+    "mov.q\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100001;
+  let Inst{10-9} = 0b11;
+  let Inst{8-7} = 0b10;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 4;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_ea_Q_I64 : BedrockForm<"MOV", 5, (outs), (ins imm_i64_w64:$src, mem_8:$dst),
+    "mov.q\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100001;
+  let Inst{10-9} = 0b11;
+  let Inst{8-7} = 0b11;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 8;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_reg_I8 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i8_w64:$src),
+    "mov\t$src, $dst", ""> {
+  bits<0> src;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-6} = 0b1111110100000000010011110000;
+  let Inst{5-2} = dst{3-0};
+  let Inst{1-0} = 0b00;
+  let Payload0 = 1;
+  let Payload0Bytes = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_reg_I16 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i16_w64:$src),
+    "mov\t$src, $dst", ""> {
+  bits<0> src;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-6} = 0b1111110100000000010011110000;
+  let Inst{5-2} = dst{3-0};
+  let Inst{1-0} = 0b01;
+  let Payload0 = 1;
+  let Payload0Bytes = 2;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_reg_I32 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i32_w64:$src),
+    "mov\t$src, $dst", ""> {
+  bits<0> src;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-6} = 0b1111110100000000010011110000;
+  let Inst{5-2} = dst{3-0};
+  let Inst{1-0} = 0b10;
+  let Payload0 = 1;
+  let Payload0Bytes = 4;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_simm_reg_I64 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins imm_i64_w64:$src),
+    "mov\t$src, $dst", ""> {
+  bits<0> src;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-6} = 0b1111110100000000010011110000;
+  let Inst{5-2} = dst{3-0};
+  let Inst{1-0} = 0b11;
+  let Payload0 = 1;
+  let Payload0Bytes = 8;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
 def MOV_to_sp : BedrockForm<"MOV", 1, (outs), (ins GPR64:$src),
     "mov.q\t$src, sp", ""> {
   bits<4> src;
   let Inst{7-4} = 0b0101;
   let Inst{3-0} = src{3-0};
   let Defs = [SP];
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_uimm_ea_B_I8 : BedrockForm<"MOV", 5, (outs), (ins uimm_i8:$src, mem_1:$dst),
+    "mov.b\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100000;
+  let Inst{10-9} = 0b00;
+  let Inst{8-7} = 0b00;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 1;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_uimm_ea_B_I16 : BedrockForm<"MOV", 5, (outs), (ins uimm_i16:$src, mem_1:$dst),
+    "mov.b\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100000;
+  let Inst{10-9} = 0b00;
+  let Inst{8-7} = 0b01;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 2;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_uimm_ea_B_I32 : BedrockForm<"MOV", 5, (outs), (ins uimm_i32:$src, mem_1:$dst),
+    "mov.b\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100000;
+  let Inst{10-9} = 0b00;
+  let Inst{8-7} = 0b10;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 4;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_uimm_ea_W_I8 : BedrockForm<"MOV", 5, (outs), (ins uimm_i8:$src, mem_2:$dst),
+    "mov.w\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100000;
+  let Inst{10-9} = 0b01;
+  let Inst{8-7} = 0b00;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 1;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_uimm_ea_W_I16 : BedrockForm<"MOV", 5, (outs), (ins uimm_i16:$src, mem_2:$dst),
+    "mov.w\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100000;
+  let Inst{10-9} = 0b01;
+  let Inst{8-7} = 0b01;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 2;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_uimm_ea_W_I32 : BedrockForm<"MOV", 5, (outs), (ins uimm_i32:$src, mem_2:$dst),
+    "mov.w\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100000;
+  let Inst{10-9} = 0b01;
+  let Inst{8-7} = 0b10;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 4;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_uimm_ea_L_I8 : BedrockForm<"MOV", 5, (outs), (ins uimm_i8:$src, mem_4:$dst),
+    "mov.l\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100000;
+  let Inst{10-9} = 0b10;
+  let Inst{8-7} = 0b00;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 1;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_uimm_ea_L_I16 : BedrockForm<"MOV", 5, (outs), (ins uimm_i16:$src, mem_4:$dst),
+    "mov.l\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100000;
+  let Inst{10-9} = 0b10;
+  let Inst{8-7} = 0b01;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 2;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_uimm_ea_L_I32 : BedrockForm<"MOV", 5, (outs), (ins uimm_i32:$src, mem_4:$dst),
+    "mov.l\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100000;
+  let Inst{10-9} = 0b10;
+  let Inst{8-7} = 0b10;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 4;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_uimm_ea_Q_I8 : BedrockForm<"MOV", 5, (outs), (ins uimm_i8:$src, mem_8:$dst),
+    "mov.q\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100000;
+  let Inst{10-9} = 0b11;
+  let Inst{8-7} = 0b00;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 1;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_uimm_ea_Q_I16 : BedrockForm<"MOV", 5, (outs), (ins uimm_i16:$src, mem_8:$dst),
+    "mov.q\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100000;
+  let Inst{10-9} = 0b11;
+  let Inst{8-7} = 0b01;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 2;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_uimm_ea_Q_I32 : BedrockForm<"MOV", 5, (outs), (ins uimm_i32:$src, mem_8:$dst),
+    "mov.q\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000100000;
+  let Inst{10-9} = 0b11;
+  let Inst{8-7} = 0b10;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 4;
+  let mayStore = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_uimm_reg_I8 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins uimm_i8:$src),
+    "mov\t$src, $dst", ""> {
+  bits<0> src;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-6} = 0b1111110100000000010011110001;
+  let Inst{5-2} = dst{3-0};
+  let Inst{1-0} = 0b00;
+  let Payload0 = 1;
+  let Payload0Bytes = 1;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_uimm_reg_I16 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins uimm_i16:$src),
+    "mov\t$src, $dst", ""> {
+  bits<0> src;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-6} = 0b1111110100000000010011110001;
+  let Inst{5-2} = dst{3-0};
+  let Inst{1-0} = 0b01;
+  let Payload0 = 1;
+  let Payload0Bytes = 2;
+  let RepeatBody = RepeatBody_REPcc;
+}
+
+def MOV_uimm_reg_I32 : BedrockForm<"MOV", 5, (outs GPR64:$dst), (ins uimm_i32:$src),
+    "mov\t$src, $dst", ""> {
+  bits<0> src;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-6} = 0b1111110100000000010011110001;
+  let Inst{5-2} = dst{3-0};
+  let Inst{1-0} = 0b10;
+  let Payload0 = 1;
+  let Payload0Bytes = 4;
   let RepeatBody = RepeatBody_REPcc;
 }
 

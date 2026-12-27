@@ -11,8 +11,8 @@ typedef unsigned long long u64;
 
 void clear_volatile(u32 color) {
 // CHECK-LABEL: clear_volatile:
-// CHECK: mov.q 200, [[ROWS:r[0-9]+]]
-// CHECK: mov.q 320, [[COUNT:r[0-9]+]]
+// CHECK: mov 200, [[ROWS:r[0-9]+]]
+// CHECK: mov 320, [[COUNT:r[0-9]+]]
 // CHECK: mov.b r0, [r{{[0-9]+}}++]
 // CHECK-NEXT: djne.q [[COUNT]],
 // CHECK: djne.q [[ROWS]],

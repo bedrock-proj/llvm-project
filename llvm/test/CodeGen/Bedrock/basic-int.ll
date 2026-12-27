@@ -80,7 +80,7 @@ define i64 @cmp_imm_i64(i64 %n) nounwind {
 define i32 @one_i32() nounwind {
 ; CHECK-LABEL: one_i32:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.l 1, r0
+; CHECK-NEXT:    mov 1, r0
 ; CHECK-NEXT:    ret
   ret i32 1
 }
@@ -88,7 +88,7 @@ define i32 @one_i32() nounwind {
 define i64 @one_i64() nounwind {
 ; CHECK-LABEL: one_i64:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.q 1, r0
+; CHECK-NEXT:    mov 1, r0
 ; CHECK-NEXT:    ret
   ret i64 1
 }

@@ -29,7 +29,7 @@ define i64 @of_phi(i1 %c, i32 %a, ptr %p) {
 ; CHECK-NEXT:    sub.q 8, sp
 ; CHECK-NEXT:    .cfi_def_cfa_offset 32
 ; CHECK-NEXT:    mov.q r1, r8
-; CHECK-NEXT:    mov.l 7, r9
+; CHECK-NEXT:    mov 7, r9
 ; CHECK-NEXT:    test.l 1, r0
 ; CHECK-NEXT:    jeq .LBB1_2
 ; CHECK-NEXT:  ; %bb.1: ; %left

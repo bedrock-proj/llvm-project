@@ -183,8 +183,16 @@ class PayloadOf<int width> : SDNodeXForm<imm, [{
   return CurDAG->getSignedTargetConstant(
       SignExtend64<}]#width#[{>(N->getZExtValue()), SDLoc(N), MVT::i64);
 }]>;
-foreach Width = [8, 16, 32] in
+class UnsignedPayloadOf<int width> : SDNodeXForm<imm, [{
+  return CurDAG->getTargetConstant(
+      N->getZExtValue() & maskTrailingOnes<uint64_t>(}]#width#[{), SDLoc(N),
+      MVT::i64);
+}]>;
+foreach Width = [8, 16, 32] in {
   def payload_#Width : PayloadOf<Width>;
+  def unsigned_payload_#Width : UnsignedPayloadOf<Width>;
+}
+def unsigned_payload : UnsignedPayloadOf<64>;
 def selector : SDNodeXForm<timm, [{
   return CurDAG->getTargetConstant(N->getZExtValue(), SDLoc(N), MVT::i64);
 }]>;
@@ -194,7 +202,12 @@ class SImm<ValueType vt, int size, int width>
     : PatLeaf<(vt imm), [{
   return isInt<}]#size#[{>(SignExtend64<}]#width#[{>(N->getZExtValue()));
 }]>;
-def uimm32 : PatLeaf<(i64 imm), [{ return isUInt<32>(N->getZExtValue()); }]>;
+// A constant whose low width bits are the zero extension of size bits.
+class UImm<ValueType vt, int size, int width>
+    : PatLeaf<(vt imm), [{
+  return isUInt<}]#size#[{>(N->getZExtValue() &
+                            maskTrailingOnes<uint64_t>(}]#width#[{));
+}]>;
 
 // The types that registers hold, and the instructions for them.
 class IntType<ValueType vt, string letter, int width, ComplexPattern addr,
@@ -220,25 +233,28 @@ class ImmPriority<int size> {
 // Constants and addresses.
 //===----------------------------------------------------------------------===//
 
-foreach T = IntTypes in
+// The high half of a register that holds an i32 has any value.
+foreach T = IntTypes in {
   foreach Bits = T.Imms in
-    let AddedComplexity = ImmPriority<Bits>.Value in
+    let AddedComplexity = !mul(ImmPriority<Bits>.Value, 2) in
     def : Pat<(SImm<T.VT, Bits, T.Width>:$imm),
-              (!cast<Instruction>("MOV_imm_reg_"#T.Letter#"_I"#Bits)
-                  (payload $imm))>;
+              (!cast<Instruction>("MOV_simm_reg_I"#Bits) (payload $imm))>;
+  foreach Bits = [8, 16, 32] in
+    let AddedComplexity = !sub(!mul(ImmPriority<Bits>.Value, 2), 1) in
+    def : Pat<(UImm<T.VT, Bits, T.Width>:$imm),
+              (!cast<Instruction>("MOV_uimm_reg_I"#Bits)
+                  (unsigned_payload $imm))>;
+}
 
 let AddedComplexity = 10 in {
 def : Pat<(i32 0), (CLR_reg_l)>;
 def : Pat<(i64 0), (CLR_reg_q)>;
 }
-// The result of a 32-bit operation has a high half of zeros.
-let AddedComplexity = 1 in
-def : Pat<(uimm32:$imm), (MOV_imm_reg_L_I32 (payload_32 $imm))>;
 
 foreach Symbol = [tglobaladdr, texternalsym, tblockaddress, tconstpool,
                   tjumptable] in {
-  def : Pat<(BedrockABS32 Symbol:$symbol), (MOV_imm_reg_Q_I32 Symbol:$symbol)>;
-  def : Pat<(BedrockABS64 Symbol:$symbol), (MOV_imm_reg_Q_I64 Symbol:$symbol)>;
+  def : Pat<(BedrockABS32 Symbol:$symbol), (MOV_simm_reg_I32 Symbol:$symbol)>;
+  def : Pat<(BedrockABS64 Symbol:$symbol), (MOV_simm_reg_I64 Symbol:$symbol)>;
 }
 
 def : Pat<(BedrockTLSOffset tglobaltlsaddr:$symbol),
@@ -304,13 +320,21 @@ multiclass StorePats<ValueType vt, PatFrags store, ComplexPattern addr,
   def : Pat<(store vt:$src, addr:$ea),
             (!cast<Instruction>("MOV_reg_ea_"#letter) GPR64:$src, addr:$ea)>;
   // An immediate of 64 bits and an EA can be too long for one instruction.
-  foreach Bits = imms in
-    let AddedComplexity = ImmPriority<Bits>.Value in
+  foreach Bits = imms in {
+    let AddedComplexity = !sub(!mul(ImmPriority<Bits>.Value, 2), 1) in
+    def : Pat<(store UImm<vt, Bits, width>:$src, addr:$ea),
+              (!cast<Instruction>("MOV_uimm_ea_"#letter#"_I"#Bits)
+                  (!cast<SDNodeXForm>("unsigned_payload"
+                                      #!if(!eq(width, 64), "", "_"#width))
+                      $src),
+                  addr:$ea)>;
+    let AddedComplexity = !mul(ImmPriority<Bits>.Value, 2) in
     def : Pat<(store SImm<vt, Bits, width>:$src, addr:$ea),
-              (!cast<Instruction>("MOV_imm_ea_"#letter#"_I"#Bits)
+              (!cast<Instruction>("MOV_simm_ea_"#letter#"_I"#Bits)
                   (!cast<SDNodeXForm>("payload"#!if(!eq(width, 64), "",
                                                     "_"#width)) $src),
                   addr:$ea)>;
+  }
   let AddedComplexity = 10 in
   def : Pat<(store (vt 0), addr:$ea),
             (!cast<Instruction>("CLR_ea_"#letter) addr:$ea)>;

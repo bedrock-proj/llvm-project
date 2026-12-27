@@ -58,7 +58,7 @@ define i64 @frame_slot_with_dynamic_stack(i64 %x, i64 %n) {
 ; A 64-bit constant keeps its upper half.
 define i64 @wide_constant() {
 ; CHECK-LABEL: wide_constant:
-; CHECK: mov.q 8590262273, r0
+; CHECK: mov 8590262273, r0
 ; CHECK: cpuid r0
   %y = call i64 asm "cpuid $0", "=r,0"(i64 8590262273)
   ret i64 %y

@@ -47,7 +47,7 @@ define i64 @copyback_const_after_branch(i1 %cond, i64 %x) nounwind {
 ; CHECK-NEXT:    mov.q r1, r0
 ; CHECK-NEXT:    ret
 ; CHECK-NEXT:  .LBB4_2: ; %retc
-; CHECK-NEXT:    mov.q 4660, r0
+; CHECK-NEXT:    mov 4660, r0
 ; CHECK-NEXT:    ret
 entry:
   br i1 %cond, label %retx, label %retc

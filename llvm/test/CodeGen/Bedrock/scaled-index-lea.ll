@@ -15,7 +15,7 @@ define ptr @gep_i16(ptr %base, i64 %index) nounwind {
 define ptr @gep_i32(ptr %base, i64 %index) nounwind {
 ; CHECK-LABEL: gep_i32:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.l 2, r2
+; CHECK-NEXT:    mov 2, r2
 ; CHECK-NEXT:    shl.q r2, r1
 ; CHECK-NEXT:    add.q r1, r0
 ; CHECK-NEXT:    ret
@@ -35,7 +35,7 @@ define ptr @gep_i64(ptr %base, i64 %index) nounwind {
 define ptr @gep_i32_commuted(ptr %base, i64 %index) nounwind {
 ; CHECK-LABEL: gep_i32_commuted:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.l 2, r2
+; CHECK-NEXT:    mov 2, r2
 ; CHECK-NEXT:    shl.q r2, r1
 ; CHECK-NEXT:    add.q r1, r0
 ; CHECK-NEXT:    ret
@@ -84,7 +84,7 @@ define i32 @pointer_integer_mix(ptr %base, ptr %end, i32 %count,
 ; CHECK-NEXT:    bfextu.q 62, 1, r4, r4
 ; CHECK-NEXT:    add.q r3, r4
 ; CHECK-NEXT:    mov.l r2, r2
-; CHECK-NEXT:    mov.l 2, r5
+; CHECK-NEXT:    mov 2, r5
 ; CHECK-NEXT:    mov.q r2, r3
 ; CHECK-NEXT:    shl.q r5, r3
 ; CHECK-NEXT:    add.q r0, r3

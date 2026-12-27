@@ -79,8 +79,12 @@ void BedrockInstPrinter::printImm(const MCInst *MI, unsigned OpNo,
   const int64_t Value = SignExtend64<Width>(Op.getImm());
   O << Value;
   // Say the size if a shorter payload takes the value.
+  bool FitsShorter = isIntN(4 * Payload, Value);
+  if (MII.getName(MI->getOpcode()).starts_with("MOV_simm_"))
+    FitsShorter |= isUIntN(4 * Payload,
+                           uint64_t(Value) & maskTrailingOnes<uint64_t>(Width));
   if (Payload > BedrockMC::getLeastPayloadBytes(MI->getOpcode(), MII) &&
-      isIntN(4 * Payload, Value))
+      FitsShorter)
     printPayloadSize(Payload, O);
 }
 
@@ -90,8 +94,14 @@ void BedrockInstPrinter::printUImm(const MCInst *MI, unsigned OpNo,
   const MCOperand &Op = MI->getOperand(OpNo);
   if (Op.isExpr())
     MAI.printExpr(O, *Op.getExpr());
-  else
-    O << (uint64_t(Op.getImm()) & maskTrailingOnes<uint64_t>(Width));
+  else {
+    const uint64_t Value =
+        uint64_t(Op.getImm()) & maskTrailingOnes<uint64_t>(Width);
+    O << Value;
+    if (Width / 8 > BedrockMC::getLeastPayloadBytes(MI->getOpcode(), MII) &&
+        isUIntN(Width / 2, Value))
+      printPayloadSize(Width / 8, O);
+  }
 }
 
 void BedrockInstPrinter::printRel(const MCInst *MI, uint64_t Address,

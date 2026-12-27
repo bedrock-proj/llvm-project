@@ -11,7 +11,7 @@ define i64 @zero_arg_and_return(i64 %a, i64 %b, i64 %c) minsize optsize nounwind
 ; CHECK:       ; %bb.0: ; %entry
 ; CHECK-NEXT:    sub.q 8, sp
 ; CHECK-NEXT:    clr.q r4
-; CHECK-NEXT:    mov.q 8, r3
+; CHECK-NEXT:    mov 8, r3
 ; CHECK-NEXT:    call sink5
 ; CHECK-NEXT:    clr.q r0
 ; CHECK-NEXT:    add.q 8, sp
@@ -25,10 +25,10 @@ define i64 @one_arg_and_return(i64 %a, i64 %b, i64 %c) minsize optsize nounwind 
 ; CHECK-LABEL: one_arg_and_return:
 ; CHECK:       ; %bb.0: ; %entry
 ; CHECK-NEXT:    sub.q 8, sp
-; CHECK-NEXT:    mov.q 1, r4
-; CHECK-NEXT:    mov.q 8, r3
+; CHECK-NEXT:    mov 1, r4
+; CHECK-NEXT:    mov 8, r3
 ; CHECK-NEXT:    call sink5
-; CHECK-NEXT:    mov.q 1, r0
+; CHECK-NEXT:    mov 1, r0
 ; CHECK-NEXT:    add.q 8, sp
 ; CHECK-NEXT:    ret
 entry:

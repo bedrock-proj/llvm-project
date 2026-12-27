@@ -132,7 +132,7 @@ define void @up_to_bound_swapped(ptr %p, i64 %n) {
 ; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
-; CHECK-NEXT:    mov.q 5, r2
+; CHECK-NEXT:    mov 5, r2
 ; CHECK-NEXT:  .LBB5_1: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    mov.q r2, [r0]

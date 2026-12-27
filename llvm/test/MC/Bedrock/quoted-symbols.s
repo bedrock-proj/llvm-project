@@ -15,7 +15,7 @@ ordinary:
   call `r1`
   mov.q [`r1`], r2
   mov.q [r1], r2
-  mov.q `r1`@abs64, r3
+  mov `r1`@abs64, r3
 
 .globl `tick\`slash\\name`
 `tick\`slash\\name`:
@@ -28,7 +28,7 @@ ordinary:
 ; ASM: call `r1`
 ; ASM: mov.q [`r1`], r2
 ; ASM: mov.q [r1], r2
-; ASM: mov.q `r1`@abs64, r3
+; ASM: mov `r1`@abs64, r3
 ; ASM: `tick\`slash\\name`:
 
 ; SYMBOLS: ordinary

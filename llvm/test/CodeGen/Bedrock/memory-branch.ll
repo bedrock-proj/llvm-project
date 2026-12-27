@@ -44,10 +44,10 @@ define i64 @branch(i64 %a, i64 %b) nounwind {
 ; CHECK:       ; %bb.0: ; %entry
 ; CHECK-NEXT:    cmpjuge.q r1, r0, .LBB2_2
 ; CHECK-NEXT:  ; %bb.1: ; %lt
-; CHECK-NEXT:    mov.q 1, r0
+; CHECK-NEXT:    mov 1, r0
 ; CHECK-NEXT:    ret
 ; CHECK-NEXT:  .LBB2_2: ; %ge
-; CHECK-NEXT:    mov.q 2, r0
+; CHECK-NEXT:    mov 2, r0
 ; CHECK-NEXT:    ret
 entry:
   %c = icmp ult i64 %a, %b
@@ -120,7 +120,7 @@ define i64 @medium_branch(i64 %a, ptr %p) nounwind {
 ; CHECK-NEXT:    pop r8
 ; CHECK-NEXT:    ret
 ; CHECK-NEXT:  .LBB4_2: ; %far
-; CHECK-NEXT:    mov.q 1, r0
+; CHECK-NEXT:    mov 1, r0
 ; CHECK-NEXT:    pop r8
 ; CHECK-NEXT:    ret
   %c = icmp eq i64 %a, 0

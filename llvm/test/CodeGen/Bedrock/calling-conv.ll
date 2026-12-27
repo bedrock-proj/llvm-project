@@ -53,16 +53,16 @@ define i64 @call_pair_exhaustion() nounwind {
 ; CHECK:       ; %bb.0:
 ; CHECK-NEXT:    sub.q 40, sp
 ; CHECK-NEXT:    mov.q 9, [sp + 24]
-; CHECK-NEXT:    mov.q 1229782938247303441, r0
+; CHECK-NEXT:    mov 1229782938247303441, r0
 ; CHECK-NEXT:    mov.q r0, [sp + 16]
-; CHECK-NEXT:    mov.q 2459565876494600789, r0
+; CHECK-NEXT:    mov 2459565876494600789, r0
 ; CHECK-NEXT:    mov.q r0, [sp + 8]
-; CHECK-NEXT:    mov.q 6, r6
-; CHECK-NEXT:    mov.q 5, r5
-; CHECK-NEXT:    mov.q 4, r4
-; CHECK-NEXT:    mov.q 3, r3
-; CHECK-NEXT:    mov.q 2, r2
-; CHECK-NEXT:    mov.q 1, r1
+; CHECK-NEXT:    mov 6, r6
+; CHECK-NEXT:    mov 5, r5
+; CHECK-NEXT:    mov 4, r4
+; CHECK-NEXT:    mov 3, r3
+; CHECK-NEXT:    mov 2, r2
+; CHECK-NEXT:    mov 1, r1
 ; CHECK-NEXT:    clr.q r0
 ; CHECK-NEXT:    call sink_pair_exhaustion
 ; CHECK-NEXT:    inc.q r0
@@ -175,16 +175,16 @@ define double @call_complex_pair_exhaustion() nounwind {
 ; CHECK:       ; %bb.0:
 ; CHECK-NEXT:    sub.q 40, sp
 ; CHECK-NEXT:    mov.l 1091567616, [sp + 24]
-; CHECK-NEXT:    mov.q 4620693217682128896, r0
+; CHECK-NEXT:    mov 4620693217682128896, r0
 ; CHECK-NEXT:    mov.q r0, [sp + 16]
-; CHECK-NEXT:    mov.q 4619567317775286272, r0
+; CHECK-NEXT:    mov 4619567317775286272, r0
 ; CHECK-NEXT:    mov.q r0, [sp + 8]
-; CHECK-NEXT:    mov.q 4618441417868443648, r6
-; CHECK-NEXT:    mov.q 4617315517961601024, r5
-; CHECK-NEXT:    mov.q 4616189618054758400, r4
-; CHECK-NEXT:    mov.q 4613937818241073152, r3
-; CHECK-NEXT:    mov.q 4611686018427387904, r2
-; CHECK-NEXT:    mov.q 4607182418800017408, r1
+; CHECK-NEXT:    mov 4618441417868443648, r6
+; CHECK-NEXT:    mov 4617315517961601024, r5
+; CHECK-NEXT:    mov 4616189618054758400, r4
+; CHECK-NEXT:    mov 4613937818241073152, r3
+; CHECK-NEXT:    mov 4611686018427387904, r2
+; CHECK-NEXT:    mov 4607182418800017408, r1
 ; CHECK-NEXT:    clr.q r0
 ; CHECK-NEXT:    call sink_complex_exhaustion
 ; CHECK-NEXT:    add.q 40, sp
