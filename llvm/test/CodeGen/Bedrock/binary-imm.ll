@@ -164,7 +164,7 @@ define i32 @xor_imm(i32 %a) {
 
 define i32 @shl_imm(i32 %a) {
 ; CHECK-LABEL: shl_imm:
-; CHECK: lea.q 2, [[COUNT:r[0-9]+]]
+; CHECK: mov.q 2, [[COUNT:r[0-9]+]]
 ; CHECK-NEXT: shl.l [[COUNT]], r0
 ; CHECK: ret
   %r = shl i32 %a, 2
@@ -173,7 +173,7 @@ define i32 @shl_imm(i32 %a) {
 
 define i32 @srl_imm(i32 %a) {
 ; CHECK-LABEL: srl_imm:
-; CHECK: lea.q 3, [[COUNT:r[0-9]+]]
+; CHECK: mov.q 3, [[COUNT:r[0-9]+]]
 ; CHECK-NEXT: shr.l [[COUNT]], r0
 ; CHECK: ret
   %r = lshr i32 %a, 3
@@ -182,7 +182,7 @@ define i32 @srl_imm(i32 %a) {
 
 define i32 @sra_imm(i32 %a) {
 ; CHECK-LABEL: sra_imm:
-; CHECK: lea.q 4, [[COUNT:r[0-9]+]]
+; CHECK: mov.q 4, [[COUNT:r[0-9]+]]
 ; CHECK-NEXT: sar.l [[COUNT]], r0
 ; CHECK: ret
   %r = ashr i32 %a, 4

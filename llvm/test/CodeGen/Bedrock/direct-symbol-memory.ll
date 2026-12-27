@@ -64,9 +64,9 @@ define i64 @load_external() {
 define double @load_float() {
 ; STATIC-LABEL: load_float:
 ; STATIC: lea.q [pc + local_double], r0
-; STATIC-NEXT: FMOV.D [r0], f0
+; STATIC-NEXT: mov.q [r0], r0
 ; TINY-LABEL: load_float:
-; TINY: FMOV.D [local_double], f0
+; TINY: mov.q [local_double], r0
 ; TINY-NOT: lea.q
   %v = load double, ptr @local_double
   ret double %v
@@ -74,10 +74,10 @@ define double @load_float() {
 
 define void @store_float(double %v) {
 ; STATIC-LABEL: store_float:
-; STATIC: lea.q [pc + local_double], r0
-; STATIC-NEXT: FMOV.D f0, [r0]
+; STATIC: lea.q [pc + local_double], r1
+; STATIC-NEXT: mov.q r0, [r1]
 ; TINY-LABEL: store_float:
-; TINY: FMOV.D f0, [local_double]
+; TINY: mov.q r0, [local_double]
 ; TINY-NOT: lea.q
   store double %v, ptr @local_double
   ret void

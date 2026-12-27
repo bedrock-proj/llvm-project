@@ -8,7 +8,7 @@ declare void @sink5(i64, i64, i64, i64, i64)
 define i64 @zero_arg_and_return(i64 %a, i64 %b, i64 %c) minsize optsize {
 ; CHECK-LABEL: zero_arg_and_return:
 ; CHECK: sub.q 8, sp
-; CHECK: lea.q 8, r3
+; CHECK: mov.q 8, r3
 ; CHECK-NEXT: clr.q r4
 ; CHECK-NEXT: call sink5
 ; CHECK-NEXT: clr.q r0
@@ -22,7 +22,7 @@ entry:
 define i64 @one_arg_and_return(i64 %a, i64 %b, i64 %c) minsize optsize {
 ; CHECK-LABEL: one_arg_and_return:
 ; CHECK: sub.q 8, sp
-; CHECK: lea.q 8, r3
+; CHECK: mov.q 8, r3
 ; CHECK-NEXT: set r4
 ; CHECK-NEXT: call sink5
 ; CHECK-NEXT: set r0

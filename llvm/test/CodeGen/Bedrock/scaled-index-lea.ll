@@ -5,7 +5,9 @@
 
 define ptr @gep_i16(ptr %base, i64 %index) {
 ; CHECK-LABEL: gep_i16:
-; CHECK:       lea.w [{{(ds:)?}}r0 + r1], r0
+; CHECK-NOT:       lea.
+; CHECK:       shl.q {{r[0-9]+}}, r1
+; CHECK-NEXT:       add.q r1, r0
 ; CHECK-NEXT:  ret
   %p = getelementptr i16, ptr %base, i64 %index
   ret ptr %p
@@ -13,7 +15,9 @@ define ptr @gep_i16(ptr %base, i64 %index) {
 
 define ptr @gep_i32(ptr %base, i64 %index) {
 ; CHECK-LABEL: gep_i32:
-; CHECK:       lea.l [{{(ds:)?}}r0 + r1], r0
+; CHECK-NOT:       lea.
+; CHECK:       shl.q {{r[0-9]+}}, r1
+; CHECK-NEXT:       add.q r1, r0
 ; CHECK-NEXT:  ret
   %p = getelementptr i32, ptr %base, i64 %index
   ret ptr %p
@@ -29,7 +33,9 @@ define ptr @gep_i64(ptr %base, i64 %index) {
 
 define ptr @gep_i32_commuted(ptr %base, i64 %index) {
 ; CHECK-LABEL: gep_i32_commuted:
-; CHECK:       lea.l [{{(ds:)?}}r0 + r1], r0
+; CHECK-NOT:       lea.
+; CHECK:       shl.q {{r[0-9]+}}, r1
+; CHECK-NEXT:       add.q r1, r0
 ; CHECK-NEXT:  ret
   %scaled = shl i64 %index, 2
   %base.int = ptrtoint ptr %base to i64
@@ -40,7 +46,7 @@ define ptr @gep_i32_commuted(ptr %base, i64 %index) {
 
 define void @shared_scaled_index(ptr %dst, ptr %src, i64 %index) {
 ; SHARED-LABEL: shared_scaled_index:
-; SHARED-COUNT-1: lea.q 3, [[COUNT:r[0-9]+]]
+; SHARED-COUNT-1: mov.q 3, [[COUNT:r[0-9]+]]
 ; SHARED-COUNT-1: shl.q [[COUNT]],
   %src.element = getelementptr i64, ptr %src, i64 %index
   %value = load i64, ptr %src.element, align 8
@@ -54,11 +60,12 @@ define ptr @sdiv_gep_i32(ptr %base, i64 %byte_offset) minsize optsize {
 ; CHECK:       divs.q 4, r1
 ; CHECK-NOT:   sar.q
 ; CHECK-NOT:   and.q
-; CHECK:       lea.l [{{(ds:)?}}r0 + {{r[0-9]+}}], r0
+; CHECK-NOT:   lea.
+; CHECK:       add.q r1, r0
 ; CHECK-NEXT:  ret
 ; SIZE:        Name: sdiv_gep_i32
 ; SIZE-NEXT:   Value:
-; SIZE-NEXT:   Size: 11
+; SIZE-NEXT:   Size: 17
   %index = sdiv i64 %byte_offset, 4
   %p = getelementptr i32, ptr %base, i64 %index
   ret ptr %p
@@ -67,11 +74,12 @@ define ptr @sdiv_gep_i32(ptr %base, i64 %byte_offset) minsize optsize {
 define i32 @pointer_integer_mix(ptr %base, ptr %end, i32 %count,
                                 i64 %byte_offset) minsize optsize {
 ; CHECK-LABEL: pointer_integer_mix:
-; CHECK-NOT:   shl.q 2
 ; CHECK-NOT:   and.q -4
+; CHECK-NOT:   lea.l
 ; CHECK:       divs.q 4, r3
-; CHECK-NEXT:  lea.l [{{(ds:)?}}r4 + r3], r3
-; CHECK:       lea.l [{{(ds:)?}}r4 + r2], r4
+; CHECK-NEXT:  shl.q {{r[0-9]+}}, r3
+; CHECK:       add.q r0, r4
+; CHECK-NEXT:  add.q r0, r3
 entry:
   %end.int = ptrtoint ptr %end to i64
   %base.int = ptrtoint ptr %base to i64
@@ -113,9 +121,9 @@ exit:
 define ptr @expanded_sdiv_gep_i32(ptr %base, i64 %byte_offset)
     minsize optsize {
 ; CHECK-LABEL: expanded_sdiv_gep_i32:
-; CHECK:       lea.q 63, [[COUNT63:r[0-9]+]]
+; CHECK:       mov.q 63, [[COUNT63:r[0-9]+]]
 ; CHECK:       sar.q [[COUNT63]],
-; CHECK:       lea.q 62, [[COUNT62:r[0-9]+]]
+; CHECK:       mov.q 62, [[COUNT62:r[0-9]+]]
 ; CHECK:       shr.q [[COUNT62]],
 ; CHECK:       and.q -4
 ; CHECK-NOT:   divs.q
@@ -123,7 +131,7 @@ define ptr @expanded_sdiv_gep_i32(ptr %base, i64 %byte_offset)
 ; CHECK:       ret
 ; SIZE:        Name: expanded_sdiv_gep_i32
 ; SIZE-NEXT:   Value:
-; SIZE-NEXT:   Size: 23
+; SIZE-NEXT:   Size: 29
   %sign = ashr i64 %byte_offset, 63
   %bias = lshr i64 %sign, 62
   %biased = add i64 %byte_offset, %bias
@@ -140,7 +148,7 @@ define i32 @sdiv_i32_oz(i32 %value) minsize optsize {
 ; CHECK-NEXT:  ret
 ; SIZE:        Name: sdiv_i32_oz
 ; SIZE-NEXT:   Value:
-; SIZE-NEXT:   Size: 6
+; SIZE-NEXT:   Size: 7
   %result = sdiv i32 %value, 4
   ret i32 %result
 }
@@ -151,7 +159,7 @@ define i64 @sdiv_i64_oz(i64 %value) minsize optsize {
 ; CHECK-NEXT:  ret
 ; SIZE:        Name: sdiv_i64_oz
 ; SIZE-NEXT:   Value:
-; SIZE-NEXT:   Size: 6
+; SIZE-NEXT:   Size: 7
   %result = sdiv i64 %value, 4
   ret i64 %result
 }
@@ -159,11 +167,11 @@ define i64 @sdiv_i64_oz(i64 %value) minsize optsize {
 define i64 @sdiv_i64_speed(i64 %value) {
 ; CHECK-LABEL: sdiv_i64_speed:
 ; CHECK-NOT:   divs.q
-; CHECK:       lea.q 63, [[COUNT63:r[0-9]+]]
+; CHECK:       mov.q 63, [[COUNT63:r[0-9]+]]
 ; CHECK:       sar.q [[COUNT63]],
-; CHECK:       lea.q 62, [[COUNT62:r[0-9]+]]
+; CHECK:       mov.q 62, [[COUNT62:r[0-9]+]]
 ; CHECK:       shr.q [[COUNT62]],
-; CHECK:       lea.q 2, [[COUNT2:r[0-9]+]]
+; CHECK:       mov.q 2, [[COUNT2:r[0-9]+]]
 ; CHECK:       sar.q [[COUNT2]],
 ; CHECK-NEXT:  ret
   %result = sdiv i64 %value, 4

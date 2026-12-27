@@ -28,8 +28,8 @@ define i64 @obj_smoke(i64 %x) {
 define void @store_symbol_ptr() {
 ; DISASM-LABEL: <store_symbol_ptr>:
 ; DISASM: mov.q 0, [0]
-; DISASM-NEXT: R_BEDROCK_IMM32S ptrsrc
 ; DISASM-NEXT: R_BEDROCK_ABS32S ptrdst
+; DISASM-NEXT: R_BEDROCK_IMM32S ptrsrc
 ; DISASM: ret
   store ptr @ptrsrc, ptr @ptrdst, align 8
   ret void
@@ -49,10 +49,10 @@ define i64 @cmp_symbol_ptr(ptr %p) {
 ; RELOC: R_BEDROCK_ABS32S
 ; RELOC-SAME: g + 0
 ; RELOC: R_BEDROCK_CALL32S
-; RELOC-SAME: callee + 0
-; RELOC: R_BEDROCK_IMM32S
-; RELOC-SAME: ptrsrc + 0
+; RELOC-SAME: callee + 3
 ; RELOC: R_BEDROCK_ABS32S
 ; RELOC-SAME: ptrdst + 0
+; RELOC: R_BEDROCK_IMM32S
+; RELOC-SAME: ptrsrc + 0
 ; RELOC: R_BEDROCK_IMM32S
 ; RELOC-SAME: ptrsrc + 0

@@ -23,8 +23,8 @@ void clear_volatile(u32 color) {
 
 void clear_nonvolatile(u32 color) {
 // CHECK-LABEL: clear_nonvolatile:
-// CHECK: lea.q 15728640
-// CHECK: lea.q 64000
+// CHECK: mov.q 15728640
+// CHECK: mov.q 64000
 // CHECK: jmp memset
   for (u32 y = 0; y < SCREEN_HEIGHT; ++y)
     for (u32 x = 0; x < SCREEN_WIDTH; ++x)

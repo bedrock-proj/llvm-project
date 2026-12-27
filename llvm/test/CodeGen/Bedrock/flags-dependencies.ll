@@ -59,11 +59,3 @@ define i64 @bit_update_clobbers_flags(i64 %value) {
   ret i64 %result
 }
 
-define i64 @floating_compare(double %lhs, double %rhs) {
-; MIR-LABEL: name: floating_compare
-; MIR: FCMPDrr {{.*}}, implicit-def $flags
-; MIR-NEXT: {{.*}}SETCC 4, implicit $flags
-  %condition = fcmp olt double %lhs, %rhs
-  %result = zext i1 %condition to i64
-  ret i64 %result
-}

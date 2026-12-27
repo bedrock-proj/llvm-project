@@ -98,7 +98,7 @@ body:             |
     $r1 = MOVQrr $r9
     $r1 = MULL3rr killed $r1, $r11
     $r1 = XORL3rr killed $r1, killed $r0
-    CALL @callee, csr_bedrock, implicit-def dead $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit-def dead $f0, implicit-def dead $f1, implicit-def dead $f2, implicit-def dead $f3, implicit-def dead $f4, implicit-def dead $f5, implicit-def dead $f6, implicit-def dead $f7, implicit $r1
+    CALL @callee, csr_bedrock, implicit-def dead $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit $r1
     $r9 = INCL3r killed $r9
     BR %bb.1
 
@@ -133,7 +133,7 @@ body:             |
     $r1 = MOVQrr $r8
     $r1 = MULL3rr killed $r1, $r10
     $r0 = XORL3rr killed $r0, killed $r1
-    CALL @callee, csr_bedrock, implicit-def dead $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit-def dead $f0, implicit-def dead $f1, implicit-def dead $f2, implicit-def dead $f3, implicit-def dead $f4, implicit-def dead $f5, implicit-def dead $f6, implicit-def dead $f7, implicit $r0
+    CALL @callee, csr_bedrock, implicit-def dead $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit $r0
     $r8 = INCQ3r killed $r8
     CMPQri $r8, 16, implicit-def $flags
     BRCC %bb.1, 3, implicit $flags
@@ -172,7 +172,7 @@ body:             |
 
     $r2 = MOVQrr $r10
     $r1 = MOVQrr $r10
-    CALL @callee, csr_bedrock, implicit-def dead $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit-def dead $f0, implicit-def dead $f1, implicit-def dead $f2, implicit-def dead $f3, implicit-def dead $f4, implicit-def dead $f5, implicit-def dead $f6, implicit-def dead $f7, implicit $r1, implicit $r2
+    CALL @callee, csr_bedrock, implicit-def dead $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit $r1, implicit $r2
     $r14 = INCL3r killed $r14
     CMPLri killed $r10, 23, implicit-def $flags
     $r10 = MOVQrr $r14

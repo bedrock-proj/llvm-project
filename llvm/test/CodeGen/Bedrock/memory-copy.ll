@@ -30,8 +30,8 @@ define void @copy_global_quad() {
 ; CHECK: ret
 ; OBJ-LABEL: <copy_global_quad>:
 ; OBJ-NEXT: {{[0-9a-f]+}}: {{.*}} mov.q {{.*}}[0], [0]
-; OBJ-NEXT: R_BEDROCK_ABS32S src64
 ; OBJ-NEXT: R_BEDROCK_ABS32S dst64
+; OBJ-NEXT: R_BEDROCK_ABS32S src64
 ; OBJ-NEXT: {{[0-9a-f]+}}: {{.*}} ret
   %v = load i64, ptr @src64, align 8
   store i64 %v, ptr @dst64, align 8

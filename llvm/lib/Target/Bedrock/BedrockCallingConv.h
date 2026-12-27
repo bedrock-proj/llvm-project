@@ -114,7 +114,8 @@ inline bool CC_Bedrock(unsigned ValNo, MVT ValVT, MVT LocVT,
   if (BState.hasPendingPair()) {
     if (BState.pendingPairIsReg())
       State.addLoc(CCValAssign::getReg(
-          ValNo, ValVT, BState.takePendingPairReg(), ValVT, CCValAssign::Full));
+          ValNo, ValVT, BState.takePendingPairReg(), MVT::i64,
+          ValVT == MVT::i64 ? CCValAssign::Full : CCValAssign::AExt));
     else
       State.addLoc(CCValAssign::getMem(ValNo, ValVT,
                                        BState.takePendingPairOffset(), ValVT,
@@ -123,8 +124,8 @@ inline bool CC_Bedrock(unsigned ValNo, MVT ValVT, MVT LocVT,
   }
 
   const bool IsGeneralPair = OrigTy && OrigTy->isIntegerTy(128);
-  // The parts of a complex value are integers here. Its parts are GENERAL
-  // values of their own, except that an unnamed one shares a stack slot.
+  // The parts of a complex value are integers here. They take the next two
+  // general registers, or share one stack slot.
   const bool IsComplexPair = isBedrockComplexPair(OrigTy) || ArgFlags.isInReg();
 
   // The fixed and variable portions intentionally use different placement
@@ -160,6 +161,30 @@ inline bool CC_Bedrock(unsigned ValNo, MVT ValVT, MVT LocVT,
     BState.setPendingPairOffset(Offset + 8);
     State.addLoc(
         CCValAssign::getMem(ValNo, ValVT, Offset, MVT::i64, CCValAssign::Full));
+    return false;
+  }
+
+  if (IsComplexPair) {
+    unsigned Cursor = BState.getGeneralCursor();
+    if (!BState.isGeneralExhausted() && Cursor + 1 < std::size(GPRs)) {
+      MCRegister Real = State.AllocateReg(GPRs[Cursor]);
+      MCRegister Imaginary = State.AllocateReg(GPRs[Cursor + 1]);
+      assert(Real && Imaginary &&
+             "Bedrock general cursor disagrees with CC state");
+      BState.setGeneralCursor(Cursor + 2);
+      BState.setPendingPairReg(Imaginary);
+      State.addLoc(CCValAssign::getReg(
+          ValNo, ValVT, Real, MVT::i64,
+          ValVT == MVT::i64 ? CCValAssign::Full : CCValAssign::AExt));
+      return false;
+    }
+
+    BState.exhaustGeneral();
+    int64_t Offset = State.AllocateStack(
+        BedrockCABI::ArgumentSlot, Align(BedrockCABI::ArgumentSlot));
+    BState.setPendingPairOffset(Offset + ValVT.getStoreSize());
+    State.addLoc(
+        CCValAssign::getMem(ValNo, ValVT, Offset, ValVT, CCValAssign::Full));
     return false;
   }
 

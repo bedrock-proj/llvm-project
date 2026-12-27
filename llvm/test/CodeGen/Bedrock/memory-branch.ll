@@ -43,7 +43,7 @@ define i64 @branch(i64 %a, i64 %b) {
 ; CHECK: cmpjuge.q r1, r0,
 ; CHECK: set r0
 ; CHECK: ret
-; CHECK: lea.q 2, r0
+; CHECK: mov.q 2, r0
 ; CHECK: ret
 ; OBJ-LABEL: <branch>:
 ; OBJ: cb d0 35 10 00{{[ \t]+}}cmpjuge.q{{[ \t]+}}r1, r0, 0
@@ -81,7 +81,7 @@ define i64 @medium_branch(i64 %a, ptr %p) {
 ; CHECK-NEXT: pop r8
 ; CHECK: ret
 ; OBJ-LABEL: <medium_branch>:
-; OBJ: cf d0 f2 00 00 00{{[ \t]+}}LEN 6, testjeq.q{{[ \t]+}}r0, r0, 0
+; OBJ: cf d0 f2 00 00 00{{[ \t]+}}testjeq.q{{[ \t]+}}r0, r0, 0 : LEN 6
 ; OBJ-NEXT: {{.*}}R_BEDROCK_BRDISP16S{{.*}}.L
 ; OBJ-NOT: d0 66
   %c = icmp eq i64 %a, 0

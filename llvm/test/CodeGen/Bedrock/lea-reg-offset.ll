@@ -34,7 +34,7 @@ define i32 @add_i32_large_offset(i32 %x) {
 
 define i64 @copyback_const_after_branch(i1 %cond, i64 %x) {
 ; CHECK-LABEL: copyback_const_after_branch:
-; CHECK:       lea.q 4660, r0
+; CHECK:       mov.q 4660, r0
 ; CHECK-NEXT:  ret
 entry:
   br i1 %cond, label %retx, label %retc

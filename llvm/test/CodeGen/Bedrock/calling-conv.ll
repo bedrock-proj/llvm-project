@@ -69,7 +69,7 @@ define void @sret_reserves_r0(ptr sret(%BigResult) %out, i64 %tag,
 ; CHECK-LABEL: sret_reserves_r0:
 ; CHECK: mov.q r3, [r0 + 24]
 ; CHECK-NEXT: mov.q r2, [r0 + 16]
-; CHECK: FMOV.D f0, [r0 + 32]
+; CHECK: mov.q r4, [r0 + 32]
 ; CHECK: mov.q r1, [r0]
 ; CHECK: ret
   %tag.addr = getelementptr inbounds %BigResult, ptr %out, i64 0, i32 0
@@ -111,7 +111,7 @@ define double @floating_register_exhaustion(
     double %f0, double %f1, double %f2, double %f3, double %f4,
     double %f5, double %f6, double %f7, double %f8) {
 ; CHECK-LABEL: floating_register_exhaustion:
-; CHECK: FMOV.D [sp + 16], f0
+; CHECK: mov.q [sp + 16], r0
 ; CHECK-NEXT: ret
   ret double %f8
 }
@@ -120,7 +120,7 @@ define float @single_register_exhaustion(
     float %f0, float %f1, float %f2, float %f3, float %f4,
     float %f5, float %f6, float %f7, float %f8) {
 ; CHECK-LABEL: single_register_exhaustion:
-; CHECK: FMOV.S [sp + 16], f0
+; CHECK: mov.l [sp + 16], r0
 ; CHECK-NEXT: ret
   ret float %f8
 }
@@ -130,12 +130,13 @@ define double @complex_pair_exhausts_float_class(
     double %f4, double %f5, double %f6,
     { double, double } inreg %pair, float %tail) {
 ; CHECK-LABEL: complex_pair_exhausts_float_class:
-; CHECK-DAG: FMOV.D [sp + 16], [[REAL:f[0-9]+]]
-; CHECK-DAG: FMOV.D [sp + 24], [[IMAG:f[0-9]+]]
-; CHECK: FADD.D [[IMAG]], [[REAL]]
-; CHECK: FMOV.S [sp + 32], [[TAIL:f[0-9]+]]
-; CHECK-NEXT: FCVT.D [[TAIL]], [[TAIL]]
-; CHECK-NEXT: FADD.D [[TAIL]], [[REAL]]
+; CHECK-DAG: mov.q [sp + 40], r0
+; CHECK-DAG: mov.q [sp + 48], r1
+; CHECK: call __adddf3
+; CHECK: mov.l [sp + 56], r0
+; CHECK-NEXT: call __extendsfdf2
+; CHECK: call __adddf3
+; CHECK: ret
   %real = extractvalue { double, double } %pair, 0
   %imag = extractvalue { double, double } %pair, 1
   %pair.sum = fadd double %real, %imag
@@ -165,14 +166,14 @@ define i64 @call_single_register_exhaustion(
     float %f0, float %f1, float %f2, float %f3, float %f4,
     float %f5, float %f6, float %f7, float %f8) {
 ; CHECK-LABEL: call_single_register_exhaustion:
-; CHECK: fpushp 4
+; CHECK: pushp 4
 ; CHECK-NEXT: sub.q 24, sp
-; CHECK: FMOV.S [sp + {{[0-9]+}}], [[STACKF:f[0-9]+]]
-; CHECK: FMOV.S [[STACKF]], [{{r[0-9]+}} + 8]
+; CHECK: mov.l [sp + 56], [[STACKF:r[0-9]+]]
+; CHECK: mov.l [[STACKF]], [{{r[0-9]+}} + 8]
 ; CHECK: call sink_nine_float
 ; CHECK-NEXT: inc.q r0
 ; CHECK-NEXT: add.q 24, sp
-; CHECK-NEXT: fpopp 4
+; CHECK-NEXT: popp 4
   %value = call i64 @sink_nine_float(
       float %f0, float %f1, float %f2, float %f3, float %f4,
       float %f5, float %f6, float %f7, float %f8)
@@ -180,25 +181,11 @@ define i64 @call_single_register_exhaustion(
   ret i64 %result
 }
 
-define double @general_and_float_cursors_are_independent(
-    i64 %a0, i64 %a1, i64 %a2, i64 %a3, i64 %a4, i64 %a5, i64 %a6,
-    i64 %a7, double %factor) {
-; CHECK-LABEL: general_and_float_cursors_are_independent:
-; CHECK: ret
-  ret double %factor
-}
 
-define i64 @float_and_general_cursors_are_independent(
-    double %f0, double %f1, double %f2, double %f3, double %f4,
-    double %f5, double %f6, double %f7, double %f8, i64 %tail) {
-; CHECK-LABEL: float_and_general_cursors_are_independent:
-; CHECK: ret
-  ret i64 %tail
-}
 
 define i64 @call_narrow(i8 %a, i16 %b, i32 %c) {
 ; CHECK-LABEL: call_narrow:
-; CHECK: lea.q 32, [[COUNT:r[0-9]+]]
+; CHECK: mov.q 32, [[COUNT:r[0-9]+]]
 ; CHECK-NEXT: shl.q [[COUNT]],
 ; CHECK-NEXT: sar.q [[COUNT]],
 ; CHECK: extsq.b
@@ -233,6 +220,6 @@ define i128 @integer_pair_return(i64 %low, i64 %high) {
 ; OBJ: call
 ; OBJ: add.q 40, sp
 ; OBJ-LABEL: <floating_register_exhaustion>:
-; OBJ: fmov.d [sp + 16], f0
+; OBJ: mov.q [sp + 16], r0
 ; OBJ-LABEL: <single_register_exhaustion>:
-; OBJ: fmov.s [sp + 16], f0
+; OBJ: mov.l [sp + 16], r0

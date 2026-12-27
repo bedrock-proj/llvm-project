@@ -71,7 +71,7 @@ define void @store_zero_abs() {
 
 define void @zero_memset_before_call() {
 ; CHECK-LABEL: zero_memset_before_call:
-; CHECK: lea.q g64_triple+16, r6
+; CHECK: mov.q g64_triple+16, r6
 ; CHECK-NEXT: clr.q [r6]
 ; CHECK-NEXT: clr.q [r6 - 8]
 ; CHECK-NEXT: clr.q [r6 - 16]

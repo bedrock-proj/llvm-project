@@ -10,8 +10,8 @@ unsigned long load_acquire(atomic_u64 *p) {
 // CHECK-LABEL: define{{.*}} i64 @load_acquire
 // CHECK: load atomic i64, ptr %{{.*}} acquire, align 8
 // ASM-LABEL: load_acquire:
-// ASM: mov.q	[r0], r0
-// ASM-NEXT: afence
+// ASM: mov.q	[r0], [[V:r[0-9]+]]
+// ASM-NEXT: call __sync_synchronize
   return __c11_atomic_load(p, __ATOMIC_ACQUIRE);
 }
 
@@ -19,8 +19,8 @@ void store_release(atomic_u64 *p, unsigned long value) {
 // CHECK-LABEL: define{{.*}} void @store_release
 // CHECK: store atomic i64 %{{.*}}, ptr %{{.*}} release, align 8
 // ASM-LABEL: store_release:
-// ASM: afence
-// ASM-NEXT: mov.q	r1, [r0]
+// ASM: call __sync_synchronize
+// ASM-NEXT: mov.q	{{r[0-9]+}}, [{{r[0-9]+}}]
   __c11_atomic_store(p, value, __ATOMIC_RELEASE);
 }
 

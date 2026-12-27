@@ -11,7 +11,7 @@ float _Complex return_complex_f32(float _Complex value) { return value; }
 double _Complex return_complex_f64(double _Complex value) { return value; }
 
 // Bedrock long double has the binary64 representation and therefore uses the
-// same FLOAT-PAIR carrier as double complex.
+// same carrier as double complex.
 // IR-LABEL: define{{.*}} { double, double } @return_complex_long_double(
 // IR-SAME: { double, double } inreg noundef returned %value.coerce)
 long double _Complex
@@ -19,25 +19,26 @@ return_complex_long_double(long double _Complex value) {
   return value;
 }
 
-// FLOAT-PAIR does not impose even alignment: lead uses F0, small uses F1:F2,
-// and wide uses F3:F4. The returned wide value moves to F0:F1.
+// Without floating-point registers, the two parts take the next two general
+// registers and do not impose even alignment: lead uses R0, small uses R1:R2,
+// and wide uses R3:R4. The returned wide value moves to R0:R1.
 // IR-LABEL: define{{.*}} { double, double } @mixed_complex_pairs(
 // IR-SAME: float noundef %lead,
 // IR-SAME: { float, float } inreg noundef %small.coerce,
 // IR-SAME: { double, double } inreg noundef returned %wide.coerce)
 // ASM-LABEL: mixed_complex_pairs:
-// ASM: FMOV.D f4, f1
-// ASM: FMOV.D f3, f0
+// ASM: mov.q r4, r1
+// ASM: mov.q r3, r0
 // ASM: ret
 double _Complex mixed_complex_pairs(float lead, float _Complex small,
                                     double _Complex wide) {
   return wide;
 }
 
-// With only F7 left, the complete pair uses [SP+16] and exhausts the floating
+// With only R7 left, the complete pair uses [SP+16] and exhausts the general
 // class. The following float therefore uses [SP+32].
 // ASM-LABEL: complex_pair_exhaustion:
-// ASM: FMOV.D [sp + 16], f0
+// ASM: mov.q [sp + 16], r0
 // ASM: ret
 double complex_pair_exhaustion(double f0, double f1, double f2, double f3,
                                double f4, double f5, double f6,
@@ -46,7 +47,7 @@ double complex_pair_exhaustion(double f0, double f1, double f2, double f3,
 }
 
 // ASM-LABEL: complex_pair_exhausted_tail:
-// ASM: FMOV.S [sp + 32], f0
+// ASM: mov.l [sp + 32], r0
 // ASM: ret
 float complex_pair_exhausted_tail(double f0, double f1, double f2, double f3,
                                   double f4, double f5, double f6,
@@ -59,8 +60,8 @@ extern void consume_variadic(int tag, ...);
 // An unnamed double complex value occupies one 16-byte slot, not two slots.
 // ASM-LABEL: pass_variadic_complex:
 // ASM: sub.q 24, sp
-// ASM: FMOV.D f1, [{{r[0-9]+}} + 16]
-// ASM: FMOV.D f0, [{{r[0-9]+}} + 8]
+// ASM: mov.q r1, [{{r[0-9]+}} + 16]
+// ASM: mov.q r0, [{{r[0-9]+}} + 8]
 // ASM: call consume_variadic
 // ASM: add.q 24, sp
 void pass_variadic_complex(double _Complex value) {

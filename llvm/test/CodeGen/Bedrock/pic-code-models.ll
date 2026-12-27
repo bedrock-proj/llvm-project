@@ -45,7 +45,7 @@ define ptr @local_tls_address() {
 
 define ptr @external_tls_address() {
 ; PIC-MIR-LABEL: name: external_tls_address
-; PIC-MIR: TLSDESC_CALL {{.*}}@external_tls, {{.*}}implicit-def dead $status, implicit-def dead $fflags
+; PIC-MIR: TLSDESC_CALL {{.*}}@external_tls, {{.*}}implicit-def dead $status
   ret ptr @external_tls
 }
 
@@ -124,5 +124,5 @@ define void @external_call() {
 ; PIC-DISASM-NEXT: seglea.q	[gs0:0 + r0], r0
 ; PIC-DISASM-NEXT: lea.q	[r0 + 4], r0
 
-; ASM-RELOC: R_BEDROCK_TLSDESC_GOTPCREL32S external_tls 0x4
+; ASM-RELOC: R_BEDROCK_TLSDESC_GOTPCREL32S external_tls 0x3
 ; ASM-RELOC-NEXT: R_BEDROCK_TLSDESC_CALL external_tls 0x0

@@ -448,7 +448,7 @@ define i64 @integer_bit_operations(i64 %value) {
 
 define i128 @wide_variable_shift(i128 %value, i64 %amount) {
 ; CHECK-LABEL: wide_variable_shift:
-; CHECK: lea.q{{[ \t]+}}32, [[COUNT:r[0-9]+]]
+; CHECK: mov.q{{[ \t]+}}32, [[COUNT:r[0-9]+]]
 ; CHECK-NEXT: shl.q{{[ \t]+}}[[COUNT]], [[AMOUNT:r[0-9]+]]
 ; CHECK-NEXT: sar.q{{[ \t]+}}[[COUNT]], [[AMOUNT]]
 ; CHECK-NOT: mov.l

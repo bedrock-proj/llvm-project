@@ -15,7 +15,7 @@ ordinary:
   call `r1`
   mov.q [`r1`], r2
   mov.q [r1], r2
-  lea.q `r1`@abs64, r3
+  mov.q `r1`@abs64, r3
 
 .globl `tick\`slash\\name`
 `tick\`slash\\name`:

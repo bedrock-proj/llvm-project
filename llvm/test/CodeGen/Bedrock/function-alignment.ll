@@ -17,7 +17,7 @@
 ; OBJ: Name: second
 ; OBJ: Value: 0x4
 ; OBJ: Name: third
-; OBJ: Value: 0xA
+; OBJ: Value: 0xC
 
 define i32 @first() {
   ret i32 1

@@ -306,7 +306,7 @@ body:             |
     ; CHECK-NOT: STOREQfi $r1, 24, 0
     $r1 = LOADQfi 24, 0
     STOREQfi $r1, 24, 0
-    CALL @callee, csr_bedrock, implicit-def $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit-def dead $f0, implicit-def dead $f1, implicit-def dead $f2, implicit-def dead $f3, implicit-def dead $f4, implicit-def dead $f5, implicit-def dead $f6, implicit-def dead $f7, implicit $r1
+    CALL @callee, csr_bedrock, implicit-def $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit $r1
     RET implicit $r0
 ...
 ---
@@ -860,7 +860,7 @@ body:             |
 
     $r10 = MOVLrr $r9
     $r0 = MOVQrr $r10
-    CALL @callee, csr_bedrock, implicit-def $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit-def dead $f0, implicit-def dead $f1, implicit-def dead $f2, implicit-def dead $f3, implicit-def dead $f4, implicit-def dead $f5, implicit-def dead $f6, implicit-def dead $f7, implicit $r0
+    CALL @callee, csr_bedrock, implicit-def $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit $r0
     $r0 = MOVQrr $r10
     RET implicit $r0
 ...
@@ -884,7 +884,7 @@ body:             |
     liveins: $r0
 
     $r8 = MOVLrr $r0
-    CALL @callee, csr_bedrock, implicit-def $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit-def dead $f0, implicit-def dead $f1, implicit-def dead $f2, implicit-def dead $f3, implicit-def dead $f4, implicit-def dead $f5, implicit-def dead $f6, implicit-def dead $f7, implicit $r0
+    CALL @callee, csr_bedrock, implicit-def $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit $r0
     $r2 = MOVQrr $r8
     RET implicit $r2
 ...
@@ -1520,7 +1520,7 @@ body:             |
     ; CHECK-NOT: RET
     liveins: $r0
 
-    CALL_TAIL @callee, csr_bedrock, implicit-def $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit-def dead $f0, implicit-def dead $f1, implicit-def dead $f2, implicit-def dead $f3, implicit-def dead $f4, implicit-def dead $f5, implicit-def dead $f6, implicit-def dead $f7, implicit $r0
+    CALL_TAIL @callee, csr_bedrock, implicit-def $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit $r0
     RET implicit $r0
 ...
 ---
@@ -1536,7 +1536,7 @@ body:             |
     ; CHECK-NOT: RET
     liveins: $r0
 
-    CALL_TAIL @callee, csr_bedrock, implicit-def $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit-def dead $f0, implicit-def dead $f1, implicit-def dead $f2, implicit-def dead $f3, implicit-def dead $f4, implicit-def dead $f5, implicit-def dead $f6, implicit-def dead $f7, implicit $r0
+    CALL_TAIL @callee, csr_bedrock, implicit-def $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit $r0
     ADJSP_UP 24
     $r8 = POPr
     POPPi 4
@@ -1552,7 +1552,7 @@ body:             |
     ; CHECK-NEXT: RET
     liveins: $r0
 
-    CALL @callee, csr_bedrock, implicit-def $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit-def dead $f0, implicit-def dead $f1, implicit-def dead $f2, implicit-def dead $f3, implicit-def dead $f4, implicit-def dead $f5, implicit-def dead $f6, implicit-def dead $f7, implicit $r0
+    CALL @callee, csr_bedrock, implicit-def $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit $r0
     RET implicit $r0
 ...
 ---
@@ -1570,7 +1570,7 @@ body:             |
 
     $r8 = CONST64 131
     $r0 = MOVQrr killed $r8
-    CALL @callee, csr_bedrock, implicit-def dead $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit-def dead $f0, implicit-def dead $f1, implicit-def dead $f2, implicit-def dead $f3, implicit-def dead $f4, implicit-def dead $f5, implicit-def dead $f6, implicit-def dead $f7, implicit $r0
+    CALL @callee, csr_bedrock, implicit-def dead $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit $r0
     $r0 = CONST32 131
     RET implicit $r0
 ...
@@ -1663,7 +1663,7 @@ body:             |
     STOREQfi killed $r8, 8, 0
     $r8 = CONST64 0
     $r0 = CONST64 0
-    CALL @callee, csr_bedrock, implicit-def $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit-def dead $f0, implicit-def dead $f1, implicit-def dead $f2, implicit-def dead $f3, implicit-def dead $f4, implicit-def dead $f5, implicit-def dead $f6, implicit-def dead $f7, implicit $r0
+    CALL @callee, csr_bedrock, implicit-def $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit $r0
     $r0 = ANDL3ri killed $r0, 1
     TESTLrr killed $r0, $r0, implicit-def $flags
     BRCC %bb.2, 2, implicit $flags
@@ -1672,7 +1672,7 @@ body:             |
     successors: %bb.2
 
     $r0 = CONST64 4
-    CALL @callee, csr_bedrock, implicit-def $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit-def dead $f0, implicit-def dead $f1, implicit-def dead $f2, implicit-def dead $f3, implicit-def dead $f4, implicit-def dead $f5, implicit-def dead $f6, implicit-def dead $f7, implicit $r0
+    CALL @callee, csr_bedrock, implicit-def $r0, implicit-def dead $r1, implicit-def dead $r2, implicit-def dead $r3, implicit-def dead $r4, implicit-def dead $r5, implicit-def dead $r6, implicit-def dead $r7, implicit $r0
     $r8 = MOVLrr killed $r0
 
   bb.2:
