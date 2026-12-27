@@ -23,10 +23,10 @@
 # RELAX-NEXT: {{.*}}R_BEDROCK_BRDISP16S{{.*}}target
 # RELAX-NEXT: {{.*}}cb b8 22 {{[0-9a-f][0-9a-f]}} {{[0-9a-f][0-9a-f]}} {{.*}}jeq
 # RELAX-NEXT: {{.*}}R_BEDROCK_BRDISP16S{{.*}}target
-# RELAX-NEXT: {{.*}}cb bc 06 06 00 {{.*}}jmp
-# RELAX-NEXT: {{.*}}R_BEDROCK_BRDISP16S{{.*}}local_jump_target
-# RELAX: {{.*}}cb bc 06 0a 00 {{.*}}jmp
-# RELAX-NEXT: {{.*}}R_BEDROCK_BRDISP16S{{.*}}adjusted_local_jump_target
+# RELAX-NEXT: {{.*}}a4 03 {{.*}}jmp
+# RELAX-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}local_jump_target
+# RELAX: {{.*}}a4 07 {{.*}}jmp
+# RELAX-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}adjusted_local_jump_target
 # RELAX-NEXT: {{.*}}cb bc 06 {{[0-9a-f][0-9a-f]}} {{[0-9a-f][0-9a-f]}} {{.*}}jmp
 # RELAX-NEXT: {{.*}}R_BEDROCK_BRDISP16S{{.*}}target
 # RELAX-LABEL: <short_before_relaxed_call>:
@@ -51,10 +51,10 @@
 # NORELAX-NEXT: {{.*}}R_BEDROCK_BRDISP32S{{.*}}target
 # NORELAX-NEXT: {{.*}}d3 b8 32 {{[0-9a-f ]+}}{{.*}}jeq
 # NORELAX-NEXT: {{.*}}R_BEDROCK_BRDISP32S{{.*}}target
-# NORELAX-NEXT: {{.*}}cb bc 06 06 00 {{.*}}jmp
-# NORELAX-NEXT: {{.*}}R_BEDROCK_BRDISP16S{{.*}}local_jump_target
-# NORELAX: {{.*}}cb bc 06 0c 00 {{.*}}jmp
-# NORELAX-NEXT: {{.*}}R_BEDROCK_BRDISP16S{{.*}}adjusted_local_jump_target
+# NORELAX-NEXT: {{.*}}a4 03 {{.*}}jmp
+# NORELAX-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}local_jump_target
+# NORELAX: {{.*}}a4 09 {{.*}}jmp
+# NORELAX-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}adjusted_local_jump_target
 # NORELAX-NEXT: {{.*}}d3 bc 07 {{[0-9a-f ]+}}{{.*}}jmp
 # NORELAX-NEXT: {{.*}}R_BEDROCK_BRDISP32S{{.*}}target
 # NORELAX-LABEL: <short_before_relaxed_call>:
@@ -79,10 +79,10 @@
 # FAR-NEXT: {{.*}}R_BEDROCK_BRDISP32S{{.*}}target
 # FAR-NEXT: {{.*}}d3 b8 32 {{[0-9a-f ]+}}{{.*}}jeq
 # FAR-NEXT: {{.*}}R_BEDROCK_BRDISP32S{{.*}}target
-# FAR-NEXT: {{.*}}cb bc 06 06 00 {{.*}}jmp
-# FAR-NEXT: {{.*}}R_BEDROCK_BRDISP16S{{.*}}local_jump_target
-# FAR: {{.*}}cb bc 06 0c 00 {{.*}}jmp
-# FAR-NEXT: {{.*}}R_BEDROCK_BRDISP16S{{.*}}adjusted_local_jump_target
+# FAR-NEXT: {{.*}}a4 03 {{.*}}jmp
+# FAR-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}local_jump_target
+# FAR: {{.*}}a4 09 {{.*}}jmp
+# FAR-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}adjusted_local_jump_target
 # FAR-NEXT: {{.*}}d3 bc 07 {{[0-9a-f ]+}}{{.*}}jmp
 # FAR-NEXT: {{.*}}R_BEDROCK_BRDISP32S{{.*}}target
 

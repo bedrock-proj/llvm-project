@@ -207,6 +207,12 @@ void BedrockMCCodeEmitter::encodeInstruction(const MCInst &MI,
               EA.DisplacementBytes, Out, Fixups);
   }
   bool IsRelative = !BedrockMC::getRelativeForms(MI.getOpcode()).empty();
+  // The shortest jumps hold the target in the last byte of the header.
+  if (IsRelative && BedrockII::getPayloadOperand(Desc, 0) == BedrockII::NoOperand &&
+      MI.end()[-1].isExpr()) {
+    Out.pop_back();
+    emitField(MI.end()[-1], FieldUse::Branch, 1, Out, Fixups);
+  }
   for (unsigned I = 0; I != BedrockII::MaxPayloads; ++I) {
     unsigned OpNo = BedrockII::getPayloadOperand(Desc, I);
     if (OpNo == BedrockII::NoOperand)

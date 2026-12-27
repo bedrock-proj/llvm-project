@@ -191,6 +191,10 @@ struct RelativeForm {
 /// instruction has no relative target. The target is the last operand.
 ArrayRef<RelativeForm> getRelativeForms(unsigned Opcode);
 
+/// Give a relative instruction to a symbol the narrowest field that the
+/// specifier of the symbol allows. The assembler widens it when it has to.
+void takeNarrowestTarget(MCInst &Inst);
+
 /// The operands of REPcc.
 enum RepeatOperand : unsigned { RepeatCond, RepeatCounter, RepeatedBody };
 

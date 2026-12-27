@@ -9,16 +9,16 @@
 ; RUN:   | FileCheck %s --check-prefix=DISASM
 
 jmp local_target
-// ASM: jmp	local_target                               ; encoding: [0xcb,0xbc,0x06,A,A]
-// ASM-NEXT: ; fixup A - offset: 3, value: local_target+3, kind: fixup_bedrock_brdisp16
+// ASM: jmp	local_target                               ; encoding: [0xa4,A]
+// ASM-NEXT: ; fixup A - offset: 1, value: local_target+1, kind: fixup_bedrock_brdisp8
 
 call local_target
 // ASM: call	local_target                               ; encoding: [0xcb,0xbc,0x02,A,A]
 // ASM-NEXT: ; fixup A - offset: 3, value: local_target+3, kind: fixup_bedrock_call16
 
 jeq ext_target
-// ASM: jeq	ext_target                               ; encoding: [0xcb,0xb8,0x22,A,A]
-// ASM-NEXT: ; fixup A - offset: 3, value: ext_target+3, kind: fixup_bedrock_brdisp16
+// ASM: jeq	ext_target                               ; encoding: [0xb2,A]
+// ASM-NEXT: ; fixup A - offset: 1, value: ext_target+1, kind: fixup_bedrock_brdisp8
 
 callne ext_target
 // ASM: callne	ext_target                               ; encoding: [0xcb,0xb8,0x03,A,A]
@@ -60,22 +60,22 @@ mov.q [pc + local_target], r0
 ; HEADER: Size of section headers:           64 (bytes)
 
 ; RELOC: Relocation section '.rela.text'
-; RELOC-DAG: 0000000000000003  {{[0-9a-f]+}}00000012 R_BEDROCK_BRDISP16S {{.*}} local_target + 3
-; RELOC-DAG: 0000000000000008  {{[0-9a-f]+}}00000014 R_BEDROCK_CALL16S {{.*}} local_target + 3
-; RELOC-DAG: 000000000000000d  {{[0-9a-f]+}}00000013 R_BEDROCK_BRDISP32S {{.*}} ext_target + 3
-; RELOC-DAG: 0000000000000014  {{[0-9a-f]+}}00000015 R_BEDROCK_CALL32S {{.*}} ext_target + 3
-; RELOC-DAG: 000000000000001b  {{[0-9a-f]+}}00000003 R_BEDROCK_ABS32S {{.*}} ext_data + 0
-; RELOC-DAG: 0000000000000022  {{[0-9a-f]+}}0000000f R_BEDROCK_PCREL32S {{.*}} ext_target + 3
-; RELOC-DAG: 000000000000002b  {{[0-9a-f]+}}00000007 R_BEDROCK_IMM32S {{.*}} ext_data + 0
-; RELOC-DAG: 0000000000000033  {{[0-9a-f]+}}0000000b R_BEDROCK_DISP32S {{.*}} ext_data + 0
+; RELOC-DAG: 0000000000000001  {{[0-9a-f]+}}00000011 R_BEDROCK_BRDISP8S {{.*}} local_target + 1
+; RELOC-DAG: 0000000000000005  {{[0-9a-f]+}}00000014 R_BEDROCK_CALL16S {{.*}} local_target + 3
+; RELOC-DAG: 000000000000000a  {{[0-9a-f]+}}00000013 R_BEDROCK_BRDISP32S {{.*}} ext_target + 3
+; RELOC-DAG: 0000000000000011  {{[0-9a-f]+}}00000015 R_BEDROCK_CALL32S {{.*}} ext_target + 3
+; RELOC-DAG: 0000000000000018  {{[0-9a-f]+}}00000003 R_BEDROCK_ABS32S {{.*}} ext_data + 0
+; RELOC-DAG: 000000000000001f  {{[0-9a-f]+}}0000000f R_BEDROCK_PCREL32S {{.*}} ext_target + 3
+; RELOC-DAG: 0000000000000028  {{[0-9a-f]+}}00000007 R_BEDROCK_IMM32S {{.*}} ext_data + 0
+; RELOC-DAG: 0000000000000030  {{[0-9a-f]+}}0000000b R_BEDROCK_DISP32S {{.*}} ext_data + 0
 
-; DISASM: 0: cb bc 06 00 00 jmp	0
-; DISASM: 5: cb bc 02 00 00 call	0
-; DISASM: a: d3 b8 32 00 00 00 00 jeq	0!l
-; DISASM: 11: d3 b8 13 00 00 00 00 callne	0!l
-; DISASM: 18: d1 18 9a 00 00 00 00 mov.q	[0], r1
-; DISASM: 1f: d1 19 16 00 00 00 00 mov.q	[pc + 0!l], r2
-; DISASM: 26: db f4 01 3c ce 00 00 00 00 mov.q	0!l, r3
-; DISASM: 2f: d5 1a b2 04 00 00 00 00      mov.q	[ds:r4 + 0!l], r5
-; DISASM: 37: 02           	ret
-; DISASM: 38: d1 18 16 00 00 00 00 mov.q	[pc + 0!l], r0
+; DISASM: 0: a4 00 jmp	0
+; DISASM: 2: cb bc 02 00 00 call	0
+; DISASM: 7: d3 b8 32 00 00 00 00 jeq	0!l
+; DISASM: e: d3 b8 13 00 00 00 00 callne	0!l
+; DISASM: 15: d1 18 9a 00 00 00 00 mov.q	[0], r1
+; DISASM: 1c: d1 19 16 00 00 00 00 mov.q	[pc + 0!l], r2
+; DISASM: 23: db f4 01 3c ce 00 00 00 00 mov.q	0!l, r3
+; DISASM: 2c: d5 1a b2 04 00 00 00 00      mov.q	[ds:r4 + 0!l], r5
+; DISASM: 34: 02           	ret
+; DISASM: 35: d1 18 16 00 00 00 00 mov.q	[pc + 0!l], r0

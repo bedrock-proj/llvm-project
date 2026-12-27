@@ -704,6 +704,8 @@ bool BedrockAsmParser::matchStatement(SMLoc Loc, OperandVector &Operands,
     if (!BedrockMC::getRelativeForms(Inst.getOpcode()).empty() &&
         static_cast<BedrockOperand &>(*Operands.back()).getPayloadBytes())
       Inst.setFlags(BedrockII::ExactTarget);
+    else
+      BedrockMC::takeNarrowestTarget(Inst);
     if (S.Len && applyLength(Inst, *S.Len))
       return true;
     Inst.setLoc(Loc);

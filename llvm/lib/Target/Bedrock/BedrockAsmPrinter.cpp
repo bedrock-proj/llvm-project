@@ -193,15 +193,7 @@ void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
     break;
   }
 
-  // The specifier of a target can ask for a wider field than the assembler
-  // starts with.
-  if (Inst.getNumOperands() && Inst.end()[-1].isExpr()) {
-    unsigned Bits = 8 * BedrockII::getSpecifierBytes(
-                            BedrockMC::getSpecifier(Inst.end()[-1].getExpr()));
-    for (const auto &Form : BedrockMC::getRelativeForms(Inst.getOpcode()))
-      if (Form.Bits == Bits)
-        Inst.setOpcode(Form.Opcode);
-  }
+  BedrockMC::takeNarrowestTarget(Inst);
   EmitToStreamer(*OutStreamer, Inst);
 }
 

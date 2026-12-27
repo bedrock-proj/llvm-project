@@ -37,8 +37,8 @@ far_target:
 ; CHECK-NEXT: {{.*}}R_BEDROCK_CALL32S{{.*}}external
 ; CHECK-NEXT: {{.*}}d3 bc 03 {{[0-9a-f ]+}}{{.*}}call
 ; CHECK-NEXT: {{.*}}R_BEDROCK_CALL32S{{.*}}far_target
-; CHECK-NEXT: {{.*}}cb bc 06 00 00 {{.*}}jmp{{.*}}0
-; CHECK-NEXT: {{.*}}R_BEDROCK_BRDISP16S{{.*}}near_target
+; CHECK-NEXT: {{.*}}a4 00 {{.*}}jmp{{.*}}0
+; CHECK-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}near_target
 ; CHECK-NEXT: {{.*}}d3 b8 32 00 00 00 00 {{.*}}jeq{{.*}}0
 ; CHECK-NEXT: {{.*}}R_BEDROCK_BRDISP32S{{.*}}external_jump
 ; CHECK-NEXT: {{.*}}d3 bc 07 {{[0-9a-f ]+}}{{.*}}jmp

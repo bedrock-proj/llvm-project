@@ -227,6 +227,17 @@ BedrockMC::getRelativeForms(unsigned Opcode) {
 #undef FORMS
 }
 
+void BedrockMC::takeNarrowestTarget(MCInst &Inst) {
+  ArrayRef<RelativeForm> Forms = getRelativeForms(Inst.getOpcode());
+  if (Forms.empty() || !Inst.end()[-1].isExpr())
+    return;
+  unsigned Bits =
+      8 * BedrockII::getSpecifierBytes(getSpecifier(Inst.end()[-1].getExpr()));
+  for (const RelativeForm &Form : reverse(Forms))
+    if (Form.Bits >= Bits)
+      Inst.setOpcode(Form.Opcode);
+}
+
 bool BedrockMC::isRepeatBody(const MCInst &Body, unsigned Cond,
                              const MCInstrInfo &MCII) {
   switch (BedrockII::getRepeatBody(MCII.get(Body.getOpcode()))) {
