@@ -1182,6 +1182,11 @@ bool BedrockPreEmitPeephole::foldSingleUseConstThreeMul(
             continue;
 
           if (definesReg(MI, ConstReg)) {
+            // An instruction that writes the register can read the constant first.
+            if (!ShadowedByOtherDef && readsReg(MI, ConstReg)) {
+              Bad = true;
+              break;
+            }
             OtherDefs.push_back(&MI);
             ShadowedByOtherDef = true;
             continue;
@@ -1441,6 +1446,11 @@ bool BedrockPreEmitPeephole::foldSingleUseMaterializedMulImmediate(
             continue;
 
           if (definesReg(MI, ConstReg)) {
+            // An instruction that writes the register can read the constant first.
+            if (!ShadowedByOtherDef && readsReg(MI, ConstReg)) {
+              Bad = true;
+              break;
+            }
             if (!SawUse)
               OtherDefs.push_back(&MI);
             ShadowedByOtherDef = true;
@@ -1593,6 +1603,11 @@ bool BedrockPreEmitPeephole::foldSingleUseConstPowerPlusOneMul(
           continue;
 
         if (definesReg(MI, ConstReg)) {
+          // An instruction that writes the register can read the constant first.
+          if (!ShadowedByOtherDef && readsReg(MI, ConstReg)) {
+            Bad = true;
+            break;
+          }
           OtherDefs.push_back(&MI);
           ShadowedByOtherDef = true;
           continue;
