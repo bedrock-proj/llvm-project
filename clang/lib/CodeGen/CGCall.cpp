@@ -677,13 +677,11 @@ arrangeFreeFunctionLikeCall(CodeGenTypes &CGT, CodeGenModule &CGM,
 
   // If we don't have a prototype at all, but we're supposed to
   // explicitly use the variadic convention for unprototyped calls,
-  // let the target select the fixed prefix while preserving the nominal
-  // possibility of variadics.
+  // treat all arguments as required but preserve the nominal possibility
+  // of variadics.
   } else if (CGM.getTargetCodeGenInfo().isNoProtoCallVariadic(
                  args, cast<FunctionNoProtoType>(fnType))) {
-    required = RequiredArgs(CGM.getTargetCodeGenInfo()
-                                .getNoProtoCallRequiredArgs(
-                                    args, cast<FunctionNoProtoType>(fnType)));
+    required = RequiredArgs(args.size());
   }
 
   CanQualTypeList argTypes;

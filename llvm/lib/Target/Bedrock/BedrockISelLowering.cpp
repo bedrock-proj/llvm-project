@@ -7,6 +7,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "BedrockISelLowering.h"
+#include "BedrockFrameLowering.h"
 #include "Bedrock.h"
 #include "BedrockCallingConv.h"
 #include "BedrockMachineFunctionInfo.h"
@@ -196,6 +197,13 @@ SDValue BedrockTargetLowering::lowerSymbol(SDValue Op,
   const TargetMachine &TM = getTargetMachine();
   auto *GA = dyn_cast<GlobalAddressSDNode>(Op);
   SymbolAccess Access = getSymbolAccess(TM, GA ? GA->getGlobal() : nullptr);
+  // The offset of an access that never runs can be of any size. One that may
+  // not fit beside the symbol is added after it.
+  if (GA && !Access.IsWide && !isInt<25>(GA->getOffset()))
+    return DAG.getNode(
+        ISD::ADD, DL, MVT::i64,
+        lowerSymbol(DAG.getGlobalAddress(GA->getGlobal(), DL, MVT::i64), DAG),
+        DAG.getConstant(GA->getOffset(), DL, MVT::i64));
   // Nothing says where a function of the runtime library is.
   if (isa<ExternalSymbolSDNode>(Op)) {
     if (TM.isPositionIndependent())
@@ -530,6 +538,27 @@ SDValue BedrockTargetLowering::LowerOperation(SDValue Op,
     return lowerDynamicAlloca(Op, DAG);
   case ISD::VASTART:
     return lowerVAStart(Op, DAG);
+
+  // Nothing in the frame of a function says where the frame of its caller is,
+  // so only the function itself has an answer.
+  case ISD::FRAMEADDR: {
+    MachineFrameInfo &MFI = DAG.getMachineFunction().getFrameInfo();
+    MFI.setFrameAddressIsTaken(true);
+    if (Op.getConstantOperandVal(0) != 0)
+      return DAG.getConstant(0, DL, VT);
+    return DAG.getCopyFromReg(DAG.getEntryNode(), DL,
+                              BedrockFrameLowering::FramePointer, VT);
+  }
+  case ISD::RETURNADDR: {
+    MachineFrameInfo &MFI = DAG.getMachineFunction().getFrameInfo();
+    MFI.setReturnAddressIsTaken(true);
+    if (Op.getConstantOperandVal(0) != 0)
+      return DAG.getConstant(0, DL, VT);
+    int FI = MFI.CreateFixedObject(8, 0, /*IsImmutable=*/true);
+    return DAG.getLoad(VT, DL, DAG.getEntryNode(), DAG.getFrameIndex(FI, VT),
+                       MachinePointerInfo::getFixedStack(
+                           DAG.getMachineFunction(), FI));
+  }
 
   case ISD::ATOMIC_FENCE:
     if (Op.getConstantOperandVal(2) == SyncScope::SingleThread)

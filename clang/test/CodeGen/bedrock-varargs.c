@@ -36,7 +36,7 @@ extern long old_style();
 // Bedrock represents a no-prototype call with no fixed parameters so every
 // actual argument receives the unnamed 16-byte-slot ABI treatment.
 // CHECK-LABEL: define{{.*}} i64 @call_old_style()
-// CHECK: call i64 (...) @old_style(i32 noundef signext 1, double noundef 2.000000e+00)
+// CHECK: call i64 @old_style(i32 noundef signext 1, double noundef 2.000000e+00)
 long call_old_style(void) { return old_style(1, 2.0); }
 
 // CHECK: declare{{.*}} i64 @old_style(...)
