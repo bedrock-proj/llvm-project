@@ -39,7 +39,7 @@ void BedrockInstPrinter::printWithLength(const MCInst &MI, uint64_t Address,
                                          raw_ostream &O) {
   // The flags are the length that LEN gives.
   if (unsigned Length = MI.getFlags())
-    O << "LEN " << Length << ", ";
+    O << "len " << Length << ", ";
   // The text of an instruction starts with a tab.
   std::string Text;
   raw_string_ostream TextStream(Text);
