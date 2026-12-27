@@ -32,14 +32,15 @@ foreach I = 0-4 in
 foreach I = 0-15 in
   def P#I : BedrockReg<I, -1, "p"#I>;
 
-def GPR64 : RegisterClass<"Bedrock", [i32, i64], 64, (sequence "R%u", 0, 15)> {
+// An operand of inline assembly takes the first type, so i64 comes first.
+def GPR64 : RegisterClass<"Bedrock", [i64, i32], 64, (sequence "R%u", 0, 15)> {
   // A spill keeps the whole register for either type.
   let Size = 64;
 }
 
 // What can hold the target of a tail call: no register that the epilogue
 // restores.
-def TailGPR64 : RegisterClass<"Bedrock", [i32, i64], 64,
+def TailGPR64 : RegisterClass<"Bedrock", [i64, i32], 64,
                               (sequence "R%u", 0, 7)> {
   let Size = 64;
 }
