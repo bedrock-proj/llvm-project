@@ -1423,7 +1423,6 @@ bool BedrockPreEmitPeephole::foldSingleUseMaterializedMulImmediate(
       SmallVector<MaterializedMulImmediateUse, 4> MulUses;
       SmallVector<MachineInstr *, 4> OtherDefs;
       bool Bad = false;
-      bool SawUse = false;
 
       for (MachineBasicBlock &MBB : MF) {
         if (&MBB != &ConstMBB && !canReachBlock(&ConstMBB, &MBB))
@@ -1451,8 +1450,7 @@ bool BedrockPreEmitPeephole::foldSingleUseMaterializedMulImmediate(
               Bad = true;
               break;
             }
-            if (!SawUse)
-              OtherDefs.push_back(&MI);
+            OtherDefs.push_back(&MI);
             ShadowedByOtherDef = true;
             continue;
           }
@@ -1493,7 +1491,6 @@ bool BedrockPreEmitPeephole::foldSingleUseMaterializedMulImmediate(
 
           MulUses.push_back(
               {&MI, &MBB, ValueReg, ValueRegKilled, NewMulOpcode});
-          SawUse = true;
         }
 
         if (Bad)
@@ -1508,7 +1505,9 @@ bool BedrockPreEmitPeephole::foldSingleUseMaterializedMulImmediate(
 
       for (MachineInstr *DefMI : OtherDefs) {
         for (const MaterializedMulImmediateUse &Use : MulUses) {
-          if (canDefinitionReachUse(*DefMI, *Use.MulMI)) {
+          // The constant is written before each use in its own block.
+          if (Use.MulMBB != &ConstMBB &&
+              canDefinitionReachUse(*DefMI, *Use.MulMI)) {
             Bad = true;
             break;
           }
