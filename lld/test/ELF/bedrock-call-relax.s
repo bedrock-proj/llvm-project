@@ -33,8 +33,8 @@
 # RELAX-NEXT: {{.*}}a4 07 {{.*}}jmp{{.*}}7
 # RELAX-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}.Lshort_after_relaxed_call
 # RELAX-LABEL: <ij_before_relaxed_call>:
-# RELAX-NEXT: {{.*}}db f1 32 08 96 0e 00 00 00 {{.*}}ijult{{.*}}14
-# RELAX-NEXT: {{.*}}R_BEDROCK_PCREL32S{{.*}}.Lij_after_relaxed_call
+# RELAX-NEXT: {{.*}}cb da 24 12 0a {{.*}}ijult.l{{.*}}10
+# RELAX-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}.Lij_after_relaxed_call
 
 # NORELAX-LABEL: <_start>:
 # NORELAX-NEXT: {{.*}}d3 bc 03 {{[0-9a-f ]+}}{{.*}}call
@@ -61,8 +61,8 @@
 # NORELAX-NEXT: {{.*}}a4 09 {{.*}}jmp{{.*}}9
 # NORELAX-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}.Lshort_after_relaxed_call
 # NORELAX-LABEL: <ij_before_relaxed_call>:
-# NORELAX-NEXT: {{.*}}db f1 32 08 96 10 00 00 00 {{.*}}ijult{{.*}}16
-# NORELAX-NEXT: {{.*}}R_BEDROCK_PCREL32S{{.*}}.Lij_after_relaxed_call
+# NORELAX-NEXT: {{.*}}cb da 24 12 0c {{.*}}ijult.l{{.*}}12
+# NORELAX-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}.Lij_after_relaxed_call
 
 # FAR-LABEL: <_start>:
 # FAR-NEXT: {{.*}}d3 bc 03 {{[0-9a-f ]+}}{{.*}}call
@@ -127,10 +127,10 @@ short_before_relaxed_call:
   ret
 
 ij_before_relaxed_call:
-  .byte 0xdb, 0xf1, 0x32, 0x08, 0x96
+  .byte 0xcb, 0xda, 0x24, 0x12
 .Lij_field:
-  .long 0
-  .reloc .Lij_field, R_BEDROCK_PCREL32S, .Lij_after_relaxed_call+5
+  .byte 0
+  .reloc .Lij_field, R_BEDROCK_BRDISP8S, .Lij_after_relaxed_call+4
   call target
 .Lij_after_relaxed_call:
   ret

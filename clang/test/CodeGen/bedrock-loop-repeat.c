@@ -13,8 +13,7 @@ void clear_volatile(u32 color) {
 // CHECK-LABEL: clear_volatile:
 // CHECK: mov.q 320, [[COUNT:r[0-9]+]]
 // CHECK: mov.b r0, [r{{[0-9]+}}++]
-// CHECK-NEXT: dec.q [[COUNT]]
-// CHECK-NEXT: testjne.q [[COUNT]], [[COUNT]],
+// CHECK-NEXT: djne.q [[COUNT]],
 // CHECK: cmp.q 200,
 // CHECK-NEXT: jne
 // CHECK: ret

@@ -178,8 +178,14 @@ void BedrockInstPrinter::printAddress(const MCInst *MI, unsigned OpNo,
 void BedrockInstPrinter::printCond(const MCInst *MI, unsigned OpNo,
                                    raw_ostream &O) {
   unsigned Cond = MI->getOperand(OpNo).getImm();
-  // The condition T has no name in REP.
-  if (MI->getOpcode() != Bedrock::REPcc_reg || Cond != BedrockMC::COND_T)
+  // With the condition T, the names are REP, DJMP and IJMP.
+  StringRef Name = MII.getName(MI->getOpcode());
+  if (Cond == BedrockMC::COND_T && Name.starts_with("REPcc_"))
+    return;
+  if (Cond == BedrockMC::COND_T &&
+      (Name.starts_with("DJcc_") || Name.starts_with("IJcc_")))
+    O << "mp";
+  else
     O << BedrockMC::getCondName(Cond);
 }
 

@@ -180,7 +180,7 @@ BedrockMC::getRelativeForms(unsigned Opcode) {
     static constexpr RelativeForm Forms[] = {__VA_ARGS__};                     \
     return Forms;                                                              \
   }
-#define COMPARE_AND_JUMP(NAME)                                                 \
+#define SHORT_JUMP(NAME)                                                 \
   case Bedrock::NAME##_I8:                                                     \
   case Bedrock::NAME##_I16:                                                    \
     FORMS({Bedrock::NAME##_I8, 8}, {Bedrock::NAME##_I16, 16})
@@ -206,16 +206,24 @@ BedrockMC::getRelativeForms(unsigned Opcode) {
   case Bedrock::FCALL_rel_I16:
   case Bedrock::FCALL_rel_I32:
     FORMS({Bedrock::FCALL_rel_I16, 16}, {Bedrock::FCALL_rel_I32, 32})
-    COMPARE_AND_JUMP(CMPJcc_regs_B)
-    COMPARE_AND_JUMP(CMPJcc_regs_W)
-    COMPARE_AND_JUMP(CMPJcc_regs_L)
-    COMPARE_AND_JUMP(CMPJcc_regs_Q)
-    COMPARE_AND_JUMP(TESTJcc_regs_B)
-    COMPARE_AND_JUMP(TESTJcc_regs_W)
-    COMPARE_AND_JUMP(TESTJcc_regs_L)
-    COMPARE_AND_JUMP(TESTJcc_regs_Q)
+    SHORT_JUMP(DJcc_rel_B)
+    SHORT_JUMP(DJcc_rel_W)
+    SHORT_JUMP(DJcc_rel_L)
+    SHORT_JUMP(DJcc_rel_Q)
+    SHORT_JUMP(IJcc_rel_B)
+    SHORT_JUMP(IJcc_rel_W)
+    SHORT_JUMP(IJcc_rel_L)
+    SHORT_JUMP(IJcc_rel_Q)
+    SHORT_JUMP(CMPJcc_regs_B)
+    SHORT_JUMP(CMPJcc_regs_W)
+    SHORT_JUMP(CMPJcc_regs_L)
+    SHORT_JUMP(CMPJcc_regs_Q)
+    SHORT_JUMP(TESTJcc_regs_B)
+    SHORT_JUMP(TESTJcc_regs_W)
+    SHORT_JUMP(TESTJcc_regs_L)
+    SHORT_JUMP(TESTJcc_regs_Q)
   }
-#undef COMPARE_AND_JUMP
+#undef SHORT_JUMP
 #undef FORMS
 }
 

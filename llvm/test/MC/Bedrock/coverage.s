@@ -81,14 +81,14 @@ divu.q [r2], r1
 bset r1, [r2]
 // CHECK-INST: bset	r1, [r2]                        ; encoding: [0xc7,0xcc,0x10,0x82]
 
-djeq r1, [r2]
-// CHECK-INST: djeq	r1, [r2]                        ; encoding: [0xc7,0xda,0x10,0x82]
+djeq.b r1, 100
+// CHECK-INST: djeq.b	r1, 100                         ; encoding: [0xcb,0xd1,0x00,0x21,0x64]
 
-djt r1, [r2]
-// CHECK-INST: djt	r1, [r2]                        ; encoding: [0xc7,0xda,0x00,0x82]
+djmp.l r1, -1000
+// CHECK-INST: djmp.l	r1, -1000                       ; encoding: [0xcf,0xd1,0x06,0x01,0x18,0xfc]
 
-djne r1, r2
-// CHECK-INST: djne	r1, r2                          ; encoding: [0xc7,0xd1,0x03,0x12]
+djnz.q r1, 0
+// CHECK-INST: djne.q	r1, 0                           ; encoding: [0xcb,0xd1,0x03,0x31,0x00]
 
 cmpjeq.l r1, r2, 1000
 // CHECK-INST: cmpjeq.l	r1, r2, 1000                    ; encoding: [0xcf,0xd0,0x62,0x12,0xe8,0x03]
@@ -180,14 +180,14 @@ movne.q r1, [r2]
 moveq.l [r2], r1
 // CHECK-INST: moveq.l	[r2], r1                        ; encoding: [0xcb,0xf1,0x19,0x10,0x82]
 
-ijt r1, r2, [r3]
-// CHECK-INST: ijt	r1, r2, [r3]                    ; encoding: [0xcb,0xf1,0x30,0x09,0x03]
+ijlt.l r1, r2, -100
+// CHECK-INST: ijlt.l	r1, r2, -100                    ; encoding: [0xcb,0xda,0x2c,0x12,0x9c]
 
-ijne r1, r2, [r3]
-// CHECK-INST: ijne	r1, r2, [r3]                    ; encoding: [0xcb,0xf1,0x31,0x89,0x03]
+ijne.w r1, r2, 1000
+// CHECK-INST: ijne.w	r1, r2, 1000                    ; encoding: [0xcf,0xda,0x53,0x12,0xe8,0x03]
 
-ijt r1, r2, r3
-// CHECK-INST: ijt	r1, r2, r3                      ; encoding: [0xcb,0xf0,0x20,0x01,0x23]
+ijmp.q r1, r2, 0
+// CHECK-INST: ijmp.q	r1, r2, 0                       ; encoding: [0xcb,0xda,0x30,0x12,0x00]
 
 bndsii.q r1, [r2], r3
 // CHECK-INST: bndsii.q	r1, [r2], r3                    ; encoding: [0xcb,0xf1,0x0c,0x09,0x82]
@@ -389,3 +389,9 @@ tarm r2, r3
 
 tcancel
 // CHECK-INST: tcancel                                 ; encoding: [0xae,0x02]
+
+djt.l r1, 8
+// CHECK-INST: djmp.l	r1, 8                           ; encoding: [0xcb,0xd1,0x02,0x01,0x08]
+
+rept r2, mov.b r1, [r3++]
+// CHECK-INST: rep	r2, mov.b	r1, [r3++]

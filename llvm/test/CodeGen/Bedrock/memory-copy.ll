@@ -45,8 +45,7 @@ define ptr @copy_words_postinc(ptr %dst, ptr %src, i32 %n) nounwind {
 ; CHECK-NEXT:  .LBB3_2: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    mov.l [r1++], [r4++]
-; CHECK-NEXT:    inc.l r3
-; CHECK-NEXT:    cmpjult.l r2, r3, .LBB3_2
+; CHECK-NEXT:    ijult.l r3, r2, .LBB3_2
 ; CHECK-NEXT:  .LBB3_3: ; %done
 ; CHECK-NEXT:    ret
 entry:
@@ -80,8 +79,7 @@ define i32 @copy_countdown(ptr %dst, ptr %src, i32 %n) nounwind {
 ; CHECK-NEXT:  .LBB4_2: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    mov.q [ds:r1 + r3 * 8], [ds:r0 + r3 * 8]
-; CHECK-NEXT:    inc.q r3
-; CHECK-NEXT:    cmpjne.q r3, r4, .LBB4_2
+; CHECK-NEXT:    ijne.q r3, r4, .LBB4_2
 ; CHECK-NEXT:  ; %bb.3: ; %done
 ; CHECK-NEXT:    mov.q r2, r0
 ; CHECK-NEXT:    ret
@@ -127,8 +125,7 @@ define i32 @scan_postinc_across_exit(ptr %p, i32 %n) nounwind {
 ; CHECK-NEXT:  ; %bb.2: ; %cont
 ; CHECK-NEXT:    ; in Loop: Header=BB5_1 Depth=1
 ; CHECK-NEXT:    lea.q [r2 + 4], r2
-; CHECK-NEXT:    inc.l r0
-; CHECK-NEXT:    cmpjult.l r1, r0, .LBB5_1
+; CHECK-NEXT:    ijult.l r0, r1, .LBB5_1
 ; CHECK-NEXT:  .LBB5_3: ; %done
 ; CHECK-NEXT:    ret
 entry:

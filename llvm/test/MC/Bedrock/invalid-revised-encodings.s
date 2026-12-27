@@ -54,11 +54,20 @@ clc
 stc
 ; CHECK: error: invalid instruction mnemonic
 
-djf r1, r2
+djf.q r1, 8
 ; CHECK: error: invalid instruction mnemonic
 
-ijf r1, r2, r3
+ijf.q r1, r2, 8
 ; CHECK: error: invalid instruction mnemonic
+
+djmp.q r1, r2
+; CHECK: error: invalid operand for instruction
+
+djmp.q r1, [r2]
+; CHECK: error: invalid operand for instruction
+
+ijmp.q r1, r2, [r3]
+; CHECK: error: invalid operand for instruction
 
 pop cs
 ; CHECK: error: invalid operand for instruction

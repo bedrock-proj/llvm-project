@@ -12139,110 +12139,140 @@ def DIVU_reg_reg_Q : BedrockForm<"DIVU", 3, (outs GPR64:$dst), (ins GPR64:$src, 
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def DJcc_ea : BedrockForm<"DJcc", 4, (outs GPR64:$counter), (ins cc_fffd:$cc, GPR64:$counter_in, mem_8:$target),
-    "dj${cc}\t$counter, $target", "$counter = $counter_in"> {
-  bits<4> cc;
-  bits<4> counter;
-  bits<7> target;
-  let Inst{31-30} = 0b11;
-  let Inst{25-15} = 0b11110110100;
-  let Inst{14-11} = cc{3-0};
-  let Inst{10-7} = counter{3-0};
-  let Inst{6-0} = target{6-0};
-  let EALow = 3;
-  let Uses = [FLAGS];
-  let mayLoad = 1;
-  let isBranch = 1;
-  let isTerminator = 1;
-  let isIndirectBranch = 1;
-}
-
-def DJcc_imm_I8 : BedrockForm<"DJcc", 5, (outs GPR64:$counter), (ins cc_fffd:$cc, GPR64:$counter_in, imm_i8_w64:$target),
-    "dj${cc}\t$counter, $target", "$counter = $counter_in"> {
+def DJcc_rel_B_I8 : BedrockForm<"DJcc", 4, (outs GPR64:$counter), (ins cc_fffd:$cc, GPR64:$counter_in, rel_i8:$target),
+    "dj${cc}.b\t$counter, $target", "$counter = $counter_in"> {
   bits<4> cc;
   bits<4> counter;
   bits<0> target;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000100;
-  let Inst{9-6} = cc{3-0};
-  let Inst{5-2} = counter{3-0};
-  let Inst{1-0} = 0b00;
+  let Inst{31-30} = 0b11;
+  let Inst{25-11} = 0b111101000100000;
+  let Inst{10} = 0b0;
+  let Inst{9-8} = 0b00;
+  let Inst{7-4} = cc{3-0};
+  let Inst{3-0} = counter{3-0};
   let Payload0 = 3;
   let Payload0Bytes = 1;
-  let Uses = [FLAGS];
   let isBranch = 1;
   let isTerminator = 1;
-  let isIndirectBranch = 1;
 }
 
-def DJcc_imm_I16 : BedrockForm<"DJcc", 5, (outs GPR64:$counter), (ins cc_fffd:$cc, GPR64:$counter_in, imm_i16_w64:$target),
-    "dj${cc}\t$counter, $target", "$counter = $counter_in"> {
+def DJcc_rel_B_I16 : BedrockForm<"DJcc", 4, (outs GPR64:$counter), (ins cc_fffd:$cc, GPR64:$counter_in, rel_i16:$target),
+    "dj${cc}.b\t$counter, $target", "$counter = $counter_in"> {
   bits<4> cc;
   bits<4> counter;
   bits<0> target;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000100;
-  let Inst{9-6} = cc{3-0};
-  let Inst{5-2} = counter{3-0};
-  let Inst{1-0} = 0b01;
+  let Inst{31-30} = 0b11;
+  let Inst{25-11} = 0b111101000100000;
+  let Inst{10} = 0b1;
+  let Inst{9-8} = 0b00;
+  let Inst{7-4} = cc{3-0};
+  let Inst{3-0} = counter{3-0};
   let Payload0 = 3;
   let Payload0Bytes = 2;
-  let Uses = [FLAGS];
   let isBranch = 1;
   let isTerminator = 1;
-  let isIndirectBranch = 1;
 }
 
-def DJcc_imm_I32 : BedrockForm<"DJcc", 5, (outs GPR64:$counter), (ins cc_fffd:$cc, GPR64:$counter_in, imm_i32_w64:$target),
-    "dj${cc}\t$counter, $target", "$counter = $counter_in"> {
+def DJcc_rel_W_I8 : BedrockForm<"DJcc", 4, (outs GPR64:$counter), (ins cc_fffd:$cc, GPR64:$counter_in, rel_i8:$target),
+    "dj${cc}.w\t$counter, $target", "$counter = $counter_in"> {
   bits<4> cc;
   bits<4> counter;
   bits<0> target;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000100;
-  let Inst{9-6} = cc{3-0};
-  let Inst{5-2} = counter{3-0};
-  let Inst{1-0} = 0b10;
-  let Payload0 = 3;
-  let Payload0Bytes = 4;
-  let Uses = [FLAGS];
-  let isBranch = 1;
-  let isTerminator = 1;
-  let isIndirectBranch = 1;
-}
-
-def DJcc_imm_I64 : BedrockForm<"DJcc", 5, (outs GPR64:$counter), (ins cc_fffd:$cc, GPR64:$counter_in, imm_i64_w64:$target),
-    "dj${cc}\t$counter, $target", "$counter = $counter_in"> {
-  bits<4> cc;
-  bits<4> counter;
-  bits<0> target;
-  let Inst{39-38} = 0b11;
-  let Inst{33-10} = 0b111111010000000001000100;
-  let Inst{9-6} = cc{3-0};
-  let Inst{5-2} = counter{3-0};
-  let Inst{1-0} = 0b11;
-  let Payload0 = 3;
-  let Payload0Bytes = 8;
-  let Uses = [FLAGS];
-  let isBranch = 1;
-  let isTerminator = 1;
-  let isIndirectBranch = 1;
-}
-
-def DJcc_reg : BedrockForm<"DJcc", 4, (outs GPR64:$counter), (ins cc_fffd:$cc, GPR64:$counter_in, GPR64:$target),
-    "dj${cc}\t$counter, $target", "$counter = $counter_in"> {
-  bits<4> cc;
-  bits<4> counter;
-  bits<4> target;
   let Inst{31-30} = 0b11;
-  let Inst{25-12} = 0b11110100010000;
-  let Inst{11-8} = cc{3-0};
-  let Inst{7-4} = counter{3-0};
-  let Inst{3-0} = target{3-0};
-  let Uses = [FLAGS];
+  let Inst{25-11} = 0b111101000100000;
+  let Inst{10} = 0b0;
+  let Inst{9-8} = 0b01;
+  let Inst{7-4} = cc{3-0};
+  let Inst{3-0} = counter{3-0};
+  let Payload0 = 3;
+  let Payload0Bytes = 1;
   let isBranch = 1;
   let isTerminator = 1;
-  let isIndirectBranch = 1;
+}
+
+def DJcc_rel_W_I16 : BedrockForm<"DJcc", 4, (outs GPR64:$counter), (ins cc_fffd:$cc, GPR64:$counter_in, rel_i16:$target),
+    "dj${cc}.w\t$counter, $target", "$counter = $counter_in"> {
+  bits<4> cc;
+  bits<4> counter;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-11} = 0b111101000100000;
+  let Inst{10} = 0b1;
+  let Inst{9-8} = 0b01;
+  let Inst{7-4} = cc{3-0};
+  let Inst{3-0} = counter{3-0};
+  let Payload0 = 3;
+  let Payload0Bytes = 2;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def DJcc_rel_L_I8 : BedrockForm<"DJcc", 4, (outs GPR64:$counter), (ins cc_fffd:$cc, GPR64:$counter_in, rel_i8:$target),
+    "dj${cc}.l\t$counter, $target", "$counter = $counter_in"> {
+  bits<4> cc;
+  bits<4> counter;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-11} = 0b111101000100000;
+  let Inst{10} = 0b0;
+  let Inst{9-8} = 0b10;
+  let Inst{7-4} = cc{3-0};
+  let Inst{3-0} = counter{3-0};
+  let Payload0 = 3;
+  let Payload0Bytes = 1;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def DJcc_rel_L_I16 : BedrockForm<"DJcc", 4, (outs GPR64:$counter), (ins cc_fffd:$cc, GPR64:$counter_in, rel_i16:$target),
+    "dj${cc}.l\t$counter, $target", "$counter = $counter_in"> {
+  bits<4> cc;
+  bits<4> counter;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-11} = 0b111101000100000;
+  let Inst{10} = 0b1;
+  let Inst{9-8} = 0b10;
+  let Inst{7-4} = cc{3-0};
+  let Inst{3-0} = counter{3-0};
+  let Payload0 = 3;
+  let Payload0Bytes = 2;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def DJcc_rel_Q_I8 : BedrockForm<"DJcc", 4, (outs GPR64:$counter), (ins cc_fffd:$cc, GPR64:$counter_in, rel_i8:$target),
+    "dj${cc}.q\t$counter, $target", "$counter = $counter_in"> {
+  bits<4> cc;
+  bits<4> counter;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-11} = 0b111101000100000;
+  let Inst{10} = 0b0;
+  let Inst{9-8} = 0b11;
+  let Inst{7-4} = cc{3-0};
+  let Inst{3-0} = counter{3-0};
+  let Payload0 = 3;
+  let Payload0Bytes = 1;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def DJcc_rel_Q_I16 : BedrockForm<"DJcc", 4, (outs GPR64:$counter), (ins cc_fffd:$cc, GPR64:$counter_in, rel_i16:$target),
+    "dj${cc}.q\t$counter, $target", "$counter = $counter_in"> {
+  bits<4> cc;
+  bits<4> counter;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-11} = 0b111101000100000;
+  let Inst{10} = 0b1;
+  let Inst{9-8} = 0b11;
+  let Inst{7-4} = cc{3-0};
+  let Inst{3-0} = counter{3-0};
+  let Payload0 = 3;
+  let Payload0Bytes = 2;
+  let isBranch = 1;
+  let isTerminator = 1;
 }
 
 def ERET_eret : BedrockForm<"ERET", 1, (outs), (ins),
@@ -14526,122 +14556,156 @@ def HALT_halt : BedrockForm<"HALT", 2, (outs), (ins),
   let hasSideEffects = 1;
 }
 
-def IJcc_ea : BedrockForm<"IJcc", 5, (outs GPR64:$index), (ins cc_fffd:$cc, GPR64:$index_in, GPR64:$bound, mem_8:$target),
-    "ij${cc}\t$index, $bound, $target", "$index = $index_in"> {
-  bits<4> cc;
-  bits<4> index;
-  bits<4> bound;
-  bits<7> target;
-  let Inst{39-38} = 0b11;
-  let Inst{33-19} = 0b111111000100110;
-  let Inst{18-15} = cc{3-0};
-  let Inst{14-11} = index{3-0};
-  let Inst{10-7} = bound{3-0};
-  let Inst{6-0} = target{6-0};
-  let EALow = 4;
-  let Uses = [FLAGS];
-  let mayLoad = 1;
-  let isBranch = 1;
-  let isTerminator = 1;
-  let isIndirectBranch = 1;
-}
-
-def IJcc_imm_I8 : BedrockForm<"IJcc", 5, (outs GPR64:$index), (ins cc_fffd:$cc, GPR64:$index_in, GPR64:$bound, imm_i8_w64:$target),
-    "ij${cc}\t$index, $bound, $target", "$index = $index_in"> {
+def IJcc_rel_B_I8 : BedrockForm<"IJcc", 4, (outs GPR64:$index), (ins cc_fffd:$cc, GPR64:$index_in, GPR64:$bound, rel_i8:$target),
+    "ij${cc}.b\t$index, $bound, $target", "$index = $index_in"> {
   bits<4> cc;
   bits<4> index;
   bits<4> bound;
   bits<0> target;
-  let Inst{39-38} = 0b11;
-  let Inst{33-14} = 0b11111101000000000000;
-  let Inst{13-10} = cc{3-0};
-  let Inst{9-6} = index{3-0};
-  let Inst{5-2} = bound{3-0};
-  let Inst{1-0} = 0b00;
+  let Inst{31-30} = 0b11;
+  let Inst{25-15} = 0b11110110100;
+  let Inst{14} = 0b0;
+  let Inst{13-12} = 0b00;
+  let Inst{11-8} = cc{3-0};
+  let Inst{7-4} = index{3-0};
+  let Inst{3-0} = bound{3-0};
   let Payload0 = 4;
   let Payload0Bytes = 1;
-  let Uses = [FLAGS];
   let isBranch = 1;
   let isTerminator = 1;
-  let isIndirectBranch = 1;
 }
 
-def IJcc_imm_I16 : BedrockForm<"IJcc", 5, (outs GPR64:$index), (ins cc_fffd:$cc, GPR64:$index_in, GPR64:$bound, imm_i16_w64:$target),
-    "ij${cc}\t$index, $bound, $target", "$index = $index_in"> {
+def IJcc_rel_B_I16 : BedrockForm<"IJcc", 4, (outs GPR64:$index), (ins cc_fffd:$cc, GPR64:$index_in, GPR64:$bound, rel_i16:$target),
+    "ij${cc}.b\t$index, $bound, $target", "$index = $index_in"> {
   bits<4> cc;
   bits<4> index;
   bits<4> bound;
   bits<0> target;
-  let Inst{39-38} = 0b11;
-  let Inst{33-14} = 0b11111101000000000000;
-  let Inst{13-10} = cc{3-0};
-  let Inst{9-6} = index{3-0};
-  let Inst{5-2} = bound{3-0};
-  let Inst{1-0} = 0b01;
+  let Inst{31-30} = 0b11;
+  let Inst{25-15} = 0b11110110100;
+  let Inst{14} = 0b1;
+  let Inst{13-12} = 0b00;
+  let Inst{11-8} = cc{3-0};
+  let Inst{7-4} = index{3-0};
+  let Inst{3-0} = bound{3-0};
   let Payload0 = 4;
   let Payload0Bytes = 2;
-  let Uses = [FLAGS];
   let isBranch = 1;
   let isTerminator = 1;
-  let isIndirectBranch = 1;
 }
 
-def IJcc_imm_I32 : BedrockForm<"IJcc", 5, (outs GPR64:$index), (ins cc_fffd:$cc, GPR64:$index_in, GPR64:$bound, imm_i32_w64:$target),
-    "ij${cc}\t$index, $bound, $target", "$index = $index_in"> {
+def IJcc_rel_W_I8 : BedrockForm<"IJcc", 4, (outs GPR64:$index), (ins cc_fffd:$cc, GPR64:$index_in, GPR64:$bound, rel_i8:$target),
+    "ij${cc}.w\t$index, $bound, $target", "$index = $index_in"> {
   bits<4> cc;
   bits<4> index;
   bits<4> bound;
   bits<0> target;
-  let Inst{39-38} = 0b11;
-  let Inst{33-14} = 0b11111101000000000000;
-  let Inst{13-10} = cc{3-0};
-  let Inst{9-6} = index{3-0};
-  let Inst{5-2} = bound{3-0};
-  let Inst{1-0} = 0b10;
+  let Inst{31-30} = 0b11;
+  let Inst{25-15} = 0b11110110100;
+  let Inst{14} = 0b0;
+  let Inst{13-12} = 0b01;
+  let Inst{11-8} = cc{3-0};
+  let Inst{7-4} = index{3-0};
+  let Inst{3-0} = bound{3-0};
   let Payload0 = 4;
-  let Payload0Bytes = 4;
-  let Uses = [FLAGS];
+  let Payload0Bytes = 1;
   let isBranch = 1;
   let isTerminator = 1;
-  let isIndirectBranch = 1;
 }
 
-def IJcc_imm_I64 : BedrockForm<"IJcc", 5, (outs GPR64:$index), (ins cc_fffd:$cc, GPR64:$index_in, GPR64:$bound, imm_i64_w64:$target),
-    "ij${cc}\t$index, $bound, $target", "$index = $index_in"> {
+def IJcc_rel_W_I16 : BedrockForm<"IJcc", 4, (outs GPR64:$index), (ins cc_fffd:$cc, GPR64:$index_in, GPR64:$bound, rel_i16:$target),
+    "ij${cc}.w\t$index, $bound, $target", "$index = $index_in"> {
   bits<4> cc;
   bits<4> index;
   bits<4> bound;
   bits<0> target;
-  let Inst{39-38} = 0b11;
-  let Inst{33-14} = 0b11111101000000000000;
-  let Inst{13-10} = cc{3-0};
-  let Inst{9-6} = index{3-0};
-  let Inst{5-2} = bound{3-0};
-  let Inst{1-0} = 0b11;
+  let Inst{31-30} = 0b11;
+  let Inst{25-15} = 0b11110110100;
+  let Inst{14} = 0b1;
+  let Inst{13-12} = 0b01;
+  let Inst{11-8} = cc{3-0};
+  let Inst{7-4} = index{3-0};
+  let Inst{3-0} = bound{3-0};
   let Payload0 = 4;
-  let Payload0Bytes = 8;
-  let Uses = [FLAGS];
+  let Payload0Bytes = 2;
   let isBranch = 1;
   let isTerminator = 1;
-  let isIndirectBranch = 1;
 }
 
-def IJcc_reg : BedrockForm<"IJcc", 5, (outs GPR64:$index), (ins cc_fffd:$cc, GPR64:$index_in, GPR64:$bound, GPR64:$target),
-    "ij${cc}\t$index, $bound, $target", "$index = $index_in"> {
+def IJcc_rel_L_I8 : BedrockForm<"IJcc", 4, (outs GPR64:$index), (ins cc_fffd:$cc, GPR64:$index_in, GPR64:$bound, rel_i8:$target),
+    "ij${cc}.l\t$index, $bound, $target", "$index = $index_in"> {
   bits<4> cc;
   bits<4> index;
   bits<4> bound;
-  bits<4> target;
-  let Inst{39-38} = 0b11;
-  let Inst{33-16} = 0b111111000000100000;
-  let Inst{15-12} = cc{3-0};
-  let Inst{11-8} = index{3-0};
-  let Inst{7-4} = bound{3-0};
-  let Inst{3-0} = target{3-0};
-  let Uses = [FLAGS];
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-15} = 0b11110110100;
+  let Inst{14} = 0b0;
+  let Inst{13-12} = 0b10;
+  let Inst{11-8} = cc{3-0};
+  let Inst{7-4} = index{3-0};
+  let Inst{3-0} = bound{3-0};
+  let Payload0 = 4;
+  let Payload0Bytes = 1;
   let isBranch = 1;
   let isTerminator = 1;
-  let isIndirectBranch = 1;
+}
+
+def IJcc_rel_L_I16 : BedrockForm<"IJcc", 4, (outs GPR64:$index), (ins cc_fffd:$cc, GPR64:$index_in, GPR64:$bound, rel_i16:$target),
+    "ij${cc}.l\t$index, $bound, $target", "$index = $index_in"> {
+  bits<4> cc;
+  bits<4> index;
+  bits<4> bound;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-15} = 0b11110110100;
+  let Inst{14} = 0b1;
+  let Inst{13-12} = 0b10;
+  let Inst{11-8} = cc{3-0};
+  let Inst{7-4} = index{3-0};
+  let Inst{3-0} = bound{3-0};
+  let Payload0 = 4;
+  let Payload0Bytes = 2;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def IJcc_rel_Q_I8 : BedrockForm<"IJcc", 4, (outs GPR64:$index), (ins cc_fffd:$cc, GPR64:$index_in, GPR64:$bound, rel_i8:$target),
+    "ij${cc}.q\t$index, $bound, $target", "$index = $index_in"> {
+  bits<4> cc;
+  bits<4> index;
+  bits<4> bound;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-15} = 0b11110110100;
+  let Inst{14} = 0b0;
+  let Inst{13-12} = 0b11;
+  let Inst{11-8} = cc{3-0};
+  let Inst{7-4} = index{3-0};
+  let Inst{3-0} = bound{3-0};
+  let Payload0 = 4;
+  let Payload0Bytes = 1;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def IJcc_rel_Q_I16 : BedrockForm<"IJcc", 4, (outs GPR64:$index), (ins cc_fffd:$cc, GPR64:$index_in, GPR64:$bound, rel_i16:$target),
+    "ij${cc}.q\t$index, $bound, $target", "$index = $index_in"> {
+  bits<4> cc;
+  bits<4> index;
+  bits<4> bound;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-15} = 0b11110110100;
+  let Inst{14} = 0b1;
+  let Inst{13-12} = 0b11;
+  let Inst{11-8} = cc{3-0};
+  let Inst{7-4} = index{3-0};
+  let Inst{3-0} = bound{3-0};
+  let Payload0 = 4;
+  let Payload0Bytes = 2;
+  let isBranch = 1;
+  let isTerminator = 1;
 }
 
 def ILLEGAL_illegal : BedrockForm<"ILLEGAL", 1, (outs), (ins),

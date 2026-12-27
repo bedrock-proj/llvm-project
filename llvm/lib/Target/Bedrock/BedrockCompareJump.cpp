@@ -6,9 +6,10 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// CMPJcc and TESTJcc compare two registers and jump, without FLAGS. Their
-// targets reach 32 KiB, which is less than Jcc reaches, so this pass runs last
-// and uses them where the target is certainly near enough.
+// CMPJcc and TESTJcc compare two registers and jump, without FLAGS. DJcc and
+// IJcc also step a register before they compare it.
+// Their targets reach 32 KiB, which is less than Jcc reaches, so this pass runs
+// last and uses them where the target is certainly near enough.
 //
 //===----------------------------------------------------------------------===//
 
@@ -17,6 +18,8 @@
 #include "BedrockSubtarget.h"
 #include "llvm/CodeGen/MachineFunctionPass.h"
 #include "llvm/InitializePasses.h"
+#include "llvm/Support/MathExtras.h"
+#include <optional>
 
 using namespace llvm;
 
@@ -67,8 +70,7 @@ static unsigned getJoinedOpcode(unsigned Opcode) {
   }
 }
 
-/// The comparison whose flags the jump uses, if it can move to the jump and
-/// nothing else uses them.
+/// The instruction whose flags only the jump uses, or null.
 static MachineInstr *findComparison(MachineInstr &Jump,
                                     const TargetRegisterInfo *TRI) {
   MachineBasicBlock &MBB = *Jump.getParent();
@@ -85,21 +87,256 @@ static MachineInstr *findComparison(MachineInstr &Jump,
     --I;
     if (I->isDebugInstr())
       continue;
-    if (I->modifiesRegister(Bedrock::FLAGS, TRI)) {
-      if (!getJoinedOpcode(I->getOpcode()))
-        return nullptr;
-      // Its registers must have the same values at the jump.
-      for (const MachineInstr &Between :
-           make_range(std::next(I->getIterator()), Jump.getIterator()))
-        for (const MachineOperand &MO : I->explicit_uses())
-          if (Between.modifiesRegister(MO.getReg(), TRI))
-            return nullptr;
+    if (I->modifiesRegister(Bedrock::FLAGS, TRI))
       return &*I;
-    }
     if (I->readsRegister(Bedrock::FLAGS, TRI))
       return nullptr;
   }
   return nullptr;
+}
+
+static bool isModifiedBetween(Register Reg, const MachineInstr &From,
+                              const MachineInstr &To,
+                              const TargetRegisterInfo *TRI) {
+  return any_of(make_range(std::next(From.getIterator()), To.getIterator()),
+                [&](const MachineInstr &MI) {
+                  return MI.modifiesRegister(Reg, TRI);
+                });
+}
+
+static void clearKillsBetween(Register Reg, MachineInstr &From,
+                              MachineInstr &To, const TargetRegisterInfo *TRI) {
+  for (MachineInstr &MI :
+       make_range(std::next(From.getIterator()), To.getIterator()))
+    MI.clearRegisterKills(Reg, TRI);
+}
+
+/// Uses CMPJcc or TESTJcc for a comparison and a jump.
+static bool joinComparison(MachineInstr &Comparison, MachineInstr &Jump,
+                           const TargetInstrInfo &TII,
+                           const TargetRegisterInfo *TRI) {
+  unsigned Opcode = getJoinedOpcode(Comparison.getOpcode());
+  if (!Opcode)
+    return false;
+  for (const MachineOperand &MO : Comparison.explicit_uses())
+    if (isModifiedBetween(MO.getReg(), Comparison, Jump, TRI))
+      return false;
+  for (const MachineOperand &MO : Comparison.explicit_uses())
+    clearKillsBetween(MO.getReg(), Comparison, Jump, TRI);
+  BuildMI(*Jump.getParent(), Jump, Jump.getDebugLoc(), TII.get(Opcode))
+      .add(Jump.getOperand(0))
+      .add(Comparison.getOperand(0))
+      .add(Comparison.getOperand(1))
+      .add(Jump.getOperand(1));
+  Comparison.eraseFromParent();
+  Jump.eraseFromParent();
+  return true;
+}
+
+namespace {
+/// A comparison of the value that a register has before or after a step.
+struct Count {
+  Register Counter;
+  Register Bound; // For a count up.
+  unsigned Cond;  // The condition of DJcc or IJcc.
+};
+} // end anonymous namespace
+
+/// The condition that is true for (R, L) when Cond is true for (L, R).
+static std::optional<unsigned> swapOperands(unsigned Cond) {
+  switch (Cond) {
+  case BedrockMC::COND_EQ:
+  case BedrockMC::COND_NE:
+    return Cond;
+  case BedrockMC::COND_LT:
+    return BedrockMC::COND_GT;
+  case BedrockMC::COND_GT:
+    return BedrockMC::COND_LT;
+  case BedrockMC::COND_LE:
+    return BedrockMC::COND_GE;
+  case BedrockMC::COND_GE:
+    return BedrockMC::COND_LE;
+  case BedrockMC::COND_ULT:
+    return BedrockMC::COND_UGT;
+  case BedrockMC::COND_UGT:
+    return BedrockMC::COND_ULT;
+  case BedrockMC::COND_ULE:
+    return BedrockMC::COND_UGE;
+  case BedrockMC::COND_UGE:
+    return BedrockMC::COND_ULE;
+  default:
+    return std::nullopt;
+  }
+}
+
+/// The condition of DJcc, which compares the old value with 1, that is the same
+/// as Cond for a comparison of the old or the new value with an immediate.
+static std::optional<unsigned> getDecrementCond(unsigned Cond, int64_t Imm,
+                                                bool IsNew) {
+  if (!IsNew && Imm == 1)
+    return Cond;
+  if (!IsNew && Imm == 0) {
+    switch (Cond) {
+    case BedrockMC::COND_NE:
+    case BedrockMC::COND_UGT:
+      return BedrockMC::COND_UGE;
+    case BedrockMC::COND_EQ:
+    case BedrockMC::COND_ULE:
+      return BedrockMC::COND_ULT;
+    case BedrockMC::COND_GT:
+      return BedrockMC::COND_GE;
+    case BedrockMC::COND_LE:
+      return BedrockMC::COND_LT;
+    default:
+      return std::nullopt;
+    }
+  }
+  if (IsNew && Imm == 0) {
+    switch (Cond) {
+    case BedrockMC::COND_NE:
+    case BedrockMC::COND_EQ:
+    case BedrockMC::COND_PL:
+    case BedrockMC::COND_MI:
+      return Cond;
+    case BedrockMC::COND_GE:
+      return BedrockMC::COND_PL;
+    case BedrockMC::COND_LT:
+      return BedrockMC::COND_MI;
+    default:
+      return std::nullopt;
+    }
+  }
+  if (IsNew && Imm == -1) {
+    switch (Cond) {
+    case BedrockMC::COND_NE:
+      return BedrockMC::COND_UGE;
+    case BedrockMC::COND_EQ:
+      return BedrockMC::COND_ULT;
+    case BedrockMC::COND_GT:
+      return BedrockMC::COND_PL;
+    case BedrockMC::COND_LE:
+      return BedrockMC::COND_MI;
+    default:
+      return std::nullopt;
+    }
+  }
+  return std::nullopt;
+}
+
+/// Uses DJcc or IJcc for a step, a comparison and a jump. The step can be before
+/// or after the comparison.
+static bool joinStep(MachineInstr &Comparison, MachineInstr &Jump,
+                     const TargetInstrInfo &TII,
+                     const TargetRegisterInfo *TRI) {
+  unsigned Cond = Jump.getOperand(0).getImm();
+  bool IsQ = false, IsTest = false, HasImm = false;
+  switch (Comparison.getOpcode()) {
+  default:
+    return false;
+  case Bedrock::CMP_reg_reg_Q:
+    IsQ = true;
+    break;
+  case Bedrock::CMP_reg_reg_L:
+    break;
+  case Bedrock::TEST_reg_reg_Q:
+    IsQ = IsTest = true;
+    break;
+  case Bedrock::TEST_reg_reg_L:
+    IsTest = true;
+    break;
+  case Bedrock::CMP_imm_reg_Q_I8:
+    IsQ = HasImm = true;
+    break;
+  case Bedrock::CMP_imm_reg_L_I8:
+    HasImm = true;
+    break;
+  }
+  const MachineOperand &RHS = Comparison.getOperand(0);
+  const MachineOperand &LHS = Comparison.getOperand(1);
+  if (IsTest && RHS.getReg() != LHS.getReg())
+    return false;
+  if (HasImm && !RHS.isImm())
+    return false;
+  unsigned Decrement = IsQ ? Bedrock::DEC_reg_Q : Bedrock::DEC_reg_L;
+  unsigned Increment = IsQ ? Bedrock::INC_reg_Q : Bedrock::INC_reg_L;
+
+  // The last instruction that uses Counter before the jump, if it steps it.
+  auto FindStep = [&](Register Counter, unsigned Opcode,
+                      bool &IsNew) -> MachineInstr * {
+    IsNew = false;
+    MachineBasicBlock::iterator I = Jump;
+    while (I != Jump.getParent()->begin()) {
+      --I;
+      if (&*I == &Comparison) {
+        IsNew = true;
+        continue;
+      }
+      if (I->isDebugInstr())
+        continue;
+      if (I->getOpcode() == Opcode && I->getOperand(0).getReg() == Counter)
+        return &*I;
+      if (I->readsRegister(Counter, TRI) || I->modifiesRegister(Counter, TRI))
+        return nullptr;
+    }
+    return nullptr;
+  };
+
+  MachineInstr *Step = nullptr;
+  Count C;
+  bool IsNew;
+  if (IsTest || HasImm) {
+    C.Counter = LHS.getReg();
+    Step = FindStep(C.Counter, Decrement, IsNew);
+    if (!Step)
+      return false;
+    int64_t Imm = 0;
+    if (HasImm)
+      Imm = IsQ ? RHS.getImm() : SignExtend64<32>(RHS.getImm());
+    std::optional<unsigned> New = getDecrementCond(Cond, Imm, IsNew);
+    if (!New)
+      return false;
+    C.Cond = *New;
+  } else {
+    for (bool Swap : {false, true}) {
+      C.Counter = (Swap ? RHS : LHS).getReg();
+      C.Bound = (Swap ? LHS : RHS).getReg();
+      std::optional<unsigned> New = Swap ? swapOperands(Cond) : Cond;
+      if (!New || C.Counter == C.Bound ||
+          isModifiedBetween(C.Bound, Comparison, Jump, TRI))
+        continue;
+      C.Cond = *New;
+      Step = FindStep(C.Counter, Increment, IsNew);
+      if (Step && IsNew)
+        break;
+      Step = nullptr;
+    }
+    if (!Step)
+      return false;
+  }
+
+  // The step is now after the debug values that show its result.
+  for (MachineInstr &Between :
+       make_range(std::next(Step->getIterator()), Jump.getIterator()))
+    if (Between.isDebugValue() && Between.hasDebugOperandForReg(C.Counter))
+      Between.setDebugValueUndef();
+  unsigned Opcode;
+  if (C.Bound)
+    Opcode = IsQ ? Bedrock::IJcc_rel_Q_I8 : Bedrock::IJcc_rel_L_I8;
+  else
+    Opcode = IsQ ? Bedrock::DJcc_rel_Q_I8 : Bedrock::DJcc_rel_L_I8;
+  auto MIB = BuildMI(*Jump.getParent(), Jump, Jump.getDebugLoc(),
+                     TII.get(Opcode), C.Counter)
+                 .addImm(C.Cond)
+                 .addReg(C.Counter);
+  if (C.Bound) {
+    clearKillsBetween(C.Bound, Comparison, Jump, TRI);
+    MIB.addReg(C.Bound);
+  }
+  MIB.add(Jump.getOperand(1));
+  Step->eraseFromParent();
+  Comparison.eraseFromParent();
+  Jump.eraseFromParent();
+  return true;
 }
 
 bool BedrockCompareJump::runOnMachineFunction(MachineFunction &MF) {
@@ -133,21 +370,9 @@ bool BedrockCompareJump::runOnMachineFunction(MachineFunction &MF) {
       if (!isInt<16>(Distance))
         continue;
       MachineInstr *Comparison = findComparison(Jump, TRI);
-      if (!Comparison)
-        continue;
-      for (MachineInstr &Between :
-           make_range(std::next(Comparison->getIterator()), Jump.getIterator()))
-        for (const MachineOperand &MO : Comparison->explicit_uses())
-          Between.clearRegisterKills(MO.getReg(), TRI);
-      BuildMI(MBB, Jump, Jump.getDebugLoc(),
-              TII.get(getJoinedOpcode(Comparison->getOpcode())))
-          .add(Jump.getOperand(0))
-          .add(Comparison->getOperand(0))
-          .add(Comparison->getOperand(1))
-          .addMBB(&Target);
-      Comparison->eraseFromParent();
-      Jump.eraseFromParent();
-      Changed = true;
+      if (Comparison)
+        Changed |= joinStep(*Comparison, Jump, TII, TRI) ||
+                   joinComparison(*Comparison, Jump, TII, TRI);
     }
   }
   return Changed;

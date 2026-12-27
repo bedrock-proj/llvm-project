@@ -343,12 +343,20 @@ bool BedrockAsmParser::parseMnemonic(StringRef Name, SMLoc Loc,
 
   if (!BedrockCheckMnemonic(Name, Features, 0)) {
     auto [Stem, Suffix] = Name.split('.');
+    // DJMP and IJMP are DJcc and IJcc with the condition T.
+    if (Stem == "djmp" || Stem == "ijmp") {
+      AddToken(Stem.take_front(2));
+      Operands.push_back(std::make_unique<BedrockOperand>(
+          BedrockOperand::Condition{BedrockMC::COND_T}, Loc, Loc));
+      if (Stem.size() != Name.size())
+        AddToken(Name.drop_front(Stem.size()));
+      return false;
+    }
     for (unsigned Length = std::min<size_t>(3, Stem.size()); Length; --Length) {
       StringRef Rest = Stem.drop_back(Length);
       std::optional<unsigned> Cond =
           BedrockMC::parseCondName(Stem.take_back(Length));
-      if (!Cond || !BedrockCheckMnemonic(Rest, Features, 0) ||
-          (Rest == "rep" && *Cond == BedrockMC::COND_T))
+      if (!Cond || !BedrockCheckMnemonic(Rest, Features, 0))
         continue;
       AddToken(Rest);
       Operands.push_back(std::make_unique<BedrockOperand>(

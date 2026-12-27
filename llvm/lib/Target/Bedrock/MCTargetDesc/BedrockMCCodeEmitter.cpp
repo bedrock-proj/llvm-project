@@ -211,10 +211,8 @@ void BedrockMCCodeEmitter::encodeInstruction(const MCInst &MI,
     unsigned OpNo = BedrockII::getPayloadOperand(Desc, I);
     if (OpNo == BedrockII::NoOperand)
       continue;
-    // The target of DJcc and IJcc is an immediate that is relative to PC.
     FieldUse Use = IsRelative && Desc.isCall() ? FieldUse::Call
                    : IsRelative                ? FieldUse::Branch
-                   : Desc.isBranch()           ? FieldUse::PCDisplacement
                                                : FieldUse::Immediate;
     emitField(MI.getOperand(OpNo), Use, BedrockII::getPayloadBytes(Desc, I),
               Out, Fixups);
