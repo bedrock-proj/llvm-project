@@ -14,23 +14,25 @@
 // Memory. The number is the bytes of the access, which also scale the index.
 //===----------------------------------------------------------------------===//
 
-def EAAsmOperand : AsmOperandClass {
-  let Name = "EA";
+class EAAsmOperand<int bytes> : AsmOperandClass {
+  let Name = "EA"#bytes;
+  let PredicateMethod = "isEA<"#bytes#">";
+  let RenderMethod = "addEAOperands";
 }
 
-class EAOperand : Operand<i64> {
+class EAOperand<int bytes> : Operand<i64> {
   // The order of BedrockII::EAOperand. A register can be NoRegister.
   let MIOperandInfo = (ops SREG:$segment, EABase:$base, GPR64:$index,
                            i32imm:$update, i64imm:$disp);
   let OperandType = "OPERAND_MEMORY";
-  let ParserMatchClass = EAAsmOperand;
-  let PrintMethod = "printEA";
+  let ParserMatchClass = EAAsmOperand<bytes>;
+  let PrintMethod = "printEA<"#bytes#">";
   let EncoderMethod = "getEAField";
   let DecoderMethod = "decodeEAField";
 }
 
 foreach Bytes = [1, 2, 4, 8, 16] in
-  def mem_#Bytes : EAOperand;
+  def mem_#Bytes : EAOperand<Bytes>;
 
 //===----------------------------------------------------------------------===//
 // Immediates.
@@ -73,9 +75,7 @@ foreach Width = [8, 16, 32, 64] in {
 
 // An unsigned immediate of a payload, which has this one width.
 def uimm_i16 : Operand<i64> {
-  let OperandNamespace = "BedrockII";
-  let OperandType = "OPERAND_FIXED_PAYLOAD";
-  let ParserMatchClass = ImmAsmOperand<"UImmI16", "isUImm<16, 0>">;
+  let ParserMatchClass = ImmAsmOperand<"UImmI16", "isPayloadUImm<16>">;
   let PrintMethod = "printUImm<16>";
   let DecoderMethod = "decodePayload";
 }

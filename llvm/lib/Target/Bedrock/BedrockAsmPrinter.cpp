@@ -191,6 +191,6 @@ bool BedrockAsmPrinter::PrintAsmMemoryOperand(const MachineInstr *MI,
     EA.addOperand(lowerOperand(MI->getOperand(OpNo + I)));
   BedrockInstPrinter(*MAI, *MF->getSubtarget().getInstrInfo(),
                      *MF->getSubtarget().getRegisterInfo())
-      .printEA(&EA, 0, OS);
+      .printAddress(&EA, 0, /*Scale=*/1, OS);
   return false;
 }

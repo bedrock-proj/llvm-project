@@ -30,10 +30,16 @@ public:
   static const char *getRegisterName(MCRegister Reg);
 
   /// Inline assembly has EAs without an instruction.
-  void printEA(const MCInst *MI, unsigned OpNo, raw_ostream &O);
+  void printAddress(const MCInst *MI, unsigned OpNo, unsigned Scale,
+                    raw_ostream &O);
 
 private:
   void printOperand(const MCInst *MI, unsigned OpNo, raw_ostream &O);
+  /// The address of an access of so many bytes.
+  template <unsigned Bytes>
+  void printEA(const MCInst *MI, unsigned OpNo, raw_ostream &O) {
+    printAddress(MI, OpNo, Bytes, O);
+  }
   /// An immediate of an operation on Width bits.
   template <unsigned Width>
   void printImm(const MCInst *MI, unsigned OpNo, raw_ostream &O);

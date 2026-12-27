@@ -152,7 +152,7 @@ define i32 @xor_imm(i32 %a) nounwind {
 define i32 @shl_imm(i32 %a) nounwind {
 ; CHECK-LABEL: shl_imm:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    lea.l [ds:0 + r0], r0
+; CHECK-NEXT:    lea.l [ds:0 + r0 * 4], r0
 ; CHECK-NEXT:    ret
   %r = shl i32 %a, 2
   ret i32 %r

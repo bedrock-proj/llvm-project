@@ -48,11 +48,18 @@ public:
     MCRegister Index;
     unsigned Mode = 0;
     const MCExpr *Displacement = nullptr;
+    /// The bytes that the text multiplies the index by.
+    int64_t Scale = 0;
+  };
+  struct Immediate {
+    const MCExpr *Expr;
+    /// The size of the payload, if the text gives it.
+    unsigned Bytes = 0;
   };
 
 private:
   /// The MCInst is the body of a repeat.
-  std::variant<Token, MCRegister, const MCExpr *, EA, Condition, Order,
+  std::variant<Token, MCRegister, Immediate, EA, Condition, Order,
                const MCInst *>
       Value;
   SMLoc Start, End;
@@ -67,10 +74,14 @@ public:
     return std::holds_alternative<MCRegister>(Value);
   }
   bool isImm() const override {
-    return std::holds_alternative<const MCExpr *>(Value);
+    return std::holds_alternative<Immediate>(Value);
   }
-  bool isEA() const { return std::holds_alternative<EA>(Value); }
-  bool isMem() const override { return isEA(); }
+  bool isMem() const override { return std::holds_alternative<EA>(Value); }
+  /// The address of an access of so many bytes, which are the scale.
+  template <unsigned Bytes> bool isEA() const {
+    const auto *E = std::get_if<EA>(&Value);
+    return E && (!E->Index || E->Scale == Bytes);
+  }
   bool isOrder() const { return std::holds_alternative<Order>(Value); }
 
   bool isRepeatBody() const {
@@ -83,11 +94,16 @@ public:
   SMLoc getStartLoc() const override { return Start; }
   SMLoc getEndLoc() const override { return End; }
 
+  const MCExpr *getExpr() const { return std::get<Immediate>(Value).Expr; }
+  /// The size of the payload that the text gives, or 0.
+  unsigned getPayloadBytes() const {
+    return isImm() ? std::get<Immediate>(Value).Bytes : 0;
+  }
+
   /// The value, if the operand is an immediate that is known now.
   std::optional<int64_t> getConstant() const {
     if (isImm())
-      if (const auto *C =
-              dyn_cast<MCConstantExpr>(std::get<const MCExpr *>(Value)))
+      if (const auto *C = dyn_cast<MCConstantExpr>(getExpr()))
         return C->getValue();
     return std::nullopt;
   }
@@ -95,6 +111,8 @@ public:
 
   /// An immediate that a payload of Bits holds, for an operation on Width bits.
   template <unsigned Bits, unsigned Width> bool isPayloadImm() const {
+    if (!isPayloadOf<Bits>())
+      return false;
     if (std::optional<int64_t> C = getConstant()) {
       if (!isIntN(Width, *C) && !isUIntN(Width, *C))
         return false;
@@ -102,32 +120,44 @@ public:
     }
     if (!isImm())
       return false;
-    unsigned Bytes = BedrockII::getSpecifierBytes(
-        BedrockMC::getSpecifier(std::get<const MCExpr *>(Value)));
+    unsigned Bytes =
+        BedrockII::getSpecifierBytes(BedrockMC::getSpecifier(getExpr()));
+    if (!Bytes && getPayloadBytes())
+      return true;
     return Bits == (Bytes ? 8 * Bytes : std::min(Width, 32u));
   }
 
+  /// If the text does not ask for a payload of another size.
+  template <unsigned Bits> bool isPayloadOf() const {
+    return !getPayloadBytes() || 8 * getPayloadBytes() == Bits;
+  }
+  template <unsigned Bits> bool isPayloadUImm() const {
+    std::optional<int64_t> C = getConstant();
+    return C && isPayloadOf<Bits>() && isUIntN(Bits, *C);
+  }
+
+  /// An immediate in the opcode.
   template <unsigned Bits, unsigned Least> bool isUImm() const {
     std::optional<int64_t> C = getConstant();
-    return C && isUIntN(Bits, *C) && *C >= int64_t(Least);
+    return C && !getPayloadBytes() && isUIntN(Bits, *C) && *C >= int64_t(Least);
   }
 
   bool isPageLevel() const {
     std::optional<int64_t> C = getConstant();
-    return C && *C >= 1 && *C <= 4;
+    return C && !getPayloadBytes() && *C >= 1 && *C <= 4;
   }
 
   /// A symbol starts in the narrowest payload that there is. Relaxation makes it
   /// wider.
   template <unsigned Bits> bool isRel() const {
     std::optional<int64_t> C = getConstant();
-    return isSymbolic() || (C && isIntN(Bits, *C));
+    return isPayloadOf<Bits>() && (isSymbolic() || (C && isIntN(Bits, *C)));
   }
   /// A target in the opcode is never a symbol, which leaves the linker the
   /// length that it can take away.
   bool isRelField() const {
     std::optional<int64_t> C = getConstant();
-    return C && isInt<8>(*C);
+    return C && !getPayloadBytes() && isInt<8>(*C);
   }
 
   template <unsigned Mask> bool isCond() const {
@@ -147,7 +177,7 @@ public:
       Inst.addOperand(MCOperand::createImm(0));
   }
   void addImmOperands(MCInst &Inst, unsigned) const {
-    addExpr(Inst, std::get<const MCExpr *>(Value));
+    addExpr(Inst, getExpr());
   }
   void addCondOperands(MCInst &Inst, unsigned) const {
     Inst.addOperand(MCOperand::createImm(std::get<Condition>(Value).Number));
@@ -175,7 +205,7 @@ public:
     else if (isReg())
       OS << "register " << getReg().id();
     else if (isImm())
-      MAI.printExpr(OS, *std::get<const MCExpr *>(Value));
+      MAI.printExpr(OS, *getExpr());
     else
       OS << "operand " << Value.index();
   }
@@ -195,6 +225,10 @@ class BedrockAsmParser : public MCTargetAsmParser {
   };
   /// The instruction between parseInstruction and matchAndEmitInstruction.
   Statement Current;
+  /// If the matcher leaves out the forms that have no length field.
+  bool NeedsExtendedForm = false;
+
+  enum BedrockMatchResultTy { Match_NoExtendedForm = FIRST_TARGET_MATCH_RESULT_TY };
 
 #define GET_ASSEMBLER_HEADER
 #include "BedrockGenAsmMatcher.inc"
@@ -218,6 +252,11 @@ public:
                                bool MatchingInlineAsm) override;
   unsigned validateTargetOperandClass(MCParsedAsmOperand &Op,
                                       unsigned Class) override;
+  unsigned checkTargetMatchPredicate(MCInst &Inst) override {
+    return NeedsExtendedForm && MII.get(Inst.getOpcode()).getSize() < 3
+               ? unsigned(Match_NoExtendedForm)
+               : unsigned(Match_Success);
+  }
 
 private:
   const MCRegisterInfo &getMRI() { return *getContext().getRegisterInfo(); }
@@ -226,6 +265,8 @@ private:
   bool parseOperand(StringRef Name, OperandVector &Operands);
   bool parseEA(OperandVector &Operands);
   bool parseRepeatBody(OperandVector &Operands);
+  bool parseExpression(const MCExpr *&Expr, SMLoc &End);
+  bool parsePayloadSize(unsigned &Bytes, SMLoc &End);
   bool parseLength(Length &Len);
   bool parseStatement(StringRef Name, SMLoc NameLoc, OperandVector &Operands,
                       Statement &S);
@@ -402,8 +443,8 @@ bool BedrockAsmParser::parseOperand(StringRef Name, OperandVector &Operands) {
     End = getTok().getEndLoc();
     Lex();
     Operands.push_back(std::make_unique<BedrockOperand>(
-        static_cast<const MCExpr *>(
-            MCConstantExpr::create(Selector, getContext())),
+        BedrockOperand::Immediate{
+            MCConstantExpr::create(Selector, getContext())},
         Start, End));
     return false;
   }
@@ -422,10 +463,54 @@ bool BedrockAsmParser::parseOperand(StringRef Name, OperandVector &Operands) {
   default:
     return Error(Start, "expected operand");
   }
-  const MCExpr *Expr;
-  if (getParser().parseExpression(Expr, End))
+  BedrockOperand::Immediate Imm;
+  if (parseExpression(Imm.Expr, End) || parsePayloadSize(Imm.Bytes, End))
     return true;
-  Operands.push_back(std::make_unique<BedrockOperand>(Expr, Start, End));
+  Operands.push_back(std::make_unique<BedrockOperand>(Imm, Start, End));
+  return false;
+}
+
+/// An optional sign and terms with + or - between them. The general expressions
+/// of the parser have operators of the same characters as ! and the scale.
+bool BedrockAsmParser::parseExpression(const MCExpr *&Expr, SMLoc &End) {
+  MCContext &Ctx = getContext();
+  Expr = nullptr;
+  do {
+    SMLoc Loc = getTok().getLoc();
+    bool IsNegative = getTok().is(AsmToken::Minus);
+    if (IsNegative || getTok().is(AsmToken::Plus))
+      Lex();
+    const MCExpr *Term;
+    if (getParser().parsePrimaryExpr(Term, End, nullptr))
+      return true;
+    if (Expr)
+      Expr = IsNegative ? MCBinaryExpr::createSub(Expr, Term, Ctx)
+                        : MCBinaryExpr::createAdd(Expr, Term, Ctx, Loc);
+    else
+      Expr = IsNegative ? MCUnaryExpr::createMinus(Term, Ctx, Loc) : Term;
+  } while (getTok().is(AsmToken::Plus) || getTok().is(AsmToken::Minus));
+
+  int64_t Value;
+  if (Expr->evaluateAsAbsolute(Value))
+    Expr = MCConstantExpr::create(Value, Ctx);
+  return false;
+}
+
+/// ! and the size of a payload, if they are there.
+bool BedrockAsmParser::parsePayloadSize(unsigned &Bytes, SMLoc &End) {
+  if (!parseOptionalToken(AsmToken::Exclaim))
+    return false;
+  if (getTok().is(AsmToken::Identifier))
+    Bytes = StringSwitch<unsigned>(getTok().getIdentifier())
+                .CaseLower("b", 1)
+                .CaseLower("w", 2)
+                .CaseLower("l", 4)
+                .CaseLower("q", 8)
+                .Default(0);
+  if (!Bytes)
+    return TokError("expected the size of a payload");
+  End = getTok().getEndLoc();
+  Lex();
   return false;
 }
 
@@ -505,6 +590,12 @@ bool BedrockAsmParser::parseEA(OperandVector &Operands) {
     if (Index.isSuccess()) {
       if (!isGeneral(EA.Index))
         return Error(IndexLoc, "the index has to be a general register");
+      if (parseToken(AsmToken::Star, "expected '*' and the scale of the index"))
+        return true;
+      if (getTok().isNot(AsmToken::Integer))
+        return TokError("expected the scale of the index");
+      EA.Scale = getTok().getIntVal();
+      Lex();
       HasSum = getTok().is(AsmToken::Plus);
       if (HasSum)
         Lex();
@@ -512,11 +603,16 @@ bool BedrockAsmParser::parseEA(OperandVector &Operands) {
   }
 
   if (!HasBase || HasSum || getTok().is(AsmToken::Minus)) {
-    if (getParser().parseExpression(EA.Displacement))
+    SMLoc DisplacementEnd;
+    unsigned Bytes = 0;
+    if (parseExpression(EA.Displacement, DisplacementEnd) ||
+        parsePayloadSize(Bytes, DisplacementEnd))
       return true;
     // A displacement of zero in the text has a payload.
     const auto *C = dyn_cast<MCConstantExpr>(EA.Displacement);
-    if (C && !C->getValue() && HasBase)
+    if (Bytes)
+      EA.Mode = BedrockII::makeEAMode(Update, Bytes, /*IsExact=*/true);
+    else if (C && !C->getValue() && HasBase)
       EA.Mode = BedrockII::makeEAMode(Update, 1);
   }
   SMLoc End = getTok().getEndLoc();
@@ -540,6 +636,9 @@ bool BedrockAsmParser::parseEA(OperandVector &Operands) {
   return false;
 }
 
+static constexpr char LengthError[] =
+    "LEN requires an extended instruction and must cover its required length";
+
 /// The rest of LEN n,
 bool BedrockAsmParser::parseLength(Length &Len) {
   Len.Loc = getTok().getLoc();
@@ -553,12 +652,9 @@ bool BedrockAsmParser::parseLength(Length &Len) {
 }
 
 bool BedrockAsmParser::applyLength(MCInst &Inst, const Length &Len) {
-  BedrockMC::widenRelativeForm(Inst, Len.Bytes, MII, getMRI());
-  unsigned Required = BedrockMC::getRequiredBytes(Inst, MII, getMRI());
-  if (MII.get(Inst.getOpcode()).getSize() < 3 || Required > Len.Bytes)
-    return Error(Len.Loc, "LEN requires an extended instruction and must cover "
-                           "its required length");
-  Inst.setFlags(Len.Bytes);
+  if (BedrockMC::getRequiredBytes(Inst, MII, getMRI()) > Len.Bytes)
+    return Error(Len.Loc, LengthError);
+  Inst.setFlags(Inst.getFlags() | Len.Bytes);
   return false;
 }
 
@@ -574,8 +670,15 @@ bool BedrockAsmParser::matchStatement(SMLoc Loc, OperandVector &Operands,
                                       const Statement &S, MCInst &Inst,
                                       uint64_t &ErrorInfo,
                                       bool MatchingInlineAsm) {
+  NeedsExtendedForm = S.Len.has_value();
   switch (MatchInstructionImpl(Operands, Inst, ErrorInfo, MatchingInlineAsm)) {
+  case Match_NoExtendedForm:
+    return Error(S.Len->Loc, LengthError);
   case Match_Success:
+    // The target is the last operand.
+    if (!BedrockMC::getRelativeForms(Inst.getOpcode()).empty() &&
+        static_cast<BedrockOperand &>(*Operands.back()).getPayloadBytes())
+      Inst.setFlags(BedrockII::ExactTarget);
     if (S.Len && applyLength(Inst, *S.Len))
       return true;
     Inst.setLoc(Loc);

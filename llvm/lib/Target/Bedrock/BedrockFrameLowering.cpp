@@ -112,8 +112,13 @@ void BedrockFrameLowering::emitPrologue(MachineFunction &MF,
     return;
   BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_from_sp), AlignedPointer)
       .setMIFlag(Flag);
-  BuildMI(MBB, I, DL, TII.get(Bedrock::AND_imm_reg_Q_I32), AlignedPointer)
-      .addImm(-int64_t(MFI.getMaxAlign().value()))
+  const int64_t Mask = -int64_t(MFI.getMaxAlign().value());
+  BuildMI(MBB, I, DL,
+          TII.get(isInt<8>(Mask)    ? Bedrock::AND_imm_reg_Q_I8
+                  : isInt<16>(Mask) ? Bedrock::AND_imm_reg_Q_I16
+                                    : Bedrock::AND_imm_reg_Q_I32),
+          AlignedPointer)
+      .addImm(Mask)
       .addReg(AlignedPointer)
       .setMIFlag(Flag);
   BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_to_sp))

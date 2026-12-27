@@ -196,11 +196,9 @@ bool BedrockDisassembler::decodeTail(MCInst &MI, ArrayRef<uint8_t> Bytes) const 
     if (!Value)
       return false;
     MI.getOperand(OpNo + BedrockII::EADisplacement).setImm(*Value);
-    // The text of a displacement of zero says that it has a payload.
     MCOperand &Mode = MI.getOperand(OpNo + BedrockII::EAMode);
-    if (*Value == 0)
-      Mode.setImm(BedrockII::makeEAMode(BedrockII::getEAUpdate(Mode.getImm()),
-                                        /*DisplacementBytes=*/1));
+    Mode.setImm(BedrockII::makeEAMode(BedrockII::getEAUpdate(Mode.getImm()),
+                                      Size, /*IsExact=*/true));
   }
   for (unsigned I = 0; I != BedrockII::MaxPayloads; ++I) {
     unsigned OpNo = BedrockII::getPayloadOperand(Desc, I);
@@ -270,9 +268,9 @@ DecodeStatus BedrockDisassembler::getInstruction(MCInst &MI, uint64_t &Size,
     Size += BodySize;
   }
 
-  // Say the length if the text alone does not give it.
+  // Say the length if there is padding.
   const MCRegisterInfo &MRI = *getContext().getRegisterInfo();
-  if (Length != BedrockMC::getAssembledBytes(MI, *MCII, MRI))
+  if (Length > 2 && Length != BedrockMC::getRequiredBytes(MI, *MCII, MRI))
     MI.setFlags(Length);
   return MCDisassembler::Success;
 }

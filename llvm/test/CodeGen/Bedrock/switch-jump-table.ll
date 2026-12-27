@@ -26,7 +26,7 @@ define void @dense_switch(i32 %x) nounwind {
 ; CHECK-NEXT:    jugt .LBB0_18
 ; CHECK-NEXT:  ; %bb.1: ; %entry
 ; CHECK-NEXT:    mov.l r0, r0
-; CHECK-NEXT:    extsq.l [pc + r0 + .LJTI0_0], r0
+; CHECK-NEXT:    extsq.l [pc + r0 * 4 + .LJTI0_0], r0
 ; CHECK-NEXT:    lea.q [pc + .LJTI0_0], r1
 ; CHECK-NEXT:    add.q r0, r1
 ; CHECK-NEXT:    jmp.q r1

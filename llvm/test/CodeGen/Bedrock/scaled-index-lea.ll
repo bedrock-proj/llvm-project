@@ -26,7 +26,7 @@ define ptr @gep_i32(ptr %base, i64 %index) nounwind {
 define ptr @gep_i64(ptr %base, i64 %index) nounwind {
 ; CHECK-LABEL: gep_i64:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    lea.q [ds:r0 + r1], r0
+; CHECK-NEXT:    lea.q [ds:r0 + r1 * 8], r0
 ; CHECK-NEXT:    ret
   %p = getelementptr i64, ptr %base, i64 %index
   ret ptr %p
@@ -49,8 +49,8 @@ define ptr @gep_i32_commuted(ptr %base, i64 %index) nounwind {
 define void @shared_scaled_index(ptr %dst, ptr %src, i64 %index) nounwind {
 ; CHECK-LABEL: shared_scaled_index:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.q [ds:r1 + r2], r1
-; CHECK-NEXT:    mov.q r1, [ds:r0 + r2]
+; CHECK-NEXT:    mov.q [ds:r1 + r2 * 8], r1
+; CHECK-NEXT:    mov.q r1, [ds:r0 + r2 * 8]
 ; CHECK-NEXT:    ret
   %src.element = getelementptr i64, ptr %src, i64 %index
   %value = load i64, ptr %src.element, align 8
@@ -98,8 +98,8 @@ define i32 @pointer_integer_mix(ptr %base, ptr %end, i32 %count,
 ; CHECK-NEXT:    cmp.q r1, r5
 ; CHECK-NEXT:    setlt r0
 ; CHECK-NEXT:    add.l r6, r0
-; CHECK-NEXT:    add.l [ds:r3 + r5], r0
-; CHECK-NEXT:    add.l [ds:r4 + r5], r0
+; CHECK-NEXT:    add.l [ds:r3 + r5 * 4], r0
+; CHECK-NEXT:    add.l [ds:r4 + r5 * 4], r0
 ; CHECK-NEXT:    inc.q r5
 ; CHECK-NEXT:    cmp.q r5, r2
 ; CHECK-NEXT:    mov.q r0, r6

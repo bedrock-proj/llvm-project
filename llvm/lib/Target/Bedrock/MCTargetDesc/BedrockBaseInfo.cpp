@@ -105,7 +105,12 @@ BedrockMC::encodeEA(const MCInst &MI, unsigned OpNo,
 
   // The displacement needs at least these bytes.
   unsigned Bytes = BedrockII::getEADisplacementBytes(Mode);
-  if (Disp.isExpr())
+  const unsigned ExactBytes =
+      BedrockII::isEADisplacementExact(Mode) ? Bytes : 0;
+  if (Disp.isExpr() && ExactBytes)
+    Bytes = std::max(
+        Bytes, BedrockII::getSpecifierBytes(getSpecifier(Disp.getExpr())));
+  else if (Disp.isExpr())
     Bytes = std::max(
         {Bytes, 4u, BedrockII::getSpecifierBytes(getSpecifier(Disp.getExpr()))});
   else if (int64_t Value = Disp.getImm())
@@ -136,7 +141,8 @@ BedrockMC::encodeEA(const MCInst &MI, unsigned OpNo,
       FormBytes = std::max(Bytes, HasSmallSizes ? 1u : 4u);
       Selector = Log2_32(FormBytes) - (HasSmallSizes ? 0 : 2);
     }
-    if (FormBytes < Bytes || (Best && Best->DisplacementBytes <= FormBytes))
+    if (FormBytes < Bytes || (ExactBytes && FormBytes != ExactBytes) ||
+        (Best && Best->DisplacementBytes <= FormBytes))
       continue;
     FieldValue Fields[] = {
         {F.Segment, MRI.getEncodingValue(Segment)},
@@ -213,19 +219,6 @@ BedrockMC::getRelativeForms(unsigned Opcode) {
 #undef FORMS
 }
 
-void BedrockMC::widenRelativeForm(MCInst &MI, unsigned Length,
-                                  const MCInstrInfo &MCII,
-                                  const MCRegisterInfo &MRI) {
-  MCInst Wider = MI;
-  for (const RelativeForm &Form : getRelativeForms(MI.getOpcode())) {
-    Wider.setOpcode(Form.Opcode);
-    // Only an instruction with a length can have LEN.
-    if (MCII.get(Form.Opcode).getSize() >= 3 &&
-        getRequiredBytes(Wider, MCII, MRI) <= Length)
-      MI.setOpcode(Form.Opcode);
-  }
-}
-
 bool BedrockMC::isRepeatBody(const MCInst &Body, unsigned Cond,
                              const MCInstrInfo &MCII) {
   switch (BedrockII::getRepeatBody(MCII.get(Body.getOpcode()))) {
@@ -239,36 +232,23 @@ bool BedrockMC::isRepeatBody(const MCInst &Body, unsigned Cond,
   llvm_unreachable("unknown repeat eligibility");
 }
 
-unsigned BedrockMC::getAssembledBytes(const MCInst &MI, const MCInstrInfo &MCII,
-                                      const MCRegisterInfo &MRI) {
-  int64_t Target = MI.getNumOperands()
-                       ? MI.getOperand(MI.getNumOperands() - 1).isImm()
-                             ? MI.getOperand(MI.getNumOperands() - 1).getImm()
-                             : 0
-                       : 0;
-  for (const RelativeForm &Form : getRelativeForms(MI.getOpcode())) {
-    if (!isIntN(Form.Bits, Target))
-      continue;
-    MCInst Narrow = MI;
-    Narrow.setOpcode(Form.Opcode);
-    return getRequiredBytes(Narrow, MCII, MRI);
+unsigned BedrockMC::getLeastPayloadBytes(unsigned Opcode,
+                                         const MCInstrInfo &MCII) {
+  for (const RelativeForm &Form : getRelativeForms(Opcode))
+    if (BedrockII::getPayloadBytes(MCII.get(Form.Opcode), 0))
+      return Form.Bits / 8;
+  switch (Opcode) {
+  case Bedrock::ADD_sp_imm_I16:
+  case Bedrock::ADD_sp_imm_I32:
+  case Bedrock::SUB_sp_imm_I16:
+  case Bedrock::SUB_sp_imm_I32:
+  case Bedrock::INVASID_imm16:
+  case Bedrock::RDPMC_imm16_reg:
+  case Bedrock::TRACE_imm16:
+    return 2;
+  default:
+    return 1;
   }
-
-  const MCInstrDesc &Desc = MCII.get(MI.getOpcode());
-  unsigned Bytes = getRequiredBytes(MI, MCII, MRI);
-  for (unsigned I = 0; I != BedrockII::MaxPayloads; ++I) {
-    unsigned Payload = BedrockII::getPayloadBytes(Desc, I);
-    unsigned OpNo = BedrockII::getPayloadOperand(Desc, I);
-    if (!Payload ||
-        Desc.operands()[OpNo].OperandType == BedrockII::OPERAND_FIXED_PAYLOAD)
-      continue;
-    int64_t Value = MI.getOperand(OpNo).getImm();
-    unsigned Least = 1;
-    while (Least < Payload && !isIntN(8 * Least, Value))
-      Least *= 2;
-    Bytes -= Payload - Least;
-  }
-  return Bytes;
 }
 
 bool BedrockMC::isReservedName(StringRef Name) {

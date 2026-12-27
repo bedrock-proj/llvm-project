@@ -27,12 +27,6 @@ class MCInstrInfo;
 class MCRegisterInfo;
 
 namespace BedrockII {
-enum OperandType : unsigned {
-  /// An immediate of a payload that no form has in another width.
-  OPERAND_FIXED_PAYLOAD = MCOI::OPERAND_FIRST_TARGET,
-};
-
-
 /// The operands of an EA.
 enum EAOperand : unsigned {
   EASegment,      ///< A segment register, or NoRegister for the default.
@@ -44,15 +38,21 @@ enum EAOperand : unsigned {
 };
 
 /// The mode of an EA. DisplacementBytes is the least size that the displacement
-/// takes. With 0, a displacement of zero has no payload.
+/// takes, or its size if it IsExact. With 0, a displacement of zero has no
+/// payload.
 inline unsigned makeEAMode(BedrockISA::EAUpdate Update,
-                           unsigned DisplacementBytes = 0) {
-  return static_cast<unsigned>(Update) | DisplacementBytes << 3;
+                           unsigned DisplacementBytes = 0,
+                           bool IsExact = false) {
+  return static_cast<unsigned>(Update) | DisplacementBytes << 3 |
+         unsigned(IsExact) << 7;
 }
 inline BedrockISA::EAUpdate getEAUpdate(unsigned Mode) {
   return static_cast<BedrockISA::EAUpdate>(Mode & 7);
 }
-inline unsigned getEADisplacementBytes(unsigned Mode) { return Mode >> 3; }
+inline unsigned getEADisplacementBytes(unsigned Mode) {
+  return (Mode >> 3) & 15;
+}
+inline bool isEADisplacementExact(unsigned Mode) { return (Mode >> 7) & 1; }
 
 /// No operand has this number in the fields of TSFlags.
 constexpr unsigned NoOperand = 15;
@@ -70,6 +70,19 @@ inline unsigned getPayloadOperand(const MCInstrDesc &Desc, unsigned Payload) {
 inline unsigned getPayloadBytes(const MCInstrDesc &Desc, unsigned Payload) {
   return (Desc.TSFlags >> (12 + 8 * Payload)) & 15;
 }
+
+/// The size of the payload that holds an operand, or 0 if none does.
+inline unsigned getOperandPayloadBytes(const MCInstrDesc &Desc, unsigned OpNo) {
+  for (unsigned I = 0; I != MaxPayloads; ++I)
+    if (getPayloadOperand(Desc, I) == OpNo)
+      return getPayloadBytes(Desc, I);
+  return 0;
+}
+
+/// The flags of an MCInst: the length that LEN gives, or 0, and if the size of
+/// the payload of a relative target is in the text, which keeps it as it is.
+constexpr unsigned LengthMask = 31;
+constexpr unsigned ExactTarget = 32;
 
 /// The repeats that an instruction can be the body of.
 enum class RepeatBody { None, REP, REPcc };
@@ -149,10 +162,8 @@ std::optional<EncodedEA> encodeEA(const MCInst &MI, unsigned OpNo,
 unsigned getRequiredBytes(const MCInst &MI, const MCInstrInfo &MCII,
                           const MCRegisterInfo &MRI);
 
-/// The bytes that the assembler takes for the printed text of MI, whose operands
-/// are all immediates and registers. MI can have a wider payload than it needs.
-unsigned getAssembledBytes(const MCInst &MI, const MCInstrInfo &MCII,
-                           const MCRegisterInfo &MRI);
+/// The shortest payload that the forms with the syntax of an instruction have.
+unsigned getLeastPayloadBytes(unsigned Opcode, const MCInstrInfo &MCII);
 
 /// An instruction with a relative target has forms for more than one width.
 struct RelativeForm {
@@ -170,11 +181,6 @@ enum RepeatOperand : unsigned { RepeatCond, RepeatCounter, RepeatedBody };
 
 /// If a repeat with the condition Cond can have Body as its body.
 bool isRepeatBody(const MCInst &Body, unsigned Cond, const MCInstrInfo &MCII);
-
-/// Change a relative instruction to its widest form that takes at most Length
-/// bytes, if there is one.
-void widenRelativeForm(MCInst &MI, unsigned Length, const MCInstrInfo &MCII,
-                       const MCRegisterInfo &MRI);
 
 } // namespace BedrockMC
 } // namespace llvm

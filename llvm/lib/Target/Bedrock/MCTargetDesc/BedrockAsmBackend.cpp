@@ -123,6 +123,9 @@ bool BedrockAsmBackend::fixupNeedsRelaxationAdvanced(const MCFragment &F,
                                                      const MCValue &Target,
                                                      uint64_t Value,
                                                      bool Resolved) const {
+  // The text gives the size.
+  if (F.getInst().getFlags() & BedrockII::ExactTarget)
+    return false;
   // Nothing is known about the place of a symbol in another section. The linker
   // takes the shorter form if it can.
   return !Resolved ||

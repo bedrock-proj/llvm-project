@@ -38,7 +38,7 @@ void BedrockInstPrinter::printInst(const MCInst *MI, uint64_t Address,
 void BedrockInstPrinter::printWithLength(const MCInst &MI, uint64_t Address,
                                          raw_ostream &O) {
   // The flags are the length that LEN gives.
-  if (unsigned Length = MI.getFlags())
+  if (unsigned Length = MI.getFlags() & BedrockII::LengthMask)
     O << "len " << Length << ", ";
   // The text of an instruction starts with a tab.
   std::string Text;
@@ -57,14 +57,31 @@ void BedrockInstPrinter::printOperand(const MCInst *MI, unsigned OpNo,
   printRegName(O, MI->getOperand(OpNo).getReg());
 }
 
+/// ! and the size of a payload.
+static void printPayloadSize(unsigned Bytes, raw_ostream &O) {
+  O << '!' << "bwlq"[Log2_32(Bytes)];
+}
+
 template <unsigned Width>
 void BedrockInstPrinter::printImm(const MCInst *MI, unsigned OpNo,
                                   raw_ostream &O) {
   const MCOperand &Op = MI->getOperand(OpNo);
-  if (Op.isExpr())
+  const unsigned Payload =
+      BedrockII::getOperandPayloadBytes(MII.get(MI->getOpcode()), OpNo);
+  if (Op.isExpr()) {
     MAI.printExpr(O, *Op.getExpr());
-  else
-    O << SignExtend64<Width>(Op.getImm());
+    unsigned Bytes =
+        BedrockII::getSpecifierBytes(BedrockMC::getSpecifier(Op.getExpr()));
+    if (Payload && Payload != (Bytes ? Bytes : std::min(Width, 32u) / 8))
+      printPayloadSize(Payload, O);
+    return;
+  }
+  const int64_t Value = SignExtend64<Width>(Op.getImm());
+  O << Value;
+  // Say the size if a shorter payload takes the value.
+  if (Payload > BedrockMC::getLeastPayloadBytes(MI->getOpcode(), MII) &&
+      isIntN(4 * Payload, Value))
+    printPayloadSize(Payload, O);
 }
 
 template <unsigned Width>
@@ -79,11 +96,17 @@ void BedrockInstPrinter::printUImm(const MCInst *MI, unsigned OpNo,
 
 void BedrockInstPrinter::printRel(const MCInst *MI, uint64_t Address,
                                   unsigned OpNo, raw_ostream &O) {
-  printImm<64>(MI, OpNo, O);
+  const MCOperand &Op = MI->getOperand(OpNo);
+  if (Op.isImm())
+    return printImm<64>(MI, OpNo, O);
+  MAI.printExpr(O, *Op.getExpr());
+  if (MI->getFlags() & BedrockII::ExactTarget)
+    printPayloadSize(
+        BedrockII::getOperandPayloadBytes(MII.get(MI->getOpcode()), OpNo), O);
 }
 
-void BedrockInstPrinter::printEA(const MCInst *MI, unsigned OpNo,
-                                 raw_ostream &O) {
+void BedrockInstPrinter::printAddress(const MCInst *MI, unsigned OpNo,
+                                      unsigned Scale, raw_ostream &O) {
   using BedrockISA::EAUpdate;
   MCRegister Segment = MI->getOperand(OpNo + BedrockII::EASegment).getReg();
   MCRegister Base = MI->getOperand(OpNo + BedrockII::EABase).getReg();
@@ -116,12 +139,15 @@ void BedrockInstPrinter::printEA(const MCInst *MI, unsigned OpNo,
   if (Index) {
     O << " + ";
     PrintRegister(Index, EAUpdate::IncrementIndex, EAUpdate::DecrementIndex);
+    O << " * " << Scale;
   }
 
   if (Disp.isExpr()) {
     if (HasTerm)
       O << " + ";
     MAI.printExpr(O, *Disp.getExpr());
+    if (BedrockII::isEADisplacementExact(Mode))
+      printPayloadSize(BedrockII::getEADisplacementBytes(Mode), O);
   } else {
     int64_t Value = Disp.getImm();
     // Say that a displacement of zero is there, if the EA has a payload for it.
@@ -133,6 +159,18 @@ void BedrockInstPrinter::printEA(const MCInst *MI, unsigned OpNo,
       O << " - " << -static_cast<uint64_t>(Value);
     else if (Value || HasPayload)
       O << " + " << Value;
+    // Say the size if a shorter payload takes the displacement.
+    if (BedrockII::isEADisplacementExact(Mode)) {
+      MCInst Shortest;
+      for (unsigned I = 0; I != BedrockII::NumEAOperands; ++I)
+        Shortest.addOperand(MI->getOperand(OpNo + I));
+      Shortest.getOperand(BedrockII::EAMode)
+          .setImm(BedrockII::makeEAMode(Update, 1));
+      unsigned Bytes = BedrockII::getEADisplacementBytes(Mode);
+      auto EA = BedrockMC::encodeEA(Shortest, 0, MRI);
+      if (EA && EA->DisplacementBytes < Bytes)
+        printPayloadSize(Bytes, O);
+    }
   }
   O << ']';
 }

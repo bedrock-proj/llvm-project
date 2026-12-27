@@ -105,18 +105,18 @@ define void @external_call() {
 ; LARGE-PIC: R_BEDROCK_GOTPCREL64 external_function 0x3
 
 ; STATIC-DISASM-LABEL: <local_tls_address>:
-; STATIC-DISASM: seglea.q	[gs0:0 + 0], r0
+; STATIC-DISASM: seglea.q	[gs0:0 + 0!l], r0
 
 ; PIC-DISASM-LABEL: <external_address>:
-; PIC-DISASM: mov.q	[pc + 0], r0
+; PIC-DISASM: mov.q	[pc + 0!l], r0
 ; PIC-DISASM-LABEL: <external_tls_address>:
 ; PIC-DISASM: sub.q	8, sp
-; PIC-DISASM: lea.q	[pc + 0], r0
+; PIC-DISASM: lea.q	[pc + 0!l], r0
 ; PIC-DISASM-NEXT: call	r0
 ; PIC-DISASM-NEXT: seglea.q	[gs0:r0], r0
 ; PIC-DISASM-LABEL: <external_tls_subobject>:
 ; PIC-DISASM: sub.q	8, sp
-; PIC-DISASM-NEXT: lea.q	[pc + 0], r0
+; PIC-DISASM-NEXT: lea.q	[pc + 0!l], r0
 ; PIC-DISASM-NEXT: call	r0
 ; PIC-DISASM-NEXT: seglea.q	[gs0:r0], r0
 ; PIC-DISASM-NEXT: lea.q	[r0 + 4], r0

@@ -313,7 +313,7 @@ define i32 @scale_store_postinc(ptr %dst, ptr %src, i32 %n) nounwind {
 ; CHECK-NEXT:  .LBB19_3: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    mov.l [r1], r4
-; CHECK-NEXT:    lea.l [ds:0 + r4 + 1], r4
+; CHECK-NEXT:    lea.l [ds:0 + r4 * 4 + 1], r4
 ; CHECK-NEXT:    mov.l r4, [r0]
 ; CHECK-NEXT:    lea.q [r1 + 4], r1
 ; CHECK-NEXT:    lea.q [r0 + 4], r0

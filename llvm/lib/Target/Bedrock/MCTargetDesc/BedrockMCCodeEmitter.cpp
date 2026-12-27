@@ -221,8 +221,11 @@ void BedrockMCCodeEmitter::encodeInstruction(const MCInst &MI,
   }
 
   // The length that LEN gives.
-  while (Out.size() < MI.getFlags())
-    Out.push_back(0);
+  if (unsigned Length = MI.getFlags() & BedrockII::LengthMask) {
+    if (Out.size() > Length)
+      Ctx.reportError(MI.getLoc(), "the instruction is longer than its LEN");
+    Out.resize(std::max<size_t>(Out.size(), Length));
+  }
   if (Out.size() > BedrockISA::MaxInstructionBytes) {
     Ctx.reportError(MI.getLoc(), "the instruction is longer than 17 bytes");
     return;
