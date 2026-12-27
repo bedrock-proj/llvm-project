@@ -389,3 +389,9 @@ rep r15, (bndsii.q r1, r2, r3 : LEN 8) : LEN 6
 
 rep r15, (bndsii.q r1, r2, r3 : LEN 8, NOP, 0xab, ILLEGAL) : LEN 6, NOP, ILLEGAL, 0xfe
 // CHECK-INST: rep	r15, (bndsii.q	r1, r2, r3 : LEN 8, NOP, 0xab, ILLEGAL) : LEN 6, NOP, ILLEGAL, 0xfe ; encoding: [0xcf,0xbe,0x0f,0x01,0x00,0xfe,0xd7,0xf0,0x0c,0x01,0x23,0x01,0xab,0x00]
+
+tarm r2, r3
+// CHECK-INST: tarm	r2, r3                          ; encoding: [0xc3,0x04,0x23]
+
+tcancel
+// CHECK-INST: tcancel                                 ; encoding: [0xae,0x02]

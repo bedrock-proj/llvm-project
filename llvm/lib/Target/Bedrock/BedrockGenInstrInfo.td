@@ -23888,6 +23888,23 @@ def SYSCALL_syscall : BedrockForm<"SYSCALL", 1, (outs), (ins),
   let hasSideEffects = 1;
 }
 
+def TARM_reg_reg : BedrockForm<"TARM", 3, (outs), (ins GPR64:$deadline, GPR64:$identity),
+    "tarm\t$deadline, $identity", ""> {
+  bits<4> deadline;
+  bits<4> identity;
+  let Inst{23-22} = 0b11;
+  let Inst{17-8} = 0b1100000100;
+  let Inst{7-4} = deadline{3-0};
+  let Inst{3-0} = identity{3-0};
+  let hasSideEffects = 1;
+}
+
+def TCANCEL_tcancel : BedrockForm<"TCANCEL", 2, (outs), (ins),
+    "tcancel", ""> {
+  let Inst{15-0} = 0b1010111000000010;
+  let hasSideEffects = 1;
+}
+
 def TESTJcc_regs_B_I8 : BedrockForm<"TESTJcc", 4, (outs), (ins cc_fffc:$cc, GPR64:$rhs, GPR64:$lhs, rel_i8:$target),
     "testj${cc}.b\t$rhs, $lhs, $target", ""> {
   bits<4> cc;
