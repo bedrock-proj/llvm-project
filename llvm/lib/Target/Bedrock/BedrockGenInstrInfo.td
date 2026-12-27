@@ -20446,6 +20446,15 @@ def RESET_reset : BedrockForm<"RESET", 2, (outs), (ins),
   let hasSideEffects = 1;
 }
 
+def RESTORE_reg : BedrockForm<"RESTORE", 3, (outs), (ins GPR64:$record),
+    "restore\t$record", ""> {
+  bits<4> record;
+  let Inst{23-22} = 0b11;
+  let Inst{17-4} = 0b11101101011001;
+  let Inst{3-0} = record{3-0};
+  let hasSideEffects = 1;
+}
+
 def RET_ret : BedrockForm<"RET", 1, (outs), (ins),
     "ret", ""> {
   let Inst{7-0} = 0b00000010;
@@ -20978,6 +20987,15 @@ def SAR_reg_reg_Q : BedrockForm<"SAR", 2, (outs GPR64:$dst), (ins GPR64:$src, GP
   let Inst{8} = 0b1;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+}
+
+def SAVE_reg : BedrockForm<"SAVE", 3, (outs), (ins GPR64:$record),
+    "save\t$record", ""> {
+  bits<4> record;
+  let Inst{23-22} = 0b11;
+  let Inst{17-4} = 0b11101101011000;
+  let Inst{3-0} = record{3-0};
+  let hasSideEffects = 1;
 }
 
 def SBB_ea_reg_B : BedrockForm<"SBB", 4, (outs GPR64:$dst), (ins mem_1:$src, GPR64:$dst_in),
@@ -21826,6 +21844,24 @@ def SPECFENCE_none : BedrockForm<"SPECFENCE", 5, (outs), (ins),
     "specfence", ""> {
   let Inst{39-38} = 0b11;
   let Inst{33-0} = 0b1111110001010100100000000000000000;
+  let hasSideEffects = 1;
+}
+
+def SRESTORE_reg : BedrockForm<"SRESTORE", 3, (outs), (ins GPR64:$record),
+    "srestore\t$record", ""> {
+  bits<4> record;
+  let Inst{23-22} = 0b11;
+  let Inst{17-4} = 0b11101101011011;
+  let Inst{3-0} = record{3-0};
+  let hasSideEffects = 1;
+}
+
+def SSAVE_reg : BedrockForm<"SSAVE", 3, (outs), (ins GPR64:$record),
+    "ssave\t$record", ""> {
+  bits<4> record;
+  let Inst{23-22} = 0b11;
+  let Inst{17-4} = 0b11101101011010;
+  let Inst{3-0} = record{3-0};
   let hasSideEffects = 1;
 }
 

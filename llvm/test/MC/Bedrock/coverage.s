@@ -356,3 +356,15 @@ movcu.q -2, [r2 + 16]
 
 invasid 5
 // CHECK-INST: invasid	5
+
+save r1
+// CHECK-INST: save	r1                              ; encoding: [0xc3,0xb5,0x81]
+
+restore r2
+// CHECK-INST: restore	r2                              ; encoding: [0xc3,0xb5,0x92]
+
+ssave r3
+// CHECK-INST: ssave	r3                              ; encoding: [0xc3,0xb5,0xa3]
+
+srestore r15
+// CHECK-INST: srestore	r15                             ; encoding: [0xc3,0xb5,0xbf]
