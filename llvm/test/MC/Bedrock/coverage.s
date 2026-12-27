@@ -263,3 +263,18 @@ invpage [r1 + 8]
 
 cpuid r1
 // CHECK-INST: cpuid	r1                                ; encoding: [0xc3,0xb4,0x01]
+
+ptquery 1, r1, r2
+// CHECK-INST: ptquery	1, r1, r2               ; encoding: [0xc7,0xd9,0xc1,0x12]
+
+ptquery 4, [r1 + 8], r2
+// CHECK-INST: ptquery	4, [r1 + 8], r2         ; encoding: [0xcb,0xdb,0x21,0x44,0x08]
+
+vtop r1, r2
+// CHECK-INST: vtop	r1, r2                  ; encoding: [0xc3,0x07,0x12]
+
+swpt r1
+// CHECK-INST: swpt	r1                      ; encoding: [0xc3,0xb4,0x91]
+
+swpta r1, r2
+// CHECK-INST: swpta	r1, r2                  ; encoding: [0xc3,0x06,0x12]

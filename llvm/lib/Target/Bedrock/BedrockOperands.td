@@ -90,6 +90,13 @@ foreach Bits = [4, 6, 7, 8] in
   def uimm#Bits : FieldImm<Bits, 0, "">;
 def uimm8_nonzero : FieldImm<8, 1, "Nonzero">;
 
+// The page-table level of PTQUERY, 1 to 4.
+def page_level : Operand<i64> {
+  let ParserMatchClass = ImmAsmOperand<"PageLevel", "isPageLevel">;
+  let PrintMethod = "printImm<64>";
+  let DecoderMethod = "decodePageLevel";
+}
+
 def selector16 : Operand<i64> {
   let ParserMatchClass = ImmAsmOperand<"Selector16", "isUImm<16, 0>">;
   let PrintMethod = "printImm<64>";

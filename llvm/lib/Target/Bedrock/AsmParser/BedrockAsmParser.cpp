@@ -105,6 +105,11 @@ public:
     return C && isUIntN(Bits, *C) && *C >= int64_t(Least);
   }
 
+  bool isPageLevel() const {
+    std::optional<int64_t> C = getConstant();
+    return C && *C >= 1 && *C <= 4;
+  }
+
   /// A symbol starts in the narrowest payload that there is. Relaxation makes it
   /// wider.
   template <unsigned Bits> bool isRel() const {

@@ -19431,6 +19431,35 @@ def POP_seg : BedrockForm<"POP", 2, (outs SREG:$dst), (ins),
   let hasSideEffects = 1;
 }
 
+def PTQUERY_level_ea_reg : BedrockForm<"PTQUERY", 4, (outs GPR64:$dst), (ins page_level:$pt_level, mem_1:$address),
+    "ptquery\t$pt_level, $address, $dst", ""> {
+  bits<3> pt_level;
+  bits<7> address;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-14} = 0b111101101100;
+  let Inst{13-11} = pt_level{2-0};
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = address{6-0};
+  let EALow = 2;
+  let Defs = [FLAGS];
+  let hasSideEffects = 1;
+}
+
+def PTQUERY_level_reg_reg : BedrockForm<"PTQUERY", 4, (outs GPR64:$dst), (ins page_level:$pt_level, GPR64:$address),
+    "ptquery\t$pt_level, $address, $dst", ""> {
+  bits<3> pt_level;
+  bits<4> address;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-11} = 0b111101100111000;
+  let Inst{10-8} = pt_level{2-0};
+  let Inst{7-4} = address{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Defs = [FLAGS];
+  let hasSideEffects = 1;
+}
+
 def PUSHP_pair : BedrockForm<"PUSHP", 1, (outs), (ins GPRPairOp:$src),
     "pushp\t$src", ""> {
   bits<3> src;
@@ -21447,6 +21476,26 @@ def SUB_sp_imm8 : BedrockForm<"SUB", 2, (outs), (ins uimm8_nonzero:$src),
   let Uses = [SP];
 }
 
+def SWPTA_reg_reg : BedrockForm<"SWPTA", 3, (outs), (ins GPR64:$page_table, GPR64:$context),
+    "swpta\t$page_table, $context", ""> {
+  bits<4> page_table;
+  bits<4> context;
+  let Inst{23-22} = 0b11;
+  let Inst{17-8} = 0b1100000110;
+  let Inst{7-4} = page_table{3-0};
+  let Inst{3-0} = context{3-0};
+  let hasSideEffects = 1;
+}
+
+def SWPT_reg : BedrockForm<"SWPT", 3, (outs), (ins GPR64:$src),
+    "swpt\t$src", ""> {
+  bits<4> src;
+  let Inst{23-22} = 0b11;
+  let Inst{17-4} = 0b11101101001001;
+  let Inst{3-0} = src{3-0};
+  let hasSideEffects = 1;
+}
+
 def SYSCALL_syscall : BedrockForm<"SYSCALL", 1, (outs), (ins),
     "syscall", ""> {
   let Inst{7-0} = 0b00000101;
@@ -22189,6 +22238,18 @@ def TEST_reg_reg_Q : BedrockForm<"TEST", 2, (outs), (ins GPR64:$rhs, GPR64:$lhs)
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = lhs{3-0};
   let Defs = [FLAGS];
+}
+
+def VTOP_reg_reg : BedrockForm<"VTOP", 3, (outs GPR64:$dst), (ins GPR64:$src),
+    "vtop\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{23-22} = 0b11;
+  let Inst{17-8} = 0b1100000111;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Defs = [FLAGS];
+  let hasSideEffects = 1;
 }
 
 def WFENCE_none : BedrockForm<"WFENCE", 1, (outs), (ins),

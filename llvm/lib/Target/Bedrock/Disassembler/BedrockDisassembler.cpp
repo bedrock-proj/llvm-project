@@ -73,6 +73,13 @@ static DecodeStatus decodeUImm(MCInst &MI, uint64_t Value, uint64_t,
   return Value >= Least ? MCDisassembler::Success : MCDisassembler::Fail;
 }
 
+static DecodeStatus decodePageLevel(MCInst &MI, uint64_t Value, uint64_t,
+                                    const MCDisassembler *) {
+  MI.addOperand(MCOperand::createImm(Value));
+  return Value >= 1 && Value <= 4 ? MCDisassembler::Success
+                                  : MCDisassembler::Fail;
+}
+
 static DecodeStatus decodeRelField(MCInst &MI, uint64_t Value, uint64_t,
                                    const MCDisassembler *) {
   MI.addOperand(MCOperand::createImm(SignExtend64<8>(Value)));
