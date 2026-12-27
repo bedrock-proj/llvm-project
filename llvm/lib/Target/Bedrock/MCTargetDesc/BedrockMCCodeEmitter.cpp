@@ -25,6 +25,14 @@ namespace llvm {
 
 static bool needsFieldOffsetAddend(MCFixupKind Kind) {
   switch (Kind) {
+  case Bedrock::fixup_bedrock_brdisp16:
+  case Bedrock::fixup_bedrock_brdisp32:
+  case Bedrock::fixup_bedrock_call16:
+  case Bedrock::fixup_bedrock_call32:
+  case Bedrock::fixup_bedrock_brdisp8_local:
+  case Bedrock::fixup_bedrock_brdisp16_local:
+  case Bedrock::fixup_bedrock_call16_local:
+  case Bedrock::fixup_bedrock_plt32:
   case Bedrock::fixup_bedrock_pcrel16:
   case Bedrock::fixup_bedrock_pcrel32:
   case Bedrock::fixup_bedrock_pcrel8_local:
@@ -43,6 +51,7 @@ static bool needsFieldOffsetAddend(MCFixupKind Kind) {
 
 class BedrockMCCodeEmitter : public MCCodeEmitter {
   MCContext &Ctx;
+  const MCInstrInfo &MCII;
 
   uint64_t getBinaryCodeForInstr(const MCInst &MI,
                                  SmallVectorImpl<MCFixup> &Fixups,
@@ -53,7 +62,8 @@ class BedrockMCCodeEmitter : public MCCodeEmitter {
                              const MCSubtargetInfo &STI) const;
 
 public:
-  BedrockMCCodeEmitter(MCContext &Ctx, const MCInstrInfo &MCII) : Ctx(Ctx) {}
+  BedrockMCCodeEmitter(MCContext &Ctx, const MCInstrInfo &MCII)
+      : Ctx(Ctx), MCII(MCII) {}
 
   void encodeInstruction(const MCInst &MI, SmallVectorImpl<char> &CB,
                          SmallVectorImpl<MCFixup> &Fixups,
@@ -64,91 +74,10 @@ void BedrockMCCodeEmitter::encodeInstruction(const MCInst &MI,
                                              SmallVectorImpl<char> &CB,
                                              SmallVectorImpl<MCFixup> &Fixups,
                                              const MCSubtargetInfo &STI) const {
-  auto EmitByte = [&](uint8_t Byte) {
-    CB.push_back(static_cast<char>(Byte));
-  };
-  auto GetRegNo = [&](unsigned OpNo) -> uint8_t {
-    return Ctx.getRegisterInfo()->getEncodingValue(MI.getOperand(OpNo).getReg());
-  };
-
-  switch (MI.getOpcode()) {
-  case Bedrock::ILLEGAL:
-    EmitByte(0x00);
+  SmallVector<uint8_t, 2> FormBytes;
+  if (BedrockMC::encodeFormInst(MI, *Ctx.getRegisterInfo(), FormBytes)) {
+    CB.append(FormBytes.begin(), FormBytes.end());
     return;
-  case Bedrock::NOP:
-    EmitByte(0x01);
-    return;
-  case Bedrock::RET:
-    EmitByte(0x02);
-    return;
-  case Bedrock::LRET:
-    EmitByte(0x03);
-    return;
-  case Bedrock::ERET:
-    EmitByte(0x04);
-    return;
-  case Bedrock::SYSCALL:
-    EmitByte(0x05);
-    return;
-  case Bedrock::BKPT:
-    EmitByte(0x07);
-    return;
-  case Bedrock::WAIT:
-    EmitByte(0x08);
-    return;
-  case Bedrock::YIELD:
-    EmitByte(0x09);
-    return;
-  case Bedrock::RFENCE:
-    EmitByte(0x0a);
-    return;
-  case Bedrock::WFENCE:
-    EmitByte(0x0b);
-    return;
-  case Bedrock::AFENCE:
-    EmitByte(0x0c);
-    return;
-  case Bedrock::ADDQisp:
-    if (MI.getOperand(0).getImm() == 8) {
-      EmitByte(0x0e);
-      return;
-    }
-    break;
-  case Bedrock::SUBQisp:
-    if (MI.getOperand(0).getImm() == 8) {
-      EmitByte(0x0f);
-      return;
-    }
-    break;
-  case Bedrock::PUSHPi:
-    EmitByte(0x10 | static_cast<uint8_t>(MI.getOperand(0).getImm()));
-    return;
-  case Bedrock::POPPi:
-    EmitByte(0x18 | static_cast<uint8_t>(MI.getOperand(0).getImm()));
-    return;
-  case Bedrock::FPUSHPi:
-    EmitByte(0x20 | static_cast<uint8_t>(MI.getOperand(0).getImm()));
-    return;
-  case Bedrock::FPOPPi:
-    EmitByte(0x28 | static_cast<uint8_t>(MI.getOperand(0).getImm()));
-    return;
-  case Bedrock::PUSHr:
-    EmitByte(0x30 | GetRegNo(0));
-    return;
-  case Bedrock::POPr:
-    EmitByte(0x40 | GetRegNo(0));
-    return;
-  case Bedrock::MOVQrs:
-    EmitByte(0x50 | GetRegNo(0));
-    return;
-  case Bedrock::MOVQsr:
-    EmitByte(0x60 | GetRegNo(0));
-    return;
-  case Bedrock::CLRQr:
-    EmitByte(0x70 | GetRegNo(0));
-    return;
-  default:
-    break;
   }
 
   if (MI.getOpcode() == Bedrock::RAW_EXPR) {
@@ -199,6 +128,10 @@ void BedrockMCCodeEmitter::encodeInstruction(const MCInst &MI,
   }
 
   uint64_t Bits = getBinaryCodeForInstr(MI, Fixups, STI);
+  if (MCII.get(MI.getOpcode()).getSize() == 1) {
+    CB.push_back(static_cast<char>(Bits));
+    return;
+  }
   support::endian::write(CB, static_cast<uint16_t>(Bits),
                          llvm::endianness::big);
 }

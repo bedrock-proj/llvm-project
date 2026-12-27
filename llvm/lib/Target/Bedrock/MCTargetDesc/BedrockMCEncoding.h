@@ -13,13 +13,33 @@
 #include "llvm/ADT/SmallString.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
+#include "llvm/BinaryFormat/BedrockForms.h"
 #include <cstdint>
 
 namespace llvm {
 
 class MCInst;
+class MCRegisterInfo;
 
 namespace BedrockMC {
+
+/// Values of the segment selector field of an effective address. No value
+/// selects CS.
+enum SegmentSelector : uint8_t {
+  SegmentDS = 0,
+  SegmentSS = 1,
+  SegmentXS = 2,
+  SegmentGS0 = 3,
+  SegmentGS1 = 4,
+  SegmentGS2 = 5,
+  SegmentGS3 = 6,
+  SegmentGS4 = 7,
+};
+
+/// The segment of an address that names none.
+constexpr SegmentSelector DefaultSegment = SegmentDS;
+/// The segment that holds the thread-local storage of the current thread.
+constexpr SegmentSelector ThreadSegment = SegmentGS0;
 
 struct BedrockISAForm {
   const char *Id;
@@ -58,7 +78,9 @@ enum class ScalarOperandKind : uint8_t {
   FixedImmediate,
   FEA,
   MemoryOrder,
-  RegisterSelector
+  RegisterSelector,
+  /// A signed immediate after the opcode. The field gives its width.
+  AutoImmediate
 };
 
 struct ScalarOperandDesc {
@@ -66,7 +88,6 @@ struct ScalarOperandDesc {
   char Field;
   uint8_t Width;
   bool Signed;
-  bool AllowImmediateEA;
   uint64_t FixedValue;
   uint64_t AllowedMask[4];
 
@@ -79,6 +100,9 @@ struct ScalarEncodingForm {
   const char *Id;
   const char *Mnemonic;
   const char *Pattern;
+  /// A field of the pattern that has one value in this entry, or 0.
+  uint8_t ConstantField;
+  uint8_t ConstantValue;
   uint8_t FixedPayloadBytes;
   const char *Suffixes;
   uint8_t SuffixField;
@@ -91,7 +115,6 @@ struct ScalarEncodingForm {
   uint8_t Operand##N##Field;                                                \
   uint8_t Operand##N##Width;                                                \
   bool Operand##N##Signed;                                                  \
-  bool Operand##N##AllowImmediateEA;                                        \
   uint64_t Operand##N##FixedValue;                                          \
   uint64_t Operand##N##AllowedMask0;                                        \
   uint64_t Operand##N##AllowedMask1;                                        \
@@ -106,6 +129,10 @@ struct ScalarEncodingForm {
   uint8_t DistinctOperandB;
 
   ScalarOperandDesc operand(unsigned Index) const;
+  /// The operands in the order of their bytes after the opcode: EAs, then
+  /// immediates, each with the field nearest the least significant bit first,
+  /// then operands that have no field.
+  SmallVector<unsigned, 4> payloadOrder() const;
   int distinctOperandA() const {
     return DistinctOperandA == UINT8_MAX ? -1 : DistinctOperandA;
   }
@@ -189,6 +216,16 @@ struct RegisterSelector {
   uint64_t Encoding;
 };
 
+/// How the operands of an instruction fill the fields of a form.
+struct FormInst {
+  unsigned Opcode;
+  BedrockISA::Form Form;
+  const char *OperandFields;
+  const char *ConstantField;
+  uint8_t ConstantValue;
+};
+
+#define GET_BedrockFormInsts_DECL
 #define GET_BedrockISAForms_DECL
 #define GET_BedrockRepeatEligibilityTable_DECL
 #define GET_BedrockRegisterSelectors_DECL
@@ -204,24 +241,35 @@ bool isReservedAssemblyName(StringRef Name);
 bool lookupRegisterSelector(unsigned Group, StringRef Name,
                             uint64_t &Encoding);
 
-bool getCompactEALayout(uint8_t EA, unsigned &DescriptorBytes,
-                        unsigned &PayloadBytes);
+/// REP and REPcc, for which the ISA specification has no form.
+inline constexpr StringLiteral RepPattern = "1110111110ccccrrrr";
+
+enum class EABase : uint8_t { GPR, SP, PC, Zero, Abs };
+enum class EAUpdate : uint8_t { None, PostInc, PreDec };
+
+/// What the address of an EA form consists of. An update applies to the index
+/// if there is one, and to the base otherwise.
+struct EAShape {
+  BedrockISA::EAForm Form;
+  EABase Base;
+  bool HasSegment;
+  bool HasIndex;
+  bool HasDisp;
+  EAUpdate Update;
+};
+
+ArrayRef<EAShape> getEAShapes();
+
 bool getVectorEALayout(uint8_t EA, unsigned &DescriptorBytes,
                        unsigned &PayloadBytes);
 
 void createRawInst(ArrayRef<uint8_t> Bytes, MCInst &Inst);
 bool getRawInstBytes(const MCInst &Inst, SmallVectorImpl<uint8_t> &Bytes);
 
-bool encodeExtraShort(uint8_t Payload, SmallVectorImpl<uint8_t> &Bytes);
-bool encodeShort(uint16_t Payload, SmallVectorImpl<uint8_t> &Bytes);
-bool encodeMedium(uint32_t Payload, ArrayRef<uint8_t> Tail,
-                  SmallVectorImpl<uint8_t> &Bytes);
-bool encodeLong(uint32_t Payload, ArrayRef<uint8_t> Tail,
-                SmallVectorImpl<uint8_t> &Bytes);
-bool encodeExtraLong(uint64_t Payload, ArrayRef<uint8_t> Tail,
-                     SmallVectorImpl<uint8_t> &Bytes);
-bool encodeXxlong(uint64_t Payload, ArrayRef<uint8_t> Tail,
-                  SmallVectorImpl<uint8_t> &Bytes);
+/// Encode an instruction that BedrockFormInsts has. False for any other.
+bool encodeFormInst(const MCInst &Inst, const MCRegisterInfo &MRI,
+                    SmallVectorImpl<uint8_t> &Bytes);
+
 bool decodeRawInst(ArrayRef<uint8_t> Bytes, uint64_t &Size,
                    SmallString<128> &Text);
 bool getInstructionSize(ArrayRef<uint8_t> Bytes, uint64_t &Size);

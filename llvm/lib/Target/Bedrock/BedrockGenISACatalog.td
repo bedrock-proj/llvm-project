@@ -2894,15 +2894,61 @@ def BRForm_VECTORFP_VFREDMAX_h_s_d_z_pn_p_ea_e_fn_r : BedrockISAForm<
   "z;p;r;e", "size;govern;dst;src", "SIZE_HSD;Pn;Fn;VEA", "", "">;
 
 class BedrockScalarEncodingForm<
-    string id, string mnemonic, string pattern, bits<8> fixedPayloadBytes,
+    string id,
+    string mnemonic,
+    string pattern,
+    bits<8> constantField,
+    bits<8> constantValue,
+    bits<8> fixedPayloadBytes,
     string suffixes,
-    bits<8> suffixField, bits<16> allowedSuffixMask,
-    bits<8> conditionField, bits<16> allowedConditionMask,
-    bits<8> operandCount, bits<8> operand0Kind, bits<8> operand0Field, bits<8> operand0Width, bit operand0Signed, bit operand0AllowImmediateEA, bits<64> operand0FixedValue, bits<64> operand0AllowedMask0, bits<64> operand0AllowedMask1, bits<64> operand0AllowedMask2, bits<64> operand0AllowedMask3, bits<8> operand1Kind, bits<8> operand1Field, bits<8> operand1Width, bit operand1Signed, bit operand1AllowImmediateEA, bits<64> operand1FixedValue, bits<64> operand1AllowedMask0, bits<64> operand1AllowedMask1, bits<64> operand1AllowedMask2, bits<64> operand1AllowedMask3, bits<8> operand2Kind, bits<8> operand2Field, bits<8> operand2Width, bit operand2Signed, bit operand2AllowImmediateEA, bits<64> operand2FixedValue, bits<64> operand2AllowedMask0, bits<64> operand2AllowedMask1, bits<64> operand2AllowedMask2, bits<64> operand2AllowedMask3, bits<8> operand3Kind, bits<8> operand3Field, bits<8> operand3Width, bit operand3Signed, bit operand3AllowImmediateEA, bits<64> operand3FixedValue, bits<64> operand3AllowedMask0, bits<64> operand3AllowedMask1, bits<64> operand3AllowedMask2, bits<64> operand3AllowedMask3,
-    bits<8> distinctOperandA, bits<8> distinctOperandB> {
+    bits<8> suffixField,
+    bits<16> allowedSuffixMask,
+    bits<8> conditionField,
+    bits<16> allowedConditionMask,
+    bits<8> operandCount,
+    bits<8> operand0Kind,
+    bits<8> operand0Field,
+    bits<8> operand0Width,
+    bit operand0Signed,
+    bits<64> operand0FixedValue,
+    bits<64> operand0AllowedMask0,
+    bits<64> operand0AllowedMask1,
+    bits<64> operand0AllowedMask2,
+    bits<64> operand0AllowedMask3,
+    bits<8> operand1Kind,
+    bits<8> operand1Field,
+    bits<8> operand1Width,
+    bit operand1Signed,
+    bits<64> operand1FixedValue,
+    bits<64> operand1AllowedMask0,
+    bits<64> operand1AllowedMask1,
+    bits<64> operand1AllowedMask2,
+    bits<64> operand1AllowedMask3,
+    bits<8> operand2Kind,
+    bits<8> operand2Field,
+    bits<8> operand2Width,
+    bit operand2Signed,
+    bits<64> operand2FixedValue,
+    bits<64> operand2AllowedMask0,
+    bits<64> operand2AllowedMask1,
+    bits<64> operand2AllowedMask2,
+    bits<64> operand2AllowedMask3,
+    bits<8> operand3Kind,
+    bits<8> operand3Field,
+    bits<8> operand3Width,
+    bit operand3Signed,
+    bits<64> operand3FixedValue,
+    bits<64> operand3AllowedMask0,
+    bits<64> operand3AllowedMask1,
+    bits<64> operand3AllowedMask2,
+    bits<64> operand3AllowedMask3,
+    bits<8> distinctOperandA,
+    bits<8> distinctOperandB> {
   string Id = id;
   string Mnemonic = mnemonic;
   string Pattern = pattern;
+  bits<8> ConstantField = constantField;
+  bits<8> ConstantValue = constantValue;
   bits<8> FixedPayloadBytes = fixedPayloadBytes;
   string Suffixes = suffixes;
   bits<8> SuffixField = suffixField;
@@ -2914,7 +2960,6 @@ class BedrockScalarEncodingForm<
   bits<8> Operand0Field = operand0Field;
   bits<8> Operand0Width = operand0Width;
   bit Operand0Signed = operand0Signed;
-  bit Operand0AllowImmediateEA = operand0AllowImmediateEA;
   bits<64> Operand0FixedValue = operand0FixedValue;
   bits<64> Operand0AllowedMask0 = operand0AllowedMask0;
   bits<64> Operand0AllowedMask1 = operand0AllowedMask1;
@@ -2924,7 +2969,6 @@ class BedrockScalarEncodingForm<
   bits<8> Operand1Field = operand1Field;
   bits<8> Operand1Width = operand1Width;
   bit Operand1Signed = operand1Signed;
-  bit Operand1AllowImmediateEA = operand1AllowImmediateEA;
   bits<64> Operand1FixedValue = operand1FixedValue;
   bits<64> Operand1AllowedMask0 = operand1AllowedMask0;
   bits<64> Operand1AllowedMask1 = operand1AllowedMask1;
@@ -2934,7 +2978,6 @@ class BedrockScalarEncodingForm<
   bits<8> Operand2Field = operand2Field;
   bits<8> Operand2Width = operand2Width;
   bit Operand2Signed = operand2Signed;
-  bit Operand2AllowImmediateEA = operand2AllowImmediateEA;
   bits<64> Operand2FixedValue = operand2FixedValue;
   bits<64> Operand2AllowedMask0 = operand2AllowedMask0;
   bits<64> Operand2AllowedMask1 = operand2AllowedMask1;
@@ -2944,7 +2987,6 @@ class BedrockScalarEncodingForm<
   bits<8> Operand3Field = operand3Field;
   bits<8> Operand3Width = operand3Width;
   bit Operand3Signed = operand3Signed;
-  bit Operand3AllowImmediateEA = operand3AllowImmediateEA;
   bits<64> Operand3FixedValue = operand3FixedValue;
   bits<64> Operand3AllowedMask0 = operand3AllowedMask0;
   bits<64> Operand3AllowedMask1 = operand3AllowedMask1;
@@ -2957,1763 +2999,4525 @@ class BedrockScalarEncodingForm<
 def BedrockScalarEncodingForms : GenericTable {
   let FilterClass = "BedrockScalarEncodingForm";
   let CppTypeName = "ScalarEncodingForm";
-  let Fields = ["Id", "Mnemonic", "Pattern",
-                "FixedPayloadBytes", "Suffixes",
-                "SuffixField", "AllowedSuffixMask",
-                "ConditionField", "AllowedConditionMask",
+  let Fields = ["Id",
+                "Mnemonic",
+                "Pattern",
+                "ConstantField",
+                "ConstantValue",
+                "FixedPayloadBytes",
+                "Suffixes",
+                "SuffixField",
+                "AllowedSuffixMask",
+                "ConditionField",
+                "AllowedConditionMask",
                 "OperandCount",
-                "Operand0Kind", "Operand0Field", "Operand0Width", "Operand0Signed", "Operand0AllowImmediateEA", "Operand0FixedValue", "Operand0AllowedMask0", "Operand0AllowedMask1", "Operand0AllowedMask2", "Operand0AllowedMask3", "Operand1Kind", "Operand1Field", "Operand1Width", "Operand1Signed", "Operand1AllowImmediateEA", "Operand1FixedValue", "Operand1AllowedMask0", "Operand1AllowedMask1", "Operand1AllowedMask2", "Operand1AllowedMask3", "Operand2Kind", "Operand2Field", "Operand2Width", "Operand2Signed", "Operand2AllowImmediateEA", "Operand2FixedValue", "Operand2AllowedMask0", "Operand2AllowedMask1", "Operand2AllowedMask2", "Operand2AllowedMask3", "Operand3Kind", "Operand3Field", "Operand3Width", "Operand3Signed", "Operand3AllowImmediateEA", "Operand3FixedValue", "Operand3AllowedMask0", "Operand3AllowedMask1", "Operand3AllowedMask2", "Operand3AllowedMask3",
-                "DistinctOperandA", "DistinctOperandB"];
+                "Operand0Kind",
+                "Operand0Field",
+                "Operand0Width",
+                "Operand0Signed",
+                "Operand0FixedValue",
+                "Operand0AllowedMask0",
+                "Operand0AllowedMask1",
+                "Operand0AllowedMask2",
+                "Operand0AllowedMask3",
+                "Operand1Kind",
+                "Operand1Field",
+                "Operand1Width",
+                "Operand1Signed",
+                "Operand1FixedValue",
+                "Operand1AllowedMask0",
+                "Operand1AllowedMask1",
+                "Operand1AllowedMask2",
+                "Operand1AllowedMask3",
+                "Operand2Kind",
+                "Operand2Field",
+                "Operand2Width",
+                "Operand2Signed",
+                "Operand2FixedValue",
+                "Operand2AllowedMask0",
+                "Operand2AllowedMask1",
+                "Operand2AllowedMask2",
+                "Operand2AllowedMask3",
+                "Operand3Kind",
+                "Operand3Field",
+                "Operand3Width",
+                "Operand3Signed",
+                "Operand3FixedValue",
+                "Operand3AllowedMask0",
+                "Operand3AllowedMask1",
+                "Operand3AllowedMask2",
+                "Operand3AllowedMask3",
+                "DistinctOperandA",
+                "DistinctOperandB"];
+  // A pattern is a form of the ISA specification, or its own bits for an
+  // instruction that the specification has no form for.
+  string TypeOf_Pattern = "code";
 }
 
 def BRForm_scalar_base_ABS_l_q_z_rn_r : BedrockScalarEncodingForm<
-  "base.ABS.l_q_z_rn_r", "abs", "10100z0100rrrr", 0, "lq", 122, 3, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ABS.l_q_z_rn_r", "abs",
+  "BedrockISA::getPattern(BedrockISA::Form::ABS_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ABS_b_w_l_q_z_ea_e : BedrockScalarEncodingForm<
-  "base.ABS.b_w_l_q_z_ea_e", "abs", "11100zz0000eeeeeee", 0, "bwlq", 122, 15, 0, 65535, 1,
-  6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ABS.b_w_l_q_z_ea_e", "abs",
+  "BedrockISA::getPattern(BedrockISA::Form::ABS_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ADC_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.ADC.b_w_l_q_z_rn_s_rn_d", "adc", "10000zz100ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ADC.b_w_l_q_z_rn_s_rn_d", "adc",
+  "BedrockISA::getPattern(BedrockISA::Form::ADC_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ADC_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.ADC.b_w_l_q_z_rn_s_ea_e", "adc", "1111001100zz100sssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ADC.b_w_l_q_z_rn_s_ea_e", "adc",
+  "BedrockISA::getPattern(BedrockISA::Form::ADC_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ADC_b_w_l_q_z_ea_e_rn_s : BedrockScalarEncodingForm<
-  "base.ADC.b_w_l_q_z_ea_e_rn_s", "adc", "1111001000zz100sssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 115, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ADC.b_w_l_q_z_ea_e_rn_s", "adc",
+  "BedrockISA::getPattern(BedrockISA::Form::ADC_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ADD_q_8_sp : BedrockScalarEncodingForm<
-  "base.ADD.q_8_sp", "add.q", "0001110", 0, "", 0, 1, 0, 65535, 2,
-  14, 0, 0, 0, 0, 8, 1, 0, 0, 0, 12, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ADD.q_8_sp", "add.q",
+  "BedrockISA::getPattern(BedrockISA::Form::ADD_sp_inc8).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  14, 0, 0, 0, 8, 1, 0, 0, 0,
+  12, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ADD_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.ADD.l_q_z_rn_s_rn_d", "add", "00001zssssdddd", 0, "lq", 122, 3, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ADD.l_q_z_rn_s_rn_d", "add",
+  "BedrockISA::getPattern(BedrockISA::Form::ADD_reg_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ADD_q_imm8_i_sp : BedrockScalarEncodingForm<
-  "base.ADD.q_imm8_i_sp", "add.q", "100011iiiiiiii", 0, "", 0, 1, 0, 65535, 2,
-  8, 105, 8, 0, 0, 0, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 12, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ADD.q_imm8_i_sp", "add.q",
+  "BedrockISA::getPattern(BedrockISA::Form::ADD_sp_imm8).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  8, 105, 8, 0, 0, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615,
+  12, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ADD_q_imm16s_sp : BedrockScalarEncodingForm<
-  "base.ADD.q_imm16s_sp", "add.q", "111011110000000000", 2, "", 0, 1, 0, 65535, 2,
-  9, 0, 16, 1, 0, 0, 1, 0, 0, 0, 12, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ADD.q_imm16s_sp", "add.q",
+  "BedrockISA::getPattern(BedrockISA::Form::ADD_sp_imm).data()", 122, 0,
+  2, "", 0, 1, 0, 65535, 2,
+  9, 0, 16, 1, 0, 1, 0, 0, 0,
+  12, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ADD_q_imm32s_sp : BedrockScalarEncodingForm<
-  "base.ADD.q_imm32s_sp", "add.q", "111011110000000001", 4, "", 0, 1, 0, 65535, 2,
-  9, 0, 32, 1, 0, 0, 1, 0, 0, 0, 12, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ADD.q_imm32s_sp", "add.q",
+  "BedrockISA::getPattern(BedrockISA::Form::ADD_sp_imm).data()", 122, 1,
+  4, "", 0, 1, 0, 65535, 2,
+  9, 0, 32, 1, 0, 1, 0, 0, 0,
+  12, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ADD_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.ADD.b_w_l_q_z_rn_s_ea_e", "add", "00001zzsssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ADD.b_w_l_q_z_rn_s_ea_e", "add",
+  "BedrockISA::getPattern(BedrockISA::Form::ADD_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ADD_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.ADD.b_w_l_q_z_ea_e_rn_d", "add", "01001zzddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ADD.b_w_l_q_z_ea_e_rn_d", "add",
+  "BedrockISA::getPattern(BedrockISA::Form::ADD_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ADD_b_w_l_q_z_imm8s_ea_e : BedrockScalarEncodingForm<
-  "base.ADD.b_w_l_q_z_imm8s_ea_e", "add", "11100zz0001eeeeeee", 1, "bwlq", 122, 15, 0, 65535, 2,
-  9, 0, 8, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ADD.b_w_l_q_z_imm8s_ea_e", "add",
+  "BedrockISA::getPattern(BedrockISA::Form::ADD_imm8_ea).data()", 0, 0,
+  1, "bwlq", 122, 15, 0, 65535, 2,
+  9, 0, 8, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ADD_w_l_q_z_imm16s_ea_e : BedrockScalarEncodingForm<
-  "base.ADD.w_l_q_z_imm16s_ea_e", "add", "11100zz0010eeeeeee", 2, "?wlq", 122, 14, 0, 65535, 2,
-  9, 0, 16, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ADD.w_l_q_z_imm16s_ea_e", "add",
+  "BedrockISA::getPattern(BedrockISA::Form::ADD_imm16_ea).data()", 0, 0,
+  2, "?wlq", 122, 14, 0, 65535, 2,
+  9, 0, 16, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ADD_l_q_z_imm32s_ea_e : BedrockScalarEncodingForm<
-  "base.ADD.l_q_z_imm32s_ea_e", "add", "111001z0011eeeeeee", 4, "lq", 122, 3, 0, 65535, 2,
-  9, 0, 32, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ADD.l_q_z_imm32s_ea_e", "add",
+  "BedrockISA::getPattern(BedrockISA::Form::ADD_imm32_ea).data()", 0, 0,
+  4, "lq", 122, 3, 0, 65535, 2,
+  9, 0, 32, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ADD_q_imm64_ea_e : BedrockScalarEncodingForm<
-  "base.ADD.q_imm64_ea_e", "add.q", "11101000000eeeeeee", 8, "", 0, 1, 0, 65535, 2,
-  9, 0, 64, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ADD.q_imm64_ea_e", "add.q",
+  "BedrockISA::getPattern(BedrockISA::Form::ADD_imm64_ea).data()", 0, 0,
+  8, "", 0, 1, 0, 65535, 2,
+  9, 0, 64, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_AFENCE_plain : BedrockScalarEncodingForm<
-  "base.AFENCE.plain", "afence", "0001100", 0, "", 0, 1, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.AFENCE.plain", "afence",
+  [{"0001100"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_AND_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.AND.l_q_z_rn_s_rn_d", "and", "00100zssssdddd", 0, "lq", 122, 3, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.AND.l_q_z_rn_s_rn_d", "and",
+  "BedrockISA::getPattern(BedrockISA::Form::AND_reg_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_AND_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.AND.b_w_l_q_z_rn_s_ea_e", "and", "00100zzsssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.AND.b_w_l_q_z_rn_s_ea_e", "and",
+  "BedrockISA::getPattern(BedrockISA::Form::AND_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_AND_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.AND.b_w_l_q_z_ea_e_rn_d", "and", "01100zzddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.AND.b_w_l_q_z_ea_e_rn_d", "and",
+  "BedrockISA::getPattern(BedrockISA::Form::AND_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_AND_b_w_l_q_z_imm8s_ea_e : BedrockScalarEncodingForm<
-  "base.AND.b_w_l_q_z_imm8s_ea_e", "and", "11100zz0100eeeeeee", 1, "bwlq", 122, 15, 0, 65535, 2,
-  9, 0, 8, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.AND.b_w_l_q_z_imm8s_ea_e", "and",
+  "BedrockISA::getPattern(BedrockISA::Form::AND_imm8_ea).data()", 0, 0,
+  1, "bwlq", 122, 15, 0, 65535, 2,
+  9, 0, 8, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_AND_w_l_q_z_imm16s_ea_e : BedrockScalarEncodingForm<
-  "base.AND.w_l_q_z_imm16s_ea_e", "and", "11100zz0101eeeeeee", 2, "?wlq", 122, 14, 0, 65535, 2,
-  9, 0, 16, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.AND.w_l_q_z_imm16s_ea_e", "and",
+  "BedrockISA::getPattern(BedrockISA::Form::AND_imm16_ea).data()", 0, 0,
+  2, "?wlq", 122, 14, 0, 65535, 2,
+  9, 0, 16, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_AND_l_q_z_imm32s_ea_e : BedrockScalarEncodingForm<
-  "base.AND.l_q_z_imm32s_ea_e", "and", "111001z0110eeeeeee", 4, "lq", 122, 3, 0, 65535, 2,
-  9, 0, 32, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.AND.l_q_z_imm32s_ea_e", "and",
+  "BedrockISA::getPattern(BedrockISA::Form::AND_imm32_ea).data()", 0, 0,
+  4, "lq", 122, 3, 0, 65535, 2,
+  9, 0, 32, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_AND_q_imm64_ea_e : BedrockScalarEncodingForm<
-  "base.AND.q_imm64_ea_e", "and.q", "11101000001eeeeeee", 8, "", 0, 1, 0, 65535, 2,
-  9, 0, 64, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.AND.q_imm64_ea_e", "and.q",
+  "BedrockISA::getPattern(BedrockISA::Form::AND_imm64_ea).data()", 0, 0,
+  8, "", 0, 1, 0, 65535, 2,
+  9, 0, 64, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BCHG_rn_b_ea_e : BedrockScalarEncodingForm<
-  "base.BCHG.rn_b_ea_e", "bchg", "111100110000000bbbbeeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 98, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BCHG.rn_b_ea_e", "bchg",
+  "BedrockISA::getPattern(BedrockISA::Form::BCHG_reg_ea).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 98, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BCHG_imm6_i_ea_e : BedrockScalarEncodingForm<
-  "base.BCHG.imm6_i_ea_e", "bchg", "1111011100000iiiiiieeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  8, 105, 6, 0, 0, 0, 18446744073709551615, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BCHG.imm6_i_ea_e", "bchg",
+  "BedrockISA::getPattern(BedrockISA::Form::BCHG_imm_ea).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  8, 105, 6, 0, 0, 18446744073709551615, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BCHG_rn_b_rn_e : BedrockScalarEncodingForm<
-  "base.BCHG.rn_b_rn_e", "bchg", "1000000000bbbbeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 98, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 101, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BCHG.rn_b_rn_e", "bchg",
+  "BedrockISA::getPattern(BedrockISA::Form::BCHG_reg_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 98, 4, 0, 0, 65535, 0, 0, 0,
+  2, 101, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BCHG_imm6_i_rn_e : BedrockScalarEncodingForm<
-  "base.BCHG.imm6_i_rn_e", "bchg", "1111011001101000eeeeiiiiii", 0, "", 0, 1, 0, 65535, 2,
-  8, 105, 6, 0, 0, 0, 18446744073709551615, 0, 0, 0, 2, 101, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BCHG.imm6_i_rn_e", "bchg",
+  "BedrockISA::getPattern(BedrockISA::Form::BCHG_imm_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  8, 105, 6, 0, 0, 18446744073709551615, 0, 0, 0,
+  2, 101, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BCLR_rn_b_ea_e : BedrockScalarEncodingForm<
-  "base.BCLR.rn_b_ea_e", "bclr", "111100110000001bbbbeeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 98, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BCLR.rn_b_ea_e", "bclr",
+  "BedrockISA::getPattern(BedrockISA::Form::BCLR_reg_ea).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 98, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BCLR_imm6_i_ea_e : BedrockScalarEncodingForm<
-  "base.BCLR.imm6_i_ea_e", "bclr", "1111011100001iiiiiieeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  8, 105, 6, 0, 0, 0, 18446744073709551615, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BCLR.imm6_i_ea_e", "bclr",
+  "BedrockISA::getPattern(BedrockISA::Form::BCLR_imm_ea).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  8, 105, 6, 0, 0, 18446744073709551615, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BCLR_rn_b_rn_e : BedrockScalarEncodingForm<
-  "base.BCLR.rn_b_rn_e", "bclr", "1000000001bbbbeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 98, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 101, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BCLR.rn_b_rn_e", "bclr",
+  "BedrockISA::getPattern(BedrockISA::Form::BCLR_reg_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 98, 4, 0, 0, 65535, 0, 0, 0,
+  2, 101, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BCLR_imm6_i_rn_e : BedrockScalarEncodingForm<
-  "base.BCLR.imm6_i_rn_e", "bclr", "1111011001101001eeeeiiiiii", 0, "", 0, 1, 0, 65535, 2,
-  8, 105, 6, 0, 0, 0, 18446744073709551615, 0, 0, 0, 2, 101, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BCLR.imm6_i_rn_e", "bclr",
+  "BedrockISA::getPattern(BedrockISA::Form::BCLR_imm_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  8, 105, 6, 0, 0, 18446744073709551615, 0, 0, 0,
+  2, 101, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BKPT_plain : BedrockScalarEncodingForm<
-  "base.BKPT.plain", "bkpt", "0000111", 0, "", 0, 1, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BKPT.plain", "bkpt",
+  [{"0000111"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BNDSII_b_w_l_q_z_rn_l_ea_e_rn_h : BedrockScalarEncodingForm<
-  "base.BNDSII.b_w_l_q_z_rn_l_ea_e_rn_h", "bndsii", "11111100010000zz000llllhhhheeeeeee", 0, "bwlq", 122, 15, 0, 65535, 3,
-  2, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 2, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BNDSII.b_w_l_q_z_rn_l_ea_e_rn_h", "bndsii",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDSII_reg_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BNDSII_b_w_l_q_z_rn_l_rn_v_rn_h : BedrockScalarEncodingForm<
-  "base.BNDSII.b_w_l_q_z_rn_l_rn_v_rn_h", "bndsii", "11111100000000zz000000llllvvvvhhhh", 0, "bwlq", 122, 15, 0, 65535, 3,
-  2, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 118, 4, 0, 0, 0, 65535, 0,
-  0, 0, 2, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BNDSII.b_w_l_q_z_rn_l_rn_v_rn_h", "bndsii",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDSII_regs).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  2, 118, 4, 0, 0, 65535, 0, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BNDSIX_b_w_l_q_z_rn_l_ea_e_rn_h : BedrockScalarEncodingForm<
-  "base.BNDSIX.b_w_l_q_z_rn_l_ea_e_rn_h", "bndsix", "11111100010000zz001llllhhhheeeeeee", 0, "bwlq", 122, 15, 0, 65535, 3,
-  2, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 2, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BNDSIX.b_w_l_q_z_rn_l_ea_e_rn_h", "bndsix",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDSIX_reg_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BNDSIX_b_w_l_q_z_rn_l_rn_v_rn_h : BedrockScalarEncodingForm<
-  "base.BNDSIX.b_w_l_q_z_rn_l_rn_v_rn_h", "bndsix", "11111100000000zz000001llllvvvvhhhh", 0, "bwlq", 122, 15, 0, 65535, 3,
-  2, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 118, 4, 0, 0, 0, 65535, 0,
-  0, 0, 2, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BNDSIX.b_w_l_q_z_rn_l_rn_v_rn_h", "bndsix",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDSIX_regs).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  2, 118, 4, 0, 0, 65535, 0, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BNDSXI_b_w_l_q_z_rn_l_ea_e_rn_h : BedrockScalarEncodingForm<
-  "base.BNDSXI.b_w_l_q_z_rn_l_ea_e_rn_h", "bndsxi", "11111100010000zz010llllhhhheeeeeee", 0, "bwlq", 122, 15, 0, 65535, 3,
-  2, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 2, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BNDSXI.b_w_l_q_z_rn_l_ea_e_rn_h", "bndsxi",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDSXI_reg_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BNDSXI_b_w_l_q_z_rn_l_rn_v_rn_h : BedrockScalarEncodingForm<
-  "base.BNDSXI.b_w_l_q_z_rn_l_rn_v_rn_h", "bndsxi", "11111100000000zz000010llllvvvvhhhh", 0, "bwlq", 122, 15, 0, 65535, 3,
-  2, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 118, 4, 0, 0, 0, 65535, 0,
-  0, 0, 2, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BNDSXI.b_w_l_q_z_rn_l_rn_v_rn_h", "bndsxi",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDSXI_regs).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  2, 118, 4, 0, 0, 65535, 0, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BNDSXX_b_w_l_q_z_rn_l_ea_e_rn_h : BedrockScalarEncodingForm<
-  "base.BNDSXX.b_w_l_q_z_rn_l_ea_e_rn_h", "bndsxx", "11111100010000zz011llllhhhheeeeeee", 0, "bwlq", 122, 15, 0, 65535, 3,
-  2, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 2, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BNDSXX.b_w_l_q_z_rn_l_ea_e_rn_h", "bndsxx",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDSXX_reg_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BNDSXX_b_w_l_q_z_rn_l_rn_v_rn_h : BedrockScalarEncodingForm<
-  "base.BNDSXX.b_w_l_q_z_rn_l_rn_v_rn_h", "bndsxx", "11111100000000zz000011llllvvvvhhhh", 0, "bwlq", 122, 15, 0, 65535, 3,
-  2, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 118, 4, 0, 0, 0, 65535, 0,
-  0, 0, 2, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BNDSXX.b_w_l_q_z_rn_l_rn_v_rn_h", "bndsxx",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDSXX_regs).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  2, 118, 4, 0, 0, 65535, 0, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BNDUII_b_w_l_q_z_rn_l_ea_e_rn_h : BedrockScalarEncodingForm<
-  "base.BNDUII.b_w_l_q_z_rn_l_ea_e_rn_h", "bnduii", "11111100010000zz100llllhhhheeeeeee", 0, "bwlq", 122, 15, 0, 65535, 3,
-  2, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 2, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BNDUII.b_w_l_q_z_rn_l_ea_e_rn_h", "bnduii",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDUII_reg_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BNDUII_b_w_l_q_z_rn_l_rn_v_rn_h : BedrockScalarEncodingForm<
-  "base.BNDUII.b_w_l_q_z_rn_l_rn_v_rn_h", "bnduii", "11111100000000zz000100llllvvvvhhhh", 0, "bwlq", 122, 15, 0, 65535, 3,
-  2, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 118, 4, 0, 0, 0, 65535, 0,
-  0, 0, 2, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BNDUII.b_w_l_q_z_rn_l_rn_v_rn_h", "bnduii",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDUII_regs).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  2, 118, 4, 0, 0, 65535, 0, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BNDUIX_b_w_l_q_z_rn_l_ea_e_rn_h : BedrockScalarEncodingForm<
-  "base.BNDUIX.b_w_l_q_z_rn_l_ea_e_rn_h", "bnduix", "11111100010000zz101llllhhhheeeeeee", 0, "bwlq", 122, 15, 0, 65535, 3,
-  2, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 2, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BNDUIX.b_w_l_q_z_rn_l_ea_e_rn_h", "bnduix",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDUIX_reg_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BNDUIX_b_w_l_q_z_rn_l_rn_v_rn_h : BedrockScalarEncodingForm<
-  "base.BNDUIX.b_w_l_q_z_rn_l_rn_v_rn_h", "bnduix", "11111100000000zz000101llllvvvvhhhh", 0, "bwlq", 122, 15, 0, 65535, 3,
-  2, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 118, 4, 0, 0, 0, 65535, 0,
-  0, 0, 2, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BNDUIX.b_w_l_q_z_rn_l_rn_v_rn_h", "bnduix",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDUIX_regs).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  2, 118, 4, 0, 0, 65535, 0, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BNDUXI_b_w_l_q_z_rn_l_ea_e_rn_h : BedrockScalarEncodingForm<
-  "base.BNDUXI.b_w_l_q_z_rn_l_ea_e_rn_h", "bnduxi", "11111100010000zz110llllhhhheeeeeee", 0, "bwlq", 122, 15, 0, 65535, 3,
-  2, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 2, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BNDUXI.b_w_l_q_z_rn_l_ea_e_rn_h", "bnduxi",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDUXI_reg_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BNDUXI_b_w_l_q_z_rn_l_rn_v_rn_h : BedrockScalarEncodingForm<
-  "base.BNDUXI.b_w_l_q_z_rn_l_rn_v_rn_h", "bnduxi", "11111100000000zz000110llllvvvvhhhh", 0, "bwlq", 122, 15, 0, 65535, 3,
-  2, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 118, 4, 0, 0, 0, 65535, 0,
-  0, 0, 2, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BNDUXI.b_w_l_q_z_rn_l_rn_v_rn_h", "bnduxi",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDUXI_regs).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  2, 118, 4, 0, 0, 65535, 0, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BNDUXX_b_w_l_q_z_rn_l_ea_e_rn_h : BedrockScalarEncodingForm<
-  "base.BNDUXX.b_w_l_q_z_rn_l_ea_e_rn_h", "bnduxx", "11111100010000zz111llllhhhheeeeeee", 0, "bwlq", 122, 15, 0, 65535, 3,
-  2, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 2, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BNDUXX.b_w_l_q_z_rn_l_ea_e_rn_h", "bnduxx",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDUXX_reg_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BNDUXX_b_w_l_q_z_rn_l_rn_v_rn_h : BedrockScalarEncodingForm<
-  "base.BNDUXX.b_w_l_q_z_rn_l_rn_v_rn_h", "bnduxx", "11111100000000zz000111llllvvvvhhhh", 0, "bwlq", 122, 15, 0, 65535, 3,
-  2, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 118, 4, 0, 0, 0, 65535, 0,
-  0, 0, 2, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BNDUXX.b_w_l_q_z_rn_l_rn_v_rn_h", "bnduxx",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDUXX_regs).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  2, 118, 4, 0, 0, 65535, 0, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BSET_rn_b_ea_e : BedrockScalarEncodingForm<
-  "base.BSET.rn_b_ea_e", "bset", "111100110000010bbbbeeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 98, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BSET.rn_b_ea_e", "bset",
+  "BedrockISA::getPattern(BedrockISA::Form::BSET_reg_ea).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 98, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BSET_imm6_i_ea_e : BedrockScalarEncodingForm<
-  "base.BSET.imm6_i_ea_e", "bset", "1111011100010iiiiiieeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  8, 105, 6, 0, 0, 0, 18446744073709551615, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BSET.imm6_i_ea_e", "bset",
+  "BedrockISA::getPattern(BedrockISA::Form::BSET_imm_ea).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  8, 105, 6, 0, 0, 18446744073709551615, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BSET_rn_b_rn_e : BedrockScalarEncodingForm<
-  "base.BSET.rn_b_rn_e", "bset", "1000000010bbbbeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 98, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 101, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BSET.rn_b_rn_e", "bset",
+  "BedrockISA::getPattern(BedrockISA::Form::BSET_reg_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 98, 4, 0, 0, 65535, 0, 0, 0,
+  2, 101, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BSET_imm6_i_rn_e : BedrockScalarEncodingForm<
-  "base.BSET.imm6_i_rn_e", "bset", "1111011001101010eeeeiiiiii", 0, "", 0, 1, 0, 65535, 2,
-  8, 105, 6, 0, 0, 0, 18446744073709551615, 0, 0, 0, 2, 101, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BSET.imm6_i_rn_e", "bset",
+  "BedrockISA::getPattern(BedrockISA::Form::BSET_imm_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  8, 105, 6, 0, 0, 18446744073709551615, 0, 0, 0,
+  2, 101, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BTEST_rn_b_ea_e : BedrockScalarEncodingForm<
-  "base.BTEST.rn_b_ea_e", "btest", "111100110000011bbbbeeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 98, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BTEST.rn_b_ea_e", "btest",
+  "BedrockISA::getPattern(BedrockISA::Form::BTEST_reg_ea).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 98, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BTEST_imm6_i_ea_e : BedrockScalarEncodingForm<
-  "base.BTEST.imm6_i_ea_e", "btest", "1111011100011iiiiiieeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  8, 105, 6, 0, 0, 0, 18446744073709551615, 0, 0, 0, 6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BTEST.imm6_i_ea_e", "btest",
+  "BedrockISA::getPattern(BedrockISA::Form::BTEST_imm_ea).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  8, 105, 6, 0, 0, 18446744073709551615, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BTEST_rn_b_rn_e : BedrockScalarEncodingForm<
-  "base.BTEST.rn_b_rn_e", "btest", "1000000011bbbbeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 98, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 101, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BTEST.rn_b_rn_e", "btest",
+  "BedrockISA::getPattern(BedrockISA::Form::BTEST_reg_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 98, 4, 0, 0, 65535, 0, 0, 0,
+  2, 101, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_BTEST_imm6_i_rn_e : BedrockScalarEncodingForm<
-  "base.BTEST.imm6_i_rn_e", "btest", "1111011001101011eeeeiiiiii", 0, "", 0, 1, 0, 65535, 2,
-  8, 105, 6, 0, 0, 0, 18446744073709551615, 0, 0, 0, 2, 101, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.BTEST.imm6_i_rn_e", "btest",
+  "BedrockISA::getPattern(BedrockISA::Form::BTEST_imm_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  8, 105, 6, 0, 0, 18446744073709551615, 0, 0, 0,
+  2, 101, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CALL_imm16s : BedrockScalarEncodingForm<
-  "base.CALL.imm16s", "call", "111011110000000010", 2, "", 0, 1, 0, 65535, 1,
-  9, 0, 16, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CALL.imm16s", "call",
+  "BedrockISA::getPattern(BedrockISA::Form::CALL_rel).data()", 122, 0,
+  2, "", 0, 1, 0, 65535, 1,
+  9, 0, 16, 1, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CALL_imm32s : BedrockScalarEncodingForm<
-  "base.CALL.imm32s", "call", "111011110000000011", 4, "", 0, 1, 0, 65535, 1,
-  9, 0, 32, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CALL.imm32s", "call",
+  "BedrockISA::getPattern(BedrockISA::Form::CALL_rel).data()", 122, 1,
+  4, "", 0, 1, 0, 65535, 1,
+  9, 0, 32, 1, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CALL_ea_e : BedrockScalarEncodingForm<
-  "base.CALL.ea_e", "call", "11101000010eeeeeee", 0, "", 0, 1, 0, 65535, 1,
-  6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CALL.ea_e", "call",
+  "BedrockISA::getPattern(BedrockISA::Form::CALL_ea).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CALL_rn_r : BedrockScalarEncodingForm<
-  "base.CALL.rn_r", "call", "11101101000010rrrr", 0, "", 0, 1, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CALL.rn_r", "call",
+  "BedrockISA::getPattern(BedrockISA::Form::CALL_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CALLcc_imm16s : BedrockScalarEncodingForm<
-  "base.CALLcc.imm16s", "call", "11101110000000cccc", 2, "", 0, 1, 99, 65532, 1,
-  9, 0, 16, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CALLcc.imm16s", "call",
+  "BedrockISA::getPattern(BedrockISA::Form::CALLcc_rel).data()", 122, 0,
+  2, "", 0, 1, 99, 65532, 1,
+  9, 0, 16, 1, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CALLcc_imm32s : BedrockScalarEncodingForm<
-  "base.CALLcc.imm32s", "call", "11101110000001cccc", 4, "", 0, 1, 99, 65532, 1,
-  9, 0, 32, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CALLcc.imm32s", "call",
+  "BedrockISA::getPattern(BedrockISA::Form::CALLcc_rel).data()", 122, 1,
+  4, "", 0, 1, 99, 65532, 1,
+  9, 0, 32, 1, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CALLcc_ea_e : BedrockScalarEncodingForm<
-  "base.CALLcc.ea_e", "call", "111101100010000cccceeeeeee", 0, "", 0, 1, 99, 65532, 1,
-  6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CALLcc.ea_e", "call",
+  "BedrockISA::getPattern(BedrockISA::Form::CALLcc_ea).data()", 0, 0,
+  0, "", 0, 1, 99, 65532, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CALLcc_rn_r : BedrockScalarEncodingForm<
-  "base.CALLcc.rn_r", "call", "111101100110000000ccccrrrr", 0, "", 0, 1, 99, 65532, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CALLcc.rn_r", "call",
+  "BedrockISA::getPattern(BedrockISA::Form::CALLcc_reg).data()", 0, 0,
+  0, "", 0, 1, 99, 65532, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CLMUL_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.CLMUL.b_w_l_q_z_ea_e_rn_d", "clmul", "1111001010zz010ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CLMUL.b_w_l_q_z_ea_e_rn_d", "clmul",
+  "BedrockISA::getPattern(BedrockISA::Form::CLMUL_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CLMUL_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.CLMUL.b_w_l_q_z_rn_s_rn_d", "clmul", "10010zz010ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CLMUL.b_w_l_q_z_rn_s_rn_d", "clmul",
+  "BedrockISA::getPattern(BedrockISA::Form::CLMUL_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CLMULH_q_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.CLMULH.q_ea_e_rn_d", "clmulh.q", "111100101011011ddddeeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CLMULH.q_ea_e_rn_d", "clmulh.q",
+  "BedrockISA::getPattern(BedrockISA::Form::CLMULH_ea_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CLMULH_q_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.CLMULH.q_rn_s_rn_d", "clmulh.q", "1001011011ssssdddd", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CLMULH.q_rn_s_rn_d", "clmulh.q",
+  "BedrockISA::getPattern(BedrockISA::Form::CLMULH_reg_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CLR_q_rn_r : BedrockScalarEncodingForm<
-  "base.CLR.q_rn_r", "clr.q", "111rrrr", 0, "", 0, 1, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CLR.q_rn_r", "clr.q",
+  "BedrockISA::getPattern(BedrockISA::Form::CLR_reg_q).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CLR_l_rn_r : BedrockScalarEncodingForm<
-  "base.CLR.l_rn_r", "clr.l", "1011000000rrrr", 0, "", 0, 1, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CLR.l_rn_r", "clr.l",
+  "BedrockISA::getPattern(BedrockISA::Form::CLR_reg_l).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CLR_b_w_l_q_z_ea_e : BedrockScalarEncodingForm<
-  "base.CLR.b_w_l_q_z_ea_e", "clr", "11100zz0111eeeeeee", 0, "bwlq", 122, 15, 0, 65535, 1,
-  6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CLR.b_w_l_q_z_ea_e", "clr",
+  "BedrockISA::getPattern(BedrockISA::Form::CLR_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CLS_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.CLS.b_w_l_q_z_ea_e_rn_d", "cls", "1111001010zz100ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CLS.b_w_l_q_z_ea_e_rn_d", "cls",
+  "BedrockISA::getPattern(BedrockISA::Form::CLS_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CLS_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.CLS.b_w_l_q_z_rn_s_rn_d", "cls", "10010zz100ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CLS.b_w_l_q_z_rn_s_rn_d", "cls",
+  "BedrockISA::getPattern(BedrockISA::Form::CLS_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CLZ_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.CLZ.b_w_l_q_z_ea_e_rn_d", "clz", "1111001010zz101ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CLZ.b_w_l_q_z_ea_e_rn_d", "clz",
+  "BedrockISA::getPattern(BedrockISA::Form::CLZ_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CLZ_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.CLZ.b_w_l_q_z_rn_s_rn_d", "clz", "10010zz101ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CLZ.b_w_l_q_z_rn_s_rn_d", "clz",
+  "BedrockISA::getPattern(BedrockISA::Form::CLZ_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CMP_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.CMP.l_q_z_rn_s_rn_d", "cmp", "00011zssssdddd", 0, "lq", 122, 3, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CMP.l_q_z_rn_s_rn_d", "cmp",
+  "BedrockISA::getPattern(BedrockISA::Form::CMP_reg_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CMP_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.CMP.b_w_l_q_z_rn_s_ea_e", "cmp", "00011zzsssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CMP.b_w_l_q_z_rn_s_ea_e", "cmp",
+  "BedrockISA::getPattern(BedrockISA::Form::CMP_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CMP_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.CMP.b_w_l_q_z_ea_e_rn_d", "cmp", "01011zzddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CMP.b_w_l_q_z_ea_e_rn_d", "cmp",
+  "BedrockISA::getPattern(BedrockISA::Form::CMP_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CMP_b_w_l_q_z_ea_s_ea_d : BedrockScalarEncodingForm<
-  "base.CMP.b_w_l_q_z_ea_s_ea_d", "cmp", "1111000000zzsssssssddddddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 115, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 6, 100, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CMP.b_w_l_q_z_ea_s_ea_d", "cmp",
+  "BedrockISA::getPattern(BedrockISA::Form::CMP_ea_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 115, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CMPJcc_b_w_l_q_z_rn_s_rn_d_imm8s : BedrockScalarEncodingForm<
-  "base.CMPJcc.b_w_l_q_z_rn_s_rn_d_imm8s", "cmpj", "111101000000zzccccssssdddd", 1, "bwlq", 122, 15, 99, 65532, 3,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 9, 0, 8, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CMPJcc.b_w_l_q_z_rn_s_rn_d_imm8s", "cmpj",
+  "BedrockISA::getPattern(BedrockISA::Form::CMPJcc_regs).data()", 121, 0,
+  1, "bwlq", 122, 15, 99, 65532, 3,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  9, 0, 8, 1, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CMPJcc_b_w_l_q_z_rn_s_rn_d_imm16s : BedrockScalarEncodingForm<
-  "base.CMPJcc.b_w_l_q_z_rn_s_rn_d_imm16s", "cmpj", "111101000001zzccccssssdddd", 2, "bwlq", 122, 15, 99, 65532, 3,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 9, 0, 16, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CMPJcc.b_w_l_q_z_rn_s_rn_d_imm16s", "cmpj",
+  "BedrockISA::getPattern(BedrockISA::Form::CMPJcc_regs).data()", 121, 1,
+  2, "bwlq", 122, 15, 99, 65532, 3,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  9, 0, 16, 1, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CMPXCHG_b_w_l_q_z_order_o_rn_x_rn_d_ea_e : BedrockScalarEncodingForm<
-  "base.CMPXCHG.b_w_l_q_z_order_o_rn_x_rn_d_ea_e", "cmpxchg", "11111100010100zzoooxxxxddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 4,
-  16, 111, 3, 0, 0, 0, 31, 0, 0, 0, 2, 120, 4, 0, 0, 0, 65535, 0,
-  0, 0, 2, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 255, 255>;
+  "base.CMPXCHG.b_w_l_q_z_order_o_rn_x_rn_d_ea_e", "cmpxchg",
+  "BedrockISA::getPattern(BedrockISA::Form::CMPXCHG_regs_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 4,
+  16, 111, 3, 0, 0, 31, 0, 0, 0,
+  2, 120, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CPUID_rn_r : BedrockScalarEncodingForm<
-  "base.CPUID.rn_r", "cpuid", "11101101000000rrrr", 0, "", 0, 1, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CPUID.rn_r", "cpuid",
+  [{"11101101000000rrrr"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CTS_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.CTS.b_w_l_q_z_ea_e_rn_d", "cts", "1111001010zz110ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CTS.b_w_l_q_z_ea_e_rn_d", "cts",
+  "BedrockISA::getPattern(BedrockISA::Form::CTS_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CTS_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.CTS.b_w_l_q_z_rn_s_rn_d", "cts", "10010zz110ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CTS.b_w_l_q_z_rn_s_rn_d", "cts",
+  "BedrockISA::getPattern(BedrockISA::Form::CTS_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CTZ_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.CTZ.b_w_l_q_z_ea_e_rn_d", "ctz", "1111001010zz111ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CTZ.b_w_l_q_z_ea_e_rn_d", "ctz",
+  "BedrockISA::getPattern(BedrockISA::Form::CTZ_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_CTZ_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.CTZ.b_w_l_q_z_rn_s_rn_d", "ctz", "10010zz111ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.CTZ.b_w_l_q_z_rn_s_rn_d", "ctz",
+  "BedrockISA::getPattern(BedrockISA::Form::CTZ_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_DEC_l_q_z_rn_r : BedrockScalarEncodingForm<
-  "base.DEC.l_q_z_rn_r", "dec", "10100z0001rrrr", 0, "lq", 122, 3, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.DEC.l_q_z_rn_r", "dec",
+  "BedrockISA::getPattern(BedrockISA::Form::DEC_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_DEC_b_w_l_q_z_ea_e : BedrockScalarEncodingForm<
-  "base.DEC.b_w_l_q_z_ea_e", "dec", "11100zz1000eeeeeee", 0, "bwlq", 122, 15, 0, 65535, 1,
-  6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.DEC.b_w_l_q_z_ea_e", "dec",
+  "BedrockISA::getPattern(BedrockISA::Form::DEC_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_DECF_b_w_l_q_z_rn_r : BedrockScalarEncodingForm<
-  "base.DECF.b_w_l_q_z_rn_r", "decf", "1110110000zz00rrrr", 0, "bwlq", 122, 15, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.DECF.b_w_l_q_z_rn_r", "decf",
+  "BedrockISA::getPattern(BedrockISA::Form::DECF_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_DIVMODS_b_w_l_q_z_ea_e_rn_q_rn_r : BedrockScalarEncodingForm<
-  "base.DIVMODS.b_w_l_q_z_ea_e_rn_q_rn_r", "divmods", "11111100010001zz000qqqqrrrreeeeeee", 0, "bwlq", 122, 15, 0, 65535, 3,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 113, 4, 0, 0, 0, 65535, 0,
-  0, 0, 2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 2>;
+  "base.DIVMODS.b_w_l_q_z_ea_e_rn_q_rn_r", "divmods",
+  "BedrockISA::getPattern(BedrockISA::Form::DIVMODS_ea_regs).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 113, 4, 0, 0, 65535, 0, 0, 0,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  1, 2>;
 def BRForm_scalar_base_DIVMODS_b_w_l_q_z_rn_e_rn_q_rn_r : BedrockScalarEncodingForm<
-  "base.DIVMODS.b_w_l_q_z_rn_e_rn_q_rn_r", "divmods", "11111100000000zz001000eeeeqqqqrrrr", 0, "bwlq", 122, 15, 0, 65535, 3,
-  2, 101, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 113, 4, 0, 0, 0, 65535, 0,
-  0, 0, 2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 2>;
+  "base.DIVMODS.b_w_l_q_z_rn_e_rn_q_rn_r", "divmods",
+  "BedrockISA::getPattern(BedrockISA::Form::DIVMODS_regs).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 101, 4, 0, 0, 65535, 0, 0, 0,
+  2, 113, 4, 0, 0, 65535, 0, 0, 0,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  1, 2>;
 def BRForm_scalar_base_DIVMODU_b_w_l_q_z_ea_e_rn_q_rn_r : BedrockScalarEncodingForm<
-  "base.DIVMODU.b_w_l_q_z_ea_e_rn_q_rn_r", "divmodu", "11111100010001zz001qqqqrrrreeeeeee", 0, "bwlq", 122, 15, 0, 65535, 3,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 113, 4, 0, 0, 0, 65535, 0,
-  0, 0, 2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 2>;
+  "base.DIVMODU.b_w_l_q_z_ea_e_rn_q_rn_r", "divmodu",
+  "BedrockISA::getPattern(BedrockISA::Form::DIVMODU_ea_regs).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 113, 4, 0, 0, 65535, 0, 0, 0,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  1, 2>;
 def BRForm_scalar_base_DIVMODU_b_w_l_q_z_rn_e_rn_q_rn_r : BedrockScalarEncodingForm<
-  "base.DIVMODU.b_w_l_q_z_rn_e_rn_q_rn_r", "divmodu", "11111100000000zz001001eeeeqqqqrrrr", 0, "bwlq", 122, 15, 0, 65535, 3,
-  2, 101, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 113, 4, 0, 0, 0, 65535, 0,
-  0, 0, 2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 2>;
+  "base.DIVMODU.b_w_l_q_z_rn_e_rn_q_rn_r", "divmodu",
+  "BedrockISA::getPattern(BedrockISA::Form::DIVMODU_regs).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 101, 4, 0, 0, 65535, 0, 0, 0,
+  2, 113, 4, 0, 0, 65535, 0, 0, 0,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  1, 2>;
 def BRForm_scalar_base_DIVS_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.DIVS.b_w_l_q_z_ea_e_rn_d", "divs", "1111001011zz000ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.DIVS.b_w_l_q_z_ea_e_rn_d", "divs",
+  "BedrockISA::getPattern(BedrockISA::Form::DIVS_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_DIVS_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.DIVS.b_w_l_q_z_rn_s_rn_d", "divs", "10011zz000ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.DIVS.b_w_l_q_z_rn_s_rn_d", "divs",
+  "BedrockISA::getPattern(BedrockISA::Form::DIVS_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_DIVU_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.DIVU.b_w_l_q_z_ea_e_rn_d", "divu", "1111001011zz001ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.DIVU.b_w_l_q_z_ea_e_rn_d", "divu",
+  "BedrockISA::getPattern(BedrockISA::Form::DIVU_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_DIVU_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.DIVU.b_w_l_q_z_rn_s_rn_d", "divu", "10011zz001ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.DIVU.b_w_l_q_z_rn_s_rn_d", "divu",
+  "BedrockISA::getPattern(BedrockISA::Form::DIVU_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_DJcc_rn_r_ea_e : BedrockScalarEncodingForm<
-  "base.DJcc.rn_r_ea_e", "dj", "11110110100ccccrrrreeeeeee", 0, "", 0, 1, 99, 65533, 2,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.DJcc.rn_r_ea_e", "dj",
+  "BedrockISA::getPattern(BedrockISA::Form::DJcc_ea).data()", 0, 0,
+  0, "", 0, 1, 99, 65533, 2,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_DJcc_rn_r_rn_e : BedrockScalarEncodingForm<
-  "base.DJcc.rn_r_rn_e", "dj", "11110100010000ccccrrrreeee", 0, "", 0, 1, 99, 65533, 2,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 101, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.DJcc.rn_r_rn_e", "dj",
+  "BedrockISA::getPattern(BedrockISA::Form::DJcc_reg).data()", 0, 0,
+  0, "", 0, 1, 99, 65533, 2,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  2, 101, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ERET_plain : BedrockScalarEncodingForm<
-  "base.ERET.plain", "eret", "0000100", 0, "", 0, 1, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ERET.plain", "eret",
+  "BedrockISA::getPattern(BedrockISA::Form::ERET_eret).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTRACT_b_w_l_q_z_imm7_i_rn_h_rn_l : BedrockScalarEncodingForm<
-  "base.EXTRACT.b_w_l_q_z_imm7_i_rn_h_rn_l", "extract", "11111100000001zz000hhhhlllliiiiiii", 0, "bwlq", 122, 15, 0, 65535, 3,
-  8, 105, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 104, 4, 0, 0, 0, 65535, 0,
-  0, 0, 2, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTRACT.b_w_l_q_z_imm7_i_rn_h_rn_l", "extract",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTRACT_regs).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  8, 105, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTSL_b_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.EXTSL.b_rn_s_ea_e", "extsl.b", "111100110100111sssseeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTSL.b_rn_s_ea_e", "extsl.b",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSL_reg_ea).data()", 122, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTSL_w_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.EXTSL.w_rn_s_ea_e", "extsl.w", "111100110101111sssseeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTSL.w_rn_s_ea_e", "extsl.w",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSL_reg_ea).data()", 122, 1,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTSL_b_w_z_ea_s_ea_d : BedrockScalarEncodingForm<
-  "base.EXTSL.b_w_z_ea_s_ea_d", "extsl", "11110000010zsssssssddddddd", 0, "bw", 122, 3, 0, 65535, 2,
-  6, 115, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 6, 100, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTSL.b_w_z_ea_s_ea_d", "extsl",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSL_ea_ea).data()", 0, 0,
+  0, "bw", 122, 3, 0, 65535, 2,
+  6, 115, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTSQ_b_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.EXTSQ.b_rn_s_rn_d", "extsq.b", "1000100110ssssdddd", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTSQ.b_rn_s_rn_d", "extsq.b",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSQ_reg_reg).data()", 122, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTSQ_w_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.EXTSQ.w_rn_s_rn_d", "extsq.w", "1000101110ssssdddd", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTSQ.w_rn_s_rn_d", "extsq.w",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSQ_reg_reg).data()", 122, 1,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTSQ_l_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.EXTSQ.l_rn_s_rn_d", "extsq.l", "100010ssssdddd", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTSQ.l_rn_s_rn_d", "extsq.l",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSQ_reg_reg_l).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTSQ_b_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.EXTSQ.b_rn_s_ea_e", "extsq.b", "111100110000110sssseeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTSQ.b_rn_s_ea_e", "extsq.b",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSQ_reg_ea).data()", 122, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTSQ_b_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.EXTSQ.b_ea_e_rn_d", "extsq.b", "1101100ddddeeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTSQ.b_ea_e_rn_d", "extsq.b",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSQ_ea_reg).data()", 122, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTSQ_w_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.EXTSQ.w_rn_s_ea_e", "extsq.w", "111100110001110sssseeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTSQ.w_rn_s_ea_e", "extsq.w",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSQ_reg_ea).data()", 122, 1,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTSQ_w_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.EXTSQ.w_ea_e_rn_d", "extsq.w", "1101101ddddeeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTSQ.w_ea_e_rn_d", "extsq.w",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSQ_ea_reg).data()", 122, 1,
+  0, "", 0, 1, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTSQ_l_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.EXTSQ.l_rn_s_ea_e", "extsq.l", "111100110010110sssseeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTSQ.l_rn_s_ea_e", "extsq.l",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSQ_reg_ea).data()", 122, 2,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTSQ_l_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.EXTSQ.l_ea_e_rn_d", "extsq.l", "1101110ddddeeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTSQ.l_ea_e_rn_d", "extsq.l",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSQ_ea_reg).data()", 122, 2,
+  0, "", 0, 1, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTSQ_b_ea_s_ea_d : BedrockScalarEncodingForm<
-  "base.EXTSQ.b_ea_s_ea_d", "extsq.b", "111100000110sssssssddddddd", 0, "", 0, 1, 0, 65535, 2,
-  6, 115, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 6, 100, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTSQ.b_ea_s_ea_d", "extsq.b",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSQ_ea_ea_b).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  6, 115, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTSQ_w_ea_s_ea_d : BedrockScalarEncodingForm<
-  "base.EXTSQ.w_ea_s_ea_d", "extsq.w", "111100000111sssssssddddddd", 0, "", 0, 1, 0, 65535, 2,
-  6, 115, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 6, 100, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTSQ.w_ea_s_ea_d", "extsq.w",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSQ_ea_ea_w).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  6, 115, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTSQ_l_ea_s_ea_d : BedrockScalarEncodingForm<
-  "base.EXTSQ.l_ea_s_ea_d", "extsq.l", "111100001000sssssssddddddd", 0, "", 0, 1, 0, 65535, 2,
-  6, 115, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 6, 100, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTSQ.l_ea_s_ea_d", "extsq.l",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSQ_ea_ea_l).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  6, 115, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTSW_b_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.EXTSW.b_rn_s_ea_e", "extsw.b", "111100110000111sssseeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTSW.b_rn_s_ea_e", "extsw.b",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSW_reg_ea).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTSW_b_ea_s_ea_d : BedrockScalarEncodingForm<
-  "base.EXTSW.b_ea_s_ea_d", "extsw.b", "111100001001sssssssddddddd", 0, "", 0, 1, 0, 65535, 2,
-  6, 115, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 6, 100, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTSW.b_ea_s_ea_d", "extsw.b",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSW_ea_ea).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  6, 115, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTZL_b_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.EXTZL.b_rn_s_ea_e", "extzl.b", "111100110100110sssseeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTZL.b_rn_s_ea_e", "extzl.b",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTZL_reg_ea).data()", 122, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTZL_w_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.EXTZL.w_rn_s_ea_e", "extzl.w", "111100110101110sssseeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTZL.w_rn_s_ea_e", "extzl.w",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTZL_reg_ea).data()", 122, 1,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTZL_b_w_z_ea_s_ea_d : BedrockScalarEncodingForm<
-  "base.EXTZL.b_w_z_ea_s_ea_d", "extzl", "11110000101zsssssssddddddd", 0, "bw", 122, 3, 0, 65535, 2,
-  6, 115, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 6, 100, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTZL.b_w_z_ea_s_ea_d", "extzl",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTZL_ea_ea).data()", 0, 0,
+  0, "bw", 122, 3, 0, 65535, 2,
+  6, 115, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTZQ_b_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.EXTZQ.b_rn_s_ea_e", "extzq.b", "111100110100000sssseeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTZQ.b_rn_s_ea_e", "extzq.b",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTZQ_reg_ea).data()", 122, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTZQ_w_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.EXTZQ.w_rn_s_ea_e", "extzq.w", "111100110101000sssseeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTZQ.w_rn_s_ea_e", "extzq.w",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTZQ_reg_ea).data()", 122, 1,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTZQ_l_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.EXTZQ.l_rn_s_ea_e", "extzq.l", "111100110110000sssseeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTZQ.l_rn_s_ea_e", "extzq.l",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTZQ_reg_ea).data()", 122, 2,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTZQ_b_ea_s_ea_d : BedrockScalarEncodingForm<
-  "base.EXTZQ.b_ea_s_ea_d", "extzq.b", "111100001100sssssssddddddd", 0, "", 0, 1, 0, 65535, 2,
-  6, 115, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 6, 100, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTZQ.b_ea_s_ea_d", "extzq.b",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTZQ_ea_ea).data()", 122, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  6, 115, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTZQ_w_ea_s_ea_d : BedrockScalarEncodingForm<
-  "base.EXTZQ.w_ea_s_ea_d", "extzq.w", "111100001101sssssssddddddd", 0, "", 0, 1, 0, 65535, 2,
-  6, 115, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 6, 100, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTZQ.w_ea_s_ea_d", "extzq.w",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTZQ_ea_ea).data()", 122, 1,
+  0, "", 0, 1, 0, 65535, 2,
+  6, 115, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTZQ_l_ea_s_ea_d : BedrockScalarEncodingForm<
-  "base.EXTZQ.l_ea_s_ea_d", "extzq.l", "111100001110sssssssddddddd", 0, "", 0, 1, 0, 65535, 2,
-  6, 115, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 6, 100, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTZQ.l_ea_s_ea_d", "extzq.l",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTZQ_ea_ea).data()", 122, 2,
+  0, "", 0, 1, 0, 65535, 2,
+  6, 115, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTZW_b_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.EXTZW.b_rn_s_ea_e", "extzw.b", "111100110100001sssseeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTZW.b_rn_s_ea_e", "extzw.b",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTZW_reg_ea).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_EXTZW_b_ea_s_ea_d : BedrockScalarEncodingForm<
-  "base.EXTZW.b_ea_s_ea_d", "extzw.b", "111100001111sssssssddddddd", 0, "", 0, 1, 0, 65535, 2,
-  6, 115, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 6, 100, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.EXTZW.b_ea_s_ea_d", "extzw.b",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTZW_ea_ea).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  6, 115, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_FETCHADD_b_w_l_q_z_order_o_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.FETCHADD.b_w_l_q_z_order_o_rn_s_ea_e", "fetchadd", "11111100010010zz0000ooosssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 3,
-  16, 111, 3, 0, 0, 0, 31, 0, 0, 0, 2, 115, 4, 0, 0, 0, 65535, 0,
-  0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.FETCHADD.b_w_l_q_z_order_o_rn_s_ea_e", "fetchadd",
+  "BedrockISA::getPattern(BedrockISA::Form::FETCHADD_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  16, 111, 3, 0, 0, 31, 0, 0, 0,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_FETCHAND_b_w_l_q_z_order_o_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.FETCHAND.b_w_l_q_z_order_o_rn_s_ea_e", "fetchand", "11111100010010zz0001ooosssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 3,
-  16, 111, 3, 0, 0, 0, 31, 0, 0, 0, 2, 115, 4, 0, 0, 0, 65535, 0,
-  0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.FETCHAND.b_w_l_q_z_order_o_rn_s_ea_e", "fetchand",
+  "BedrockISA::getPattern(BedrockISA::Form::FETCHAND_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  16, 111, 3, 0, 0, 31, 0, 0, 0,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_FETCHOR_b_w_l_q_z_order_o_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.FETCHOR.b_w_l_q_z_order_o_rn_s_ea_e", "fetchor", "11111100010010zz0010ooosssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 3,
-  16, 111, 3, 0, 0, 0, 31, 0, 0, 0, 2, 115, 4, 0, 0, 0, 65535, 0,
-  0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.FETCHOR.b_w_l_q_z_order_o_rn_s_ea_e", "fetchor",
+  "BedrockISA::getPattern(BedrockISA::Form::FETCHOR_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  16, 111, 3, 0, 0, 31, 0, 0, 0,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_FETCHSUB_b_w_l_q_z_order_o_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.FETCHSUB.b_w_l_q_z_order_o_rn_s_ea_e", "fetchsub", "11111100010010zz0011ooosssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 3,
-  16, 111, 3, 0, 0, 0, 31, 0, 0, 0, 2, 115, 4, 0, 0, 0, 65535, 0,
-  0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.FETCHSUB.b_w_l_q_z_order_o_rn_s_ea_e", "fetchsub",
+  "BedrockISA::getPattern(BedrockISA::Form::FETCHSUB_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  16, 111, 3, 0, 0, 31, 0, 0, 0,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_FETCHXOR_b_w_l_q_z_order_o_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.FETCHXOR.b_w_l_q_z_order_o_rn_s_ea_e", "fetchxor", "11111100010010zz0100ooosssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 3,
-  16, 111, 3, 0, 0, 0, 31, 0, 0, 0, 2, 115, 4, 0, 0, 0, 65535, 0,
-  0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.FETCHXOR.b_w_l_q_z_order_o_rn_s_ea_e", "fetchxor",
+  "BedrockISA::getPattern(BedrockISA::Form::FETCHXOR_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  16, 111, 3, 0, 0, 31, 0, 0, 0,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_FLSHDCACHE_ea_e : BedrockScalarEncodingForm<
-  "base.FLSHDCACHE.ea_e", "flshdcache", "11101000011eeeeeee", 0, "", 0, 1, 0, 65535, 1,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.FLSHDCACHE.ea_e", "flshdcache",
+  [{"11101000011eeeeeee"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_HALT_plain : BedrockScalarEncodingForm<
-  "base.HALT.plain", "halt", "10111000000000", 0, "", 0, 1, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.HALT.plain", "halt",
+  "BedrockISA::getPattern(BedrockISA::Form::HALT_halt).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_IJcc_rn_i_rn_b_ea_e : BedrockScalarEncodingForm<
-  "base.IJcc.rn_i_rn_b_ea_e", "ij", "111111000100110cccciiiibbbbeeeeeee", 0, "", 0, 1, 99, 65533, 3,
-  2, 105, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 98, 4, 0, 0, 0, 65535, 0,
-  0, 0, 6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.IJcc.rn_i_rn_b_ea_e", "ij",
+  "BedrockISA::getPattern(BedrockISA::Form::IJcc_ea).data()", 0, 0,
+  0, "", 0, 1, 99, 65533, 3,
+  2, 105, 4, 0, 0, 65535, 0, 0, 0,
+  2, 98, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_IJcc_rn_i_rn_b_rn_e : BedrockScalarEncodingForm<
-  "base.IJcc.rn_i_rn_b_rn_e", "ij", "111111000000100000cccciiiibbbbeeee", 0, "", 0, 1, 99, 65533, 3,
-  2, 105, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 98, 4, 0, 0, 0, 65535, 0,
-  0, 0, 2, 101, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.IJcc.rn_i_rn_b_rn_e", "ij",
+  "BedrockISA::getPattern(BedrockISA::Form::IJcc_reg).data()", 0, 0,
+  0, "", 0, 1, 99, 65533, 3,
+  2, 105, 4, 0, 0, 65535, 0, 0, 0,
+  2, 98, 4, 0, 0, 65535, 0, 0, 0,
+  2, 101, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ILLEGAL_plain : BedrockScalarEncodingForm<
-  "base.ILLEGAL.plain", "illegal", "0000000", 0, "", 0, 1, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ILLEGAL.plain", "illegal",
+  [{"0000000"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_INC_l_q_z_rn_r : BedrockScalarEncodingForm<
-  "base.INC.l_q_z_rn_r", "inc", "10100z0000rrrr", 0, "lq", 122, 3, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.INC.l_q_z_rn_r", "inc",
+  "BedrockISA::getPattern(BedrockISA::Form::INC_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_INC_b_w_l_q_z_ea_e : BedrockScalarEncodingForm<
-  "base.INC.b_w_l_q_z_ea_e", "inc", "11100zz1001eeeeeee", 0, "bwlq", 122, 15, 0, 65535, 1,
-  6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.INC.b_w_l_q_z_ea_e", "inc",
+  "BedrockISA::getPattern(BedrockISA::Form::INC_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_INCF_b_w_l_q_z_rn_r : BedrockScalarEncodingForm<
-  "base.INCF.b_w_l_q_z_rn_r", "incf", "1110110000zz01rrrr", 0, "bwlq", 122, 15, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.INCF.b_w_l_q_z_rn_r", "incf",
+  "BedrockISA::getPattern(BedrockISA::Form::INCF_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_INVASID_imm16 : BedrockScalarEncodingForm<
-  "base.INVASID.imm16", "invasid", "111011110000000100", 2, "", 0, 1, 0, 65535, 1,
-  10, 0, 16, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.INVASID.imm16", "invasid",
+  [{"111011110000000100"}], 0, 0,
+  2, "", 0, 1, 0, 65535, 1,
+  10, 0, 16, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_INVDCACHE_ea_e : BedrockScalarEncodingForm<
-  "base.INVDCACHE.ea_e", "invdcache", "11101000100eeeeeee", 0, "", 0, 1, 0, 65535, 1,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.INVDCACHE.ea_e", "invdcache",
+  [{"11101000100eeeeeee"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_INVICACHE_ea_e : BedrockScalarEncodingForm<
-  "base.INVICACHE.ea_e", "invicache", "11101000101eeeeeee", 0, "", 0, 1, 0, 65535, 1,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.INVICACHE.ea_e", "invicache",
+  [{"11101000101eeeeeee"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_INVPAGE_ea_e : BedrockScalarEncodingForm<
-  "base.INVPAGE.ea_e", "invpage", "11101000110eeeeeee", 0, "", 0, 1, 0, 65535, 1,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.INVPAGE.ea_e", "invpage",
+  [{"11101000110eeeeeee"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_INVPAGE_rn_r : BedrockScalarEncodingForm<
-  "base.INVPAGE.rn_r", "invpage", "11101101000110rrrr", 0, "", 0, 1, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.INVPAGE.rn_r", "invpage",
+  [{"11101101000110rrrr"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_INVTLB_plain : BedrockScalarEncodingForm<
-  "base.INVTLB.plain", "invtlb", "111011110000000101", 0, "", 0, 1, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.INVTLB.plain", "invtlb",
+  [{"111011110000000101"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_Jcc_imm8s_i : BedrockScalarEncodingForm<
-  "base.Jcc.imm8s_i", "j", "11cccciiiiiiii", 0, "", 0, 1, 99, 65532, 1,
-  8, 105, 8, 1, 0, 0, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.Jcc.imm8s_i", "j",
+  "BedrockISA::getPattern(BedrockISA::Form::Jcc_rel_b).data()", 0, 0,
+  0, "", 0, 1, 99, 65532, 1,
+  8, 105, 8, 1, 0, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_Jcc_imm16s : BedrockScalarEncodingForm<
-  "base.Jcc.imm16s", "j", "11101110000010cccc", 2, "", 0, 1, 99, 65532, 1,
-  9, 0, 16, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.Jcc.imm16s", "j",
+  "BedrockISA::getPattern(BedrockISA::Form::Jcc_rel).data()", 122, 0,
+  2, "", 0, 1, 99, 65532, 1,
+  9, 0, 16, 1, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_Jcc_imm32s : BedrockScalarEncodingForm<
-  "base.Jcc.imm32s", "j", "11101110000011cccc", 4, "", 0, 1, 99, 65532, 1,
-  9, 0, 32, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.Jcc.imm32s", "j",
+  "BedrockISA::getPattern(BedrockISA::Form::Jcc_rel).data()", 122, 1,
+  4, "", 0, 1, 99, 65532, 1,
+  9, 0, 32, 1, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_Jcc_l_q_z_ea_e : BedrockScalarEncodingForm<
-  "base.Jcc.l_q_z_ea_e", "j", "11110110001001zcccceeeeeee", 0, "lq", 122, 3, 99, 65532, 1,
-  6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.Jcc.l_q_z_ea_e", "j",
+  "BedrockISA::getPattern(BedrockISA::Form::Jcc_ea).data()", 0, 0,
+  0, "lq", 122, 3, 99, 65532, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_Jcc_l_q_z_rn_r : BedrockScalarEncodingForm<
-  "base.Jcc.l_q_z_rn_r", "j", "11110110011000001zccccrrrr", 0, "lq", 122, 3, 99, 65532, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.Jcc.l_q_z_rn_r", "j",
+  "BedrockISA::getPattern(BedrockISA::Form::Jcc_reg).data()", 0, 0,
+  0, "lq", 122, 3, 99, 65532, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_JMP_imm8s_i : BedrockScalarEncodingForm<
-  "base.JMP.imm8s_i", "jmp", "100100iiiiiiii", 0, "", 0, 1, 0, 65535, 1,
-  8, 105, 8, 1, 0, 0, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.JMP.imm8s_i", "jmp",
+  "BedrockISA::getPattern(BedrockISA::Form::JMP_rel_b).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  8, 105, 8, 1, 0, 18446744073709551615, 18446744073709551615, 18446744073709551615, 18446744073709551615,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_JMP_imm16s : BedrockScalarEncodingForm<
-  "base.JMP.imm16s", "jmp", "111011110000000110", 2, "", 0, 1, 0, 65535, 1,
-  9, 0, 16, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.JMP.imm16s", "jmp",
+  "BedrockISA::getPattern(BedrockISA::Form::JMP_rel).data()", 122, 0,
+  2, "", 0, 1, 0, 65535, 1,
+  9, 0, 16, 1, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_JMP_imm32s : BedrockScalarEncodingForm<
-  "base.JMP.imm32s", "jmp", "111011110000000111", 4, "", 0, 1, 0, 65535, 1,
-  9, 0, 32, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.JMP.imm32s", "jmp",
+  "BedrockISA::getPattern(BedrockISA::Form::JMP_rel).data()", 122, 1,
+  4, "", 0, 1, 0, 65535, 1,
+  9, 0, 32, 1, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_JMP_l_q_z_ea_e : BedrockScalarEncodingForm<
-  "base.JMP.l_q_z_ea_e", "jmp", "111001z1010eeeeeee", 0, "lq", 122, 3, 0, 65535, 1,
-  6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.JMP.l_q_z_ea_e", "jmp",
+  "BedrockISA::getPattern(BedrockISA::Form::JMP_ea).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_JMP_l_q_z_rn_r : BedrockScalarEncodingForm<
-  "base.JMP.l_q_z_rn_r", "jmp", "11101100001z10rrrr", 0, "lq", 122, 3, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.JMP.l_q_z_rn_r", "jmp",
+  "BedrockISA::getPattern(BedrockISA::Form::JMP_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_LCALL_rn_r_ea_e : BedrockScalarEncodingForm<
-  "base.LCALL.rn_r_ea_e", "lcall", "111100111000010rrrreeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.LCALL.rn_r_ea_e", "lcall",
+  "BedrockISA::getPattern(BedrockISA::Form::LCALL_ea).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_LCALL_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.LCALL.rn_s_rn_d", "lcall", "1100000001ssssdddd", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.LCALL.rn_s_rn_d", "lcall",
+  "BedrockISA::getPattern(BedrockISA::Form::LCALL_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_LEA_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.LEA.b_w_l_q_z_ea_e_rn_d", "lea", "00111zzddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.LEA.b_w_l_q_z_ea_e_rn_d", "lea",
+  "BedrockISA::getPattern(BedrockISA::Form::LEA_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_LEA_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.LEA.b_w_l_q_z_rn_s_rn_d", "lea", "10011zz010ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.LEA.b_w_l_q_z_rn_s_rn_d", "lea",
+  "BedrockISA::getPattern(BedrockISA::Form::LEA_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_LJMP_rn_r_ea_e : BedrockScalarEncodingForm<
-  "base.LJMP.rn_r_ea_e", "ljmp", "111100111000011rrrreeeeeee", 0, "", 0, 1, 0, 65535, 2,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.LJMP.rn_r_ea_e", "ljmp",
+  "BedrockISA::getPattern(BedrockISA::Form::LJMP_ea).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_LJMP_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.LJMP.rn_s_rn_d", "ljmp", "1100000010ssssdddd", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.LJMP.rn_s_rn_d", "ljmp",
+  "BedrockISA::getPattern(BedrockISA::Form::LJMP_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_LRET_plain : BedrockScalarEncodingForm<
-  "base.LRET.plain", "lret", "0000011", 0, "", 0, 1, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.LRET.plain", "lret",
+  "BedrockISA::getPattern(BedrockISA::Form::LRET_lret).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MAXS_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.MAXS.b_w_l_q_z_ea_e_rn_d", "maxs", "1111001001zz010ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MAXS.b_w_l_q_z_ea_e_rn_d", "maxs",
+  "BedrockISA::getPattern(BedrockISA::Form::MAXS_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MAXS_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.MAXS.b_w_l_q_z_rn_s_ea_e", "maxs", "1111001101zz010sssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MAXS.b_w_l_q_z_rn_s_ea_e", "maxs",
+  "BedrockISA::getPattern(BedrockISA::Form::MAXS_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MAXS_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.MAXS.b_w_l_q_z_rn_s_rn_d", "maxs", "10001zz010ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MAXS.b_w_l_q_z_rn_s_rn_d", "maxs",
+  "BedrockISA::getPattern(BedrockISA::Form::MAXS_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MAXU_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.MAXU.b_w_l_q_z_ea_e_rn_d", "maxu", "1111001001zz011ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MAXU.b_w_l_q_z_ea_e_rn_d", "maxu",
+  "BedrockISA::getPattern(BedrockISA::Form::MAXU_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MAXU_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.MAXU.b_w_l_q_z_rn_s_ea_e", "maxu", "1111001101zz011sssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MAXU.b_w_l_q_z_rn_s_ea_e", "maxu",
+  "BedrockISA::getPattern(BedrockISA::Form::MAXU_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MAXU_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.MAXU.b_w_l_q_z_rn_s_rn_d", "maxu", "10001zz011ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MAXU.b_w_l_q_z_rn_s_rn_d", "maxu",
+  "BedrockISA::getPattern(BedrockISA::Form::MAXU_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MINS_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.MINS.b_w_l_q_z_ea_e_rn_d", "mins", "1111001001zz100ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MINS.b_w_l_q_z_ea_e_rn_d", "mins",
+  "BedrockISA::getPattern(BedrockISA::Form::MINS_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MINS_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.MINS.b_w_l_q_z_rn_s_ea_e", "mins", "1111001101zz100sssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MINS.b_w_l_q_z_rn_s_ea_e", "mins",
+  "BedrockISA::getPattern(BedrockISA::Form::MINS_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MINS_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.MINS.b_w_l_q_z_rn_s_rn_d", "mins", "10001zz100ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MINS.b_w_l_q_z_rn_s_rn_d", "mins",
+  "BedrockISA::getPattern(BedrockISA::Form::MINS_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MINU_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.MINU.b_w_l_q_z_ea_e_rn_d", "minu", "1111001001zz101ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MINU.b_w_l_q_z_ea_e_rn_d", "minu",
+  "BedrockISA::getPattern(BedrockISA::Form::MINU_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MINU_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.MINU.b_w_l_q_z_rn_s_ea_e", "minu", "1111001101zz101sssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MINU.b_w_l_q_z_rn_s_ea_e", "minu",
+  "BedrockISA::getPattern(BedrockISA::Form::MINU_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MINU_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.MINU.b_w_l_q_z_rn_s_rn_d", "minu", "10001zz101ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MINU.b_w_l_q_z_rn_s_rn_d", "minu",
+  "BedrockISA::getPattern(BedrockISA::Form::MINU_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MODS_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.MODS.b_w_l_q_z_ea_e_rn_d", "mods", "1111001011zz011ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MODS.b_w_l_q_z_ea_e_rn_d", "mods",
+  "BedrockISA::getPattern(BedrockISA::Form::MODS_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MODS_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.MODS.b_w_l_q_z_rn_s_rn_d", "mods", "10011zz011ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MODS.b_w_l_q_z_rn_s_rn_d", "mods",
+  "BedrockISA::getPattern(BedrockISA::Form::MODS_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MODU_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.MODU.b_w_l_q_z_ea_e_rn_d", "modu", "1111001011zz100ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MODU.b_w_l_q_z_ea_e_rn_d", "modu",
+  "BedrockISA::getPattern(BedrockISA::Form::MODU_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MODU_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.MODU.b_w_l_q_z_rn_s_rn_d", "modu", "10011zz100ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MODU.b_w_l_q_z_rn_s_rn_d", "modu",
+  "BedrockISA::getPattern(BedrockISA::Form::MODU_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOV_q_rn_r_sp : BedrockScalarEncodingForm<
-  "base.MOV.q_rn_r_sp", "mov.q", "101rrrr", 0, "", 0, 1, 0, 65535, 2,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 12, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOV.q_rn_r_sp", "mov.q",
+  "BedrockISA::getPattern(BedrockISA::Form::MOV_to_sp).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  12, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOV_q_sp_rn_r : BedrockScalarEncodingForm<
-  "base.MOV.q_sp_rn_r", "mov.q", "110rrrr", 0, "", 0, 1, 0, 65535, 2,
-  12, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 114, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOV.q_sp_rn_r", "mov.q",
+  "BedrockISA::getPattern(BedrockISA::Form::MOV_from_sp).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  12, 0, 0, 0, 0, 1, 0, 0, 0,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOV_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.MOV.l_q_z_rn_s_rn_d", "mov", "00000zssssdddd", 0, "lq", 122, 3, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOV.l_q_z_rn_s_rn_d", "mov",
+  "BedrockISA::getPattern(BedrockISA::Form::MOV_reg_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOV_b_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.MOV.b_rn_s_rn_d", "mov.b", "100110ssssdddd", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOV.b_rn_s_rn_d", "mov.b",
+  "BedrockISA::getPattern(BedrockISA::Form::MOV_reg_reg_bw).data()", 122, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOV_w_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.MOV.w_rn_s_rn_d", "mov.w", "100111ssssdddd", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOV.w_rn_s_rn_d", "mov.w",
+  "BedrockISA::getPattern(BedrockISA::Form::MOV_reg_reg_bw).data()", 122, 1,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOV_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.MOV.b_w_l_q_z_rn_s_ea_e", "mov", "00000zzsssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOV.b_w_l_q_z_rn_s_ea_e", "mov",
+  "BedrockISA::getPattern(BedrockISA::Form::MOV_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOV_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.MOV.b_w_l_q_z_ea_e_rn_d", "mov", "01000zzddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOV.b_w_l_q_z_ea_e_rn_d", "mov",
+  "BedrockISA::getPattern(BedrockISA::Form::MOV_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOV_b_w_l_q_z_ea_s_ea_d : BedrockScalarEncodingForm<
-  "base.MOV.b_w_l_q_z_ea_s_ea_d", "mov", "1111000100zzsssssssddddddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 115, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 6, 100, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOV.b_w_l_q_z_ea_s_ea_d", "mov",
+  "BedrockISA::getPattern(BedrockISA::Form::MOV_ea_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 115, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOVcc_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.MOVcc.b_w_l_q_z_rn_s_ea_e", "mov", "11111100010001zz011ccccsssseeeeeee", 0, "bwlq", 122, 15, 99, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOVcc.b_w_l_q_z_rn_s_ea_e", "mov",
+  "BedrockISA::getPattern(BedrockISA::Form::MOVcc_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 99, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOVcc_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.MOVcc.b_w_l_q_z_ea_e_rn_d", "mov", "11111100010001zz010ccccddddeeeeeee", 0, "bwlq", 122, 15, 99, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOVcc.b_w_l_q_z_ea_e_rn_d", "mov",
+  "BedrockISA::getPattern(BedrockISA::Form::MOVcc_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 99, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOVcc_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.MOVcc.b_w_l_q_z_rn_s_rn_d", "mov", "111101000101zzccccssssdddd", 0, "bwlq", 122, 15, 99, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOVcc.b_w_l_q_z_rn_s_rn_d", "mov",
+  "BedrockISA::getPattern(BedrockISA::Form::MOVcc_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 99, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOVCU_b_w_l_q_z_ea_s_ea_d : BedrockScalarEncodingForm<
-  "base.MOVCU.b_w_l_q_z_ea_s_ea_d", "movcu", "1111000101zzsssssssddddddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 115, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 6, 100, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOVCU.b_w_l_q_z_ea_s_ea_d", "movcu",
+  [{"1111000101zzsssssssddddddd"}], 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 115, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOVCU_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.MOVCU.b_w_l_q_z_rn_s_rn_d", "movcu", "10010zz000ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOVCU.b_w_l_q_z_rn_s_rn_d", "movcu",
+  [{"10010zz000ssssdddd"}], 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOVCU_b_w_l_q_z_rn_s_ea_d : BedrockScalarEncodingForm<
-  "base.MOVCU.b_w_l_q_z_rn_s_ea_d", "movcu", "1111001110zz000ssssddddddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 100, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOVCU.b_w_l_q_z_rn_s_ea_d", "movcu",
+  [{"1111001110zz000ssssddddddd"}], 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOVCU_b_w_l_q_z_ea_s_rn_d : BedrockScalarEncodingForm<
-  "base.MOVCU.b_w_l_q_z_ea_s_rn_d", "movcu", "1111001010zz000ddddsssssss", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 115, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOVCU.b_w_l_q_z_ea_s_rn_d", "movcu",
+  [{"1111001010zz000ddddsssssss"}], 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 115, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOVNT_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.MOVNT.b_w_l_q_z_rn_s_ea_e", "movnt", "1111001110zz100sssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOVNT.b_w_l_q_z_rn_s_ea_e", "movnt",
+  [{"1111001110zz100sssseeeeeee"}], 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOVUC_b_w_l_q_z_ea_s_ea_d : BedrockScalarEncodingForm<
-  "base.MOVUC.b_w_l_q_z_ea_s_ea_d", "movuc", "1111000110zzsssssssddddddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 115, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 6, 100, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOVUC.b_w_l_q_z_ea_s_ea_d", "movuc",
+  [{"1111000110zzsssssssddddddd"}], 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 115, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOVUC_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.MOVUC.b_w_l_q_z_rn_s_rn_d", "movuc", "10010zz001ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOVUC.b_w_l_q_z_rn_s_rn_d", "movuc",
+  [{"10010zz001ssssdddd"}], 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOVUC_b_w_l_q_z_rn_s_ea_d : BedrockScalarEncodingForm<
-  "base.MOVUC.b_w_l_q_z_rn_s_ea_d", "movuc", "1111001110zz001ssssddddddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 100, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOVUC.b_w_l_q_z_rn_s_ea_d", "movuc",
+  [{"1111001110zz001ssssddddddd"}], 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOVUC_b_w_l_q_z_ea_s_rn_d : BedrockScalarEncodingForm<
-  "base.MOVUC.b_w_l_q_z_ea_s_rn_d", "movuc", "1111001010zz001ddddsssssss", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 115, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOVUC.b_w_l_q_z_ea_s_rn_d", "movuc",
+  [{"1111001010zz001ddddsssssss"}], 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 115, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MOVUU_b_w_l_q_z_ea_s_ea_d : BedrockScalarEncodingForm<
-  "base.MOVUU.b_w_l_q_z_ea_s_ea_d", "movuu", "1111000111zzsssssssddddddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 115, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 6, 100, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MOVUU.b_w_l_q_z_ea_s_ea_d", "movuu",
+  [{"1111000111zzsssssssddddddd"}], 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 115, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MUL_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.MUL.b_w_l_q_z_ea_e_rn_d", "mul", "1111001011zz101ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MUL.b_w_l_q_z_ea_e_rn_d", "mul",
+  "BedrockISA::getPattern(BedrockISA::Form::MUL_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MUL_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.MUL.b_w_l_q_z_rn_s_rn_d", "mul", "10011zz101ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MUL.b_w_l_q_z_rn_s_rn_d", "mul",
+  "BedrockISA::getPattern(BedrockISA::Form::MUL_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MULHS_q_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.MULHS.q_rn_s_rn_d", "mulhs.q", "1100011011ssssdddd", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MULHS.q_rn_s_rn_d", "mulhs.q",
+  "BedrockISA::getPattern(BedrockISA::Form::MULHS_reg_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MULHSU_q_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.MULHSU.q_rn_s_rn_d", "mulhsu.q", "1100011100ssssdddd", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MULHSU.q_rn_s_rn_d", "mulhsu.q",
+  "BedrockISA::getPattern(BedrockISA::Form::MULHSU_reg_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_MULHU_q_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.MULHU.q_rn_s_rn_d", "mulhu.q", "1100011101ssssdddd", 0, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.MULHU.q_rn_s_rn_d", "mulhu.q",
+  "BedrockISA::getPattern(BedrockISA::Form::MULHU_reg_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_NEG_l_q_z_rn_r : BedrockScalarEncodingForm<
-  "base.NEG.l_q_z_rn_r", "neg", "10100z0010rrrr", 0, "lq", 122, 3, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.NEG.l_q_z_rn_r", "neg",
+  "BedrockISA::getPattern(BedrockISA::Form::NEG_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_NEG_b_w_l_q_z_ea_e : BedrockScalarEncodingForm<
-  "base.NEG.b_w_l_q_z_ea_e", "neg", "11100zz1011eeeeeee", 0, "bwlq", 122, 15, 0, 65535, 1,
-  6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.NEG.b_w_l_q_z_ea_e", "neg",
+  "BedrockISA::getPattern(BedrockISA::Form::NEG_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_NOP_plain : BedrockScalarEncodingForm<
-  "base.NOP.plain", "nop", "0000001", 0, "", 0, 1, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.NOP.plain", "nop",
+  "BedrockISA::getPattern(BedrockISA::Form::NOP_none).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_NOT_l_q_z_rn_r : BedrockScalarEncodingForm<
-  "base.NOT.l_q_z_rn_r", "not", "10100z0101rrrr", 0, "lq", 122, 3, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.NOT.l_q_z_rn_r", "not",
+  "BedrockISA::getPattern(BedrockISA::Form::NOT_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_NOT_b_w_l_q_z_ea_e : BedrockScalarEncodingForm<
-  "base.NOT.b_w_l_q_z_ea_e", "not", "11100zz1100eeeeeee", 0, "bwlq", 122, 15, 0, 65535, 1,
-  6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.NOT.b_w_l_q_z_ea_e", "not",
+  "BedrockISA::getPattern(BedrockISA::Form::NOT_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_OR_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.OR.l_q_z_rn_s_rn_d", "or", "00101zssssdddd", 0, "lq", 122, 3, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.OR.l_q_z_rn_s_rn_d", "or",
+  "BedrockISA::getPattern(BedrockISA::Form::OR_reg_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_OR_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.OR.b_w_l_q_z_rn_s_ea_e", "or", "00101zzsssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.OR.b_w_l_q_z_rn_s_ea_e", "or",
+  "BedrockISA::getPattern(BedrockISA::Form::OR_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_OR_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.OR.b_w_l_q_z_ea_e_rn_d", "or", "01101zzddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.OR.b_w_l_q_z_ea_e_rn_d", "or",
+  "BedrockISA::getPattern(BedrockISA::Form::OR_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_OR_b_w_l_q_z_imm8s_ea_e : BedrockScalarEncodingForm<
-  "base.OR.b_w_l_q_z_imm8s_ea_e", "or", "11100zz1101eeeeeee", 1, "bwlq", 122, 15, 0, 65535, 2,
-  9, 0, 8, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.OR.b_w_l_q_z_imm8s_ea_e", "or",
+  "BedrockISA::getPattern(BedrockISA::Form::OR_imm8_ea).data()", 0, 0,
+  1, "bwlq", 122, 15, 0, 65535, 2,
+  9, 0, 8, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_OR_w_l_q_z_imm16s_ea_e : BedrockScalarEncodingForm<
-  "base.OR.w_l_q_z_imm16s_ea_e", "or", "11100zz1110eeeeeee", 2, "?wlq", 122, 14, 0, 65535, 2,
-  9, 0, 16, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.OR.w_l_q_z_imm16s_ea_e", "or",
+  "BedrockISA::getPattern(BedrockISA::Form::OR_imm16_ea).data()", 0, 0,
+  2, "?wlq", 122, 14, 0, 65535, 2,
+  9, 0, 16, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_OR_l_q_z_imm32s_ea_e : BedrockScalarEncodingForm<
-  "base.OR.l_q_z_imm32s_ea_e", "or", "111001z1111eeeeeee", 4, "lq", 122, 3, 0, 65535, 2,
-  9, 0, 32, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.OR.l_q_z_imm32s_ea_e", "or",
+  "BedrockISA::getPattern(BedrockISA::Form::OR_imm32_ea).data()", 0, 0,
+  4, "lq", 122, 3, 0, 65535, 2,
+  9, 0, 32, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_OR_q_imm64_ea_e : BedrockScalarEncodingForm<
-  "base.OR.q_imm64_ea_e", "or.q", "11101000111eeeeeee", 8, "", 0, 1, 0, 65535, 2,
-  9, 0, 64, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.OR.q_imm64_ea_e", "or.q",
+  "BedrockISA::getPattern(BedrockISA::Form::OR_imm64_ea).data()", 0, 0,
+  8, "", 0, 1, 0, 65535, 2,
+  9, 0, 64, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_PARITY_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.PARITY.b_w_l_q_z_ea_e_rn_d", "parity", "1111001011zz110ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.PARITY.b_w_l_q_z_ea_e_rn_d", "parity",
+  "BedrockISA::getPattern(BedrockISA::Form::PARITY_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_PARITY_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.PARITY.b_w_l_q_z_rn_s_rn_d", "parity", "10011zz110ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.PARITY.b_w_l_q_z_rn_s_rn_d", "parity",
+  "BedrockISA::getPattern(BedrockISA::Form::PARITY_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_POP_rn_r : BedrockScalarEncodingForm<
-  "base.POP.rn_r", "pop", "100rrrr", 0, "", 0, 1, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.POP.rn_r", "pop",
+  "BedrockISA::getPattern(BedrockISA::Form::POP_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_POP_sreg_s : BedrockScalarEncodingForm<
-  "base.POP.sreg_s", "pop", "10111000010sss", 0, "", 0, 1, 0, 65535, 1,
-  11, 115, 3, 0, 0, 0, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.POP.sreg_s", "pop",
+  "BedrockISA::getPattern(BedrockISA::Form::POP_seg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  11, 115, 3, 0, 0, 255, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_POPCNT_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.POPCNT.b_w_l_q_z_ea_e_rn_d", "popcnt", "1111001011zz111ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.POPCNT.b_w_l_q_z_ea_e_rn_d", "popcnt",
+  "BedrockISA::getPattern(BedrockISA::Form::POPCNT_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_POPCNT_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.POPCNT.b_w_l_q_z_rn_s_rn_d", "popcnt", "10011zz111ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.POPCNT.b_w_l_q_z_rn_s_rn_d", "popcnt",
+  "BedrockISA::getPattern(BedrockISA::Form::POPCNT_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_POPP_pairn_i : BedrockScalarEncodingForm<
-  "base.POPP.pairn_i", "popp", "0011iii", 0, "", 0, 1, 0, 65535, 1,
-  8, 105, 3, 0, 0, 0, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.POPP.pairn_i", "popp",
+  "BedrockISA::getPattern(BedrockISA::Form::POPP_pair).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  8, 105, 3, 0, 0, 255, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_PREFETCH_ea_e : BedrockScalarEncodingForm<
-  "base.PREFETCH.ea_e", "prefetch", "11101001000eeeeeee", 0, "", 0, 1, 0, 65535, 1,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.PREFETCH.ea_e", "prefetch",
+  [{"11101001000eeeeeee"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_PREFETCHNT_ea_e : BedrockScalarEncodingForm<
-  "base.PREFETCHNT.ea_e", "prefetchnt", "11101001001eeeeeee", 0, "", 0, 1, 0, 65535, 1,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.PREFETCHNT.ea_e", "prefetchnt",
+  [{"11101001001eeeeeee"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_PTQUERY_pt_level_i_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.PTQUERY.pt_level_i_ea_e_rn_d", "ptquery", "111101101100iiiddddeeeeeee", 0, "", 0, 1, 0, 65535, 3,
-  8, 105, 3, 0, 0, 0, 255, 0, 0, 0, 6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 2, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.PTQUERY.pt_level_i_ea_e_rn_d", "ptquery",
+  [{"111101101100iiiddddeeeeeee"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 3,
+  8, 105, 3, 0, 0, 255, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_PTQUERY_pt_level_i_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.PTQUERY.pt_level_i_rn_s_rn_d", "ptquery", "111101100111000iiissssdddd", 0, "", 0, 1, 0, 65535, 3,
-  8, 105, 3, 0, 0, 0, 255, 0, 0, 0, 2, 115, 4, 0, 0, 0, 65535, 0,
-  0, 0, 2, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.PTQUERY.pt_level_i_rn_s_rn_d", "ptquery",
+  [{"111101100111000iiissssdddd"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 3,
+  8, 105, 3, 0, 0, 255, 0, 0, 0,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_PUSH_cs : BedrockScalarEncodingForm<
-  "base.PUSH.cs", "push", "0001101", 0, "", 0, 1, 0, 65535, 1,
-  13, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.PUSH.cs", "push",
+  "BedrockISA::getPattern(BedrockISA::Form::PUSH_cs).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  13, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_PUSH_rn_r : BedrockScalarEncodingForm<
-  "base.PUSH.rn_r", "push", "011rrrr", 0, "", 0, 1, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.PUSH.rn_r", "push",
+  "BedrockISA::getPattern(BedrockISA::Form::PUSH_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_PUSH_sreg_s : BedrockScalarEncodingForm<
-  "base.PUSH.sreg_s", "push", "10111000001sss", 0, "", 0, 1, 0, 65535, 1,
-  11, 115, 3, 0, 0, 0, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.PUSH.sreg_s", "push",
+  "BedrockISA::getPattern(BedrockISA::Form::PUSH_seg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  11, 115, 3, 0, 0, 255, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_PUSHP_pairn_i : BedrockScalarEncodingForm<
-  "base.PUSHP.pairn_i", "pushp", "0010iii", 0, "", 0, 1, 0, 65535, 1,
-  8, 105, 3, 0, 0, 0, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.PUSHP.pairn_i", "pushp",
+  "BedrockISA::getPattern(BedrockISA::Form::PUSHP_pair).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  8, 105, 3, 0, 0, 255, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_RDCR_imm16_rn_d : BedrockScalarEncodingForm<
-  "base.RDCR.imm16_rn_d", "rdcr", "11101101000001dddd", 2, "", 0, 1, 0, 65535, 2,
-  17, 0, 16, 0, 0, 1, 1, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.RDCR.imm16_rn_d", "rdcr",
+  "BedrockISA::getPattern(BedrockISA::Form::RDCR_selector_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  17, 99, 16, 0, 1, 1, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_RDFLAGS_rn_d : BedrockScalarEncodingForm<
-  "base.RDFLAGS.rn_d", "rdflags", "11101101000011dddd", 0, "", 0, 1, 0, 65535, 1,
-  2, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.RDFLAGS.rn_d", "rdflags",
+  "BedrockISA::getPattern(BedrockISA::Form::RDFLAGS_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_RDPMC_imm16_rn_d : BedrockScalarEncodingForm<
-  "base.RDPMC.imm16_rn_d", "rdpmc", "11101101000101dddd", 2, "", 0, 1, 0, 65535, 2,
-  17, 0, 16, 0, 0, 2, 1, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.RDPMC.imm16_rn_d", "rdpmc",
+  [{"11101101000101dddd"}], 0, 0,
+  2, "", 0, 1, 0, 65535, 2,
+  17, 0, 16, 0, 2, 1, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_RDSEG_sreg_s_rn_d : BedrockScalarEncodingForm<
-  "base.RDSEG.sreg_s_rn_d", "rdseg", "11101111111sssdddd", 0, "", 0, 1, 0, 65535, 2,
-  11, 115, 3, 0, 0, 0, 255, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.RDSEG.sreg_s_rn_d", "rdseg",
+  "BedrockISA::getPattern(BedrockISA::Form::RDSEG_sreg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  11, 115, 3, 0, 0, 255, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_RDSEG_cs_rn_d : BedrockScalarEncodingForm<
-  "base.RDSEG.cs_rn_d", "rdseg", "11101101010000dddd", 0, "", 0, 1, 0, 65535, 2,
-  13, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.RDSEG.cs_rn_d", "rdseg",
+  "BedrockISA::getPattern(BedrockISA::Form::RDSEG_cs).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  13, 0, 0, 0, 0, 1, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_RDSTATUS_rn_d : BedrockScalarEncodingForm<
-  "base.RDSTATUS.rn_d", "rdstatus", "11101101000111dddd", 0, "", 0, 1, 0, 65535, 1,
-  2, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.RDSTATUS.rn_d", "rdstatus",
+  "BedrockISA::getPattern(BedrockISA::Form::RDSTATUS_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_RESET_plain : BedrockScalarEncodingForm<
-  "base.RESET.plain", "reset", "10111000000001", 0, "", 0, 1, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.RESET.plain", "reset",
+  [{"10111000000001"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_RESTORE_ea_e : BedrockScalarEncodingForm<
-  "base.RESTORE.ea_e", "restore", "11101001010eeeeeee", 0, "", 0, 1, 0, 65535, 1,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.RESTORE.ea_e", "restore",
+  [{"11101001010eeeeeee"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_RESTORE_rn_r : BedrockScalarEncodingForm<
-  "base.RESTORE.rn_r", "restore", "11101101001010rrrr", 0, "", 0, 1, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.RESTORE.rn_r", "restore",
+  [{"11101101001010rrrr"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_RET_plain : BedrockScalarEncodingForm<
-  "base.RET.plain", "ret", "0000010", 0, "", 0, 1, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.RET.plain", "ret",
+  "BedrockISA::getPattern(BedrockISA::Form::RET_ret).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_REVBYTE_w_rn_r : BedrockScalarEncodingForm<
-  "base.REVBYTE.w_rn_r", "revbyte.w", "1011000001rrrr", 0, "", 0, 1, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.REVBYTE.w_rn_r", "revbyte.w",
+  "BedrockISA::getPattern(BedrockISA::Form::REVBYTE_reg).data()", 122, 1,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_REVBYTE_l_rn_r : BedrockScalarEncodingForm<
-  "base.REVBYTE.l_rn_r", "revbyte.l", "1011000010rrrr", 0, "", 0, 1, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.REVBYTE.l_rn_r", "revbyte.l",
+  "BedrockISA::getPattern(BedrockISA::Form::REVBYTE_reg).data()", 122, 2,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_REVBYTE_q_rn_r : BedrockScalarEncodingForm<
-  "base.REVBYTE.q_rn_r", "revbyte.q", "1011000011rrrr", 0, "", 0, 1, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.REVBYTE.q_rn_r", "revbyte.q",
+  "BedrockISA::getPattern(BedrockISA::Form::REVBYTE_reg).data()", 122, 3,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_REVBYTE_w_ea_e : BedrockScalarEncodingForm<
-  "base.REVBYTE.w_ea_e", "revbyte.w", "11101001011eeeeeee", 0, "", 0, 1, 0, 65535, 1,
-  6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.REVBYTE.w_ea_e", "revbyte.w",
+  "BedrockISA::getPattern(BedrockISA::Form::REVBYTE_ea_w).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_REVBYTE_l_ea_e : BedrockScalarEncodingForm<
-  "base.REVBYTE.l_ea_e", "revbyte.l", "11101001100eeeeeee", 0, "", 0, 1, 0, 65535, 1,
-  6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.REVBYTE.l_ea_e", "revbyte.l",
+  "BedrockISA::getPattern(BedrockISA::Form::REVBYTE_ea_l).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_REVBYTE_q_ea_e : BedrockScalarEncodingForm<
-  "base.REVBYTE.q_ea_e", "revbyte.q", "11101001101eeeeeee", 0, "", 0, 1, 0, 65535, 1,
-  6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.REVBYTE.q_ea_e", "revbyte.q",
+  "BedrockISA::getPattern(BedrockISA::Form::REVBYTE_ea_q).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_RFENCE_plain : BedrockScalarEncodingForm<
-  "base.RFENCE.plain", "rfence", "0001010", 0, "", 0, 1, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.RFENCE.plain", "rfence",
+  [{"0001010"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ROL_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.ROL.l_q_z_rn_s_rn_d", "rol", "01100zssssdddd", 0, "lq", 122, 3, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ROL.l_q_z_rn_s_rn_d", "rol",
+  "BedrockISA::getPattern(BedrockISA::Form::ROL_reg_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ROL_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.ROL.b_w_l_q_z_rn_s_ea_e", "rol", "1111001110zz101sssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ROL.b_w_l_q_z_rn_s_ea_e", "rol",
+  "BedrockISA::getPattern(BedrockISA::Form::ROL_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ROL_b_w_l_q_z_imm6_i_ea_e : BedrockScalarEncodingForm<
-  "base.ROL.b_w_l_q_z_imm6_i_ea_e", "rol", "1111010100zz0iiiiiieeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  8, 105, 6, 0, 0, 0, 18446744073709551615, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ROL.b_w_l_q_z_imm6_i_ea_e", "rol",
+  "BedrockISA::getPattern(BedrockISA::Form::ROL_imm_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  8, 105, 6, 0, 0, 18446744073709551615, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ROR_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.ROR.l_q_z_rn_s_rn_d", "ror", "01011zssssdddd", 0, "lq", 122, 3, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ROR.l_q_z_rn_s_rn_d", "ror",
+  "BedrockISA::getPattern(BedrockISA::Form::ROR_reg_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ROR_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.ROR.b_w_l_q_z_rn_s_ea_e", "ror", "1111001110zz110sssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ROR.b_w_l_q_z_rn_s_ea_e", "ror",
+  "BedrockISA::getPattern(BedrockISA::Form::ROR_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_ROR_b_w_l_q_z_imm6_i_ea_e : BedrockScalarEncodingForm<
-  "base.ROR.b_w_l_q_z_imm6_i_ea_e", "ror", "1111010100zz1iiiiiieeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  8, 105, 6, 0, 0, 0, 18446744073709551615, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.ROR.b_w_l_q_z_imm6_i_ea_e", "ror",
+  "BedrockISA::getPattern(BedrockISA::Form::ROR_imm_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  8, 105, 6, 0, 0, 18446744073709551615, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SAR_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.SAR.l_q_z_rn_s_rn_d", "sar", "01101zssssdddd", 0, "lq", 122, 3, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SAR.l_q_z_rn_s_rn_d", "sar",
+  "BedrockISA::getPattern(BedrockISA::Form::SAR_reg_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SAR_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.SAR.b_w_l_q_z_rn_s_ea_e", "sar", "1111001110zz111sssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SAR.b_w_l_q_z_rn_s_ea_e", "sar",
+  "BedrockISA::getPattern(BedrockISA::Form::SAR_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SAR_b_w_l_q_z_imm6_i_ea_e : BedrockScalarEncodingForm<
-  "base.SAR.b_w_l_q_z_imm6_i_ea_e", "sar", "1111010101zz0iiiiiieeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  8, 105, 6, 0, 0, 0, 18446744073709551615, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SAR.b_w_l_q_z_imm6_i_ea_e", "sar",
+  "BedrockISA::getPattern(BedrockISA::Form::SAR_imm_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  8, 105, 6, 0, 0, 18446744073709551615, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SAVE_ea_e : BedrockScalarEncodingForm<
-  "base.SAVE.ea_e", "save", "11101001110eeeeeee", 0, "", 0, 1, 0, 65535, 1,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SAVE.ea_e", "save",
+  [{"11101001110eeeeeee"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SAVE_rn_r : BedrockScalarEncodingForm<
-  "base.SAVE.rn_r", "save", "11101101001110rrrr", 0, "", 0, 1, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SAVE.rn_r", "save",
+  [{"11101101001110rrrr"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SBB_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.SBB.b_w_l_q_z_rn_s_rn_d", "sbb", "10000zz101ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SBB.b_w_l_q_z_rn_s_rn_d", "sbb",
+  "BedrockISA::getPattern(BedrockISA::Form::SBB_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SBB_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.SBB.b_w_l_q_z_rn_s_ea_e", "sbb", "1111001100zz101sssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SBB.b_w_l_q_z_rn_s_ea_e", "sbb",
+  "BedrockISA::getPattern(BedrockISA::Form::SBB_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SBB_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.SBB.b_w_l_q_z_ea_e_rn_d", "sbb", "1111001000zz101ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SBB.b_w_l_q_z_ea_e_rn_d", "sbb",
+  "BedrockISA::getPattern(BedrockISA::Form::SBB_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SEGLEA_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.SEGLEA.b_w_l_q_z_ea_e_rn_d", "seglea", "1111001000zz000ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SEGLEA.b_w_l_q_z_ea_e_rn_d", "seglea",
+  "BedrockISA::getPattern(BedrockISA::Form::SEGLEA_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SEGLEA_b_w_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.SEGLEA.b_w_l_q_z_rn_s_rn_d", "seglea", "11000zz000ssssdddd", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SEGLEA.b_w_l_q_z_rn_s_rn_d", "seglea",
+  "BedrockISA::getPattern(BedrockISA::Form::SEGLEA_reg_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SET_rn_r : BedrockScalarEncodingForm<
-  "base.SET.rn_r", "set", "1000000000rrrr", 0, "", 0, 1, 0, 65535, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SET.rn_r", "set",
+  "BedrockISA::getPattern(BedrockISA::Form::SET_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SETcc_rn_r : BedrockScalarEncodingForm<
-  "base.SETcc.rn_r", "set", "100000ccccrrrr", 0, "", 0, 1, 99, 65532, 1,
-  2, 114, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SETcc.rn_r", "set",
+  "BedrockISA::getPattern(BedrockISA::Form::SETcc_reg).data()", 0, 0,
+  0, "", 0, 1, 99, 65532, 1,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SETF_flags_bitmap_m : BedrockScalarEncodingForm<
-  "base.SETF.flags_bitmap_m", "setf", "11101110010001mmmm", 0, "", 0, 1, 0, 65535, 1,
-  8, 109, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SETF.flags_bitmap_m", "setf",
+  "BedrockISA::getPattern(BedrockISA::Form::SETF_imm).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  8, 109, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SHL_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.SHL.l_q_z_rn_s_rn_d", "shl", "01010zssssdddd", 0, "lq", 122, 3, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SHL.l_q_z_rn_s_rn_d", "shl",
+  "BedrockISA::getPattern(BedrockISA::Form::SHL_reg_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SHL_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.SHL.b_w_l_q_z_rn_s_ea_e", "shl", "1111001111zz000sssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SHL.b_w_l_q_z_rn_s_ea_e", "shl",
+  "BedrockISA::getPattern(BedrockISA::Form::SHL_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SHL_b_w_l_q_z_imm6_i_ea_e : BedrockScalarEncodingForm<
-  "base.SHL.b_w_l_q_z_imm6_i_ea_e", "shl", "1111010101zz1iiiiiieeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  8, 105, 6, 0, 0, 0, 18446744073709551615, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SHL.b_w_l_q_z_imm6_i_ea_e", "shl",
+  "BedrockISA::getPattern(BedrockISA::Form::SHL_imm_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  8, 105, 6, 0, 0, 18446744073709551615, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SHR_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.SHR.l_q_z_rn_s_rn_d", "shr", "01001zssssdddd", 0, "lq", 122, 3, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SHR.l_q_z_rn_s_rn_d", "shr",
+  "BedrockISA::getPattern(BedrockISA::Form::SHR_reg_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SHR_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.SHR.b_w_l_q_z_rn_s_ea_e", "shr", "1111001111zz001sssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SHR.b_w_l_q_z_rn_s_ea_e", "shr",
+  "BedrockISA::getPattern(BedrockISA::Form::SHR_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SHR_b_w_l_q_z_imm6_i_ea_e : BedrockScalarEncodingForm<
-  "base.SHR.b_w_l_q_z_imm6_i_ea_e", "shr", "1111010110zz0iiiiiieeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  8, 105, 6, 0, 0, 0, 18446744073709551615, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SHR.b_w_l_q_z_imm6_i_ea_e", "shr",
+  "BedrockISA::getPattern(BedrockISA::Form::SHR_imm_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  8, 105, 6, 0, 0, 18446744073709551615, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SUB_q_8_sp : BedrockScalarEncodingForm<
-  "base.SUB.q_8_sp", "sub.q", "0001111", 0, "", 0, 1, 0, 65535, 2,
-  14, 0, 0, 0, 0, 8, 1, 0, 0, 0, 12, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SUB.q_8_sp", "sub.q",
+  "BedrockISA::getPattern(BedrockISA::Form::SUB_sp_dec8).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  14, 0, 0, 0, 8, 1, 0, 0, 0,
+  12, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SUB_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.SUB.l_q_z_rn_s_rn_d", "sub", "00010zssssdddd", 0, "lq", 122, 3, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SUB.l_q_z_rn_s_rn_d", "sub",
+  "BedrockISA::getPattern(BedrockISA::Form::SUB_reg_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SUB_q_imm8_i_sp : BedrockScalarEncodingForm<
-  "base.SUB.q_imm8_i_sp", "sub.q", "100101iiiiiiii", 0, "", 0, 1, 0, 65535, 2,
-  8, 105, 8, 0, 0, 0, 18446744073709551614, 18446744073709551615, 18446744073709551615, 18446744073709551615, 12, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SUB.q_imm8_i_sp", "sub.q",
+  "BedrockISA::getPattern(BedrockISA::Form::SUB_sp_imm8).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  8, 105, 8, 0, 0, 18446744073709551614, 18446744073709551615, 18446744073709551615, 18446744073709551615,
+  12, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SUB_q_imm16s_sp : BedrockScalarEncodingForm<
-  "base.SUB.q_imm16s_sp", "sub.q", "111011110000001000", 2, "", 0, 1, 0, 65535, 2,
-  9, 0, 16, 1, 0, 0, 1, 0, 0, 0, 12, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SUB.q_imm16s_sp", "sub.q",
+  "BedrockISA::getPattern(BedrockISA::Form::SUB_sp_imm).data()", 122, 0,
+  2, "", 0, 1, 0, 65535, 2,
+  9, 0, 16, 1, 0, 1, 0, 0, 0,
+  12, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SUB_q_imm32s_sp : BedrockScalarEncodingForm<
-  "base.SUB.q_imm32s_sp", "sub.q", "111011110000001001", 4, "", 0, 1, 0, 65535, 2,
-  9, 0, 32, 1, 0, 0, 1, 0, 0, 0, 12, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SUB.q_imm32s_sp", "sub.q",
+  "BedrockISA::getPattern(BedrockISA::Form::SUB_sp_imm).data()", 122, 1,
+  4, "", 0, 1, 0, 65535, 2,
+  9, 0, 32, 1, 0, 1, 0, 0, 0,
+  12, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SUB_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.SUB.b_w_l_q_z_rn_s_ea_e", "sub", "00010zzsssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SUB.b_w_l_q_z_rn_s_ea_e", "sub",
+  "BedrockISA::getPattern(BedrockISA::Form::SUB_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SUB_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.SUB.b_w_l_q_z_ea_e_rn_d", "sub", "01010zzddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SUB.b_w_l_q_z_ea_e_rn_d", "sub",
+  "BedrockISA::getPattern(BedrockISA::Form::SUB_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SUB_b_w_l_q_z_imm8s_ea_e : BedrockScalarEncodingForm<
-  "base.SUB.b_w_l_q_z_imm8s_ea_e", "sub", "11110110000000001zzeeeeeee", 1, "bwlq", 122, 15, 0, 65535, 2,
-  9, 0, 8, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SUB.b_w_l_q_z_imm8s_ea_e", "sub",
+  "BedrockISA::getPattern(BedrockISA::Form::SUB_imm8_ea).data()", 0, 0,
+  1, "bwlq", 122, 15, 0, 65535, 2,
+  9, 0, 8, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SUB_w_l_q_z_imm16s_ea_e : BedrockScalarEncodingForm<
-  "base.SUB.w_l_q_z_imm16s_ea_e", "sub", "11110110000000010zzeeeeeee", 2, "?wlq", 122, 14, 0, 65535, 2,
-  9, 0, 16, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SUB.w_l_q_z_imm16s_ea_e", "sub",
+  "BedrockISA::getPattern(BedrockISA::Form::SUB_imm16_ea).data()", 0, 0,
+  2, "?wlq", 122, 14, 0, 65535, 2,
+  9, 0, 16, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SUB_l_q_z_imm32s_ea_e : BedrockScalarEncodingForm<
-  "base.SUB.l_q_z_imm32s_ea_e", "sub", "111101100000000110zeeeeeee", 4, "lq", 122, 3, 0, 65535, 2,
-  9, 0, 32, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SUB.l_q_z_imm32s_ea_e", "sub",
+  "BedrockISA::getPattern(BedrockISA::Form::SUB_imm32_ea).data()", 0, 0,
+  4, "lq", 122, 3, 0, 65535, 2,
+  9, 0, 32, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SUB_q_imm64_ea_e : BedrockScalarEncodingForm<
-  "base.SUB.q_imm64_ea_e", "sub.q", "11101001111eeeeeee", 8, "", 0, 1, 0, 65535, 2,
-  9, 0, 64, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SUB.q_imm64_ea_e", "sub.q",
+  "BedrockISA::getPattern(BedrockISA::Form::SUB_imm64_ea).data()", 0, 0,
+  8, "", 0, 1, 0, 65535, 2,
+  9, 0, 64, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SWPT_rn_p : BedrockScalarEncodingForm<
-  "base.SWPT.rn_p", "swpt", "11101101001001pppp", 0, "", 0, 1, 0, 65535, 1,
-  2, 112, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SWPT.rn_p", "swpt",
+  [{"11101101001001pppp"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 112, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SWPTA_rn_p_rn_a : BedrockScalarEncodingForm<
-  "base.SWPTA.rn_p_rn_a", "swpta", "1100000110ppppaaaa", 0, "", 0, 1, 0, 65535, 2,
-  2, 112, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 97, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SWPTA.rn_p_rn_a", "swpta",
+  [{"1100000110ppppaaaa"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 112, 4, 0, 0, 65535, 0, 0, 0,
+  2, 97, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SYNCCACHE_ea_e : BedrockScalarEncodingForm<
-  "base.SYNCCACHE.ea_e", "synccache", "11101010000eeeeeee", 0, "", 0, 1, 0, 65535, 1,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SYNCCACHE.ea_e", "synccache",
+  [{"11101010000eeeeeee"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_SYSCALL_plain : BedrockScalarEncodingForm<
-  "base.SYSCALL.plain", "syscall", "0000101", 0, "", 0, 1, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.SYSCALL.plain", "syscall",
+  "BedrockISA::getPattern(BedrockISA::Form::SYSCALL_syscall).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_TEST_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.TEST.l_q_z_rn_s_rn_d", "test", "00111zssssdddd", 0, "lq", 122, 3, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.TEST.l_q_z_rn_s_rn_d", "test",
+  "BedrockISA::getPattern(BedrockISA::Form::TEST_reg_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_TEST_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.TEST.b_w_l_q_z_rn_s_ea_e", "test", "1111001111zz010sssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.TEST.b_w_l_q_z_rn_s_ea_e", "test",
+  "BedrockISA::getPattern(BedrockISA::Form::TEST_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_TEST_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.TEST.b_w_l_q_z_ea_e_rn_d", "test", "01111zzddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.TEST.b_w_l_q_z_ea_e_rn_d", "test",
+  "BedrockISA::getPattern(BedrockISA::Form::TEST_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_TESTJcc_b_w_l_q_z_rn_s_rn_d_imm8s : BedrockScalarEncodingForm<
-  "base.TESTJcc.b_w_l_q_z_rn_s_rn_d_imm8s", "testj", "111101000010zzccccssssdddd", 1, "bwlq", 122, 15, 99, 65532, 3,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 9, 0, 8, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.TESTJcc.b_w_l_q_z_rn_s_rn_d_imm8s", "testj",
+  "BedrockISA::getPattern(BedrockISA::Form::TESTJcc_regs).data()", 121, 0,
+  1, "bwlq", 122, 15, 99, 65532, 3,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  9, 0, 8, 1, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_TESTJcc_b_w_l_q_z_rn_s_rn_d_imm16s : BedrockScalarEncodingForm<
-  "base.TESTJcc.b_w_l_q_z_rn_s_rn_d_imm16s", "testj", "111101000011zzccccssssdddd", 2, "bwlq", 122, 15, 99, 65532, 3,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 9, 0, 16, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.TESTJcc.b_w_l_q_z_rn_s_rn_d_imm16s", "testj",
+  "BedrockISA::getPattern(BedrockISA::Form::TESTJcc_regs).data()", 121, 1,
+  2, "bwlq", 122, 15, 99, 65532, 3,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  9, 0, 16, 1, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_TRACE_imm16 : BedrockScalarEncodingForm<
-  "base.TRACE.imm16", "trace", "111011110000001010", 2, "", 0, 1, 0, 65535, 1,
-  10, 0, 16, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.TRACE.imm16", "trace",
+  [{"111011110000001010"}], 0, 0,
+  2, "", 0, 1, 0, 65535, 1,
+  10, 0, 16, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_VTOP_rn_v_rn_p : BedrockScalarEncodingForm<
-  "base.VTOP.rn_v_rn_p", "vtop", "1100000111vvvvpppp", 0, "", 0, 1, 0, 65535, 2,
-  2, 118, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 112, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.VTOP.rn_v_rn_p", "vtop",
+  [{"1100000111vvvvpppp"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 118, 4, 0, 0, 65535, 0, 0, 0,
+  2, 112, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_RELAX_plain : BedrockScalarEncodingForm<
-  "base.RELAX.plain", "relax", "0001000", 0, "", 0, 1, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.RELAX.plain", "relax",
+  [{"0001000"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_WFENCE_plain : BedrockScalarEncodingForm<
-  "base.WFENCE.plain", "wfence", "0001011", 0, "", 0, 1, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.WFENCE.plain", "wfence",
+  [{"0001011"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_WRBKDCACHE_ea_e : BedrockScalarEncodingForm<
-  "base.WRBKDCACHE.ea_e", "wrbkdcache", "11101010001eeeeeee", 0, "", 0, 1, 0, 65535, 1,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.WRBKDCACHE.ea_e", "wrbkdcache",
+  [{"11101010001eeeeeee"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_WRCR_rn_s_imm16 : BedrockScalarEncodingForm<
-  "base.WRCR.rn_s_imm16", "wrcr", "11101101010001ssss", 2, "", 0, 1, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 17, 0, 16, 0, 0, 1, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.WRCR.rn_s_imm16", "wrcr",
+  "BedrockISA::getPattern(BedrockISA::Form::WRCR_reg_selector).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  17, 99, 16, 0, 1, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_WRFLAGS_rn_s : BedrockScalarEncodingForm<
-  "base.WRFLAGS.rn_s", "wrflags", "11101101001100ssss", 0, "", 0, 1, 0, 65535, 1,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.WRFLAGS.rn_s", "wrflags",
+  "BedrockISA::getPattern(BedrockISA::Form::WRFLAGS_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_WRSEG_rn_d_sreg_s : BedrockScalarEncodingForm<
-  "base.WRSEG.rn_d_sreg_s", "wrseg", "11101111110sssdddd", 0, "", 0, 1, 0, 65535, 2,
-  2, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 11, 115, 3, 0, 0, 0, 255, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.WRSEG.rn_d_sreg_s", "wrseg",
+  "BedrockISA::getPattern(BedrockISA::Form::WRSEG_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  11, 115, 3, 0, 0, 255, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_WRSTATUS_rn_s : BedrockScalarEncodingForm<
-  "base.WRSTATUS.rn_s", "wrstatus", "11101101010010ssss", 0, "", 0, 1, 0, 65535, 1,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.WRSTATUS.rn_s", "wrstatus",
+  "BedrockISA::getPattern(BedrockISA::Form::WRSTATUS_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_XCHG_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.XCHG.l_q_z_rn_s_rn_d", "xchg", "01000zssssdddd", 0, "lq", 122, 3, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1>;
+  "base.XCHG.l_q_z_rn_s_rn_d", "xchg",
+  "BedrockISA::getPattern(BedrockISA::Form::XCHG_reg_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 1>;
 def BRForm_scalar_base_XCHG_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.XCHG.b_w_l_q_z_rn_s_ea_e", "xchg", "1111001111zz011sssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.XCHG.b_w_l_q_z_rn_s_ea_e", "xchg",
+  "BedrockISA::getPattern(BedrockISA::Form::XCHG_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_XCHG_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.XCHG.b_w_l_q_z_ea_e_rn_d", "xchg", "1111001000zz001ddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.XCHG.b_w_l_q_z_ea_e_rn_d", "xchg",
+  "BedrockISA::getPattern(BedrockISA::Form::XCHG_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_XOR_l_q_z_rn_s_rn_d : BedrockScalarEncodingForm<
-  "base.XOR.l_q_z_rn_s_rn_d", "xor", "00110zssssdddd", 0, "lq", 122, 3, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.XOR.l_q_z_rn_s_rn_d", "xor",
+  "BedrockISA::getPattern(BedrockISA::Form::XOR_reg_reg).data()", 0, 0,
+  0, "lq", 122, 3, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_XOR_b_w_l_q_z_rn_s_ea_e : BedrockScalarEncodingForm<
-  "base.XOR.b_w_l_q_z_rn_s_ea_e", "xor", "00110zzsssseeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.XOR.b_w_l_q_z_rn_s_ea_e", "xor",
+  "BedrockISA::getPattern(BedrockISA::Form::XOR_reg_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_XOR_b_w_l_q_z_ea_e_rn_d : BedrockScalarEncodingForm<
-  "base.XOR.b_w_l_q_z_ea_e_rn_d", "xor", "01110zzddddeeeeeee", 0, "bwlq", 122, 15, 0, 65535, 2,
-  6, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.XOR.b_w_l_q_z_ea_e_rn_d", "xor",
+  "BedrockISA::getPattern(BedrockISA::Form::XOR_ea_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_XOR_b_w_l_q_z_imm8s_ea_e : BedrockScalarEncodingForm<
-  "base.XOR.b_w_l_q_z_imm8s_ea_e", "xor", "11110110000000100zzeeeeeee", 1, "bwlq", 122, 15, 0, 65535, 2,
-  9, 0, 8, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.XOR.b_w_l_q_z_imm8s_ea_e", "xor",
+  "BedrockISA::getPattern(BedrockISA::Form::XOR_imm8_ea).data()", 0, 0,
+  1, "bwlq", 122, 15, 0, 65535, 2,
+  9, 0, 8, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_XOR_w_l_q_z_imm16s_ea_e : BedrockScalarEncodingForm<
-  "base.XOR.w_l_q_z_imm16s_ea_e", "xor", "11110110000000101zzeeeeeee", 2, "?wlq", 122, 14, 0, 65535, 2,
-  9, 0, 16, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.XOR.w_l_q_z_imm16s_ea_e", "xor",
+  "BedrockISA::getPattern(BedrockISA::Form::XOR_imm16_ea).data()", 0, 0,
+  2, "?wlq", 122, 14, 0, 65535, 2,
+  9, 0, 16, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_XOR_l_q_z_imm32s_ea_e : BedrockScalarEncodingForm<
-  "base.XOR.l_q_z_imm32s_ea_e", "xor", "111101100000001100zeeeeeee", 4, "lq", 122, 3, 0, 65535, 2,
-  9, 0, 32, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.XOR.l_q_z_imm32s_ea_e", "xor",
+  "BedrockISA::getPattern(BedrockISA::Form::XOR_imm32_ea).data()", 0, 0,
+  4, "lq", 122, 3, 0, 65535, 2,
+  9, 0, 32, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_XOR_q_imm64_ea_e : BedrockScalarEncodingForm<
-  "base.XOR.q_imm64_ea_e", "xor.q", "11101010010eeeeeee", 8, "", 0, 1, 0, 65535, 2,
-  9, 0, 64, 1, 0, 0, 1, 0, 0, 0, 6, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.XOR.q_imm64_ea_e", "xor.q",
+  "BedrockISA::getPattern(BedrockISA::Form::XOR_imm64_ea).data()", 0, 0,
+  8, "", 0, 1, 0, 65535, 2,
+  9, 0, 64, 1, 0, 1, 0, 0, 0,
+  6, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_YIELD_plain : BedrockScalarEncodingForm<
-  "base.YIELD.plain", "yield", "0001001", 0, "", 0, 1, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "base.YIELD.plain", "yield",
+  [{"0001001"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FABS_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FABS.s_d_z_fn_s_fn_d", "fabs", "101000z000ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FABS.s_d_z_fn_s_fn_d", "fabs",
+  [{"101000z000ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FABS_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FABS.s_d_z_ea_e_fn_d", "fabs", "1111100100z0000ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FABS.s_d_z_ea_e_fn_d", "fabs",
+  [{"1111100100z0000ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FABS_s_d_z_fn_s_ea_e : BedrockScalarEncodingForm<
-  "FP.FABS.s_d_z_fn_s_ea_e", "fabs", "1111100100z1000sssseeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FABS.s_d_z_fn_s_ea_e", "fabs",
+  [{"1111100100z1000sssseeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FADD_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FADD.s_d_z_fn_s_fn_d", "fadd", "101000z010ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FADD.s_d_z_fn_s_fn_d", "fadd",
+  [{"101000z010ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FADD_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FADD.s_d_z_ea_e_fn_d", "fadd", "1111100100z0010ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FADD.s_d_z_ea_e_fn_d", "fadd",
+  [{"1111100100z0010ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FBNDII_s_d_z_fn_l_fn_v_fn_h : BedrockScalarEncodingForm<
-  "FP.FBNDII.s_d_z_fn_l_fn_v_fn_h", "fbndii", "111111001100101000000zllllvvvvhhhh", 0, "sd", 122, 3, 0, 65535, 3,
-  3, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 118, 4, 0, 0, 0, 65535, 0,
-  0, 0, 3, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FBNDII.s_d_z_fn_l_fn_v_fn_h", "fbndii",
+  [{"111111001100101000000zllllvvvvhhhh"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  3, 108, 4, 0, 0, 65535, 0, 0, 0,
+  3, 118, 4, 0, 0, 65535, 0, 0, 0,
+  3, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FBNDII_s_d_z_fn_l_ea_v_fn_h : BedrockScalarEncodingForm<
-  "FP.FBNDII.s_d_z_fn_l_ea_v_fn_h", "fbndii", "111111001100100000zllllhhhhvvvvvvv", 0, "sd", 122, 3, 0, 65535, 3,
-  3, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 118, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 3, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FBNDII.s_d_z_fn_l_ea_v_fn_h", "fbndii",
+  [{"111111001100100000zllllhhhhvvvvvvv"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  3, 108, 4, 0, 0, 65535, 0, 0, 0,
+  15, 118, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FBNDII_s_d_z_ea_l_fn_v_ea_h : BedrockScalarEncodingForm<
-  "FP.FBNDII.s_d_z_ea_l_fn_v_ea_h", "fbndii", "111111001100000zvvvvlllllllhhhhhhh", 0, "sd", 122, 3, 0, 65535, 3,
-  15, 108, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 118, 4, 0, 0, 0, 65535, 0,
-  0, 0, 15, 104, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FBNDII.s_d_z_ea_l_fn_v_ea_h", "fbndii",
+  [{"111111001100000zvvvvlllllllhhhhhhh"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  15, 108, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 118, 4, 0, 0, 65535, 0, 0, 0,
+  15, 104, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FBNDIX_s_d_z_fn_l_fn_v_fn_h : BedrockScalarEncodingForm<
-  "FP.FBNDIX.s_d_z_fn_l_fn_v_fn_h", "fbndix", "111111001100101000001zllllvvvvhhhh", 0, "sd", 122, 3, 0, 65535, 3,
-  3, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 118, 4, 0, 0, 0, 65535, 0,
-  0, 0, 3, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FBNDIX.s_d_z_fn_l_fn_v_fn_h", "fbndix",
+  [{"111111001100101000001zllllvvvvhhhh"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  3, 108, 4, 0, 0, 65535, 0, 0, 0,
+  3, 118, 4, 0, 0, 65535, 0, 0, 0,
+  3, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FBNDIX_s_d_z_fn_l_ea_v_fn_h : BedrockScalarEncodingForm<
-  "FP.FBNDIX.s_d_z_fn_l_ea_v_fn_h", "fbndix", "111111001100100001zllllhhhhvvvvvvv", 0, "sd", 122, 3, 0, 65535, 3,
-  3, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 118, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 3, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FBNDIX.s_d_z_fn_l_ea_v_fn_h", "fbndix",
+  [{"111111001100100001zllllhhhhvvvvvvv"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  3, 108, 4, 0, 0, 65535, 0, 0, 0,
+  15, 118, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FBNDIX_s_d_z_ea_l_fn_v_ea_h : BedrockScalarEncodingForm<
-  "FP.FBNDIX.s_d_z_ea_l_fn_v_ea_h", "fbndix", "111111001100001zvvvvlllllllhhhhhhh", 0, "sd", 122, 3, 0, 65535, 3,
-  15, 108, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 118, 4, 0, 0, 0, 65535, 0,
-  0, 0, 15, 104, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FBNDIX.s_d_z_ea_l_fn_v_ea_h", "fbndix",
+  [{"111111001100001zvvvvlllllllhhhhhhh"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  15, 108, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 118, 4, 0, 0, 65535, 0, 0, 0,
+  15, 104, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FBNDXI_s_d_z_fn_l_fn_v_fn_h : BedrockScalarEncodingForm<
-  "FP.FBNDXI.s_d_z_fn_l_fn_v_fn_h", "fbndxi", "111111001100101000010zllllvvvvhhhh", 0, "sd", 122, 3, 0, 65535, 3,
-  3, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 118, 4, 0, 0, 0, 65535, 0,
-  0, 0, 3, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FBNDXI.s_d_z_fn_l_fn_v_fn_h", "fbndxi",
+  [{"111111001100101000010zllllvvvvhhhh"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  3, 108, 4, 0, 0, 65535, 0, 0, 0,
+  3, 118, 4, 0, 0, 65535, 0, 0, 0,
+  3, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FBNDXI_s_d_z_fn_l_ea_v_fn_h : BedrockScalarEncodingForm<
-  "FP.FBNDXI.s_d_z_fn_l_ea_v_fn_h", "fbndxi", "111111001100100010zllllhhhhvvvvvvv", 0, "sd", 122, 3, 0, 65535, 3,
-  3, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 118, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 3, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FBNDXI.s_d_z_fn_l_ea_v_fn_h", "fbndxi",
+  [{"111111001100100010zllllhhhhvvvvvvv"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  3, 108, 4, 0, 0, 65535, 0, 0, 0,
+  15, 118, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FBNDXI_s_d_z_ea_l_fn_v_ea_h : BedrockScalarEncodingForm<
-  "FP.FBNDXI.s_d_z_ea_l_fn_v_ea_h", "fbndxi", "111111001100010zvvvvlllllllhhhhhhh", 0, "sd", 122, 3, 0, 65535, 3,
-  15, 108, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 118, 4, 0, 0, 0, 65535, 0,
-  0, 0, 15, 104, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FBNDXI.s_d_z_ea_l_fn_v_ea_h", "fbndxi",
+  [{"111111001100010zvvvvlllllllhhhhhhh"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  15, 108, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 118, 4, 0, 0, 65535, 0, 0, 0,
+  15, 104, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FBNDXX_s_d_z_fn_l_fn_v_fn_h : BedrockScalarEncodingForm<
-  "FP.FBNDXX.s_d_z_fn_l_fn_v_fn_h", "fbndxx", "111111001100101000011zllllvvvvhhhh", 0, "sd", 122, 3, 0, 65535, 3,
-  3, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 118, 4, 0, 0, 0, 65535, 0,
-  0, 0, 3, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FBNDXX.s_d_z_fn_l_fn_v_fn_h", "fbndxx",
+  [{"111111001100101000011zllllvvvvhhhh"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  3, 108, 4, 0, 0, 65535, 0, 0, 0,
+  3, 118, 4, 0, 0, 65535, 0, 0, 0,
+  3, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FBNDXX_s_d_z_fn_l_ea_v_fn_h : BedrockScalarEncodingForm<
-  "FP.FBNDXX.s_d_z_fn_l_ea_v_fn_h", "fbndxx", "111111001100100011zllllhhhhvvvvvvv", 0, "sd", 122, 3, 0, 65535, 3,
-  3, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 118, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 3, 104, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FBNDXX.s_d_z_fn_l_ea_v_fn_h", "fbndxx",
+  [{"111111001100100011zllllhhhhvvvvvvv"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  3, 108, 4, 0, 0, 65535, 0, 0, 0,
+  15, 118, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FBNDXX_s_d_z_ea_l_fn_v_ea_h : BedrockScalarEncodingForm<
-  "FP.FBNDXX.s_d_z_ea_l_fn_v_ea_h", "fbndxx", "111111001100011zvvvvlllllllhhhhhhh", 0, "sd", 122, 3, 0, 65535, 3,
-  15, 108, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 118, 4, 0, 0, 0, 65535, 0,
-  0, 0, 15, 104, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FBNDXX.s_d_z_ea_l_fn_v_ea_h", "fbndxx",
+  [{"111111001100011zvvvvlllllllhhhhhhh"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  15, 108, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 118, 4, 0, 0, 65535, 0, 0, 0,
+  15, 104, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FCEIL_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FCEIL.s_d_z_fn_s_fn_d", "fceil", "101000z110ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FCEIL.s_d_z_fn_s_fn_d", "fceil",
+  [{"101000z110ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FCEIL_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FCEIL.s_d_z_ea_e_fn_d", "fceil", "1111100100z0110ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FCEIL.s_d_z_ea_e_fn_d", "fceil",
+  [{"1111100100z0110ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FCEIL_s_d_z_fn_s_ea_e : BedrockScalarEncodingForm<
-  "FP.FCEIL.s_d_z_fn_s_ea_e", "fceil", "1111100100z1001sssseeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FCEIL.s_d_z_fn_s_ea_e", "fceil",
+  [{"1111100100z1001sssseeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FCLASS_s_d_z_fn_s_rn_d : BedrockScalarEncodingForm<
-  "FP.FCLASS.s_d_z_fn_s_rn_d", "fclass", "11111000111z000000ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FCLASS.s_d_z_fn_s_rn_d", "fclass",
+  [{"11111000111z000000ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FCLR_fn_d : BedrockScalarEncodingForm<
-  "FP.FCLR.fn_d", "fclr", "11101101100000dddd", 0, "", 0, 1, 0, 65535, 1,
-  3, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FCLR.fn_d", "fclr",
+  [{"11101101100000dddd"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FCMP_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FCMP.s_d_z_fn_s_fn_d", "fcmp", "101000z111ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FCMP.s_d_z_fn_s_fn_d", "fcmp",
+  [{"101000z111ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FCMP_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FCMP.s_d_z_ea_e_fn_d", "fcmp", "1111100100z0111ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FCMP.s_d_z_ea_e_fn_d", "fcmp",
+  [{"1111100100z0111ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FCOPYSIGN_s_d_z_fn_s_fn_m_fn_d : BedrockScalarEncodingForm<
-  "FP.FCOPYSIGN.s_d_z_fn_s_fn_m_fn_d", "fcopysign", "1111100110z100ssssmmmmdddd", 0, "sd", 122, 3, 0, 65535, 3,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 109, 4, 0, 0, 0, 65535, 0,
-  0, 0, 3, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FCOPYSIGN.s_d_z_fn_s_fn_m_fn_d", "fcopysign",
+  [{"1111100110z100ssssmmmmdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 109, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FCVT_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FCVT.s_d_z_fn_s_fn_d", "fcvt", "101010z010ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FCVT.s_d_z_fn_s_fn_d", "fcvt",
+  [{"101010z010ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FCVT_s_d_z_fn_s_rn_d : BedrockScalarEncodingForm<
-  "FP.FCVT.s_d_z_fn_s_rn_d", "fcvt", "11111000111z001010ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FCVT.s_d_z_fn_s_rn_d", "fcvt",
+  [{"11111000111z001010ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FCVT_s_d_z_rn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FCVT.s_d_z_rn_s_fn_d", "fcvt", "11111000100z001010ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FCVT.s_d_z_rn_s_fn_d", "fcvt",
+  [{"11111000100z001010ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FCVTU_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FCVTU.s_d_z_fn_s_fn_d", "fcvtu", "101010z011ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FCVTU.s_d_z_fn_s_fn_d", "fcvtu",
+  [{"101010z011ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FCVTU_s_d_z_fn_s_rn_d : BedrockScalarEncodingForm<
-  "FP.FCVTU.s_d_z_fn_s_rn_d", "fcvtu", "11111000111z001011ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 2, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FCVTU.s_d_z_fn_s_rn_d", "fcvtu",
+  [{"11111000111z001011ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FCVTU_s_d_z_rn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FCVTU.s_d_z_rn_s_fn_d", "fcvtu", "11111000100z001011ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FCVTU.s_d_z_rn_s_fn_d", "fcvtu",
+  [{"11111000100z001011ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FDIV_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FDIV.s_d_z_fn_s_fn_d", "fdiv", "101010z100ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FDIV.s_d_z_fn_s_fn_d", "fdiv",
+  [{"101010z100ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FDIV_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FDIV.s_d_z_ea_e_fn_d", "fdiv", "1111100100z1100ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FDIV.s_d_z_ea_e_fn_d", "fdiv",
+  [{"1111100100z1100ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FFLOOR_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FFLOOR.s_d_z_fn_s_fn_d", "ffloor", "101010z111ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FFLOOR.s_d_z_fn_s_fn_d", "ffloor",
+  [{"101010z111ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FFLOOR_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FFLOOR.s_d_z_ea_e_fn_d", "ffloor", "1111100100z1111ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FFLOOR.s_d_z_ea_e_fn_d", "ffloor",
+  [{"1111100100z1111ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FFLOOR_s_d_z_fn_s_ea_e : BedrockScalarEncodingForm<
-  "FP.FFLOOR.s_d_z_fn_s_ea_e", "ffloor", "1111100100z1010sssseeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FFLOOR.s_d_z_fn_s_ea_e", "ffloor",
+  [{"1111100100z1010sssseeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FGETEXP_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FGETEXP.s_d_z_ea_e_fn_d", "fgetexp", "1111100101z0000ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FGETEXP.s_d_z_ea_e_fn_d", "fgetexp",
+  [{"1111100101z0000ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FGETEXP_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FGETEXP.s_d_z_fn_s_fn_d", "fgetexp", "101100z000ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FGETEXP.s_d_z_fn_s_fn_d", "fgetexp",
+  [{"101100z000ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FGETMAN_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FGETMAN.s_d_z_ea_e_fn_d", "fgetman", "1111100101z0001ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FGETMAN.s_d_z_ea_e_fn_d", "fgetman",
+  [{"1111100101z0001ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FGETMAN_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FGETMAN.s_d_z_fn_s_fn_d", "fgetman", "101100z001ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FGETMAN.s_d_z_fn_s_fn_d", "fgetman",
+  [{"101100z001ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FINT_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FINT.s_d_z_ea_e_fn_d", "fint", "1111100101z0010ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FINT.s_d_z_ea_e_fn_d", "fint",
+  [{"1111100101z0010ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FINT_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FINT.s_d_z_fn_s_fn_d", "fint", "101100z010ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FINT.s_d_z_fn_s_fn_d", "fint",
+  [{"101100z010ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FINT_s_d_z_fn_s_ea_e : BedrockScalarEncodingForm<
-  "FP.FINT.s_d_z_fn_s_ea_e", "fint", "1111100100z1011sssseeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FINT.s_d_z_fn_s_ea_e", "fint",
+  [{"1111100100z1011sssseeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FINTRZ_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FINTRZ.s_d_z_ea_e_fn_d", "fintrz", "1111100101z0011ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FINTRZ.s_d_z_ea_e_fn_d", "fintrz",
+  [{"1111100101z0011ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FINTRZ_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FINTRZ.s_d_z_fn_s_fn_d", "fintrz", "101100z011ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FINTRZ.s_d_z_fn_s_fn_d", "fintrz",
+  [{"101100z011ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FINTRZ_s_d_z_fn_s_ea_e : BedrockScalarEncodingForm<
-  "FP.FINTRZ.s_d_z_fn_s_ea_e", "fintrz", "1111100100z1101sssseeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FINTRZ.s_d_z_fn_s_ea_e", "fintrz",
+  [{"1111100100z1101sssseeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMADD_s_d_z_fn_l_fn_r_fn_d : BedrockScalarEncodingForm<
-  "FP.FMADD.s_d_z_fn_l_fn_r_fn_d", "fmadd", "1111100110z101llllrrrrdddd", 0, "sd", 122, 3, 0, 65535, 3,
-  3, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 114, 4, 0, 0, 0, 65535, 0,
-  0, 0, 3, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMADD.s_d_z_fn_l_fn_r_fn_d", "fmadd",
+  [{"1111100110z101llllrrrrdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  3, 108, 4, 0, 0, 65535, 0, 0, 0,
+  3, 114, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMADD_s_d_z_ea_l_fn_r_fn_d : BedrockScalarEncodingForm<
-  "FP.FMADD.s_d_z_ea_l_fn_r_fn_d", "fmadd", "111111001000000z000rrrrddddlllllll", 0, "sd", 122, 3, 0, 65535, 3,
-  15, 108, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 114, 4, 0, 0, 0, 65535, 0,
-  0, 0, 3, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMADD.s_d_z_ea_l_fn_r_fn_d", "fmadd",
+  [{"111111001000000z000rrrrddddlllllll"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  15, 108, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 114, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMADD_s_d_z_fn_l_ea_r_fn_d : BedrockScalarEncodingForm<
-  "FP.FMADD.s_d_z_fn_l_ea_r_fn_d", "fmadd", "111111001000000z100llllddddrrrrrrr", 0, "sd", 122, 3, 0, 65535, 3,
-  3, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 114, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 3, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMADD.s_d_z_fn_l_ea_r_fn_d", "fmadd",
+  [{"111111001000000z100llllddddrrrrrrr"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  3, 108, 4, 0, 0, 65535, 0, 0, 0,
+  15, 114, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMAX_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FMAX.s_d_z_fn_s_fn_d", "fmax", "101110z000ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMAX.s_d_z_fn_s_fn_d", "fmax",
+  [{"101110z000ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMAX_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FMAX.s_d_z_ea_e_fn_d", "fmax", "1111100101z1000ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMAX.s_d_z_ea_e_fn_d", "fmax",
+  [{"1111100101z1000ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMIN_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FMIN.s_d_z_fn_s_fn_d", "fmin", "101110z001ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMIN.s_d_z_fn_s_fn_d", "fmin",
+  [{"101110z001ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMIN_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FMIN.s_d_z_ea_e_fn_d", "fmin", "1111100101z1001ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMIN.s_d_z_ea_e_fn_d", "fmin",
+  [{"1111100101z1001ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMOD_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FMOD.s_d_z_ea_e_fn_d", "fmod", "1111100101z1010ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMOD.s_d_z_ea_e_fn_d", "fmod",
+  [{"1111100101z1010ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMOD_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FMOD.s_d_z_fn_s_fn_d", "fmod", "101110z010ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMOD.s_d_z_fn_s_fn_d", "fmod",
+  [{"101110z010ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMOV_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FMOV.s_d_z_fn_s_fn_d", "fmov", "101110z011ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMOV.s_d_z_fn_s_fn_d", "fmov",
+  [{"101110z011ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMOV_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FMOV.s_d_z_ea_e_fn_d", "fmov", "1111100101z1011ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMOV.s_d_z_ea_e_fn_d", "fmov",
+  [{"1111100101z1011ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMOV_s_d_z_fn_s_ea_e : BedrockScalarEncodingForm<
-  "FP.FMOV.s_d_z_fn_s_ea_e", "fmov", "1111100100z1110sssseeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMOV.s_d_z_fn_s_ea_e", "fmov",
+  [{"1111100100z1110sssseeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMOVcc_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FMOVcc.fn_s_fn_d", "fmov", "11111000101000ccccssssdddd", 0, "", 0, 1, 99, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMOVcc.fn_s_fn_d", "fmov",
+  [{"11111000101000ccccssssdddd"}], 0, 0,
+  0, "", 0, 1, 99, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMOVcc_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FMOVcc.s_d_z_ea_e_fn_d", "fmov", "1111100000zccccddddeeeeeee", 0, "sd", 122, 3, 99, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMOVcc.s_d_z_ea_e_fn_d", "fmov",
+  [{"1111100000zccccddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 99, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMOVcc_s_d_z_fn_s_ea_e : BedrockScalarEncodingForm<
-  "FP.FMOVcc.s_d_z_fn_s_ea_e", "fmov", "1111100001zccccsssseeeeeee", 0, "sd", 122, 3, 99, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMOVcc.s_d_z_fn_s_ea_e", "fmov",
+  [{"1111100001zccccsssseeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 99, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMOVCR_s_d_z_fconst_id_fn_d : BedrockScalarEncodingForm<
-  "FP.FMOVCR.s_d_z_fconst_id_fn_d", "fmovcr", "11101100100z00dddd", 2, "sd", 122, 3, 0, 65535, 2,
-  10, 0, 16, 0, 0, 0, 1, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMOVCR.s_d_z_fconst_id_fn_d", "fmovcr",
+  [{"11101100100z00dddd"}], 0, 0,
+  2, "sd", 122, 3, 0, 65535, 2,
+  10, 0, 16, 0, 0, 1, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMSUB_s_d_z_fn_l_fn_r_fn_d : BedrockScalarEncodingForm<
-  "FP.FMSUB.s_d_z_fn_l_fn_r_fn_d", "fmsub", "1111100110z110llllrrrrdddd", 0, "sd", 122, 3, 0, 65535, 3,
-  3, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 114, 4, 0, 0, 0, 65535, 0,
-  0, 0, 3, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMSUB.s_d_z_fn_l_fn_r_fn_d", "fmsub",
+  [{"1111100110z110llllrrrrdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  3, 108, 4, 0, 0, 65535, 0, 0, 0,
+  3, 114, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMSUB_s_d_z_ea_l_fn_r_fn_d : BedrockScalarEncodingForm<
-  "FP.FMSUB.s_d_z_ea_l_fn_r_fn_d", "fmsub", "111111001000000z001rrrrddddlllllll", 0, "sd", 122, 3, 0, 65535, 3,
-  15, 108, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 114, 4, 0, 0, 0, 65535, 0,
-  0, 0, 3, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMSUB.s_d_z_ea_l_fn_r_fn_d", "fmsub",
+  [{"111111001000000z001rrrrddddlllllll"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  15, 108, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 114, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMSUB_s_d_z_fn_l_ea_r_fn_d : BedrockScalarEncodingForm<
-  "FP.FMSUB.s_d_z_fn_l_ea_r_fn_d", "fmsub", "111111001000000z101llllddddrrrrrrr", 0, "sd", 122, 3, 0, 65535, 3,
-  3, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 114, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 3, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMSUB.s_d_z_fn_l_ea_r_fn_d", "fmsub",
+  [{"111111001000000z101llllddddrrrrrrr"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  3, 108, 4, 0, 0, 65535, 0, 0, 0,
+  15, 114, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMUL_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FMUL.s_d_z_fn_s_fn_d", "fmul", "101110z100ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMUL.s_d_z_fn_s_fn_d", "fmul",
+  [{"101110z100ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FMUL_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FMUL.s_d_z_ea_e_fn_d", "fmul", "1111100101z1100ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FMUL.s_d_z_ea_e_fn_d", "fmul",
+  [{"1111100101z1100ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FNEG_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FNEG.s_d_z_fn_s_fn_d", "fneg", "101110z101ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FNEG.s_d_z_fn_s_fn_d", "fneg",
+  [{"101110z101ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FNEG_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FNEG.s_d_z_ea_e_fn_d", "fneg", "1111100101z1101ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FNEG.s_d_z_ea_e_fn_d", "fneg",
+  [{"1111100101z1101ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FNEG_s_d_z_fn_s_ea_e : BedrockScalarEncodingForm<
-  "FP.FNEG.s_d_z_fn_s_ea_e", "fneg", "1111100101z0100sssseeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FNEG.s_d_z_fn_s_ea_e", "fneg",
+  [{"1111100101z0100sssseeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FNMADD_s_d_z_fn_l_fn_r_fn_d : BedrockScalarEncodingForm<
-  "FP.FNMADD.s_d_z_fn_l_fn_r_fn_d", "fnmadd", "1111100110z111llllrrrrdddd", 0, "sd", 122, 3, 0, 65535, 3,
-  3, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 114, 4, 0, 0, 0, 65535, 0,
-  0, 0, 3, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FNMADD.s_d_z_fn_l_fn_r_fn_d", "fnmadd",
+  [{"1111100110z111llllrrrrdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  3, 108, 4, 0, 0, 65535, 0, 0, 0,
+  3, 114, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FNMADD_s_d_z_ea_l_fn_r_fn_d : BedrockScalarEncodingForm<
-  "FP.FNMADD.s_d_z_ea_l_fn_r_fn_d", "fnmadd", "111111001000000z010rrrrddddlllllll", 0, "sd", 122, 3, 0, 65535, 3,
-  15, 108, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 114, 4, 0, 0, 0, 65535, 0,
-  0, 0, 3, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FNMADD.s_d_z_ea_l_fn_r_fn_d", "fnmadd",
+  [{"111111001000000z010rrrrddddlllllll"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  15, 108, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 114, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FNMADD_s_d_z_fn_l_ea_r_fn_d : BedrockScalarEncodingForm<
-  "FP.FNMADD.s_d_z_fn_l_ea_r_fn_d", "fnmadd", "111111001000000z110llllddddrrrrrrr", 0, "sd", 122, 3, 0, 65535, 3,
-  3, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 114, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 3, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FNMADD.s_d_z_fn_l_ea_r_fn_d", "fnmadd",
+  [{"111111001000000z110llllddddrrrrrrr"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  3, 108, 4, 0, 0, 65535, 0, 0, 0,
+  15, 114, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FNMSUB_s_d_z_fn_l_fn_r_fn_d : BedrockScalarEncodingForm<
-  "FP.FNMSUB.s_d_z_fn_l_fn_r_fn_d", "fnmsub", "1111100111z000llllrrrrdddd", 0, "sd", 122, 3, 0, 65535, 3,
-  3, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 114, 4, 0, 0, 0, 65535, 0,
-  0, 0, 3, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FNMSUB.s_d_z_fn_l_fn_r_fn_d", "fnmsub",
+  [{"1111100111z000llllrrrrdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  3, 108, 4, 0, 0, 65535, 0, 0, 0,
+  3, 114, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FNMSUB_s_d_z_ea_l_fn_r_fn_d : BedrockScalarEncodingForm<
-  "FP.FNMSUB.s_d_z_ea_l_fn_r_fn_d", "fnmsub", "111111001000000z011rrrrddddlllllll", 0, "sd", 122, 3, 0, 65535, 3,
-  15, 108, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 114, 4, 0, 0, 0, 65535, 0,
-  0, 0, 3, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FNMSUB.s_d_z_ea_l_fn_r_fn_d", "fnmsub",
+  [{"111111001000000z011rrrrddddlllllll"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  15, 108, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 114, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FNMSUB_s_d_z_fn_l_ea_r_fn_d : BedrockScalarEncodingForm<
-  "FP.FNMSUB.s_d_z_fn_l_ea_r_fn_d", "fnmsub", "111111001000000z111llllddddrrrrrrr", 0, "sd", 122, 3, 0, 65535, 3,
-  3, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 114, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 3, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FNMSUB.s_d_z_fn_l_ea_r_fn_d", "fnmsub",
+  [{"111111001000000z111llllddddrrrrrrr"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  3, 108, 4, 0, 0, 65535, 0, 0, 0,
+  15, 114, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FPOPP_fpairn_i : BedrockScalarEncodingForm<
-  "FP.FPOPP.fpairn_i", "fpopp", "0101iii", 0, "", 0, 1, 0, 65535, 1,
-  8, 105, 3, 0, 0, 0, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FPOPP.fpairn_i", "fpopp",
+  [{"0101iii"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  8, 105, 3, 0, 0, 255, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FPUSHP_fpairn_i : BedrockScalarEncodingForm<
-  "FP.FPUSHP.fpairn_i", "fpushp", "0100iii", 0, "", 0, 1, 0, 65535, 1,
-  8, 105, 3, 0, 0, 0, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FPUSHP.fpairn_i", "fpushp",
+  [{"0100iii"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  8, 105, 3, 0, 0, 255, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FREM_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FREM.s_d_z_ea_e_fn_d", "frem", "1111100101z1110ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FREM.s_d_z_ea_e_fn_d", "frem",
+  [{"1111100101z1110ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FREM_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FREM.s_d_z_fn_s_fn_d", "frem", "101110z110ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FREM.s_d_z_fn_s_fn_d", "frem",
+  [{"101110z110ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FROUND_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FROUND.s_d_z_fn_s_fn_d", "fround", "101110z111ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FROUND.s_d_z_fn_s_fn_d", "fround",
+  [{"101110z111ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FROUND_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FROUND.s_d_z_ea_e_fn_d", "fround", "1111100101z1111ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FROUND.s_d_z_ea_e_fn_d", "fround",
+  [{"1111100101z1111ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FROUND_s_d_z_fn_s_ea_e : BedrockScalarEncodingForm<
-  "FP.FROUND.s_d_z_fn_s_ea_e", "fround", "1111100101z0101sssseeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FROUND.s_d_z_fn_s_ea_e", "fround",
+  [{"1111100101z0101sssseeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FSCALE_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FSCALE.s_d_z_ea_e_fn_d", "fscale", "1111100100z0001ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FSCALE.s_d_z_ea_e_fn_d", "fscale",
+  [{"1111100100z0001ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FSCALE_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FSCALE.s_d_z_fn_s_fn_d", "fscale", "101000z001ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FSCALE.s_d_z_fn_s_fn_d", "fscale",
+  [{"101000z001ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FSQRT_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FSQRT.s_d_z_fn_s_fn_d", "fsqrt", "101000z011ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FSQRT.s_d_z_fn_s_fn_d", "fsqrt",
+  [{"101000z011ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FSQRT_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FSQRT.s_d_z_ea_e_fn_d", "fsqrt", "1111100100z0011ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FSQRT.s_d_z_ea_e_fn_d", "fsqrt",
+  [{"1111100100z0011ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FSQRT_s_d_z_fn_s_ea_e : BedrockScalarEncodingForm<
-  "FP.FSQRT.s_d_z_fn_s_ea_e", "fsqrt", "1111100101z0110sssseeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FSQRT.s_d_z_fn_s_ea_e", "fsqrt",
+  [{"1111100101z0110sssseeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FSUB_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FSUB.s_d_z_fn_s_fn_d", "fsub", "101000z100ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FSUB.s_d_z_fn_s_fn_d", "fsub",
+  [{"101000z100ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FSUB_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FSUB.s_d_z_ea_e_fn_d", "fsub", "1111100100z0100ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FSUB.s_d_z_ea_e_fn_d", "fsub",
+  [{"1111100100z0100ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FTEST_s_d_z_ea_e : BedrockScalarEncodingForm<
-  "FP.FTEST.s_d_z_ea_e", "ftest", "111101100000000000zeeeeeee", 0, "sd", 122, 3, 0, 65535, 1,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FTEST.s_d_z_ea_e", "ftest",
+  [{"111101100000000000zeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 1,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FTEST_s_d_z_fn_s : BedrockScalarEncodingForm<
-  "FP.FTEST.s_d_z_fn_s", "ftest", "11101100100z01ssss", 0, "sd", 122, 3, 0, 65535, 1,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FTEST.s_d_z_fn_s", "ftest",
+  [{"11101100100z01ssss"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 1,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FTRUNC_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FP.FTRUNC.s_d_z_fn_s_fn_d", "ftrunc", "101000z101ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FTRUNC.s_d_z_fn_s_fn_d", "ftrunc",
+  [{"101000z101ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FTRUNC_s_d_z_ea_e_fn_d : BedrockScalarEncodingForm<
-  "FP.FTRUNC.s_d_z_ea_e_fn_d", "ftrunc", "1111100100z0101ddddeeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  15, 101, 7, 0, 1, 0, 18446744073709551615, 18446744073709551615, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FTRUNC.s_d_z_ea_e_fn_d", "ftrunc",
+  [{"1111100100z0101ddddeeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FTRUNC_s_d_z_fn_s_ea_e : BedrockScalarEncodingForm<
-  "FP.FTRUNC.s_d_z_fn_s_ea_e", "ftrunc", "1111100101z0111sssseeeeeee", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 15, 101, 7, 0, 0, 0, 18446744073709551615, 18446744073709551615,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.FTRUNC.s_d_z_fn_s_ea_e", "ftrunc",
+  [{"1111100101z0111sssseeeeeee"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  15, 101, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_FXCHG_fn_l_fn_r : BedrockScalarEncodingForm<
-  "FP.FXCHG.fn_l_fn_r", "fxchg", "1010100000llllrrrr", 0, "", 0, 1, 0, 65535, 2,
-  3, 108, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 114, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1>;
+  "FP.FXCHG.fn_l_fn_r", "fxchg",
+  [{"1010100000llllrrrr"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  3, 108, 4, 0, 0, 65535, 0, 0, 0,
+  3, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 1>;
 def BRForm_scalar_FP_RDFFLAGS_rn_d : BedrockScalarEncodingForm<
-  "FP.RDFFLAGS.rn_d", "rdfflags", "11101101001111dddd", 0, "", 0, 1, 0, 65535, 1,
-  2, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.RDFFLAGS.rn_d", "rdfflags",
+  [{"11101101001111dddd"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_RDFSTATUS_rn_d : BedrockScalarEncodingForm<
-  "FP.RDFSTATUS.rn_d", "rdfstatus", "11101101000100dddd", 0, "", 0, 1, 0, 65535, 1,
-  2, 100, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.RDFSTATUS.rn_d", "rdfstatus",
+  [{"11101101000100dddd"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_WRFFLAGS_rn_s : BedrockScalarEncodingForm<
-  "FP.WRFFLAGS.rn_s", "wrfflags", "11101101001011ssss", 0, "", 0, 1, 0, 65535, 1,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.WRFFLAGS.rn_s", "wrfflags",
+  [{"11101101001011ssss"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FP_WRFSTATUS_rn_s : BedrockScalarEncodingForm<
-  "FP.WRFSTATUS.rn_s", "wrfstatus", "11101101001101ssss", 0, "", 0, 1, 0, 65535, 1,
-  2, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FP.WRFSTATUS.rn_s", "wrfstatus",
+  [{"11101101001101ssss"}], 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FPTRANSA_FACOSA_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FPTRANSA.FACOSA.s_d_z_fn_s_fn_d", "facosa", "1111100111z0101000ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FPTRANSA.FACOSA.s_d_z_fn_s_fn_d", "facosa",
+  [{"1111100111z0101000ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FPTRANSA_FASINA_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FPTRANSA.FASINA.s_d_z_fn_s_fn_d", "fasina", "1111100111z0101011ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FPTRANSA.FASINA.s_d_z_fn_s_fn_d", "fasina",
+  [{"1111100111z0101011ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FPTRANSA_FATANA_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FPTRANSA.FATANA.s_d_z_fn_s_fn_d", "fatana", "1111100111z0101100ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FPTRANSA.FATANA.s_d_z_fn_s_fn_d", "fatana",
+  [{"1111100111z0101100ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FPTRANSA_FATANHA_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FPTRANSA.FATANHA.s_d_z_fn_s_fn_d", "fatanha", "1111100111z0110000ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FPTRANSA.FATANHA.s_d_z_fn_s_fn_d", "fatanha",
+  [{"1111100111z0110000ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FPTRANSA_FCOSA_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FPTRANSA.FCOSA.s_d_z_fn_s_fn_d", "fcosa", "1111100111z0100000ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FPTRANSA.FCOSA.s_d_z_fn_s_fn_d", "fcosa",
+  [{"1111100111z0100000ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FPTRANSA_FCOSHA_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FPTRANSA.FCOSHA.s_d_z_fn_s_fn_d", "fcosha", "1111100111z0100001ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FPTRANSA.FCOSHA.s_d_z_fn_s_fn_d", "fcosha",
+  [{"1111100111z0100001ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FPTRANSA_FETOXA_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FPTRANSA.FETOXA.s_d_z_fn_s_fn_d", "fetoxa", "1111100111z0100010ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FPTRANSA.FETOXA.s_d_z_fn_s_fn_d", "fetoxa",
+  [{"1111100111z0100010ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FPTRANSA_FETOXM1A_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FPTRANSA.FETOXM1A.s_d_z_fn_s_fn_d", "fetoxm1a", "1111100111z0100011ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FPTRANSA.FETOXM1A.s_d_z_fn_s_fn_d", "fetoxm1a",
+  [{"1111100111z0100011ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FPTRANSA_FLOG10A_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FPTRANSA.FLOG10A.s_d_z_fn_s_fn_d", "flog10a", "1111100111z0100100ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FPTRANSA.FLOG10A.s_d_z_fn_s_fn_d", "flog10a",
+  [{"1111100111z0100100ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FPTRANSA_FLOG2A_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FPTRANSA.FLOG2A.s_d_z_fn_s_fn_d", "flog2a", "1111100111z0100101ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FPTRANSA.FLOG2A.s_d_z_fn_s_fn_d", "flog2a",
+  [{"1111100111z0100101ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FPTRANSA_FLOGNA_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FPTRANSA.FLOGNA.s_d_z_fn_s_fn_d", "flogna", "1111100111z0100110ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FPTRANSA.FLOGNA.s_d_z_fn_s_fn_d", "flogna",
+  [{"1111100111z0100110ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FPTRANSA_FLOGNP1A_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FPTRANSA.FLOGNP1A.s_d_z_fn_s_fn_d", "flognp1a", "1111100111z0100111ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FPTRANSA.FLOGNP1A.s_d_z_fn_s_fn_d", "flognp1a",
+  [{"1111100111z0100111ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FPTRANSA_FSINA_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FPTRANSA.FSINA.s_d_z_fn_s_fn_d", "fsina", "1111100111z0101001ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FPTRANSA.FSINA.s_d_z_fn_s_fn_d", "fsina",
+  [{"1111100111z0101001ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FPTRANSA_FSINCOSA_s_d_z_fn_s_fn_d_fn_c : BedrockScalarEncodingForm<
-  "FPTRANSA.FSINCOSA.s_d_z_fn_s_fn_d_fn_c", "fsincosa", "1111100111z001ssssddddcccc", 0, "sd", 122, 3, 0, 65535, 3,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 3, 99, 4, 0, 0, 0, 65535, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 2>;
+  "FPTRANSA.FSINCOSA.s_d_z_fn_s_fn_d_fn_c", "fsincosa",
+  [{"1111100111z001ssssddddcccc"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 3,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  3, 99, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  1, 2>;
 def BRForm_scalar_FPTRANSA_FSINHA_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FPTRANSA.FSINHA.s_d_z_fn_s_fn_d", "fsinha", "1111100111z0101010ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FPTRANSA.FSINHA.s_d_z_fn_s_fn_d", "fsinha",
+  [{"1111100111z0101010ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FPTRANSA_FTANA_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FPTRANSA.FTANA.s_d_z_fn_s_fn_d", "ftana", "1111100111z0101101ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FPTRANSA.FTANA.s_d_z_fn_s_fn_d", "ftana",
+  [{"1111100111z0101101ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FPTRANSA_FTANHA_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FPTRANSA.FTANHA.s_d_z_fn_s_fn_d", "ftanha", "1111100111z0101110ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FPTRANSA.FTANHA.s_d_z_fn_s_fn_d", "ftanha",
+  [{"1111100111z0101110ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FPTRANSA_FTENTOXA_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FPTRANSA.FTENTOXA.s_d_z_fn_s_fn_d", "ftentoxa", "1111100111z0101111ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FPTRANSA.FTENTOXA.s_d_z_fn_s_fn_d", "ftentoxa",
+  [{"1111100111z0101111ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_FPTRANSA_FTWOTOXA_s_d_z_fn_s_fn_d : BedrockScalarEncodingForm<
-  "FPTRANSA.FTWOTOXA.s_d_z_fn_s_fn_d", "ftwotoxa", "1111100111z0110001ssssdddd", 0, "sd", 122, 3, 0, 65535, 2,
-  3, 115, 4, 0, 0, 0, 65535, 0, 0, 0, 3, 100, 4, 0, 0, 0, 65535, 0,
-  0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 255, 255>;
+  "FPTRANSA.FTWOTOXA.s_d_z_fn_s_fn_d", "ftwotoxa",
+  [{"1111100111z0110001ssssdddd"}], 0, 0,
+  0, "sd", 122, 3, 0, 65535, 2,
+  3, 115, 4, 0, 0, 65535, 0, 0, 0,
+  3, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_ADC_imm_reg : BedrockScalarEncodingForm<
+  "form.ADC_imm_reg", "adc",
+  "BedrockISA::getPattern(BedrockISA::Form::ADC_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_ADD_imm_reg : BedrockScalarEncodingForm<
+  "form.ADD_imm_reg", "add",
+  "BedrockISA::getPattern(BedrockISA::Form::ADD_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_AND_imm_reg : BedrockScalarEncodingForm<
+  "form.AND_imm_reg", "and",
+  "BedrockISA::getPattern(BedrockISA::Form::AND_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_BNDSII_reg_reg_imm : BedrockScalarEncodingForm<
+  "form.BNDSII_reg_reg_imm", "bndsii",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDSII_reg_reg_imm).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_BNDSIX_reg_reg_imm : BedrockScalarEncodingForm<
+  "form.BNDSIX_reg_reg_imm", "bndsix",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDSIX_reg_reg_imm).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_BNDSXI_reg_reg_imm : BedrockScalarEncodingForm<
+  "form.BNDSXI_reg_reg_imm", "bndsxi",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDSXI_reg_reg_imm).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_BNDSXX_reg_reg_imm : BedrockScalarEncodingForm<
+  "form.BNDSXX_reg_reg_imm", "bndsxx",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDSXX_reg_reg_imm).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_BNDUII_reg_reg_imm : BedrockScalarEncodingForm<
+  "form.BNDUII_reg_reg_imm", "bnduii",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDUII_reg_reg_imm).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_BNDUIX_reg_reg_imm : BedrockScalarEncodingForm<
+  "form.BNDUIX_reg_reg_imm", "bnduix",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDUIX_reg_reg_imm).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_BNDUXI_reg_reg_imm : BedrockScalarEncodingForm<
+  "form.BNDUXI_reg_reg_imm", "bnduxi",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDUXI_reg_reg_imm).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_BNDUXX_reg_reg_imm : BedrockScalarEncodingForm<
+  "form.BNDUXX_reg_reg_imm", "bnduxx",
+  "BedrockISA::getPattern(BedrockISA::Form::BNDUXX_reg_reg_imm).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  2, 108, 4, 0, 0, 65535, 0, 0, 0,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 104, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_BTEST_imm_imm : BedrockScalarEncodingForm<
+  "form.BTEST_imm_imm", "btest",
+  "BedrockISA::getPattern(BedrockISA::Form::BTEST_imm_imm).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  8, 105, 6, 0, 0, 18446744073709551615, 0, 0, 0,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_BTEST_reg_imm : BedrockScalarEncodingForm<
+  "form.BTEST_reg_imm", "btest",
+  "BedrockISA::getPattern(BedrockISA::Form::BTEST_reg_imm).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 98, 4, 0, 0, 65535, 0, 0, 0,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_CLMUL_imm_reg : BedrockScalarEncodingForm<
+  "form.CLMUL_imm_reg", "clmul",
+  "BedrockISA::getPattern(BedrockISA::Form::CLMUL_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_CLS_imm_reg : BedrockScalarEncodingForm<
+  "form.CLS_imm_reg", "cls",
+  "BedrockISA::getPattern(BedrockISA::Form::CLS_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_CLZ_imm_reg : BedrockScalarEncodingForm<
+  "form.CLZ_imm_reg", "clz",
+  "BedrockISA::getPattern(BedrockISA::Form::CLZ_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_CMP_ea_imm : BedrockScalarEncodingForm<
+  "form.CMP_ea_imm", "cmp",
+  "BedrockISA::getPattern(BedrockISA::Form::CMP_ea_imm).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  6, 115, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_CMP_imm_ea : BedrockScalarEncodingForm<
+  "form.CMP_imm_ea", "cmp",
+  "BedrockISA::getPattern(BedrockISA::Form::CMP_imm_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_CMP_imm_imm : BedrockScalarEncodingForm<
+  "form.CMP_imm_imm", "cmp",
+  "BedrockISA::getPattern(BedrockISA::Form::CMP_imm_imm).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  18, 118, 2, 1, 0, 15, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_CMP_imm_reg : BedrockScalarEncodingForm<
+  "form.CMP_imm_reg", "cmp",
+  "BedrockISA::getPattern(BedrockISA::Form::CMP_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_CMP_reg_imm : BedrockScalarEncodingForm<
+  "form.CMP_reg_imm", "cmp",
+  "BedrockISA::getPattern(BedrockISA::Form::CMP_reg_imm).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_CTS_imm_reg : BedrockScalarEncodingForm<
+  "form.CTS_imm_reg", "cts",
+  "BedrockISA::getPattern(BedrockISA::Form::CTS_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_CTZ_imm_reg : BedrockScalarEncodingForm<
+  "form.CTZ_imm_reg", "ctz",
+  "BedrockISA::getPattern(BedrockISA::Form::CTZ_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_DIVMODS_imm_regs : BedrockScalarEncodingForm<
+  "form.DIVMODS_imm_regs", "divmods",
+  "BedrockISA::getPattern(BedrockISA::Form::DIVMODS_imm_regs).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 113, 4, 0, 0, 65535, 0, 0, 0,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  1, 2>;
+def BRForm_scalar_DIVMODU_imm_regs : BedrockScalarEncodingForm<
+  "form.DIVMODU_imm_regs", "divmodu",
+  "BedrockISA::getPattern(BedrockISA::Form::DIVMODU_imm_regs).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 3,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 113, 4, 0, 0, 65535, 0, 0, 0,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  1, 2>;
+def BRForm_scalar_DIVS_imm_reg : BedrockScalarEncodingForm<
+  "form.DIVS_imm_reg", "divs",
+  "BedrockISA::getPattern(BedrockISA::Form::DIVS_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_DIVU_imm_reg : BedrockScalarEncodingForm<
+  "form.DIVU_imm_reg", "divu",
+  "BedrockISA::getPattern(BedrockISA::Form::DIVU_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_DJcc_imm : BedrockScalarEncodingForm<
+  "form.DJcc_imm", "dj",
+  "BedrockISA::getPattern(BedrockISA::Form::DJcc_imm).data()", 0, 0,
+  0, "", 0, 1, 99, 65533, 2,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_EXTSL_imm_ea : BedrockScalarEncodingForm<
+  "form.EXTSL_imm_ea", "extsl",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSL_imm_ea).data()", 0, 0,
+  0, "bw", 122, 3, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_EXTSQ_imm_ea_b : BedrockScalarEncodingForm<
+  "form.EXTSQ_imm_ea_b", "extsq.b",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSQ_imm_ea_b).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_EXTSQ_imm_ea_l : BedrockScalarEncodingForm<
+  "form.EXTSQ_imm_ea_l", "extsq.l",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSQ_imm_ea_l).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_EXTSQ_imm_ea_w : BedrockScalarEncodingForm<
+  "form.EXTSQ_imm_ea_w", "extsq.w",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSQ_imm_ea_w).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_EXTZL_imm_ea : BedrockScalarEncodingForm<
+  "form.EXTZL_imm_ea", "extzl",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTZL_imm_ea).data()", 0, 0,
+  0, "bw", 122, 3, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_IJcc_imm : BedrockScalarEncodingForm<
+  "form.IJcc_imm", "ij",
+  "BedrockISA::getPattern(BedrockISA::Form::IJcc_imm).data()", 0, 0,
+  0, "", 0, 1, 99, 65533, 3,
+  2, 105, 4, 0, 0, 65535, 0, 0, 0,
+  2, 98, 4, 0, 0, 65535, 0, 0, 0,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_LCALL_imm : BedrockScalarEncodingForm<
+  "form.LCALL_imm", "lcall",
+  "BedrockISA::getPattern(BedrockISA::Form::LCALL_imm).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_LJMP_imm : BedrockScalarEncodingForm<
+  "form.LJMP_imm", "ljmp",
+  "BedrockISA::getPattern(BedrockISA::Form::LJMP_imm).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  2, 114, 4, 0, 0, 65535, 0, 0, 0,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_MAXS_imm_reg : BedrockScalarEncodingForm<
+  "form.MAXS_imm_reg", "maxs",
+  "BedrockISA::getPattern(BedrockISA::Form::MAXS_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_MAXU_imm_reg : BedrockScalarEncodingForm<
+  "form.MAXU_imm_reg", "maxu",
+  "BedrockISA::getPattern(BedrockISA::Form::MAXU_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_MINS_imm_reg : BedrockScalarEncodingForm<
+  "form.MINS_imm_reg", "mins",
+  "BedrockISA::getPattern(BedrockISA::Form::MINS_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_MINU_imm_reg : BedrockScalarEncodingForm<
+  "form.MINU_imm_reg", "minu",
+  "BedrockISA::getPattern(BedrockISA::Form::MINU_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_MODS_imm_reg : BedrockScalarEncodingForm<
+  "form.MODS_imm_reg", "mods",
+  "BedrockISA::getPattern(BedrockISA::Form::MODS_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_MODU_imm_reg : BedrockScalarEncodingForm<
+  "form.MODU_imm_reg", "modu",
+  "BedrockISA::getPattern(BedrockISA::Form::MODU_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_MOV_imm_ea : BedrockScalarEncodingForm<
+  "form.MOV_imm_ea", "mov",
+  "BedrockISA::getPattern(BedrockISA::Form::MOV_imm_ea).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_MOV_imm_reg : BedrockScalarEncodingForm<
+  "form.MOV_imm_reg", "mov",
+  "BedrockISA::getPattern(BedrockISA::Form::MOV_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_MOVcc_imm_reg : BedrockScalarEncodingForm<
+  "form.MOVcc_imm_reg", "mov",
+  "BedrockISA::getPattern(BedrockISA::Form::MOVcc_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 99, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_MUL_imm_reg : BedrockScalarEncodingForm<
+  "form.MUL_imm_reg", "mul",
+  "BedrockISA::getPattern(BedrockISA::Form::MUL_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_OR_imm_reg : BedrockScalarEncodingForm<
+  "form.OR_imm_reg", "or",
+  "BedrockISA::getPattern(BedrockISA::Form::OR_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_PARITY_imm_reg : BedrockScalarEncodingForm<
+  "form.PARITY_imm_reg", "parity",
+  "BedrockISA::getPattern(BedrockISA::Form::PARITY_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_POPCNT_imm_reg : BedrockScalarEncodingForm<
+  "form.POPCNT_imm_reg", "popcnt",
+  "BedrockISA::getPattern(BedrockISA::Form::POPCNT_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_SBB_imm_reg : BedrockScalarEncodingForm<
+  "form.SBB_imm_reg", "sbb",
+  "BedrockISA::getPattern(BedrockISA::Form::SBB_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_SUB_imm_reg : BedrockScalarEncodingForm<
+  "form.SUB_imm_reg", "sub",
+  "BedrockISA::getPattern(BedrockISA::Form::SUB_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_TEST_imm_reg : BedrockScalarEncodingForm<
+  "form.TEST_imm_reg", "test",
+  "BedrockISA::getPattern(BedrockISA::Form::TEST_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_TEST_reg_imm : BedrockScalarEncodingForm<
+  "form.TEST_reg_imm", "test",
+  "BedrockISA::getPattern(BedrockISA::Form::TEST_reg_imm).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  2, 115, 4, 0, 0, 65535, 0, 0, 0,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_XOR_imm_reg : BedrockScalarEncodingForm<
+  "form.XOR_imm_reg", "xor",
+  "BedrockISA::getPattern(BedrockISA::Form::XOR_imm_reg).data()", 0, 0,
+  0, "bwlq", 122, 15, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_EXTSQ_imm_reg : BedrockScalarEncodingForm<
+  "form.EXTSQ_imm_reg", "extsq",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSQ_imm_reg).data()", 0, 0,
+  0, "bwl", 122, 7, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_EXTZQ_imm_ea : BedrockScalarEncodingForm<
+  "form.EXTZQ_imm_ea", "extzq",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTZQ_imm_ea).data()", 0, 0,
+  0, "bwl", 122, 7, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_EXTSW_imm_ea : BedrockScalarEncodingForm<
+  "form.EXTSW_imm_ea", "extsw.b",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTSW_imm_ea).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_EXTZW_imm_ea : BedrockScalarEncodingForm<
+  "form.EXTZW_imm_ea", "extzw.b",
+  "BedrockISA::getPattern(BedrockISA::Form::EXTZW_imm_ea).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  6, 100, 7, 0, 0, 18446744073709551615, 18446744073709551615, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
+def BRForm_scalar_CLMULH_imm_reg : BedrockScalarEncodingForm<
+  "form.CLMULH_imm_reg", "clmulh.q",
+  "BedrockISA::getPattern(BedrockISA::Form::CLMULH_imm_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 2,
+  18, 119, 2, 1, 0, 15, 0, 0, 0,
+  2, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 
 class BedrockRegisterSelector<bits<8> group, string name,
                               bits<64> encoding> {

@@ -9,6 +9,7 @@
 #include "BedrockFixupKinds.h"
 #include "MCTargetDesc/BedrockMCTargetDesc.h"
 #include "llvm/ADT/StringSwitch.h"
+#include "llvm/BinaryFormat/BedrockForms.h"
 #include "llvm/BinaryFormat/ELF.h"
 #include "llvm/MC/MCAsmBackend.h"
 #include "llvm/MC/MCAssembler.h"
@@ -21,16 +22,6 @@
 using namespace llvm;
 
 namespace {
-
-bool isNextIPRelativeFixup(MCFixupKind Kind) {
-  return Kind == Bedrock::fixup_bedrock_brdisp16 ||
-         Kind == Bedrock::fixup_bedrock_brdisp32 ||
-         Kind == Bedrock::fixup_bedrock_call16 ||
-         Kind == Bedrock::fixup_bedrock_call32 ||
-         Kind == Bedrock::fixup_bedrock_brdisp8_local ||
-         Kind == Bedrock::fixup_bedrock_brdisp16_local ||
-         Kind == Bedrock::fixup_bedrock_call16_local;
-}
 
 bool isRelaxableLocalTransferFixup(MCFixupKind Kind) {
   return Kind == Bedrock::fixup_bedrock_brdisp16_local ||
@@ -45,26 +36,39 @@ bool isLocalTransferFixup(MCFixupKind Kind) {
          Kind == Bedrock::fixup_bedrock_pcrel32_local;
 }
 
-bool isRelaxableTransfer(unsigned Opcode, ArrayRef<MCOperand> Operands) {
+/// The form of a transfer with a 16-bit displacement that can grow, and the
+/// bits of its opcode.
+std::optional<std::pair<BedrockISA::Form, uint64_t>>
+getRelaxableTransfer(unsigned Opcode, ArrayRef<MCOperand> Operands) {
+  using BedrockISA::Form;
+  // RAW_EXPR, one fixup (offset, fixup type, expression), then the bytes.
   if (Opcode != Bedrock::RAW_EXPR || Operands.size() != 9 ||
       !Operands[0].isImm() || Operands[0].getImm() != 1 ||
-      !Operands[1].isImm() || Operands[1].getImm() != 3 ||
-      !Operands[2].isImm() || !Operands[4].isImm() ||
-      Operands[4].getImm() != 0xcb || !Operands[5].isImm() ||
-      !Operands[6].isImm())
-    return false;
+      !Operands[2].isImm())
+    return std::nullopt;
+  unsigned Type = Operands[2].getImm();
+  bool IsCall = Type == Bedrock::fixup_bedrock_call16 ||
+                Type == Bedrock::fixup_bedrock_call16_local;
+  if (!IsCall && Type != Bedrock::fixup_bedrock_brdisp16 &&
+      Type != Bedrock::fixup_bedrock_brdisp16_local)
+    return std::nullopt;
 
-  unsigned Kind = Operands[2].getImm();
-  int64_t SelectorByte = Operands[5].getImm();
-  int64_t OpcodeByte = Operands[6].getImm();
-  return ((Kind == Bedrock::fixup_bedrock_call16 ||
-           Kind == Bedrock::fixup_bedrock_call16_local) &&
-          ((SelectorByte == 0xbc && OpcodeByte == 0x02) ||
-           (SelectorByte == 0xb8 && (OpcodeByte & 0x30) == 0x00))) ||
-         ((Kind == Bedrock::fixup_bedrock_brdisp16 ||
-           Kind == Bedrock::fixup_bedrock_brdisp16_local) &&
-          ((SelectorByte == 0xbc && OpcodeByte == 0x06) ||
-           (SelectorByte == 0xb8 && (OpcodeByte & 0x30) == 0x20)));
+  SmallVector<uint8_t, 5> Bytes;
+  for (const MCOperand &Op : Operands.drop_front(4)) {
+    if (!Op.isImm())
+      return std::nullopt;
+    Bytes.push_back(Op.getImm());
+  }
+  for (Form F : IsCall ? ArrayRef({Form::CALL_rel, Form::CALLcc_rel})
+                       : ArrayRef({Form::JMP_rel, Form::Jcc_rel})) {
+    std::optional<uint64_t> Bits = BedrockISA::matchForm(F, Bytes);
+    if (Bits &&
+        BedrockISA::extractField(BedrockISA::getPattern(F), *Bits, 'z') == 0 &&
+        Operands[1].isImm() &&
+        Operands[1].getImm() == BedrockISA::getOpcodeBytes(F))
+      return std::make_pair(F, *Bits);
+  }
+  return std::nullopt;
 }
 
 class BedrockAsmBackend : public MCAsmBackend {
@@ -134,10 +138,6 @@ public:
         Target.getAddSym())
       IsResolved = false;
     maybeAddReloc(F, Fixup, Target, Value, IsResolved);
-    if (IsResolved && isNextIPRelativeFixup(Fixup.getKind())) {
-      MCFixupKindInfo Info = getFixupKindInfo(Fixup.getKind());
-      Value -= Info.TargetSize / 8;
-    }
 
     if (!Value)
       return;
@@ -152,7 +152,7 @@ public:
 
   bool mayNeedRelaxation(unsigned Opcode, ArrayRef<MCOperand> Operands,
                          const MCSubtargetInfo &STI) const override {
-    return isRelaxableTransfer(Opcode, Operands);
+    return getRelaxableTransfer(Opcode, Operands).has_value();
   }
 
   bool fixupNeedsRelaxation(const MCFixup &Fixup,
@@ -161,7 +161,7 @@ public:
             Fixup.getKind() == Bedrock::fixup_bedrock_call16 ||
             isRelaxableLocalTransferFixup(Fixup.getKind())) &&
            "unexpected relaxable Bedrock fixup");
-    return !isInt<16>(static_cast<int64_t>(Value) - 2);
+    return !isInt<16>(static_cast<int64_t>(Value));
   }
 
   bool fixupNeedsRelaxationAdvanced(const MCFragment &F,
@@ -175,8 +175,8 @@ public:
         int64_t Displacement =
             static_cast<int64_t>(Asm->getSymbolOffset(*Symbol)) -
             static_cast<int64_t>(Asm->getFragmentOffset(F) +
-                                 Fixup.getOffset()) -
-            2 + Target.getConstant();
+                                 Fixup.getOffset()) +
+            Target.getConstant();
         return !isInt<16>(Displacement);
       }
     }
@@ -187,32 +187,28 @@ public:
 
   void relaxInstruction(MCInst &Inst,
                         const MCSubtargetInfo &STI) const override {
-    assert(isRelaxableTransfer(Inst.getOpcode(), Inst.getOperands()) &&
-           "unexpected relaxable Bedrock instruction");
+    auto Transfer = getRelaxableTransfer(Inst.getOpcode(), Inst.getOperands());
+    assert(Transfer && "unexpected relaxable Bedrock instruction");
+    auto [Form, Bits] = *Transfer;
+    StringRef Pattern = BedrockISA::getPattern(Form);
+    bool IsCall = Form == BedrockISA::Form::CALL_rel ||
+                  Form == BedrockISA::Form::CALLcc_rel;
+    auto Bytes = BedrockISA::encodeForm(
+        Form,
+        {{'c', BedrockISA::extractField(Pattern, Bits, 'c')}, {'z', 1}},
+        {0, 0, 0, 0});
 
     const MCExpr *Expr = Inst.getOperand(3).getExpr();
-    unsigned Kind = Inst.getOperand(2).getImm();
-    bool IsCall = Kind == Bedrock::fixup_bedrock_call16 ||
-                  Kind == Bedrock::fixup_bedrock_call16_local;
-    unsigned SelectorByte = Inst.getOperand(5).getImm();
-    unsigned OpcodeByte = Inst.getOperand(6).getImm();
-    bool IsConditional = SelectorByte == 0xb8;
-    unsigned Cond = OpcodeByte & 0xf;
     Inst.clear();
     Inst.setOpcode(Bedrock::RAW_EXPR);
     Inst.addOperand(MCOperand::createImm(1));
-    Inst.addOperand(MCOperand::createImm(3));
+    Inst.addOperand(MCOperand::createImm(BedrockISA::getOpcodeBytes(Form)));
     Inst.addOperand(MCOperand::createImm(
         IsCall ? Bedrock::fixup_bedrock_call32
                : Bedrock::fixup_bedrock_brdisp32));
     Inst.addOperand(MCOperand::createExpr(Expr));
-    Inst.addOperand(MCOperand::createImm(0xd3));
-    Inst.addOperand(MCOperand::createImm(IsConditional ? 0xb8 : 0xbc));
-    Inst.addOperand(MCOperand::createImm(
-        IsConditional ? ((IsCall ? 0x10 : 0x30) | Cond)
-                      : (IsCall ? 0x03 : 0x07)));
-    for (unsigned I = 0; I != 4; ++I)
-      Inst.addOperand(MCOperand::createImm(0));
+    for (uint8_t Byte : Bytes)
+      Inst.addOperand(MCOperand::createImm(Byte));
   }
 
   std::unique_ptr<MCObjectTargetWriter>
@@ -222,8 +218,9 @@ public:
 
   bool writeNopData(raw_ostream &OS, uint64_t Count,
                     const MCSubtargetInfo *STI) const override {
+    uint8_t Nop = BedrockISA::encodeForm(BedrockISA::Form::NOP_none, {})[0];
     while (Count--)
-      OS.write("\x01", 1);
+      OS << char(Nop);
 
     return true;
   }

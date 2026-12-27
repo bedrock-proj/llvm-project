@@ -10,6 +10,7 @@
 #include "MCTargetDesc/BedrockMCTargetDesc.h"
 #include "llvm/ADT/StringSwitch.h"
 #include "llvm/MC/MCInst.h"
+#include "llvm/MC/MCRegisterInfo.h"
 #include "llvm/Support/Endian.h"
 #include "llvm/Support/FormatVariadic.h"
 #include "llvm/Support/MathExtras.h"
@@ -18,6 +19,8 @@
 using namespace llvm;
 
 namespace llvm::BedrockMC {
+using namespace Bedrock;
+#define GET_BedrockFormInsts_IMPL
 #define GET_BedrockISAForms_IMPL
 #define GET_BedrockRepeatEligibilityTable_IMPL
 #define GET_BedrockRegisterSelectors_IMPL
@@ -30,8 +33,7 @@ ScalarOperandDesc ScalarEncodingForm::operand(unsigned Index) const {
   case N:                                                                  \
     return {static_cast<ScalarOperandKind>(Operand##N##Kind),               \
             static_cast<char>(Operand##N##Field), Operand##N##Width,        \
-            Operand##N##Signed, Operand##N##AllowImmediateEA,              \
-            Operand##N##FixedValue,                                        \
+            Operand##N##Signed, Operand##N##FixedValue,                                        \
             {Operand##N##AllowedMask0, Operand##N##AllowedMask1,           \
              Operand##N##AllowedMask2, Operand##N##AllowedMask3}}
   switch (Index) {
@@ -43,6 +45,113 @@ ScalarOperandDesc ScalarEncodingForm::operand(unsigned Index) const {
     llvm_unreachable("scalar operand index is out of range");
   }
 #undef BEDROCK_SCALAR_OPERAND_CASE
+}
+
+SmallVector<unsigned, 4> ScalarEncodingForm::payloadOrder() const {
+  auto Rank = [&](unsigned Index) {
+    ScalarOperandDesc Desc = operand(Index);
+    unsigned FromLSB =
+        Desc.Field ? StringRef(::strrchr(Pattern, Desc.Field)).size() : Index;
+    bool IsEA = Desc.Kind == ScalarOperandKind::EA ||
+                Desc.Kind == ScalarOperandKind::FEA;
+    return std::make_pair(IsEA ? 0 : Desc.Field ? 1 : 2, FromLSB);
+  };
+  SmallVector<unsigned, 4> Order;
+  for (unsigned I = 0; I != OperandCount; ++I)
+    Order.push_back(I);
+  llvm::sort(Order, [&](unsigned A, unsigned B) { return Rank(A) < Rank(B); });
+  return Order;
+}
+
+ArrayRef<EAShape> getEAShapes() {
+  using BedrockISA::EAForm;
+  static constexpr EAShape Shapes[] = {
+      {EAForm::EA_ABS, EABase::Abs, false, false, true,
+       EAUpdate::None},
+      {EAForm::EA_BASEDISPPOSTINC, EABase::GPR, false, false, true,
+       EAUpdate::PostInc},
+      {EAForm::EA_BASEDISPPREDEC, EABase::GPR, false, false, true,
+       EAUpdate::PreDec},
+      {EAForm::EA_BASEPOSTINC, EABase::GPR, false, false, false,
+       EAUpdate::PostInc},
+      {EAForm::EA_BASEPREDEC, EABase::GPR, false, false, false,
+       EAUpdate::PreDec},
+      {EAForm::EA_GPR, EABase::GPR, false, false, false,
+       EAUpdate::None},
+      {EAForm::EA_GPRDISP, EABase::GPR, false, false, true,
+       EAUpdate::None},
+      {EAForm::EA_PCDISP, EABase::PC, false, false, true,
+       EAUpdate::None},
+      {EAForm::EA_PCIDX, EABase::PC, false, true, false,
+       EAUpdate::None},
+      {EAForm::EA_PCIDXDISP, EABase::PC, false, true, true,
+       EAUpdate::None},
+      {EAForm::EA_PCIDXDISPPOSTINC, EABase::PC, false, true, true,
+       EAUpdate::PostInc},
+      {EAForm::EA_PCIDXDISPPREDEC, EABase::PC, false, true, true,
+       EAUpdate::PreDec},
+      {EAForm::EA_PCIDXPOSTINC, EABase::PC, false, true, false,
+       EAUpdate::PostInc},
+      {EAForm::EA_PCIDXPREDEC, EABase::PC, false, true, false,
+       EAUpdate::PreDec},
+      {EAForm::EA_SEGBASE, EABase::GPR, true, false, false,
+       EAUpdate::None},
+      {EAForm::EA_SEGBASEDISP, EABase::GPR, true, false, true,
+       EAUpdate::None},
+      {EAForm::EA_SEGBASEDISPPOSTINC, EABase::GPR, true, false, true,
+       EAUpdate::PostInc},
+      {EAForm::EA_SEGBASEDISPPREDEC, EABase::GPR, true, false, true,
+       EAUpdate::PreDec},
+      {EAForm::EA_SEGBASEPOSTINC, EABase::GPR, true, false, false,
+       EAUpdate::PostInc},
+      {EAForm::EA_SEGBASEPREDEC, EABase::GPR, true, false, false,
+       EAUpdate::PreDec},
+      {EAForm::EA_SEGIDX, EABase::GPR, true, true, false,
+       EAUpdate::None},
+      {EAForm::EA_SEGIDXDISP, EABase::GPR, true, true, true,
+       EAUpdate::None},
+      {EAForm::EA_SEGIDXDISPPOSTINC, EABase::GPR, true, true, true,
+       EAUpdate::PostInc},
+      {EAForm::EA_SEGIDXDISPPREDEC, EABase::GPR, true, true, true,
+       EAUpdate::PreDec},
+      {EAForm::EA_SEGIDXPOSTINC, EABase::GPR, true, true, false,
+       EAUpdate::PostInc},
+      {EAForm::EA_SEGIDXPREDEC, EABase::GPR, true, true, false,
+       EAUpdate::PreDec},
+      {EAForm::EA_SEGZERO, EABase::Zero, true, false, false,
+       EAUpdate::None},
+      {EAForm::EA_SEGZERODISP, EABase::Zero, true, false, true,
+       EAUpdate::None},
+      {EAForm::EA_SEGZEROIDX, EABase::Zero, true, true, false,
+       EAUpdate::None},
+      {EAForm::EA_SEGZEROIDXDISP, EABase::Zero, true, true, true,
+       EAUpdate::None},
+      {EAForm::EA_SEGZEROIDXDISPPOSTINC, EABase::Zero, true, true, true,
+       EAUpdate::PostInc},
+      {EAForm::EA_SEGZEROIDXDISPPREDEC, EABase::Zero, true, true, true,
+       EAUpdate::PreDec},
+      {EAForm::EA_SEGZEROIDXPOSTINC, EABase::Zero, true, true, false,
+       EAUpdate::PostInc},
+      {EAForm::EA_SEGZEROIDXPREDEC, EABase::Zero, true, true, false,
+       EAUpdate::PreDec},
+      {EAForm::EA_SP, EABase::SP, false, false, false,
+       EAUpdate::None},
+      {EAForm::EA_SPDISP, EABase::SP, false, false, true,
+       EAUpdate::None},
+      {EAForm::EA_SPIDX, EABase::SP, false, true, false,
+       EAUpdate::None},
+      {EAForm::EA_SPIDXDISP, EABase::SP, false, true, true,
+       EAUpdate::None},
+      {EAForm::EA_SPIDXDISPPOSTINC, EABase::SP, false, true, true,
+       EAUpdate::PostInc},
+      {EAForm::EA_SPIDXDISPPREDEC, EABase::SP, false, true, true,
+       EAUpdate::PreDec},
+      {EAForm::EA_SPIDXPOSTINC, EABase::SP, false, true, false,
+       EAUpdate::PostInc},
+      {EAForm::EA_SPIDXPREDEC, EABase::SP, false, true, false,
+       EAUpdate::PreDec},
+  };
+  return Shapes;
 }
 
 VectorOperandDesc VectorEncodingForm::operand(unsigned Index) const {
@@ -88,7 +197,7 @@ bool isReservedAssemblyName(StringRef Name) {
   StringRef Lower = LowerStorage;
   if (Lower == "sp" || Lower == "pc" || Lower == "flags" ||
       Lower == "status" || Lower == "cs" || Lower == "ds" ||
-      Lower == "ss" || Lower == "gs0" || Lower == "gs1" ||
+      Lower == "ss" || Lower == "xs" || Lower == "gs0" || Lower == "gs1" ||
       Lower == "gs2" || Lower == "gs3" || Lower == "gs4" ||
       Lower == "gs5" || Lower == "fflags" || Lower == "fstatus" ||
       isRegisterSelectorName(Lower))
@@ -224,14 +333,14 @@ bool matchPattern(StringRef Pattern, uint32_t Payload);
 unsigned extractPatternField(StringRef Pattern, uint32_t Payload, char Field);
 
 bool isRepPayload(uint32_t Payload) {
-  constexpr StringLiteral Pattern = "1110111110ccccrrrr";
+  StringRef Pattern = BedrockMC::RepPattern;
   return matchPattern(Pattern, Payload) &&
          extractPatternField(Pattern, Payload, 'c') != 0x1;
 }
 
 const char *getSRegName(unsigned Reg) {
-  static const char *Names[] = {"ds",  "ss",  "gs0", "gs1",
-                                "gs2", "gs3", "gs4", "gs5"};
+  static const char *Names[] = {"ds",  "ss",  "xs",  "gs0",
+                                "gs1", "gs2", "gs3", "gs4"};
   return Reg < std::size(Names) ? Names[Reg] : nullptr;
 }
 
@@ -251,17 +360,6 @@ uint64_t readLE(ArrayRef<uint8_t> Bytes, unsigned Offset, unsigned Width) {
   for (unsigned I = 0; I != Width; ++I)
     Value |= uint64_t(Bytes[Offset + I]) << (I * 8);
   return Value;
-}
-
-void appendSignedImm(SmallVectorImpl<char> &Text, ArrayRef<uint8_t> Tail,
-                     unsigned Width) {
-  uint64_t Raw = readLE(Tail, 0, Width);
-  appendText(Text, Twine(signExtend(Raw, Width * 8)));
-}
-
-void appendUnsignedImm(SmallVectorImpl<char> &Text, ArrayRef<uint8_t> Tail,
-                       unsigned Width) {
-  appendText(Text, Twine(readLE(Tail, 0, Width)));
 }
 
 bool matchPattern(StringRef Pattern, uint32_t Payload) {
@@ -328,17 +426,19 @@ unsigned extractPatternField64(StringRef Pattern, uint64_t Payload,
 bool decodeCompactEA(uint8_t EA, ArrayRef<uint8_t> Tail, unsigned &Consumed,
                      SmallString<64> &Text);
 bool decodeCompactFEA(uint8_t EA, ArrayRef<uint8_t> Tail, unsigned &Consumed,
-                      SmallString<64> &Text, bool AllowImmediate);
-bool isCompactEAImmediate(uint8_t EA);
+                      SmallString<64> &Text);
 
 bool getOperandPayloadWidth(BedrockMC::ScalarOperandDesc Desc,
                             unsigned &Width) {
   switch (Desc.Kind) {
   case BedrockMC::ScalarOperandKind::TailSigned:
   case BedrockMC::ScalarOperandKind::TailUnsigned:
-  case BedrockMC::ScalarOperandKind::RegisterSelector:
     Width = Desc.Width / 8;
     return Width != 0;
+  case BedrockMC::ScalarOperandKind::RegisterSelector:
+    // The selector follows the opcode when the pattern has no field for it.
+    Width = Desc.Field == '\0' ? Desc.Width / 8 : 0;
+    return true;
   default:
     Width = 0;
     return true;
@@ -354,6 +454,11 @@ bool decodeScalarTablePayload(uint64_t Payload, unsigned PatternWidth,
     if (Pattern.size() != PatternWidth || !matchPattern64(Pattern, Payload))
       continue;
 
+    if (Form.ConstantField != '\0' &&
+        extractPatternField64(Pattern, Payload,
+                              static_cast<char>(Form.ConstantField)) !=
+            Form.ConstantValue)
+      continue;
     if (Tail.size() < Form.FixedPayloadBytes)
       continue;
     SmallString<48> Mnemonic(Form.Mnemonic);
@@ -390,14 +495,15 @@ bool decodeScalarTablePayload(uint64_t Payload, unsigned PatternWidth,
     unsigned PayloadBytes[4] = {};
     unsigned DescriptorEnd = 0;
     bool Valid = true;
-    for (unsigned I = 0; I != Form.OperandCount; ++I) {
+    SmallVector<unsigned, 4> Order = Form.payloadOrder();
+    for (unsigned I : Order) {
       BedrockMC::ScalarOperandDesc Desc = Form.operand(I);
       if (Desc.Kind != BedrockMC::ScalarOperandKind::EA &&
           Desc.Kind != BedrockMC::ScalarOperandKind::FEA)
         continue;
       unsigned Value = extractPatternField64(Pattern, Payload, Desc.Field);
       DescriptorOffsets[I] = DescriptorEnd;
-      if (!BedrockMC::getCompactEALayout(Value, DescriptorBytes[I],
+      if (!BedrockISA::getEALayout(Value, DescriptorBytes[I],
                                          PayloadBytes[I])) {
         Valid = false;
         break;
@@ -405,11 +511,15 @@ bool decodeScalarTablePayload(uint64_t Payload, unsigned PatternWidth,
       DescriptorEnd += DescriptorBytes[I];
     }
     unsigned PayloadEnd = DescriptorEnd;
-    for (unsigned I = 0; Valid && I != Form.OperandCount; ++I) {
+    for (unsigned I : Order) {
+      if (!Valid)
+        break;
       BedrockMC::ScalarOperandDesc Desc = Form.operand(I);
       PayloadOffsets[I] = PayloadEnd;
       unsigned Width = PayloadBytes[I];
-      if (Desc.Kind != BedrockMC::ScalarOperandKind::EA &&
+      if (Desc.Kind == BedrockMC::ScalarOperandKind::AutoImmediate)
+        Width = 1u << extractPatternField64(Pattern, Payload, Desc.Field);
+      else if (Desc.Kind != BedrockMC::ScalarOperandKind::EA &&
           Desc.Kind != BedrockMC::ScalarOperandKind::FEA &&
           !getOperandPayloadWidth(Desc, Width)) {
         Valid = false;
@@ -433,12 +543,8 @@ bool decodeScalarTablePayload(uint64_t Payload, unsigned PatternWidth,
       unsigned Consumed = 0;
       bool Decoded =
           Desc.Kind == BedrockMC::ScalarOperandKind::FEA
-              ? decodeCompactFEA(Value, EATail, Consumed, DecodedEAs[I],
-                                 Desc.AllowImmediateEA)
+              ? decodeCompactFEA(Value, EATail, Consumed, DecodedEAs[I])
               : decodeCompactEA(Value, EATail, Consumed, DecodedEAs[I]);
-      if (Decoded && Desc.Kind == BedrockMC::ScalarOperandKind::EA &&
-          !Desc.AllowImmediateEA && isCompactEAImmediate(Value))
-        Decoded = false;
       if (!Decoded || Consumed != EATail.size() || !Desc.allows(Value)) {
         Valid = false;
         break;
@@ -454,7 +560,9 @@ bool decodeScalarTablePayload(uint64_t Payload, unsigned PatternWidth,
               : extractPatternField64(Pattern, Payload, Desc.Field);
       ExplicitValues[I] = Value;
       SemanticValues[I] = Value;
-      if (Desc.Field != '\0' && !Desc.allows(Value)) {
+      if (Desc.Field != '\0' &&
+          Desc.Kind != BedrockMC::ScalarOperandKind::RegisterSelector &&
+          !Desc.allows(Value)) {
         Valid = false;
         break;
       }
@@ -514,15 +622,16 @@ bool decodeScalarTablePayload(uint64_t Payload, unsigned PatternWidth,
         }
         break;
       }
-      case BedrockMC::ScalarOperandKind::RegisterSelector: {
-        unsigned Width = Desc.Width / 8;
-        if (Width == 0 || PayloadOffsets[I] + Width > Tail.size()) {
-          Valid = false;
-          break;
-        }
-        uint64_t Raw = readLE(Tail, PayloadOffsets[I], Width);
-        SemanticValues[I] = Raw;
-        appendText(Operands, Twine(Raw));
+      case BedrockMC::ScalarOperandKind::RegisterSelector:
+        if (Desc.Field == '\0')
+          Value = readLE(Tail, PayloadOffsets[I], Desc.Width / 8);
+        appendText(Operands, Twine(Value));
+        break;
+      case BedrockMC::ScalarOperandKind::AutoImmediate: {
+        unsigned Width = 1u << Value;
+        SemanticValues[I] =
+            signExtend(readLE(Tail, PayloadOffsets[I], Width), Width * 8);
+        appendText(Operands, Twine(SemanticValues[I]));
         break;
       }
       case BedrockMC::ScalarOperandKind::FixedSP:
@@ -661,22 +770,6 @@ void appendSignedOffset(SmallVectorImpl<char> &Text, int64_t Value) {
     appendText(Text, formatv(" + {0}", Value).str());
 }
 
-void appendExt0Index(SmallVectorImpl<char> &Text, unsigned Mode, unsigned Reg) {
-  switch (Mode) {
-  case 0:
-    appendText(Text, formatv("r{0}++", Reg).str());
-    return;
-  case 1:
-    appendText(Text, formatv("--r{0}", Reg).str());
-    return;
-  case 2:
-    appendText(Text, formatv("r{0}", Reg).str());
-    return;
-  default:
-    llvm_unreachable("unknown Bedrock EXT0 index mode");
-  }
-}
-
 [[maybe_unused]] bool decodePrefixByte(uint8_t Prefix, SmallString<32> &Text) {
   Text.clear();
   switch (Prefix) {
@@ -719,209 +812,87 @@ void appendExt0Index(SmallVectorImpl<char> &Text, unsigned Mode, unsigned Reg) {
 
 bool decodeCompactEA(uint8_t EA, ArrayRef<uint8_t> Tail, unsigned &Consumed,
                      SmallString<64> &Text) {
-  Consumed = 0;
-
-  if (EA <= 0x0f) {
-    Text = formatv("[r{0}]", EA).str();
-    return true;
-  }
-
-  if (EA >= 0x10 && EA <= 0x4f) {
-    unsigned WidthCode = (EA >> 4) - 1;
-    unsigned Width = 1u << WidthCode;
-    if (Tail.size() < Width)
-      return false;
-    int64_t Disp = Width == 8 ? static_cast<int64_t>(readLE(Tail, 0, Width))
-                              : signExtend(readLE(Tail, 0, Width), Width * 8);
-    Text = formatv("[r{0}", EA & 0xf).str();
-    appendSignedOffset(Text, Disp);
-    Text += "]";
-    Consumed = Width;
-    return true;
-  }
-
-  if (EA >= 0x50 && EA <= 0x57) {
-    unsigned Width = 1u << (EA & 0x3);
-    if (Tail.size() < Width)
-      return false;
-    bool IsPC = EA >= 0x54;
-    int64_t Disp = Width == 8 ? static_cast<int64_t>(readLE(Tail, 0, Width))
-                              : signExtend(readLE(Tail, 0, Width), Width * 8);
-    Text = IsPC ? "[pc" : "[sp";
-    appendSignedOffset(Text, Disp);
-    Text += "]";
-    Consumed = Width;
-    return true;
-  }
-
-  if (EA == 0x58) {
-    Text = "[sp]";
-    return true;
-  }
-  if (EA == 0x59 || EA == 0x5a) {
-    unsigned Width = EA == 0x59 ? 4 : 8;
-    if (Tail.size() < Width)
-      return false;
-    Text = "[";
-    if (EA == 0x59)
-      appendSignedImm(Text, Tail, Width);
-    else
-      appendUnsignedImm(Text, Tail, Width);
-    Text += "]";
-    Consumed = Width;
-    return true;
-  }
-  if (EA >= 0x5b && EA <= 0x5e) {
-    unsigned Width = 1u << (EA - 0x5b);
-    if (Tail.size() < Width)
-      return false;
-    if (EA == 0x5e)
-      appendUnsignedImm(Text, Tail, Width);
-    else
-      appendSignedImm(Text, Tail, Width);
-    Consumed = Width;
-    return true;
-  }
-
-  if (EA >= 0x5f && EA <= 0x68) {
-    bool IsExt2 = EA >= 0x64;
-    unsigned FamilyBase = IsExt2 ? 0x64 : 0x5f;
-    unsigned DispWidth = EA == FamilyBase + 4 ? 0 : 1u << (EA - FamilyBase);
-    unsigned RequiredDescriptorBytes = IsExt2 ? 2 : 1;
-    if (Tail.empty())
+  using namespace BedrockISA;
+  using BedrockMC::EABase;
+  using BedrockMC::EAUpdate;
+  for (const BedrockMC::EAShape &Shape : BedrockMC::getEAShapes()) {
+    const EAFormBits &Bits = EAForms[static_cast<unsigned>(Shape.Form)];
+    unsigned DescriptorBytes = Bits.Descriptor.size() / 8;
+    if (!matchesPattern(Bits.Compact, EA) || Tail.size() < DescriptorBytes)
+      continue;
+    unsigned Descriptor = 0;
+    for (uint8_t Byte : Tail.take_front(DescriptorBytes))
+      Descriptor = (Descriptor << 8) | Byte;
+    if (!matchesPattern(Bits.Descriptor, Descriptor))
+      continue;
+    unsigned DispBytes = getEAPayloadBytes(Bits.Compact, EA);
+    if (Tail.size() < DescriptorBytes + DispBytes)
       return false;
 
-    auto Finish = [&](unsigned DescriptorBytes) -> bool {
-      if (Tail.size() < DescriptorBytes + DispWidth)
-        return false;
-      if (DispWidth) {
-        int64_t Disp =
-            DispWidth == 8
-                ? static_cast<int64_t>(readLE(Tail, DescriptorBytes, DispWidth))
-                : signExtend(readLE(Tail, DescriptorBytes, DispWidth),
-                             DispWidth * 8);
-        appendSignedOffset(Text, Disp);
-      }
-      Text += "]";
-      Consumed = DescriptorBytes + DispWidth;
-      return true;
+    auto AppendUpdated = [&](unsigned Reg) {
+      if (Shape.Update == EAUpdate::PreDec)
+        Text += "--";
+      appendText(Text, formatv("r{0}", Reg).str());
+      if (Shape.Update == EAUpdate::PostInc)
+        Text += "++";
     };
-
-    uint8_t D0 = Tail[0];
-    if ((D0 & 0x87) == 0x84 || (D0 & 0x87) == 0x85) {
-      if (RequiredDescriptorBytes != 1)
-        return false;
-      unsigned Base = (D0 >> 3) & 0xf;
-      if ((D0 & 0x7) == 0x4)
-        Text = formatv("[r{0}++", Base).str();
+    Text = "[";
+    if (Shape.HasSegment) {
+      Text += getSRegName(extractField(Bits.Descriptor, Descriptor, 's'));
+      Text += ":";
+    }
+    switch (Shape.Base) {
+    case EABase::GPR: {
+      unsigned Reg = Bits.Descriptor.empty()
+                         ? extractField(Bits.Compact, EA, 'r')
+                         : extractField(Bits.Descriptor, Descriptor, 'b');
+      if (Shape.HasIndex)
+        appendText(Text, formatv("r{0}", Reg).str());
       else
-        Text = formatv("[--r{0}", Base).str();
-      return Finish(1);
+        AppendUpdated(Reg);
+      break;
     }
-
-    if (D0 == 0x8a || D0 == 0x8b) {
-      if (RequiredDescriptorBytes != 2)
-        return false;
-      if (Tail.size() < 2)
-        return false;
-      unsigned Mode = Tail[1] >> 4;
-      unsigned Index = Tail[1] & 0xf;
-      if (Mode > 2)
-        return false;
-      Text = D0 == 0x8a ? "[sp + " : "[pc + ";
-      appendExt0Index(Text, Mode, Index);
-      return Finish(2);
+    case EABase::SP:
+      Text += "sp";
+      break;
+    case EABase::PC:
+      Text += "pc";
+      break;
+    case EABase::Zero:
+      Text += "0";
+      break;
+    case EABase::Abs:
+      break;
     }
-
-    if ((D0 & 0x80) == 0) {
-      if (RequiredDescriptorBytes != 1)
-        return false;
-      unsigned SReg = (D0 >> 4) & 0x7;
-      unsigned Base = D0 & 0xf;
-      const char *SRegName = getSRegName(SReg);
-      if (!SRegName)
-        return false;
-      Text = formatv("[{0}:r{1}", SRegName, Base).str();
-      return Finish(1);
+    if (Shape.HasIndex) {
+      Text += " + ";
+      AppendUpdated(extractField(Bits.Descriptor, Descriptor, 'i'));
     }
-
-    unsigned SReg = (D0 >> 4) & 0x7;
-    unsigned Submode = D0 & 0xf;
-    const char *SRegName = getSRegName(SReg);
-    if (!SRegName)
-      return false;
-
-    switch (Submode) {
-    case 0:
-    case 1:
-    case 2: {
-      if (RequiredDescriptorBytes != 2)
-        return false;
-      if (Tail.size() < 2)
-        return false;
-      unsigned Base = Tail[1] >> 4;
-      unsigned Index = Tail[1] & 0xf;
-      Text = formatv("[{0}:r{1} + ", SRegName, Base).str();
-      appendExt0Index(Text, Submode, Index);
-      return Finish(2);
-    }
-    case 3:
-      if (RequiredDescriptorBytes != 1)
-        return false;
-      Text = formatv("[{0}:0", SRegName).str();
-      return Finish(1);
-    case 8: {
-      if (RequiredDescriptorBytes != 2)
-        return false;
-      if (Tail.size() < 2)
-        return false;
-      unsigned Base = Tail[1] >> 4;
-      unsigned Mode = Tail[1] & 0xf;
-      if (Mode == 0)
-        Text = formatv("[{0}:r{1}++", SRegName, Base).str();
-      else if (Mode == 1)
-        Text = formatv("[{0}:--r{1}", SRegName, Base).str();
+    if (Shape.HasDisp) {
+      uint64_t Raw = readLE(Tail, DescriptorBytes, DispBytes);
+      int64_t Disp = signExtend(Raw, DispBytes * 8);
+      if (Shape.Base != EABase::Abs)
+        appendSignedOffset(Text, Disp);
+      else if (DispBytes == 8)
+        appendText(Text, Twine(Raw));
       else
-        return false;
-      return Finish(2);
+        appendText(Text, Twine(Disp));
     }
-    case 9: {
-      if (RequiredDescriptorBytes != 2)
-        return false;
-      if (Tail.size() < 2)
-        return false;
-      unsigned Mode = Tail[1] >> 4;
-      unsigned Index = Tail[1] & 0xf;
-      if (Mode > 2)
-        return false;
-      Text = formatv("[{0}:0 + ", SRegName).str();
-      appendExt0Index(Text, Mode, Index);
-      return Finish(2);
-    }
-    default:
-      return false;
-    }
+    Text += "]";
+    Consumed = DescriptorBytes + DispBytes;
+    return true;
   }
-
   return false;
 }
 
 bool decodeCompactFEA(uint8_t EA, ArrayRef<uint8_t> Tail, unsigned &Consumed,
-                      SmallString<64> &Text, bool AllowImmediate) {
-  if (EA == 0x58 || EA == 0x5b || EA == 0x5c)
+                      SmallString<64> &Text) {
+  // [SP] has no encoding of its own in this profile.
+  if (BedrockISA::matchesPattern(
+          BedrockISA::EAForms[static_cast<unsigned>(BedrockISA::EAForm::EA_SP)]
+              .Compact,
+          EA))
     return false;
-  if (EA == 0x5d || EA == 0x5e) {
-    if (!AllowImmediate)
-      return false;
-    unsigned Width = EA == 0x5d ? 4 : 8;
-    if (Tail.size() < Width)
-      return false;
-    uint64_t Bits = readLE(Tail, 0, Width);
-    Text = EA == 0x5d ? formatv("immsf({0:x8})", Bits).str()
-                      : formatv("immdf({0:x16})", Bits).str();
-    Consumed = Width;
-    return true;
-  }
   return decodeCompactEA(EA, Tail, Consumed, Text);
 }
 
@@ -947,44 +918,7 @@ bool decodeVectorEA(uint8_t EA, ArrayRef<uint8_t> Tail, unsigned &Consumed,
   return true;
 }
 
-bool isCompactEAImmediate(uint8_t EA) { return EA >= 0x5b && EA <= 0x5e; }
-
 } // end anonymous namespace
-
-bool BedrockMC::getCompactEALayout(uint8_t EA, unsigned &DescriptorBytes,
-                                   unsigned &PayloadBytes) {
-  DescriptorBytes = 0;
-  PayloadBytes = 0;
-  if (EA <= 0x0f || EA == 0x58)
-    return true;
-  if (EA >= 0x10 && EA <= 0x4f) {
-    PayloadBytes = 1u << ((EA >> 4) - 1);
-    return true;
-  }
-  if (EA >= 0x50 && EA <= 0x57) {
-    PayloadBytes = 1u << (EA & 0x3);
-    return true;
-  }
-  if (EA == 0x59 || EA == 0x5a) {
-    PayloadBytes = EA == 0x59 ? 4 : 8;
-    return true;
-  }
-  if (EA >= 0x5b && EA <= 0x5e) {
-    PayloadBytes = 1u << (EA - 0x5b);
-    return true;
-  }
-  if (EA >= 0x5f && EA <= 0x63) {
-    DescriptorBytes = 1;
-    PayloadBytes = EA == 0x63 ? 0 : 1u << (EA - 0x5f);
-    return true;
-  }
-  if (EA >= 0x64 && EA <= 0x68) {
-    DescriptorBytes = 2;
-    PayloadBytes = EA == 0x68 ? 0 : 1u << (EA - 0x64);
-    return true;
-  }
-  return false;
-}
 
 bool BedrockMC::getVectorEALayout(uint8_t EA, unsigned &DescriptorBytes,
                                   unsigned &PayloadBytes) {
@@ -993,7 +927,37 @@ bool BedrockMC::getVectorEALayout(uint8_t EA, unsigned &DescriptorBytes,
     PayloadBytes = EA == 0x58 ? 0 : 1u << (EA - 0x5b);
     return true;
   }
-  return getCompactEALayout(EA, DescriptorBytes, PayloadBytes);
+  return BedrockISA::getEALayout(EA, DescriptorBytes, PayloadBytes);
+}
+
+bool BedrockMC::encodeFormInst(const MCInst &Inst, const MCRegisterInfo &MRI,
+                               SmallVectorImpl<uint8_t> &Bytes) {
+  const FormInst *Info = lookupFormInst(Inst.getOpcode());
+  if (!Info)
+    return false;
+
+  BedrockISA::Form Form = Info->Form;
+  SmallVector<BedrockISA::FieldValue, 4> Fields;
+  if (Info->ConstantField[0] != '\0')
+    Fields.push_back({Info->ConstantField[0], Info->ConstantValue});
+  StringRef OperandFields(Info->OperandFields);
+  assert(Inst.getNumOperands() >= OperandFields.size() &&
+         "an operand of a Bedrock instruction is missing");
+  for (auto [Index, Field] : enumerate(OperandFields)) {
+    const MCOperand &Op = Inst.getOperand(Index);
+    Fields.push_back({Field, Op.isReg()
+                                 ? MRI.getEncodingValue(Op.getReg())
+                                 : static_cast<uint64_t>(Op.getImm())});
+  }
+
+  // Moving SP by 8 has a form of its own.
+  if (Inst.getOpcode() == Bedrock::ADDQisp && Inst.getOperand(0).getImm() == 8)
+    Form = BedrockISA::Form::ADD_sp_inc8;
+  if (Inst.getOpcode() == Bedrock::SUBQisp && Inst.getOperand(0).getImm() == 8)
+    Form = BedrockISA::Form::SUB_sp_dec8;
+
+  Bytes.append(BedrockISA::encodeForm(Form, Fields));
+  return true;
 }
 
 void BedrockMC::createRawInst(ArrayRef<uint8_t> Bytes, MCInst &Inst) {
@@ -1024,84 +988,6 @@ bool BedrockMC::getRawInstBytes(const MCInst &Inst,
       return false;
     Bytes.push_back(static_cast<uint8_t>(Op.getImm()));
   }
-  return true;
-}
-
-bool BedrockMC::encodeExtraShort(uint8_t Payload,
-                                 SmallVectorImpl<uint8_t> &Bytes) {
-  if (Payload >= 0x80)
-    return false;
-  Bytes.push_back(Payload);
-  return true;
-}
-
-bool BedrockMC::encodeShort(uint16_t Payload, SmallVectorImpl<uint8_t> &Bytes) {
-  if (Payload >= (1u << 14))
-    return false;
-  Bytes.push_back(0x80 | ((Payload >> 8) & 0x3f));
-  Bytes.push_back(Payload & 0xff);
-  return true;
-}
-
-bool BedrockMC::encodeMedium(uint32_t Payload, ArrayRef<uint8_t> Tail,
-                             SmallVectorImpl<uint8_t> &Bytes) {
-  unsigned TotalBytes = 3 + Tail.size();
-  if (Payload >= (1u << 18) || (Payload >> 14) == 0xf || TotalBytes > 18)
-    return false;
-
-  Bytes.push_back(0xc0 | ((TotalBytes - 3) << 2) | ((Payload >> 16) & 0x3));
-  Bytes.push_back((Payload >> 8) & 0xff);
-  Bytes.push_back(Payload & 0xff);
-  Bytes.append(Tail.begin(), Tail.end());
-  return true;
-}
-
-bool BedrockMC::encodeLong(uint32_t Payload, ArrayRef<uint8_t> Tail,
-                           SmallVectorImpl<uint8_t> &Bytes) {
-  unsigned TotalBytes = 4 + Tail.size();
-  unsigned Selector6 = Payload >> 20;
-  if (Payload >= (1u << 26) || Selector6 < 0x3c || Selector6 > 0x3e ||
-      TotalBytes > 18)
-    return false;
-
-  Bytes.push_back(0xc0 | ((TotalBytes - 3) << 2) | ((Payload >> 24) & 0x3));
-  Bytes.push_back((Payload >> 16) & 0xff);
-  Bytes.push_back((Payload >> 8) & 0xff);
-  Bytes.push_back(Payload & 0xff);
-  Bytes.append(Tail.begin(), Tail.end());
-  return true;
-}
-
-bool BedrockMC::encodeExtraLong(uint64_t Payload, ArrayRef<uint8_t> Tail,
-                                SmallVectorImpl<uint8_t> &Bytes) {
-  unsigned TotalBytes = 5 + Tail.size();
-  unsigned Selector6 = Payload >> 28;
-  if (Payload >= (uint64_t(1) << 34) || Selector6 != 0x3f || TotalBytes > 18)
-    return false;
-
-  Bytes.push_back(0xc0 | ((TotalBytes - 3) << 2) | ((Payload >> 32) & 0x3));
-  Bytes.push_back((Payload >> 24) & 0xff);
-  Bytes.push_back((Payload >> 16) & 0xff);
-  Bytes.push_back((Payload >> 8) & 0xff);
-  Bytes.push_back(Payload & 0xff);
-  Bytes.append(Tail.begin(), Tail.end());
-  return true;
-}
-
-bool BedrockMC::encodeXxlong(uint64_t Payload, ArrayRef<uint8_t> Tail,
-                             SmallVectorImpl<uint8_t> &Bytes) {
-  unsigned TotalBytes = 6 + Tail.size();
-  if (Payload >= (uint64_t(1) << 42) || (Payload >> 34) != 0xff ||
-      TotalBytes > 18)
-    return false;
-
-  Bytes.push_back(0xc0 | ((TotalBytes - 3) << 2) | ((Payload >> 40) & 0x3));
-  Bytes.push_back((Payload >> 32) & 0xff);
-  Bytes.push_back((Payload >> 24) & 0xff);
-  Bytes.push_back((Payload >> 16) & 0xff);
-  Bytes.push_back((Payload >> 8) & 0xff);
-  Bytes.push_back(Payload & 0xff);
-  Bytes.append(Tail.begin(), Tail.end());
   return true;
 }
 
@@ -1247,7 +1133,7 @@ bool decodeVectorPayload(BedrockMC::VectorEncodingClass EncodingClass,
       bool LayoutValid = Operand.Kind == VectorOperandKind::VEA
                              ? BedrockMC::getVectorEALayout(
                                    Value, DescriptorBytes[I], PayloadBytes[I])
-                             : BedrockMC::getCompactEALayout(
+                             : BedrockISA::getEALayout(
                                    Value, DescriptorBytes[I], PayloadBytes[I]);
       if (!LayoutValid) {
         DescriptorEnd = UINT_MAX;
@@ -1300,10 +1186,6 @@ bool decodeVectorPayload(BedrockMC::VectorEncodingClass EncodingClass,
         appendText(Operands, formatv("p{0}", Value).str());
         break;
       case VectorOperandKind::EA: {
-        if (!Operand.AllowImmediateEA && isCompactEAImmediate(Value)) {
-          Valid = false;
-          break;
-        }
         unsigned Consumed = 0;
         SmallString<64> EAText;
         SmallVector<uint8_t, 10> EATail;
@@ -1451,7 +1333,6 @@ bool BedrockMC::decodeRawInst(ArrayRef<uint8_t> Bytes, uint64_t &Size,
     if (BodyBytes.empty() || !decodeRawInst(BodyBytes, BodySize, BodyText))
       return false;
 
-    constexpr StringLiteral RepPattern = "1110111110ccccrrrr";
     unsigned Cond = extractPatternField(RepPattern, MediumPayload, 'c');
     unsigned Reg = extractPatternField(RepPattern, MediumPayload, 'r');
     const char *Name = getRepCondName(Cond);

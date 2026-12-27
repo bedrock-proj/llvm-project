@@ -10,6 +10,7 @@
 #include "Symbols.h"
 #include "SyntheticSections.h"
 #include "Target.h"
+#include "llvm/BinaryFormat/BedrockForms.h"
 #include "llvm/BinaryFormat/ELF.h"
 #include "llvm/Support/Endian.h"
 
@@ -117,6 +118,21 @@ Bedrock::Bedrock(Ctx &ctx) : TargetInfo(ctx) {
 #undef BEDROCK_LLD_ORDINARY_PLT_LAYOUT_PADDING_SIZE_BYTES
 #undef BEDROCK_LLD_ORDINARY_PLT_LAYOUT_RELOCATION_ADDEND
 #undef BEDROCK_LLD_ORDINARY_PLT_LAYOUT_RELOCATION_FIELD_OFFSET_BYTES
+}
+
+// LEA.Q [PC + disp], R0 with a displacement of 0, and CALL R0. They are the
+// TLSDESC sequence.
+static SmallVector<uint8_t, 17> getTlsDescLea(unsigned fieldSize) {
+  SmallVector<uint8_t, 2> descriptor;
+  uint8_t ea = BedrockISA::encodeEA(BedrockISA::EAForm::EA_PCDISP,
+                                    {{'d', Log2_32(fieldSize)}}, descriptor);
+  SmallVector<uint8_t, 8> field(fieldSize, 0);
+  return BedrockISA::encodeForm(BedrockISA::Form::LEA_ea_reg,
+                                {{'z', 3}, {'d', 0}, {'e', ea}}, field);
+}
+
+static SmallVector<uint8_t, 17> getTlsDescCall() {
+  return BedrockISA::encodeForm(BedrockISA::Form::CALL_reg, {{'r', 0}});
 }
 
 static uint32_t getEFlags(ELFFileBase *file) {
@@ -292,11 +308,14 @@ void Bedrock::scanSection(InputSectionBase &sec) {
     bool isAddr64 = type == R_BEDROCK_TLSDESC_GOTPCREL64;
     if (isAddr32 || isAddr64) {
       checkTlsSymbol(rel);
-      if (rel.r_addend != 4)
-        report(rel.r_offset,
-               "TLSDESC GOTPCREL relocation addend must be 4");
-
       uint64_t fieldSize = isAddr32 ? 4 : 8;
+      SmallVector<uint8_t, 17> lea = getTlsDescLea(fieldSize);
+      SmallVector<uint8_t, 17> call = getTlsDescCall();
+      uint64_t fieldOffset = lea.size() - fieldSize;
+      if (rel.r_addend != static_cast<int64_t>(fieldOffset))
+        report(rel.r_offset, "TLSDESC GOTPCREL relocation addend must be " +
+                                 Twine(fieldOffset));
+
       uint64_t callOffset = rel.r_offset + fieldSize;
       const Elf_Rela *marker = nullptr;
       for (const Elf_Rela &candidate : relas)
@@ -317,15 +336,12 @@ void Bedrock::scanSection(InputSectionBase &sec) {
           report(callOffset, "TLSDESC call marker addend must be zero");
       }
 
-      static constexpr uint8_t Lea32[] = {0xd7, 0xcb, 0xd0, 0x56};
-      static constexpr uint8_t Lea64[] = {0xe7, 0xcb, 0xd0, 0x57};
-      static constexpr uint8_t CallR0[] = {0xc3, 0xb4, 0x20};
-      ArrayRef<uint8_t> lea = isAddr32 ? ArrayRef(Lea32) : ArrayRef(Lea64);
-      bool inBounds = rel.r_offset >= lea.size() &&
-                      callOffset + std::size(CallR0) <= content.size();
+      bool inBounds = rel.r_offset >= fieldOffset &&
+                      callOffset + call.size() <= content.size();
       if (!inBounds ||
-          content.slice(rel.r_offset - lea.size(), lea.size()) != lea ||
-          content.slice(callOffset, std::size(CallR0)) != ArrayRef(CallR0))
+          content.slice(rel.r_offset - fieldOffset, fieldOffset) !=
+              ArrayRef(lea).take_front(fieldOffset) ||
+          content.slice(callOffset, call.size()) != ArrayRef(call))
         report(rel.r_offset,
                "TLSDESC relocations require the canonical LEA.Q/CALL R0 "
                "sequence");
@@ -378,20 +394,28 @@ static RelType getRelaxedTransferType(RelType type) {
   }
 }
 
-static bool hasCanonicalTransfer32(const InputSection &sec,
-                                   const Relocation &rel) {
-  ArrayRef<uint8_t> content = sec.content();
-  if (rel.offset < 3 || rel.offset + 4 > content.size() ||
-      content[rel.offset - 3] != 0xd3)
-    return false;
-  bool IsBranch = rel.type == R_BEDROCK_BRDISP32S;
-  uint8_t Selector = content[rel.offset - 2];
-  uint8_t Opcode = content[rel.offset - 1];
-  if (Selector == 0xbc)
-    return Opcode == (IsBranch ? 0x07 : 0x03);
-  if (Selector == 0xb8)
-    return (Opcode & 0x30) == (IsBranch ? 0x30 : 0x10);
-  return false;
+// The form of a transfer with a 32-bit displacement, and its condition.
+static std::optional<std::pair<BedrockISA::Form, uint64_t>>
+getTransfer32(ArrayRef<uint8_t> content, uint64_t offset, bool isBranch) {
+  using BedrockISA::Form;
+  for (Form form : isBranch ? ArrayRef({Form::JMP_rel, Form::Jcc_rel})
+                            : ArrayRef({Form::CALL_rel, Form::CALLcc_rel})) {
+    uint64_t opcodeBytes = BedrockISA::getOpcodeBytes(form);
+    if (offset < opcodeBytes || offset + 4 > content.size())
+      continue;
+    ArrayRef<uint8_t> inst = content.slice(offset - opcodeBytes);
+    std::optional<uint64_t> bits = BedrockISA::matchForm(form, inst);
+    if (!bits)
+      continue;
+    StringRef pattern = BedrockISA::getPattern(form);
+    uint64_t cond = BedrockISA::extractField(pattern, *bits, 'c');
+    auto canonical = BedrockISA::encodeForm(form, {{'c', cond}, {'z', 1}},
+                                            {0, 0, 0, 0});
+    if (inst.take_front(opcodeBytes) ==
+        ArrayRef(canonical).take_front(opcodeBytes))
+      return std::make_pair(form, cond);
+  }
+  return std::nullopt;
 }
 
 static bool relaxBedrockSection(Ctx &ctx, int pass, InputSection &sec) {
@@ -408,13 +432,14 @@ static bool relaxBedrockSection(Ctx &ctx, int pass, InputSection &sec) {
     uint32_t remove = 0;
     RelType relaxedType = getRelaxedTransferType(rel.type);
     if (sec.addralign <= 1 && relaxedType != R_BEDROCK_NONE &&
-        hasCanonicalTransfer32(sec, rel)) {
+        getTransfer32(sec.content(), rel.offset,
+                      rel.type == R_BEDROCK_BRDISP32S)) {
       if (pass >= 4) {
         remove = previousRemove;
       } else {
         uint64_t fieldVA = sec.getVA() + rel.offset - delta;
         int64_t displacement =
-            static_cast<int64_t>(sec.getRelocTargetVA(ctx, rel, fieldVA)) - 2;
+            static_cast<int64_t>(sec.getRelocTargetVA(ctx, rel, fieldVA));
         if (isInt<16>(displacement))
           remove = 2;
       }
@@ -495,21 +520,17 @@ void Bedrock::finalizeRelax(int passes) const {
         if (remove == 2 &&
             (newType == R_BEDROCK_BRDISP16S ||
              newType == R_BEDROCK_CALL16S || newType == R_BEDROCK_PLT16S)) {
-          uint64_t instructionOffset = rel.offset - 3;
+          auto [form, cond] =
+              *getTransfer32(old, rel.offset, newType == R_BEDROCK_BRDISP16S);
+          uint64_t instructionOffset =
+              rel.offset - BedrockISA::getOpcodeBytes(form);
           uint64_t copySize = instructionOffset - oldOffset;
           memcpy(out, old.data() + oldOffset, copySize);
           out += copySize;
 
-          bool IsBranch = newType == R_BEDROCK_BRDISP16S;
-          bool IsConditional = old[rel.offset - 2] == 0xb8;
-          unsigned Cond = old[rel.offset - 1] & 0xf;
-          out[0] = 0xcb;
-          out[1] = IsConditional ? 0xb8 : 0xbc;
-          out[2] = IsConditional ? ((IsBranch ? 0x20 : 0x00) | Cond)
-                                 : (IsBranch ? 0x06 : 0x02);
-          out[3] = 0;
-          out[4] = 0;
-          out += 5;
+          out = llvm::copy(BedrockISA::encodeForm(
+                               form, {{'c', cond}, {'z', 0}}, {0, 0}),
+                           out);
           oldOffset = rel.offset + 4;
         }
         delta = aux.relocDeltas[index];
@@ -531,27 +552,32 @@ void Bedrock::finalizeRelax(int passes) const {
   }
 }
 
-static int64_t getNextIPRelativeBias(RelType type) {
-  switch (type) {
-  case R_BEDROCK_BRDISP8S:
-    return 1;
-  case R_BEDROCK_BRDISP16S:
-  case R_BEDROCK_CALL16S:
-  case R_BEDROCK_PLT16S:
-    return 2;
-  case R_BEDROCK_BRDISP32S:
-  case R_BEDROCK_CALL32S:
-  case R_BEDROCK_PLT32S:
-    return 4;
-  default:
-    return 0;
-  }
+// Replace the TLSDESC sequence with MOV.Q tpoff, R0. The instruction covers the
+// bytes of LEA and CALL.
+static void relaxTlsDescToLe(Ctx &ctx, uint8_t *loc, const Relocation &rel,
+                             uint64_t val, unsigned fieldSize) {
+  size_t leaSize = getTlsDescLea(fieldSize).size();
+  size_t size = leaSize + getTlsDescCall().size();
+  size_t fieldOffset = leaSize - fieldSize;
+  // The addend holds the offset of the field, which is not part of the offset
+  // from the thread pointer.
+  uint64_t tpoff = val - fieldOffset;
+  if (fieldSize == 4)
+    checkInt(ctx, loc, tpoff, 32, rel);
+  SmallVector<uint8_t, 8> field;
+  for (unsigned i = 0; i != fieldSize; ++i)
+    field.push_back(tpoff >> (i * 8));
+  auto mov = BedrockISA::encodeForm(
+      BedrockISA::Form::MOV_imm_reg,
+      {{'z', 3}, {'d', 0}, {'w', Log2_32(fieldSize)}}, field);
+  assert(mov.size() <= size && "the replacement does not fit");
+  mov.resize(size, 0);
+  mov[0] = (mov[0] & 0xc3) | ((size - 3) << 2);
+  llvm::copy(mov, loc - fieldOffset);
 }
 
 void Bedrock::relocate(uint8_t *loc, const Relocation &rel,
                        uint64_t val) const {
-  int64_t adjusted = static_cast<int64_t>(val) - getNextIPRelativeBias(rel.type);
-
   switch (rel.type) {
   case R_BEDROCK_NONE:
     break;
@@ -584,14 +610,7 @@ void Bedrock::relocate(uint8_t *loc, const Relocation &rel,
     break;
   case R_BEDROCK_TLSDESC_GOTPCREL64:
     if (rel.expr == R_RELAX_TLS_GD_TO_LE) {
-      uint8_t *start = loc - 4;
-      // LEN 15, MOV.Q tpoff64, R0. The ELF addend includes the four-byte
-      // field offset; it is not part of the semantic TLS subobject offset.
-      start[0] = 0xf1;
-      start[1] = 0x18;
-      start[2] = 0x5e;
-      write64le(start + 3, val - 4);
-      memset(start + 11, 0, 4);
+      relaxTlsDescToLe(ctx, loc, rel, val, 8);
       break;
     }
     write64le(loc, val);
@@ -627,15 +646,7 @@ void Bedrock::relocate(uint8_t *loc, const Relocation &rel,
   case R_BEDROCK_TLSDESC_GOTPCREL32S:
     if (rel.type == R_BEDROCK_TLSDESC_GOTPCREL32S &&
         rel.expr == R_RELAX_TLS_GD_TO_LE) {
-      uint8_t *start = loc - 4;
-      // LEN 11, MOV.Q tpoff32, R0. See the 64-bit form above.
-      int64_t tlsOffset = static_cast<int64_t>(val) - 4;
-      start[0] = 0xe1;
-      start[1] = 0x18;
-      start[2] = 0x5d;
-      checkInt(ctx, start + 3, tlsOffset, 32, rel);
-      write32le(start + 3, tlsOffset);
-      memset(start + 7, 0, 4);
+      relaxTlsDescToLe(ctx, loc, rel, val, 4);
       break;
     }
     checkInt(ctx, loc, val, 32, rel);
@@ -645,20 +656,20 @@ void Bedrock::relocate(uint8_t *loc, const Relocation &rel,
     write64le(loc, val);
     break;
   case R_BEDROCK_BRDISP8S:
-    checkInt(ctx, loc, adjusted, 8, rel);
-    *loc = adjusted;
+    checkInt(ctx, loc, val, 8, rel);
+    *loc = val;
     break;
   case R_BEDROCK_BRDISP16S:
   case R_BEDROCK_CALL16S:
   case R_BEDROCK_PLT16S:
-    checkInt(ctx, loc, adjusted, 16, rel);
-    write16le(loc, adjusted);
+    checkInt(ctx, loc, val, 16, rel);
+    write16le(loc, val);
     break;
   case R_BEDROCK_BRDISP32S:
   case R_BEDROCK_CALL32S:
   case R_BEDROCK_PLT32S:
-    checkInt(ctx, loc, adjusted, 32, rel);
-    write32le(loc, adjusted);
+    checkInt(ctx, loc, val, 32, rel);
+    write32le(loc, val);
     break;
   case R_BEDROCK_SECTION_REL32:
     checkUInt(ctx, loc, val, 32, rel);
@@ -698,13 +709,18 @@ void Bedrock::writeIgotPlt(uint8_t *buf, const Symbol &) const {
 
 void Bedrock::writePlt(uint8_t *buf, const Symbol &sym,
                        uint64_t pltEntryAddr) const {
-  memset(buf, 0x01, pltEntrySize);
-  // jmp.q [pc + disp64]. Architectural PC names the entry start, while the
-  // ABI relocation field at +3 carries an addend of 3.
-  buf[0] = 0xe7;
-  buf[1] = 0x9d;
-  buf[2] = 0x57;
-  write64le(buf + 3, sym.getGotPltVA(ctx) - pltEntryAddr);
+  memset(buf, BedrockISA::encodeForm(BedrockISA::Form::NOP_none, {})[0],
+         pltEntrySize);
+  // jmp.q [pc + disp64]. PC is the address of the entry.
+  uint64_t disp = sym.getGotPltVA(ctx) - pltEntryAddr;
+  SmallVector<uint8_t, 2> descriptor;
+  uint8_t ea = BedrockISA::encodeEA(BedrockISA::EAForm::EA_PCDISP, {{'d', 3}},
+                                    descriptor);
+  uint8_t field[8];
+  write64le(field, disp);
+  llvm::copy(BedrockISA::encodeForm(BedrockISA::Form::JMP_ea,
+                                    {{'z', 1}, {'e', ea}}, field),
+             buf);
 }
 
 void elf::setBedrockTargetInfo(Ctx &ctx) {

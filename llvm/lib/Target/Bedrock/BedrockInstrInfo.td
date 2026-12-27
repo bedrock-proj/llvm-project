@@ -19,6 +19,30 @@ class BedrockInst<dag outs, dag ins, string asm, list<dag> pattern = []>
   field bits<16> Inst;
 }
 
+/// An instruction that is one form of the ISA specification.
+/// BedrockGenForms.def holds the bits.
+class BedrockForm<code form, string operandFields, string constantField = "",
+                  bits<8> constantValue = 0> {
+  Instruction Opcode = !cast<Instruction>(NAME);
+  /// An enumerator of BedrockISA::Form.
+  string Form = !strconcat("BedrockISA::Form::", form);
+  /// The field that each operand gives, one letter for each operand.
+  string OperandFields = operandFields;
+  /// A field that has the same value in every use of the instruction.
+  string ConstantField = constantField;
+  bits<8> ConstantValue = constantValue;
+}
+
+def BedrockFormInsts : GenericTable {
+  let FilterClass = "BedrockForm";
+  let CppTypeName = "FormInst";
+  string TypeOf_Form = "code";
+  let Fields = ["Opcode", "Form", "OperandFields", "ConstantField",
+                "ConstantValue"];
+  let PrimaryKey = ["Opcode"];
+  let PrimaryKeyName = "lookupFormInst";
+}
+
 def HasFPTRANSA : Predicate<"Subtarget->hasFPTRANSA()">;
 
 def SDT_BedrockCallSeqStart : SDCallSeqStart<[SDTCisVT<0, i64>,
@@ -300,108 +324,35 @@ def simm8 : Operand<i32> {
 }
 def brtarget : Operand<OtherVT>;
 
-class BedrockRR<bits<6> opcode, string asm>
+class BedrockRR<code form, bits<8> size, string asm>
     : BedrockInst<(outs GPR64:$rd), (ins GPR64:$rs),
-                  !strconcat(asm, "\t$rs, $rd")> {
-  bits<4> rd;
-  bits<4> rs;
+                  !strconcat(asm, "\t$rs, $rd")>,
+      BedrockForm<form, "ds", "z", size>;
 
-  let Inst{15} = 1;
-  let Inst{14} = 0;
-  let Inst{13} = 0;
-  let Inst{12 -9} = opcode{4 -1};
-  let Inst{8} = opcode{0};
-  let Inst{7 -4} = rs;
-  let Inst{3 -0} = rd;
-}
-
-class BedrockRRNoOut<bits<6> opcode, string asm, list<dag> pattern = []>
+class BedrockRRNoOut<code form, bits<8> size, string asm,
+                     list<dag> pattern = []>
     : BedrockInst<(outs), (ins GPR64:$rs, GPR64:$rd),
-                  !strconcat(asm, "\t$rs, $rd"), pattern> {
-  bits<4> rd;
-  bits<4> rs;
+                  !strconcat(asm, "\t$rs, $rd"), pattern>,
+      BedrockForm<form, "sd", "z", size>;
 
-  let Inst{15} = 1;
-  let Inst{14} = 0;
-  let Inst{13} = 0;
-  let Inst{12 -9} = opcode{4 -1};
-  let Inst{8} = opcode{0};
-  let Inst{7 -4} = rs;
-  let Inst{3 -0} = rd;
-}
+class BedrockSizedReg<code form, bits<8> size, string asm>
+    : BedrockInst<(outs), (ins GPR64:$r), !strconcat(asm, "\t$r")>,
+      BedrockForm<form, "r", "z", size>;
 
-class BedrockMiscRR<bits<3> opcode, string asm>
-    : BedrockInst<(outs GPR64:$rd), (ins GPR64:$rs),
-                  !strconcat(asm, "\t$rs, $rd")> {
-  bits<4> rd;
-  bits<4> rs;
-
-  let Inst{15} = 1;
-  let Inst{14} = 0;
-  let Inst{13 -11} = 0b100;
-  let Inst{10 -8} = opcode;
-  let Inst{7 -4} = rs;
-  let Inst{3 -0} = rd;
-}
-
-class BedrockRegLow<bits<10> opcode, string asm>
-    : BedrockInst<(outs), (ins GPR64:$r), !strconcat(asm, "\t$r")> {
-  bits<4> r;
-
-  let Inst{15} = 1;
-  let Inst{14} = 0;
-  let Inst{13 -4} = opcode;
-  let Inst{3 -0} = r;
-}
-
-class BedrockRegLowOut<bits<10> opcode, string asm>
-    : BedrockInst<(outs GPR64:$r), (ins), !strconcat(asm, "\t$r")> {
-  bits<4> r;
-
-  let Inst{15} = 1;
-  let Inst{14} = 0;
-  let Inst{13 -4} = opcode;
-  let Inst{3 -0} = r;
-}
-
-class BedrockRegSP<bits<10> opcode, string asm>
-    : BedrockInst<(outs), (ins GPR64:$r), asm> {
-  bits<4> r;
-
-  let Inst{15} = 1;
-  let Inst{14} = 0;
-  let Inst{13 -4} = opcode;
-  let Inst{3 -0} = r;
-}
-
-class BedrockSPRegOut<bits<10> opcode, string asm>
-    : BedrockInst<(outs GPR64:$r), (ins), asm> {
-  bits<4> r;
-
-  let Inst{15} = 1;
-  let Inst{14} = 0;
-  let Inst{13 -4} = opcode;
-  let Inst{3 -0} = r;
-}
-
-class BedrockExtraShortRegIn<bits<3> opcode, string asm>
-    : BedrockInst<(outs), (ins GPR64:$r), asm> {
-  bits<4> r;
-
+class BedrockExtraShortRegIn<code form, string asm>
+    : BedrockInst<(outs), (ins GPR64:$r), asm>, BedrockForm<form, "r"> {
   let Size = 1;
-  let Inst{7} = 0;
-  let Inst{6 -4} = opcode;
-  let Inst{3 -0} = r;
 }
 
-class BedrockExtraShortRegOut<bits<3> opcode, string asm>
-    : BedrockInst<(outs GPR64:$r), (ins), asm> {
-  bits<4> r;
-
+class BedrockExtraShortRegOut<code form, string asm>
+    : BedrockInst<(outs GPR64:$r), (ins), asm>, BedrockForm<form, "r"> {
   let Size = 1;
-  let Inst{7} = 0;
-  let Inst{6 -4} = opcode;
-  let Inst{3 -0} = r;
+}
+
+class BedrockPair<code form, string asm>
+    : BedrockInst<(outs), (ins uimm3:$i), !strconcat(asm, "\t$i")>,
+      BedrockForm<form, "i"> {
+  let Size = 1;
 }
 
 class BedrockExtraShortImm3<bits<4> opcode, string asm>
@@ -414,65 +365,39 @@ class BedrockExtraShortImm3<bits<4> opcode, string asm>
   let Inst{2 -0} = i;
 }
 
-class BedrockSet<bits<4> cc, string asm>
-    : BedrockInst<(outs), (ins GPR64:$r), !strconcat(asm, "\t$r")> {
-  bits<4> r;
+class BedrockImm8<Operand immop, code form, string asm>
+    : BedrockInst<(outs), (ins immop:$i), asm>, BedrockForm<form, "i">;
 
-  let Inst{15} = 1;
-  let Inst{14} = 0;
-  let Inst{13 -8} = 0b100000;
-  let Inst{7 -4} = cc;
-  let Inst{3 -0} = r;
+class BedrockJcc<bits<8> cc, string suffix>
+    : BedrockInst<(outs), (ins simm8:$i), !strconcat("j", suffix, "\t$i")>,
+      BedrockForm<"Jcc_rel_b", "i", "c", cc> {
   let Uses = [FLAGS];
 }
 
-class BedrockImm8<Operand immop, bits<6> opcode, string asm>
-    : BedrockInst<(outs), (ins immop:$i), asm> {
-  bits<8> i;
-
-  let Inst{15} = 1;
-  let Inst{14} = 0;
-  let Inst{13 -8} = opcode;
-  let Inst{7 -0} = i;
-}
-
-class BedrockImm3<bits<11> prefix, string asm>
-    : BedrockInst<(outs), (ins uimm3:$i), !strconcat(asm, "\t$i")> {
-  bits<3> i;
-
-  let Inst{15} = 1;
-  let Inst{14} = 0;
-  let Inst{13 -3} = prefix;
-  let Inst{2 -0} = i;
-}
-
-class BedrockJcc<bits<4> cc, string suffix>
-    : BedrockInst<(outs), (ins simm8:$i), !strconcat("j", suffix, "\t$i")> {
-  bits<8> i;
-
-  let Inst{15} = 1;
-  let Inst{14} = 0;
-  let Inst{13 -12} = 0b11;
-  let Inst{11 -8} = cc;
-  let Inst{7 -0} = i;
+class BedrockSetcc<bits<8> cc, string suffix>
+    : BedrockInst<(outs), (ins GPR64:$r), !strconcat("set", suffix, "\t$r")>,
+      BedrockForm<"SETcc_reg", "r", "c", cc> {
   let Uses = [FLAGS];
 }
 
-class BedrockSetcc<bits<4> cc, string suffix>
-    : BedrockSet<cc, !strconcat("set", suffix)>;
+/// An instruction that has no operands.
+class BedrockFixed<code form, int size, string asm, list<dag> pattern = []>
+    : BedrockInst<(outs), (ins), asm, pattern>, BedrockForm<form, ""> {
+  let Size = size;
+}
 
-def NOP : BedrockExtraShort<0x01, (outs), (ins), "nop">;
+def NOP : BedrockFixed<"NOP_none", 1, "nop">;
 let isReturn = 1, isTerminator = 1, isBarrier = 1 in
-def RET : BedrockExtraShort<0x02, (outs), (ins), "ret",
+def RET : BedrockFixed<"RET_ret", 1, "ret",
                             [(BedrockRetFlag)]>;
-def LRET : BedrockExtraShort<0x03, (outs), (ins), "lret">;
-def SYSCALL : BedrockExtraShort<0x05, (outs), (ins), "syscall">;
-def ERET : BedrockExtraShort<0x04, (outs), (ins), "eret">;
+def LRET : BedrockFixed<"LRET_lret", 1, "lret">;
+def SYSCALL : BedrockFixed<"SYSCALL_syscall", 1, "syscall">;
+def ERET : BedrockFixed<"ERET_eret", 1, "eret">;
 let isTrap = 1 in
 def BKPT : BedrockExtraShort<0x07, (outs), (ins), "bkpt">;
 def WAIT : BedrockExtraShort<0x08, (outs), (ins), "relax">;
 def YIELD : BedrockExtraShort<0x09, (outs), (ins), "yield">;
-def HALT : BedrockShort<0x2e00, (outs), (ins), "halt">;
+def HALT : BedrockFixed<"HALT_halt", 2, "halt">;
 let isTrap = 1 in
 def ILLEGAL : BedrockExtraShort<0x00, (outs), (ins), "illegal">;
 def RFENCE : BedrockExtraShort<0x0a, (outs), (ins), "rfence">;
@@ -709,29 +634,29 @@ def BEDROCK_RESTORE :
 
 }
 
-def MOVLrr : BedrockRR<0x00, "mov.l">;
-def MOVQrr : BedrockRR<0x01, "mov.q">;
-def ADDLrr : BedrockRR<0x02, "add.l">;
-def ADDQrr : BedrockRR<0x03, "add.q">;
-def SUBLrr : BedrockRR<0x04, "sub.l">;
-def SUBQrr : BedrockRR<0x05, "sub.q">;
+def MOVLrr : BedrockRR<"MOV_reg_reg", 0, "mov.l">;
+def MOVQrr : BedrockRR<"MOV_reg_reg", 1, "mov.q">;
+def ADDLrr : BedrockRR<"ADD_reg_reg", 0, "add.l">;
+def ADDQrr : BedrockRR<"ADD_reg_reg", 1, "add.q">;
+def SUBLrr : BedrockRR<"SUB_reg_reg", 0, "sub.l">;
+def SUBQrr : BedrockRR<"SUB_reg_reg", 1, "sub.q">;
 let isCompare = 1, hasSideEffects = 1, Defs = [FLAGS] in {
-def CMPLrr : BedrockRRNoOut<0x06, "cmp.l",
+def CMPLrr : BedrockRRNoOut<"CMP_reg_reg", 0, "cmp.l",
                             [(BedrockCmp i32:$rd, i32:$rs)]>;
-def CMPQrr : BedrockRRNoOut<0x07, "cmp.q",
+def CMPQrr : BedrockRRNoOut<"CMP_reg_reg", 1, "cmp.q",
                             [(BedrockCmp i64:$rd, i64:$rs)]>;
 def CMPLri : BedrockPseudo<(outs), (ins GPR64:$lhs, i64imm:$imm)>;
 def CMPQri : BedrockPseudo<(outs), (ins GPR64:$lhs, i64imm:$imm)>;
 }
-def ANDLrr : BedrockRR<0x08, "and.l">;
-def ANDQrr : BedrockRR<0x09, "and.q">;
-def ORLrr : BedrockRR<0x0a, "or.l">;
-def ORQrr : BedrockRR<0x0b, "or.q">;
-def XORLrr : BedrockRR<0x0c, "xor.l">;
-def XORQrr : BedrockRR<0x0d, "xor.q">;
+def ANDLrr : BedrockRR<"AND_reg_reg", 0, "and.l">;
+def ANDQrr : BedrockRR<"AND_reg_reg", 1, "and.q">;
+def ORLrr : BedrockRR<"OR_reg_reg", 0, "or.l">;
+def ORQrr : BedrockRR<"OR_reg_reg", 1, "or.q">;
+def XORLrr : BedrockRR<"XOR_reg_reg", 0, "xor.l">;
+def XORQrr : BedrockRR<"XOR_reg_reg", 1, "xor.q">;
 let isCompare = 1, hasSideEffects = 1, Defs = [FLAGS] in {
-def TESTLrr : BedrockRRNoOut<0x0e, "test.l">;
-def TESTQrr : BedrockRRNoOut<0x0f, "test.q">;
+def TESTLrr : BedrockRRNoOut<"TEST_reg_reg", 0, "test.l">;
+def TESTQrr : BedrockRRNoOut<"TEST_reg_reg", 1, "test.q">;
 }
 def : Pat<(BedrockTest i32:$src), (TESTLrr GPR64:$src, GPR64:$src)>;
 def : Pat<(BedrockTest i64:$src), (TESTQrr GPR64:$src, GPR64:$src)>;
@@ -793,56 +718,60 @@ def SBBQ3rr : BedrockPseudo<(outs GPR64:$rd),
                             [(set i64:$rd,
                                   (sube i64:$lhs, i64:$rhs))]>;
 }
-def XCHGLrr : BedrockRR<0x10, "xchg.l">;
-def XCHGQrr : BedrockRR<0x11, "xchg.q">;
-def SHRLrr : BedrockRR<0x12, "shr.l">;
-def SHRQrr : BedrockRR<0x13, "shr.q">;
-def SHLLrr : BedrockRR<0x14, "shl.l">;
-def SHLQrr : BedrockRR<0x15, "shl.q">;
-def RORLrr : BedrockRR<0x16, "ror.l">;
-def RORQrr : BedrockRR<0x17, "ror.q">;
-def ROLLrr : BedrockRR<0x18, "rol.l">;
-def ROLQrr : BedrockRR<0x19, "rol.q">;
-def SARLrr : BedrockRR<0x1a, "sar.l">;
-def SARQrr : BedrockRR<0x1b, "sar.q">;
-def MOVBrr : BedrockMiscRR<0b110, "mov.b">;
-def MOVWrr : BedrockMiscRR<0b111, "mov.w">;
-def EXTSQLrr : BedrockMiscRR<0b010, "extsq.l">;
+def XCHGLrr : BedrockRR<"XCHG_reg_reg", 0, "xchg.l">;
+def XCHGQrr : BedrockRR<"XCHG_reg_reg", 1, "xchg.q">;
+def SHRLrr : BedrockRR<"SHR_reg_reg", 0, "shr.l">;
+def SHRQrr : BedrockRR<"SHR_reg_reg", 1, "shr.q">;
+def SHLLrr : BedrockRR<"SHL_reg_reg", 0, "shl.l">;
+def SHLQrr : BedrockRR<"SHL_reg_reg", 1, "shl.q">;
+def RORLrr : BedrockRR<"ROR_reg_reg", 0, "ror.l">;
+def RORQrr : BedrockRR<"ROR_reg_reg", 1, "ror.q">;
+def ROLLrr : BedrockRR<"ROL_reg_reg", 0, "rol.l">;
+def ROLQrr : BedrockRR<"ROL_reg_reg", 1, "rol.q">;
+def SARLrr : BedrockRR<"SAR_reg_reg", 0, "sar.l">;
+def SARQrr : BedrockRR<"SAR_reg_reg", 1, "sar.q">;
+def MOVBrr : BedrockRR<"MOV_reg_reg_bw", 0, "mov.b">;
+def MOVWrr : BedrockRR<"MOV_reg_reg_bw", 1, "mov.w">;
+def EXTSQLrr : BedrockInst<(outs GPR64:$rd), (ins GPR64:$rs),
+                           "extsq.l\t$rs, $rd">,
+               BedrockForm<"EXTSQ_reg_reg_l", "ds">;
 
 def EXTSQBrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
 def EXTSQWrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
 
-def MOVQrs : BedrockExtraShortRegIn<0b101, "mov.q\t$r, sp">;
-def MOVQsr : BedrockExtraShortRegOut<0b110, "mov.q\tsp, $r">;
-def PUSHr : BedrockExtraShortRegIn<0b011, "push\t$r">;
-def POPr : BedrockExtraShortRegOut<0b100, "pop\t$r">;
+def MOVQrs : BedrockExtraShortRegIn<"MOV_to_sp", "mov.q\t$r, sp">;
+def MOVQsr : BedrockExtraShortRegOut<"MOV_from_sp", "mov.q\tsp, $r">;
+def PUSHr : BedrockExtraShortRegIn<"PUSH_reg", "push\t$r">;
+def POPr : BedrockExtraShortRegOut<"POP_reg", "pop\t$r">;
 
-def SETr : BedrockSet<0x0, "set">;
-def INCLr : BedrockRegLow<0b1010000000, "inc.l">;
-def INCQr : BedrockRegLow<0b1010010000, "inc.q">;
-def DECLr : BedrockRegLow<0b1010000001, "dec.l">;
-def DECQr : BedrockRegLow<0b1010010001, "dec.q">;
-def NEGLr : BedrockRegLow<0b1010000010, "neg.l">;
-def NEGQr : BedrockRegLow<0b1010010010, "neg.q">;
-def CLRLr : BedrockRegLow<0b1011000000, "clr.l">;
-def CLRQr : BedrockExtraShortRegIn<0b111, "clr.q\t$r">;
-def ABSLr : BedrockRegLow<0b1010000100, "abs.l">;
-def ABSQr : BedrockRegLow<0b1010010100, "abs.q">;
-def NOTLr : BedrockRegLow<0b1010000101, "not.l">;
-def NOTQr : BedrockRegLow<0b1010010101, "not.q">;
-def REVBYTEWr : BedrockRegLow<0b1011000001, "revbyte.w">;
-def REVBYTELr : BedrockRegLow<0b1011000010, "revbyte.l">;
-def REVBYTEQr : BedrockRegLow<0b1011000011, "revbyte.q">;
-def PUSHPi : BedrockExtraShortImm3<0b0010, "pushp">;
-def POPPi : BedrockExtraShortImm3<0b0011, "popp">;
+def SETr : BedrockInst<(outs), (ins GPR64:$r), "set\t$r">,
+           BedrockForm<"SET_reg", "r">;
+def INCLr : BedrockSizedReg<"INC_reg", 0, "inc.l">;
+def INCQr : BedrockSizedReg<"INC_reg", 1, "inc.q">;
+def DECLr : BedrockSizedReg<"DEC_reg", 0, "dec.l">;
+def DECQr : BedrockSizedReg<"DEC_reg", 1, "dec.q">;
+def NEGLr : BedrockSizedReg<"NEG_reg", 0, "neg.l">;
+def NEGQr : BedrockSizedReg<"NEG_reg", 1, "neg.q">;
+def CLRLr : BedrockInst<(outs), (ins GPR64:$r), "clr.l\t$r">,
+            BedrockForm<"CLR_reg_l", "r">;
+def CLRQr : BedrockExtraShortRegIn<"CLR_reg_q", "clr.q\t$r">;
+def ABSLr : BedrockSizedReg<"ABS_reg", 0, "abs.l">;
+def ABSQr : BedrockSizedReg<"ABS_reg", 1, "abs.q">;
+def NOTLr : BedrockSizedReg<"NOT_reg", 0, "not.l">;
+def NOTQr : BedrockSizedReg<"NOT_reg", 1, "not.q">;
+def REVBYTEWr : BedrockSizedReg<"REVBYTE_reg", 1, "revbyte.w">;
+def REVBYTELr : BedrockSizedReg<"REVBYTE_reg", 2, "revbyte.l">;
+def REVBYTEQr : BedrockSizedReg<"REVBYTE_reg", 3, "revbyte.q">;
+def PUSHPi : BedrockPair<"PUSHP_pair", "pushp">;
+def POPPi : BedrockPair<"POPP_pair", "popp">;
 let mayStore = 1, hasSideEffects = 1, Uses = [SP], Defs = [SP] in
 def FPUSHPi : BedrockExtraShortImm3<0b0100, "fpushp">;
 let mayLoad = 1, hasSideEffects = 1, Uses = [SP], Defs = [SP] in
 def FPOPPi : BedrockExtraShortImm3<0b0101, "fpopp">;
 
-def ADDQisp : BedrockImm8<uimm8, 0x23, "add.q\t$i, sp">;
-def JMPi : BedrockImm8<simm8, 0x24, "jmp\t$i">;
-def SUBQisp : BedrockImm8<uimm8, 0x25, "sub.q\t$i, sp">;
+def ADDQisp : BedrockImm8<uimm8, "ADD_sp_imm8", "add.q\t$i, sp">;
+def JMPi : BedrockImm8<simm8, "JMP_rel_b", "jmp\t$i">;
+def SUBQisp : BedrockImm8<uimm8, "SUB_sp_imm8", "sub.q\t$i, sp">;
 
 let isReMaterializable = 1 in {
 def CONST32 : BedrockPseudo<(outs GPR64:$rd), (ins i32imm:$imm)>;
