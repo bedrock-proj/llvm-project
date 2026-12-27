@@ -27,6 +27,7 @@ LLVMInitializeBedrockTarget() {
   initializeBedrockAsmPrinterPass(PR);
   initializeBedrockCompareJumpPass(PR);
   initializeBedrockLoopBoundPass(PR);
+  initializeBedrockZeroExtensionPass(PR);
   initializeBedrockDAGToDAGISelLegacyPass(PR);
 }
 
@@ -103,6 +104,10 @@ public:
   bool addInstSelector() override {
     addPass(createBedrockISelDag(getTM<BedrockTargetMachine>(), getOptLevel()));
     return false;
+  }
+  void addMachineSSAOptimization() override {
+    addPass(createBedrockZeroExtensionPass());
+    TargetPassConfig::addMachineSSAOptimization();
   }
   void addPreEmitPass() override {
     if (getOptLevel() == CodeGenOptLevel::None)

@@ -111,13 +111,53 @@ static void clearKillsBetween(Register Reg, MachineInstr &From,
     MI.clearRegisterKills(Reg, TRI);
 }
 
+/// Uses TESTJcc at size B or W for a test of the low byte or word and a jump.
+static bool joinLowTest(MachineInstr &Test, MachineInstr &Jump,
+                        const TargetInstrInfo &TII,
+                        const TargetRegisterInfo *TRI) {
+  switch (Test.getOpcode()) {
+  default:
+    return false;
+  case Bedrock::TEST_imm_reg_L_I16:
+  case Bedrock::TEST_imm_reg_L_I32:
+  case Bedrock::TEST_imm_reg_Q_I16:
+  case Bedrock::TEST_imm_reg_Q_I32:
+    break;
+  }
+  // The sign is that of another bit.
+  unsigned Cond = Jump.getOperand(0).getImm();
+  if (Cond != BedrockMC::COND_EQ && Cond != BedrockMC::COND_NE)
+    return false;
+  if (!Test.getOperand(0).isImm())
+    return false;
+  unsigned Opcode;
+  if (Test.getOperand(0).getImm() == 0xff)
+    Opcode = Bedrock::TESTJcc_regs_B_I8;
+  else if (Test.getOperand(0).getImm() == 0xffff)
+    Opcode = Bedrock::TESTJcc_regs_W_I8;
+  else
+    return false;
+  Register Reg = Test.getOperand(1).getReg();
+  if (isModifiedBetween(Reg, Test, Jump, TRI))
+    return false;
+  clearKillsBetween(Reg, Test, Jump, TRI);
+  BuildMI(*Jump.getParent(), Jump, Jump.getDebugLoc(), TII.get(Opcode))
+      .addImm(Cond)
+      .addReg(Reg)
+      .addReg(Reg)
+      .add(Jump.getOperand(1));
+  Test.eraseFromParent();
+  Jump.eraseFromParent();
+  return true;
+}
+
 /// Uses CMPJcc or TESTJcc for a comparison and a jump.
 static bool joinComparison(MachineInstr &Comparison, MachineInstr &Jump,
                            const TargetInstrInfo &TII,
                            const TargetRegisterInfo *TRI) {
   unsigned Opcode = getJoinedOpcode(Comparison.getOpcode());
   if (!Opcode)
-    return false;
+    return joinLowTest(Comparison, Jump, TII, TRI);
   for (const MachineOperand &MO : Comparison.explicit_uses())
     if (isModifiedBetween(MO.getReg(), Comparison, Jump, TRI))
       return false;

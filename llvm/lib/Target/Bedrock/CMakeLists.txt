@@ -30,6 +30,7 @@ add_llvm_target(BedrockCodeGen
   BedrockSubtarget.cpp
   BedrockTargetMachine.cpp
   BedrockTargetTransformInfo.cpp
+  BedrockZeroExtension.cpp
 
   LINK_COMPONENTS
   Analysis

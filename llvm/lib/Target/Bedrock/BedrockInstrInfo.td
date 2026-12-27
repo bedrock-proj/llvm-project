@@ -644,7 +644,6 @@ foreach T = IntTypes in {
   def : Pat<(T.VT (BedrockSELECT T.VT:$true, T.VT:$false, timm:$cc)),
             (MOVcc_reg_reg_Q timm:$cc, GPR64:$true, GPR64:$false)>;
 }
-def : Pat<(i64 (zext (i32 (BedrockSETCC timm:$cc)))), (SETcc_reg timm:$cc)>;
 
 def : Pat<(br bb:$target), (JMP_rel_I16 bb:$target)>;
 def : Pat<(BedrockBRCC bb:$target, timm:$cc), (Jcc_rel_I16 timm:$cc, bb:$target)>;
