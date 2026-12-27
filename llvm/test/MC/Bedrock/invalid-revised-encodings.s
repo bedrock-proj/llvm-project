@@ -78,29 +78,26 @@ fmovcr.q 0, f0
 fmov.s f3, 1
 ; CHECK: error: invalid instruction mnemonic
 
-bndsii.q r1, r2, r3 : LEN 2
+LEN 2, bndsii.q r1, r2, r3
 ; CHECK: error: instruction length must be between 3 and 17
 
-bndsii.q r1, r2, r3 : LEN 18
+LEN 18, bndsii.q r1, r2, r3
 ; CHECK: error: instruction length must be between 3 and 17
 
-bndsii.q r1, r2, r3 : LEN 3
+LEN 3, bndsii.q r1, r2, r3
 ; CHECK: error: LEN requires an extended instruction and must cover its required length
 
-ret : LEN 3
+LEN 3, ret
 ; CHECK: error: LEN requires an extended instruction and must cover its required length
 
-jmp 1 : LEN 3
+LEN 3, jmp 1
 ; CHECK: error: LEN requires an extended instruction and must cover its required length
 
-bndsii.q r1, r2, r3 : LEN 8, NOP
-; CHECK: error: explicit LEN padding byte count must equal requested length minus required instruction length
+bndsii.q r1, r2, r3 : LEN 8
+; CHECK: error: expected newline
 
-bndsii.q r1, r2, r3 : LEN 8, 256, ILLEGAL, NOP
-; CHECK: error: padding byte must be ILLEGAL, NOP, or an integer from 0 through 255
+LEN 8 bndsii.q r1, r2, r3
+; CHECK: error: expected ',' after the length
 
-bndsii.q r1, r2, r3 : LEN 8, padding_symbol, ILLEGAL, NOP
-; CHECK: error: padding byte must be ILLEGAL, NOP, or an integer from 0 through 255
-
-LEN 6, bndsii.q r1, r2, r3
-; CHECK: error:
+LEN 8,
+; CHECK: error: expected an instruction

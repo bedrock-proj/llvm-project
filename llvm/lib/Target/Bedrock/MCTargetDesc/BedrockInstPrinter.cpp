@@ -30,38 +30,26 @@ void BedrockInstPrinter::printRegName(raw_ostream &O, MCRegister Reg) {
 void BedrockInstPrinter::printInst(const MCInst *MI, uint64_t Address,
                                    StringRef Annot, const MCSubtargetInfo &STI,
                                    raw_ostream &O) {
+  O << '\t';
   printWithLength(*MI, Address, O);
   printAnnotation(O, Annot);
 }
 
 void BedrockInstPrinter::printWithLength(const MCInst &MI, uint64_t Address,
                                          raw_ostream &O) {
-  printInstruction(&MI, Address, O);
-  // The flags are the length that LEN gives, and the operands after those of
-  // the instruction are its padding.
-  if (unsigned Length = MI.getFlags()) {
-    O << " : LEN " << Length;
-    for (unsigned I = MII.get(MI.getOpcode()).getNumOperands();
-         I != MI.getNumOperands(); ++I) {
-      uint64_t Byte = MI.getOperand(I).getImm();
-      O << ", ";
-      if (Byte == 0)
-        O << "ILLEGAL";
-      else if (Byte == 1)
-        O << "NOP";
-      else
-        O << format_hex(Byte, 4);
-    }
-  }
+  // The flags are the length that LEN gives.
+  if (unsigned Length = MI.getFlags())
+    O << "LEN " << Length << ", ";
+  // The text of an instruction starts with a tab.
+  std::string Text;
+  raw_string_ostream TextStream(Text);
+  printInstruction(&MI, Address, TextStream);
+  O << StringRef(Text).ltrim();
 }
 
 void BedrockInstPrinter::printRepeatBody(const MCInst *MI, unsigned OpNo,
                                          raw_ostream &O) {
-  // The text of an instruction starts with a tab.
-  std::string Body;
-  raw_string_ostream BodyStream(Body);
-  printWithLength(*MI->getOperand(OpNo).getInst(), /*Address=*/0, BodyStream);
-  O << '(' << StringRef(Body).ltrim() << ')';
+  printWithLength(*MI->getOperand(OpNo).getInst(), /*Address=*/0, O);
 }
 
 void BedrockInstPrinter::printOperand(const MCInst *MI, unsigned OpNo,

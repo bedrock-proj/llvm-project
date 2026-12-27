@@ -270,23 +270,10 @@ DecodeStatus BedrockDisassembler::getInstruction(MCInst &MI, uint64_t &Size,
     Size += BodySize;
   }
 
-  // Say the length and the padding if the text alone does not give them.
+  // Say the length if the text alone does not give it.
   const MCRegisterInfo &MRI = *getContext().getRegisterInfo();
-  if (Length != BedrockMC::getAssembledBytes(MI, *MCII, MRI)) {
-    ArrayRef<uint8_t> Padding =
-        Bytes.drop_front(BedrockMC::getRequiredBytes(MI, *MCII, MRI));
-    MCInst Assembled = MI;
-    BedrockMC::widenRelativeForm(Assembled, Length, *MCII, MRI);
-    unsigned Wanted =
-        Length - BedrockMC::getAssembledBytes(Assembled, *MCII, MRI);
+  if (Length != BedrockMC::getAssembledBytes(MI, *MCII, MRI))
     MI.setFlags(Length);
-    if (any_of(Padding, [](uint8_t Byte) { return Byte != 0; })) {
-      for (unsigned I = Padding.size(); I < Wanted; ++I)
-        MI.addOperand(MCOperand::createImm(0));
-      for (uint8_t Byte : Padding)
-        MI.addOperand(MCOperand::createImm(Byte));
-    }
-  }
   return MCDisassembler::Success;
 }
 

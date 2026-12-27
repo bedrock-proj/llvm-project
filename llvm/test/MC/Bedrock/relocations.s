@@ -69,13 +69,13 @@ mov.q [pc + local_target], r0
 ; RELOC-DAG: 000000000000002b  {{[0-9a-f]+}}00000007 R_BEDROCK_IMM32S {{.*}} ext_data + 0
 ; RELOC-DAG: 0000000000000033  {{[0-9a-f]+}}0000000b R_BEDROCK_DISP32S {{.*}} ext_data + 0
 
-; DISASM: 0: cb bc 06 00 00 jmp	0
+; DISASM: 0: cb bc 06 00 00 LEN 5, jmp	0
 ; DISASM: 5: cb bc 02 00 00 call	0
-; DISASM: a: d3 b8 32 00 00 00 00 jeq	0 : LEN 7
-; DISASM: 11: d3 b8 13 00 00 00 00 callne	0 : LEN 7
+; DISASM: a: d3 b8 32 00 00 00 00 LEN 7, jeq	0
+; DISASM: 11: d3 b8 13 00 00 00 00 LEN 7, callne	0
 ; DISASM: 18: d1 18 9a 00 00 00 00 mov.q	[0], r1
-; DISASM: 1f: d1 19 16 00 00 00 00 mov.q	[pc + 0], r2
-; DISASM: 26: db f4 01 3c ce 00 00 00 00 mov.q	0, r3
-; DISASM: 2f: d5 1a b2 04 00 00 00 00      mov.q	[ds:r4 + 0], r5
+; DISASM: 1f: d1 19 16 00 00 00 00 LEN 7, mov.q	[pc + 0], r2
+; DISASM: 26: db f4 01 3c ce 00 00 00 00 LEN 9, mov.q	0, r3
+; DISASM: 2f: d5 1a b2 04 00 00 00 00      LEN 8, mov.q	[ds:r4 + 0], r5
 ; DISASM: 37: 02           	ret
-; DISASM: 38: d1 18 16 00 00 00 00 mov.q	[pc + 0], r0
+; DISASM: 38: d1 18 16 00 00 00 00 LEN 7, mov.q	[pc + 0], r0

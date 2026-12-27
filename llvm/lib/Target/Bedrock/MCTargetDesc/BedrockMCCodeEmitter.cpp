@@ -220,10 +220,7 @@ void BedrockMCCodeEmitter::encodeInstruction(const MCInst &MI,
               Out, Fixups);
   }
 
-  // The length that LEN gives, and the bytes that fill it.
-  unsigned FirstPadding = Desc.getNumOperands();
-  for (unsigned I = FirstPadding; I != MI.getNumOperands(); ++I)
-    Out.push_back(MI.getOperand(I).getImm());
+  // The length that LEN gives.
   while (Out.size() < MI.getFlags())
     Out.push_back(0);
   if (Out.size() > BedrockISA::MaxInstructionBytes) {

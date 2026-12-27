@@ -182,11 +182,10 @@ public:
 };
 
 class BedrockAsmParser : public MCTargetAsmParser {
-  /// What LEN after an instruction asks for.
+  /// What LEN before an instruction asks for.
   struct Length {
     SMLoc Loc;
     unsigned Bytes = 0;
-    SmallVector<uint8_t, 16> Padding;
   };
   /// What the operands of an instruction do not hold.
   struct Statement {
@@ -219,7 +218,6 @@ public:
                                bool MatchingInlineAsm) override;
   unsigned validateTargetOperandClass(MCParsedAsmOperand &Op,
                                       unsigned Class) override;
-  bool isLabel(AsmToken &Token) override;
 
 private:
   const MCRegisterInfo &getMRI() { return *getContext().getRegisterInfo(); }
@@ -228,7 +226,7 @@ private:
   bool parseOperand(StringRef Name, OperandVector &Operands);
   bool parseEA(OperandVector &Operands);
   bool parseRepeatBody(OperandVector &Operands);
-  bool parseLength(std::optional<Length> &Len);
+  bool parseLength(Length &Len);
   bool parseStatement(StringRef Name, SMLoc NameLoc, OperandVector &Operands,
                       Statement &S);
   bool applyLength(MCInst &Inst, const Length &Len);
@@ -268,13 +266,6 @@ bool BedrockAsmParser::parseRegister(MCRegister &Reg, SMLoc &Start,
   if (!tryParseRegister(Reg, Start, End).isSuccess())
     return Error(getTok().getLoc(), "expected a register");
   return false;
-}
-
-bool BedrockAsmParser::isLabel(AsmToken &Token) {
-  // "nop : LEN 4" is an instruction.
-  AsmToken Next = getLexer().peekTok();
-  return Next.isNot(AsmToken::Identifier) ||
-         !Next.getIdentifier().equals_insensitive("len");
 }
 
 /// Split a mnemonic into the parts that the matcher knows. A condition is in the
@@ -336,50 +327,52 @@ bool BedrockAsmParser::parseInstruction(ParseInstructionInfo &Info,
   return parseStatement(Name, NameLoc, Operands, Current) || parseEOL();
 }
 
-/// An instruction up to its end, which is the end of the line or, for the body
-/// of a repeat, a parenthesis.
+/// [LEN n,] mnemonic operands, up to the end of the line. The first name of the
+/// statement is Name.
 bool BedrockAsmParser::parseStatement(StringRef Name, SMLoc NameLoc,
                                       OperandVector &Operands, Statement &S) {
   S = Statement();
+  if (Name.equals_insensitive("len")) {
+    if (parseLength(S.Len.emplace()))
+      return true;
+    NameLoc = getTok().getLoc();
+    if (getParser().parseIdentifier(Name))
+      return Error(NameLoc, "expected an instruction");
+  }
   StringRef Lower = getContext().allocateString(Name.lower());
   if (parseMnemonic(Lower, NameLoc, Operands))
     return true;
   S.NumMnemonicParts = Operands.size();
 
-  if (getTok().isNot(AsmToken::EndOfStatement) &&
-      getTok().isNot(AsmToken::Colon) && getTok().isNot(AsmToken::RParen)) {
-    do {
-      if (parseOperand(Lower, Operands))
-        return true;
-    } while (parseOptionalToken(AsmToken::Comma));
-  }
-  return parseOptionalToken(AsmToken::Colon) && parseLength(S.Len);
+  if (getTok().is(AsmToken::EndOfStatement))
+    return false;
+  do {
+    if (parseOperand(Lower, Operands))
+      return true;
+  } while (parseOptionalToken(AsmToken::Comma));
+  return false;
 }
 
-/// ( instruction )
+/// The body of a repeat, which is a statement of its own up to the end of the
+/// line.
 bool BedrockAsmParser::parseRepeatBody(OperandVector &Operands) {
   SMLoc Start = getTok().getLoc();
-  Lex(); // (
-  SMLoc NameLoc = getTok().getLoc();
   StringRef Name;
   if (getParser().parseIdentifier(Name))
-    return Error(NameLoc, "expected an instruction");
+    return Error(Start, "expected an instruction");
 
   SmallVector<std::unique_ptr<MCParsedAsmOperand>, 8> BodyOperands;
   Statement S;
-  if (parseStatement(Name, NameLoc, BodyOperands, S))
-    return true;
-  SMLoc End = getTok().getEndLoc();
-  if (parseToken(AsmToken::RParen, "expected ')'"))
+  if (parseStatement(Name, Start, BodyOperands, S))
     return true;
 
   MCInst *Body = getContext().createMCInst();
   uint64_t ErrorInfo;
-  if (matchStatement(NameLoc, BodyOperands, S, *Body, ErrorInfo,
+  if (matchStatement(Start, BodyOperands, S, *Body, ErrorInfo,
                      /*MatchingInlineAsm=*/false))
     return true;
   Operands.push_back(std::make_unique<BedrockOperand>(
-      static_cast<const MCInst *>(Body), Start, End));
+      static_cast<const MCInst *>(Body), Start, getTok().getLoc()));
   return false;
 }
 
@@ -389,7 +382,8 @@ bool BedrockAsmParser::parseOperand(StringRef Name, OperandVector &Operands) {
   SMLoc End;
   if (getTok().is(AsmToken::LBrac))
     return parseEA(Operands);
-  if (getTok().is(AsmToken::LParen) &&
+  // The mnemonic, the condition and the counter come before the body.
+  if (Operands.size() == 3 &&
       static_cast<BedrockOperand &>(*Operands[0]).getToken() == "rep")
     return parseRepeatBody(Operands);
   if (tryParseRegister(Reg, Start, End).isSuccess()) {
@@ -546,38 +540,16 @@ bool BedrockAsmParser::parseEA(OperandVector &Operands) {
   return false;
 }
 
-/// LEN n {, byte}
-bool BedrockAsmParser::parseLength(std::optional<Length> &Len) {
-  if (getTok().isNot(AsmToken::Identifier) ||
-      !getTok().getIdentifier().equals_insensitive("len"))
-    return TokError("expected LEN");
-  Lex();
-  Len.emplace();
-  Len->Loc = getTok().getLoc();
+/// The rest of LEN n,
+bool BedrockAsmParser::parseLength(Length &Len) {
+  Len.Loc = getTok().getLoc();
   int64_t Bytes;
   if (getParser().parseAbsoluteExpression(Bytes))
     return true;
   if (Bytes < 3 || Bytes > BedrockISA::MaxInstructionBytes)
-    return Error(Len->Loc, "instruction length must be between 3 and 17");
-  Len->Bytes = Bytes;
-  while (parseOptionalToken(AsmToken::Comma)) {
-    SMLoc Loc = getTok().getLoc();
-    int64_t Byte = -1;
-    if (getTok().is(AsmToken::Identifier)) {
-      Byte = StringSwitch<int>(getTok().getIdentifier())
-                 .CaseLower("illegal", 0)
-                 .CaseLower("nop", 1)
-                 .Default(-1);
-      Lex();
-    } else if (getParser().parseAbsoluteExpression(Byte)) {
-      return true;
-    }
-    if (!isUInt<8>(Byte))
-      return Error(Loc, "padding byte must be ILLEGAL, NOP, or an integer from "
-                        "0 through 255");
-    Len->Padding.push_back(Byte);
-  }
-  return false;
+    return Error(Len.Loc, "instruction length must be between 3 and 17");
+  Len.Bytes = Bytes;
+  return parseToken(AsmToken::Comma, "expected ',' after the length");
 }
 
 bool BedrockAsmParser::applyLength(MCInst &Inst, const Length &Len) {
@@ -586,13 +558,7 @@ bool BedrockAsmParser::applyLength(MCInst &Inst, const Length &Len) {
   if (MII.get(Inst.getOpcode()).getSize() < 3 || Required > Len.Bytes)
     return Error(Len.Loc, "LEN requires an extended instruction and must cover "
                            "its required length");
-  if (!Len.Padding.empty() && Len.Padding.size() != Len.Bytes - Required)
-    return Error(Len.Loc,
-                 "explicit LEN padding byte count must equal requested length "
-                 "minus required instruction length");
   Inst.setFlags(Len.Bytes);
-  for (uint8_t Byte : Len.Padding)
-    Inst.addOperand(MCOperand::createImm(Byte));
   return false;
 }
 

@@ -3,8 +3,8 @@
 ; RUN: llvm-readobj -r %t.o | FileCheck %s --check-prefix=RELOC
 
 ; The displacement of the body is relative to the body, not to the REP.
-rep r1, (add.q [pc + external], r3)
-rep r1, (add.q [pc + local], r3)
+rep r1, add.q [pc + external], r3
+rep r1, add.q [pc + local], r3
 local:
   ret
 
