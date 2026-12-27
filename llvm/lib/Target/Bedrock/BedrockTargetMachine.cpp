@@ -26,6 +26,7 @@ LLVMInitializeBedrockTarget() {
   initializeBedrockAddressUpdatePass(PR);
   initializeBedrockAsmPrinterPass(PR);
   initializeBedrockCompareJumpPass(PR);
+  initializeBedrockLoopBoundPass(PR);
   initializeBedrockDAGToDAGISelLegacyPass(PR);
 }
 
@@ -83,6 +84,13 @@ public:
   void addIRPasses() override {
     addPass(createAtomicExpandLegacyPass());
     TargetPassConfig::addIRPasses();
+  }
+  bool addPreISel() override {
+    if (getOptLevel() != CodeGenOptLevel::None) {
+      addPass(createHardwareLoopsLegacyPass());
+      addPass(createBedrockLoopBoundPass());
+    }
+    return false;
   }
   bool addInstSelector() override {
     addPass(createBedrockISelDag(getTM<BedrockTargetMachine>(), getOptLevel()));

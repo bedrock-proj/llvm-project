@@ -40,12 +40,11 @@ define ptr @copy_words_postinc(ptr %dst, ptr %src, i32 %n) nounwind {
 ; CHECK:       ; %bb.0: ; %entry
 ; CHECK-NEXT:    testjeq.l r2, r2, .LBB3_3
 ; CHECK-NEXT:  ; %bb.1: ; %loop.preheader
-; CHECK-NEXT:    clr.l r3
-; CHECK-NEXT:    mov.q r0, r4
+; CHECK-NEXT:    mov.q r0, r3
 ; CHECK-NEXT:  .LBB3_2: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    mov.l [r1++], [r4++]
-; CHECK-NEXT:    ijult.l r3, r2, .LBB3_2
+; CHECK-NEXT:    mov.l [r1++], [r3++]
+; CHECK-NEXT:    djne.l r2, .LBB3_2
 ; CHECK-NEXT:  .LBB3_3: ; %done
 ; CHECK-NEXT:    ret
 entry:

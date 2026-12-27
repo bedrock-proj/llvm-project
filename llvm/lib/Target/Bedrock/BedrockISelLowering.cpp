@@ -18,6 +18,7 @@
 #include "llvm/CodeGen/SelectionDAG.h"
 #include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/Instructions.h"
+#include "llvm/IR/IntrinsicInst.h"
 #include "llvm/Support/KnownBits.h"
 #include "llvm/Target/TargetMachine.h"
 
@@ -64,6 +65,7 @@ BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
                      Custom);
 
   setOperationAction({ISD::BRCOND, ISD::BR_JT}, MVT::Other, Expand);
+  setOperationAction(ISD::INTRINSIC_W_CHAIN, MVT::Other, Custom);
 
   setOperationAction({ISD::GlobalAddress, ISD::ExternalSymbol,
                       ISD::BlockAddress, ISD::ConstantPool, ISD::JumpTable,
@@ -491,6 +493,20 @@ SDValue BedrockTargetLowering::LowerOperation(SDValue Op,
     return lowerSymbol(Op, DAG);
   case ISD::GlobalTLSAddress:
     return lowerThreadLocal(Op, DAG);
+
+  case ISD::INTRINSIC_W_CHAIN:
+    // The count of a loop is in an ordinary register.
+    switch (Op.getConstantOperandVal(1)) {
+    case Intrinsic::start_loop_iterations:
+      return DAG.getMergeValues({Op.getOperand(2), Op.getOperand(0)}, DL);
+    case Intrinsic::loop_decrement_reg:
+      return DAG.getMergeValues({DAG.getNode(ISD::SUB, DL, VT, Op.getOperand(2),
+                                             Op.getOperand(3)),
+                                 Op.getOperand(0)},
+                                DL);
+    default:
+      return SDValue();
+    }
 
   case ISD::SETCC: {
     auto [Glue, CC] = getCompare(Op.getOperand(0), Op.getOperand(1),

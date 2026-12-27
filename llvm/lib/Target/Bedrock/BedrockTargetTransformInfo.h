@@ -41,6 +41,10 @@ public:
                     B.NumBaseAdds, B.ScaleCost, B.ImmCost, B.SetupCost);
   }
 
+  bool isHardwareLoopProfitable(Loop *L, ScalarEvolution &SE,
+                                AssumptionCache &AC, TargetLibraryInfo *LibInfo,
+                                HardwareLoopInfo &Info) const override;
+
   // BedrockAddressUpdate lets accesses step their addresses.
   bool isIndexedLoadLegal(TTI::MemIndexedMode Mode, Type *Ty) const override {
     return Mode == TTI::MIM_PostInc && (Ty->isIntegerTy() || Ty->isPointerTy());

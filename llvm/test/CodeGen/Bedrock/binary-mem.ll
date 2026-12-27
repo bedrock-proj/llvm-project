@@ -261,16 +261,14 @@ define i32 @cmp_abs_imm_one() nounwind {
 define i32 @sum_postinc_alu(ptr %p, i32 %n) nounwind {
 ; CHECK-LABEL: sum_postinc_alu:
 ; CHECK:       ; %bb.0: ; %entry
-; CHECK-NEXT:    clr.l r2
-; CHECK-NEXT:    testjeq.l r1, r1, .LBB18_3
-; CHECK-NEXT:  ; %bb.1: ; %loop.preheader
-; CHECK-NEXT:    clr.l r3
-; CHECK-NEXT:  .LBB18_2: ; %loop
+; CHECK-NEXT:    mov.q r0, r2
+; CHECK-NEXT:    clr.l r0
+; CHECK-NEXT:    testjeq.l r1, r1, .LBB18_2
+; CHECK-NEXT:  .LBB18_1: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    add.l [r0++], r2
-; CHECK-NEXT:    ijult.l r3, r1, .LBB18_2
-; CHECK-NEXT:  .LBB18_3: ; %done
-; CHECK-NEXT:    mov.q r2, r0
+; CHECK-NEXT:    add.l [r2++], r0
+; CHECK-NEXT:    djne.l r1, .LBB18_1
+; CHECK-NEXT:  .LBB18_2: ; %done
 ; CHECK-NEXT:    ret
 entry:
   %empty = icmp eq i32 %n, 0
@@ -297,13 +295,13 @@ define i32 @scale_store_postinc(ptr %dst, ptr %src, i32 %n) nounwind {
 ; CHECK:       ; %bb.0: ; %entry
 ; CHECK-NEXT:    testjeq.l r2, r2, .LBB19_4
 ; CHECK-NEXT:  ; %bb.1: ; %loop.preheader
-; CHECK-NEXT:    clr.l r3
+; CHECK-NEXT:    mov.q r2, r3
 ; CHECK-NEXT:  .LBB19_2: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    mov.l [r1++], r4
 ; CHECK-NEXT:    lea.l [ds:0 + r4 * 4 + 1], r4
 ; CHECK-NEXT:    mov.l r4, [r0++]
-; CHECK-NEXT:    ijult.l r3, r2, .LBB19_2
+; CHECK-NEXT:    djne.l r3, .LBB19_2
 ; CHECK-NEXT:  ; %bb.3: ; %done
 ; CHECK-NEXT:    mov.q r2, r0
 ; CHECK-NEXT:    ret

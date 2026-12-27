@@ -24,10 +24,12 @@ add_llvm_target(BedrockCodeGen
   BedrockInstrInfo.cpp
   BedrockISelDAGToDAG.cpp
   BedrockISelLowering.cpp
+  BedrockLoopBound.cpp
   BedrockRegisterInfo.cpp
   BedrockSelectionDAGInfo.cpp
   BedrockSubtarget.cpp
   BedrockTargetMachine.cpp
+  BedrockTargetTransformInfo.cpp
 
   LINK_COMPONENTS
   Analysis
@@ -42,6 +44,7 @@ add_llvm_target(BedrockCodeGen
   Support
   Target
   TargetParser
+  TransformUtils
 
   ADD_TO_COMPONENT
   Bedrock
