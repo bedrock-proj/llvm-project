@@ -37,6 +37,9 @@ public:
   }
 
   void Select(SDNode *N) override;
+  bool SelectInlineAsmMemoryOperand(const SDValue &Op,
+                                    InlineAsm::ConstraintCode ConstraintID,
+                                    std::vector<SDValue> &OutOps) override;
 
 #include "BedrockGenDAGISel.inc"
 };
@@ -58,6 +61,30 @@ INITIALIZE_PASS(BedrockDAGToDAGISelLegacy, DEBUG_TYPE, PASS_NAME, false, false)
 FunctionPass *llvm::createBedrockISelDag(BedrockTargetMachine &TM,
                                          CodeGenOptLevel OptLevel) {
   return new BedrockDAGToDAGISelLegacy(TM, OptLevel);
+}
+
+/// The address becomes a base, a register or a frame slot, and a displacement.
+bool BedrockDAGToDAGISel::SelectInlineAsmMemoryOperand(
+    const SDValue &Op, InlineAsm::ConstraintCode ConstraintID,
+    std::vector<SDValue> &OutOps) {
+  if (ConstraintID != InlineAsm::ConstraintCode::m)
+    return true;
+
+  SDLoc DL(Op);
+  SDValue Base = Op;
+  int64_t Displacement = 0;
+  if (CurDAG->isBaseWithConstantOffset(Op)) {
+    int64_t Offset = cast<ConstantSDNode>(Op.getOperand(1))->getSExtValue();
+    if (isInt<32>(Offset)) {
+      Base = Op.getOperand(0);
+      Displacement = Offset;
+    }
+  }
+  if (auto *Slot = dyn_cast<FrameIndexSDNode>(Base))
+    Base = CurDAG->getTargetFrameIndex(Slot->getIndex(), MVT::i64);
+  OutOps.push_back(Base);
+  OutOps.push_back(CurDAG->getSignedTargetConstant(Displacement, DL, MVT::i64));
+  return false;
 }
 
 static unsigned getBinaryPseudo(unsigned Opcode, MVT VT) {

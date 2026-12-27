@@ -49,6 +49,9 @@ public:
                                  AtomicOrdering Ord) const override;
   AtomicExpansionKind
   shouldExpandAtomicRMWInIR(AtomicRMWInst *RMW) const override;
+  std::pair<unsigned, const TargetRegisterClass *>
+  getRegForInlineAsmConstraint(const TargetRegisterInfo *TRI,
+                               StringRef Constraint, MVT VT) const override;
 
 private:
   SDValue PerformDAGCombine(SDNode *N,

@@ -59,6 +59,10 @@ public:
   StringRef getPassName() const override { return "Bedrock Assembly Printer"; }
   bool runOnMachineFunction(MachineFunction &MF) override;
   void emitInstruction(const MachineInstr *MI) override;
+  bool PrintAsmOperand(const MachineInstr *MI, unsigned OpNo,
+                       const char *ExtraCode, raw_ostream &OS) override;
+  bool PrintAsmMemoryOperand(const MachineInstr *MI, unsigned OpNo,
+                             const char *ExtraCode, raw_ostream &OS) override;
 
 private:
   DenseSet<const MachineInstr *> ShortBranches;
@@ -4526,6 +4530,45 @@ MCOperand BedrockAsmPrinter::lowerOperand(const MachineOperand &MO) const {
   }
 }
 
+bool BedrockAsmPrinter::PrintAsmOperand(const MachineInstr *MI, unsigned OpNo,
+                                        const char *ExtraCode,
+                                        raw_ostream &OS) {
+  // The generic code knows modifiers such as 'c' and 'n'.
+  if (!AsmPrinter::PrintAsmOperand(MI, OpNo, ExtraCode, OS))
+    return false;
+  const MachineOperand &MO = MI->getOperand(OpNo);
+  if (ExtraCode && ExtraCode[0])
+    return true;
+  switch (MO.getType()) {
+  case MachineOperand::MO_Register:
+    OS << BedrockInstPrinter::getRegisterName(MO.getReg());
+    return false;
+  case MachineOperand::MO_Immediate:
+    OS << MO.getImm();
+    return false;
+  case MachineOperand::MO_GlobalAddress:
+    PrintSymbolOperand(MO, OS);
+    return false;
+  default:
+    return true;
+  }
+}
+
+bool BedrockAsmPrinter::PrintAsmMemoryOperand(const MachineInstr *MI,
+                                              unsigned OpNo,
+                                              const char *ExtraCode,
+                                              raw_ostream &OS) {
+  const MachineOperand &Base = MI->getOperand(OpNo);
+  const MachineOperand &Displacement = MI->getOperand(OpNo + 1);
+  if ((ExtraCode && ExtraCode[0]) || !Base.isReg() || !Displacement.isImm())
+    return true;
+  OS << '[' << BedrockInstPrinter::getRegisterName(Base.getReg());
+  if (int64_t Value = Displacement.getImm())
+    OS << (Value < 0 ? " - " : " + ") << AbsoluteValue(Value);
+  OS << ']';
+  return false;
+}
+
 void BedrockAsmPrinter::emitMCInst(const MCInst &Inst) {
   if (!Measuring) {
     EmitToStreamer(*OutStreamer, Inst);
@@ -4540,6 +4583,14 @@ void BedrockAsmPrinter::emitMCInst(const MCInst &Inst) {
     // The number of fixups, three operands for each, then the bytes.
     MeasuredBytes +=
         Inst.getNumOperands() - 1 - 3 * Inst.getOperand(0).getImm();
+    // The assembler widens a call or a tail call whose target it cannot reach
+    // or does not know, from 16 to 32 bits. The layout counts the wide form.
+    switch (Inst.getOperand(2).getImm()) {
+    case Bedrock::fixup_bedrock_call16:
+    case Bedrock::fixup_bedrock_call16_local:
+    case Bedrock::fixup_bedrock_brdisp16:
+      MeasuredBytes += 2;
+    }
     return;
   }
   SmallVector<uint8_t, 2> Bytes;

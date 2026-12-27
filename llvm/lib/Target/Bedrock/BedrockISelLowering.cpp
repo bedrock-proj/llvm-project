@@ -1493,3 +1493,11 @@ BedrockTargetLowering::LowerReturn(SDValue Chain, CallingConv::ID CallConv,
     RetOps.push_back(Glue);
   return DAG.getNode(BedrockISD::RET_FLAG, DL, MVT::Other, RetOps);
 }
+
+std::pair<unsigned, const TargetRegisterClass *>
+BedrockTargetLowering::getRegForInlineAsmConstraint(
+    const TargetRegisterInfo *TRI, StringRef Constraint, MVT VT) const {
+  if (Constraint == "r" && (VT == MVT::Other || VT.getSizeInBits() <= 64))
+    return {0U, &Bedrock::GPR64RegClass};
+  return TargetLowering::getRegForInlineAsmConstraint(TRI, Constraint, VT);
+}

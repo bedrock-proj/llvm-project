@@ -77,7 +77,8 @@ bool BedrockRegisterInfo::eliminateFrameIndex(MachineBasicBlock::iterator II,
         return Info.getFrameIdx() == FrameIndex;
       });
   if (TFI->hasFP(MF) && !IsCalleeSave) {
-    unsigned RegisterBaseOpcode = 0;
+    // Inline assembly takes any base register as it is.
+    unsigned RegisterBaseOpcode = MI.getOpcode();
     switch (MI.getOpcode()) {
     case Bedrock::LOADB_Zfi:
       RegisterBaseOpcode = Bedrock::LOADB_Zro;
@@ -130,6 +131,9 @@ bool BedrockRegisterInfo::eliminateFrameIndex(MachineBasicBlock::iterator II,
     case Bedrock::LEAfi:
       RegisterBaseOpcode = Bedrock::LEAro;
       break;
+    case TargetOpcode::INLINEASM:
+    case TargetOpcode::INLINEASM_BR:
+      break;
     default:
       report_fatal_error("unsupported Bedrock frame-pointer reference");
     }
@@ -143,6 +147,12 @@ bool BedrockRegisterInfo::eliminateFrameIndex(MachineBasicBlock::iterator II,
                              ? Bedrock::R14
                              : Bedrock::R15;
     MI.getOperand(FIOperandNum).ChangeToRegister(FrameBase, false);
+    MI.getOperand(FIOperandNum + 1).ChangeToImmediate(Offset);
+    return false;
+  }
+
+  if (MI.isInlineAsm()) {
+    MI.getOperand(FIOperandNum).ChangeToRegister(Bedrock::SP, false);
     MI.getOperand(FIOperandNum + 1).ChangeToImmediate(Offset);
     return false;
   }
