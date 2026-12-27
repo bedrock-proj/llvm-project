@@ -431,9 +431,11 @@ InputSectionBase *InputSection::getRelocatedSection() const {
 
 template <class ELFT, class RelTy>
 void InputSection::copyRelocations(Ctx &ctx, uint8_t *buf) {
+  // Bedrock also removes padding with --no-relax.
   bool linkerRelax =
-      ctx.arg.relax &&
-      is_contained({EM_RISCV, EM_LOONGARCH, EM_BEDROCK}, ctx.arg.emachine);
+      ctx.arg.emachine == EM_BEDROCK ||
+      (ctx.arg.relax &&
+       is_contained({EM_RISCV, EM_LOONGARCH}, ctx.arg.emachine));
   if (!ctx.arg.relocatable && (linkerRelax || ctx.arg.branchToBranch)) {
     // On LoongArch and RISC-V, relaxation might change relocations: copy
     // from internal ones that are updated by relaxation.
@@ -1104,9 +1106,12 @@ void InputSection::relocateNonAlloc(Ctx &ctx, uint8_t *buf,
       continue;
     auto *ds = dyn_cast<Defined>(&sym);
 
-    if (emachine == EM_RISCV && type == R_RISCV_SET_ULEB128) {
-      if (++it != end &&
-          it->getType(/*isMips64EL=*/false) == R_RISCV_SUB_ULEB128 &&
+    const bool isBedrock = emachine == EM_BEDROCK;
+    if ((emachine == EM_RISCV && type == R_RISCV_SET_ULEB128) ||
+        (isBedrock && type == R_BEDROCK_SET_ULEB128)) {
+      const uint32_t subType =
+          isBedrock ? +R_BEDROCK_SUB_ULEB128 : +R_RISCV_SUB_ULEB128;
+      if (++it != end && it->getType(/*isMips64EL=*/false) == subType &&
           it->r_offset == offset) {
         uint64_t val;
         if (!ds && tombstone) {
@@ -1121,7 +1126,10 @@ void InputSection::relocateNonAlloc(Ctx &ctx, uint8_t *buf,
         continue;
       }
       Err(ctx) << getLocation(offset)
-               << ": R_RISCV_SET_ULEB128 not paired with R_RISCV_SUB_SET128";
+               << (isBedrock ? ": R_BEDROCK_SET_ULEB128 not paired with "
+                               "R_BEDROCK_SUB_ULEB128"
+                             : ": R_RISCV_SET_ULEB128 not paired with "
+                               "R_RISCV_SUB_SET128");
       return;
     }
 

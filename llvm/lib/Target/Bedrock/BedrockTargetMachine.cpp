@@ -31,6 +31,14 @@ LLVMInitializeBedrockTarget() {
 }
 
 // The tiny and kernel models are the low and high code models of the psABI.
+namespace {
+class BedrockTargetObjectFile : public TargetLoweringObjectFileELF {
+public:
+  // An instruction can be at any address.
+  unsigned getTextSectionAlignment() const override { return 1; }
+};
+} // end anonymous namespace
+
 BedrockTargetMachine::BedrockTargetMachine(const Target &T, const Triple &TT,
                                            StringRef CPU, StringRef FS,
                                            const TargetOptions &Options,
@@ -40,7 +48,7 @@ BedrockTargetMachine::BedrockTargetMachine(const Target &T, const Triple &TT,
     : CodeGenTargetMachineImpl(T, TT.computeDataLayout(), TT, CPU, FS, Options,
                                RM.value_or(Reloc::Static),
                                CM.value_or(CodeModel::Small), OL),
-      TLOF(std::make_unique<TargetLoweringObjectFileELF>()) {
+      TLOF(std::make_unique<BedrockTargetObjectFile>()) {
   initAsmInfo();
 }
 

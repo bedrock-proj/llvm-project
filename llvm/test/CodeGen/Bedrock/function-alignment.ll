@@ -3,21 +3,17 @@
 ; RUN: llc -mtriple=bedrock -filetype=obj %s -o %t.o
 ; RUN: llvm-readobj --sections --symbols %t.o | FileCheck %s --check-prefix=OBJ
 
-; ASM: .globl first
-; ASM-NEXT: .p2align 1
-; ASM: .globl second
-; ASM-NEXT: .p2align 1
-; ASM: .globl third
-; ASM-NEXT: .p2align 1
+; An instruction can be at any address.
+; ASM-NOT: .p2align
 
 ; OBJ: Name: .text
-; OBJ: AddressAlignment: 4
+; OBJ: AddressAlignment: 1
 ; OBJ: Name: first
 ; OBJ: Value: 0x0
 ; OBJ: Name: second
-; OBJ: Value: 0x8
+; OBJ: Value: 0x7
 ; OBJ: Name: third
-; OBJ: Value: 0x10
+; OBJ: Value: 0xE
 
 define i32 @first() {
   ret i32 1

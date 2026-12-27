@@ -36,7 +36,6 @@ BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
   computeRegisterProperties(STI.getRegisterInfo());
   setStackPointerRegisterToSaveRestore(Bedrock::SP);
   setBooleanContents(ZeroOrOneBooleanContent);
-  setMinFunctionAlignment(Align(2));
   setMinStackArgumentAlignment(Align(BedrockCABI::ArgumentSlot));
 
   for (MVT VT : {MVT::i32, MVT::i64}) {

@@ -109,6 +109,22 @@ static bool supportsBedrock(uint64_t Type) {
   case ELF::R_BEDROCK_ABS64:
   case ELF::R_BEDROCK_PCREL32S:
   case ELF::R_BEDROCK_PCREL64:
+  case ELF::R_BEDROCK_ADD8:
+  case ELF::R_BEDROCK_ADD16:
+  case ELF::R_BEDROCK_ADD32:
+  case ELF::R_BEDROCK_ADD64:
+  case ELF::R_BEDROCK_SUB8:
+  case ELF::R_BEDROCK_SUB16:
+  case ELF::R_BEDROCK_SUB32:
+  case ELF::R_BEDROCK_SUB64:
+  case ELF::R_BEDROCK_SUB6:
+  case ELF::R_BEDROCK_SET6:
+  case ELF::R_BEDROCK_SET8:
+  case ELF::R_BEDROCK_SET16:
+  case ELF::R_BEDROCK_SET32:
+    // The assembler also writes the value of a ULEB128 difference.
+  case ELF::R_BEDROCK_SET_ULEB128:
+  case ELF::R_BEDROCK_SUB_ULEB128:
     return true;
   default:
     return false;
@@ -116,7 +132,7 @@ static bool supportsBedrock(uint64_t Type) {
 }
 
 static uint64_t resolveBedrock(uint64_t Type, uint64_t Offset, uint64_t S,
-                               uint64_t /*LocData*/, int64_t Addend) {
+                               uint64_t LocData, int64_t Addend) {
   switch (Type) {
   case ELF::R_BEDROCK_ABS32S:
     return (S + Addend) & 0xffffffff;
@@ -126,6 +142,32 @@ static uint64_t resolveBedrock(uint64_t Type, uint64_t Offset, uint64_t S,
     return (S + Addend - Offset) & 0xffffffff;
   case ELF::R_BEDROCK_PCREL64:
     return S + Addend - Offset;
+  case ELF::R_BEDROCK_SET6:
+    return (LocData & 0xc0) | ((S + Addend) & 0x3f);
+  case ELF::R_BEDROCK_SUB6:
+    return (LocData & 0xc0) | ((LocData - S - Addend) & 0x3f);
+  case ELF::R_BEDROCK_SET8:
+    return (S + Addend) & 0xff;
+  case ELF::R_BEDROCK_ADD8:
+    return (LocData + S + Addend) & 0xff;
+  case ELF::R_BEDROCK_SUB8:
+    return (LocData - S - Addend) & 0xff;
+  case ELF::R_BEDROCK_SET16:
+    return (S + Addend) & 0xffff;
+  case ELF::R_BEDROCK_ADD16:
+    return (LocData + S + Addend) & 0xffff;
+  case ELF::R_BEDROCK_SUB16:
+    return (LocData - S - Addend) & 0xffff;
+  case ELF::R_BEDROCK_SET32:
+    return (S + Addend) & 0xffffffff;
+  case ELF::R_BEDROCK_ADD32:
+    return (LocData + S + Addend) & 0xffffffff;
+  case ELF::R_BEDROCK_SUB32:
+    return (LocData - S - Addend) & 0xffffffff;
+  case ELF::R_BEDROCK_ADD64:
+    return LocData + S + Addend;
+  case ELF::R_BEDROCK_SUB64:
+    return LocData - S - Addend;
   default:
     llvm_unreachable("invalid Bedrock relocation type");
   }
@@ -928,6 +970,7 @@ uint64_t resolveRelocation(RelocationResolver Resolver, const RelocationRef &R,
         // LoongArch and RISCV relocations use both LocData and Addend.
         if (Obj->getArch() != Triple::loongarch32 &&
             Obj->getArch() != Triple::loongarch64 &&
+            Obj->getArch() != Triple::bedrock &&
             Obj->getArch() != Triple::riscv32 &&
             Obj->getArch() != Triple::riscv64 &&
             Obj->getArch() != Triple::riscv32be &&

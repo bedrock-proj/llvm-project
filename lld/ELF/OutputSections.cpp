@@ -901,6 +901,8 @@ std::array<uint8_t, 4> OutputSection::getFiller(Ctx &ctx) {
   }
   if (ctx.arg.relocatable && ctx.arg.emachine == EM_LOONGARCH)
     return {0, 0, 0x40, 0x03};
+  if (ctx.arg.relocatable && ctx.arg.emachine == EM_BEDROCK)
+    return {1, 1, 1, 1}; // NOP
   return ctx.target->trapInstr;
 }
 

@@ -13,6 +13,7 @@
 #include "TargetInfo/BedrockTargetInfo.h"
 #include "llvm/MC/MCDwarf.h"
 #include "llvm/MC/MCInstrInfo.h"
+#include "llvm/MC/MCObjectFileInfo.h"
 #include "llvm/MC/MCRegisterInfo.h"
 #include "llvm/MC/MCSubtargetInfo.h"
 #include "llvm/MC/TargetRegistry.h"
@@ -29,6 +30,21 @@ using namespace llvm;
 
 #define GET_REGINFO_MC_DESC
 #include "BedrockGenRegisterInfo.inc"
+
+namespace {
+class BedrockMCObjectFileInfo : public MCObjectFileInfo {
+public:
+  // An instruction can be at any address.
+  unsigned getTextSectionAlignment() const override { return 1; }
+};
+} // end anonymous namespace
+
+static MCObjectFileInfo *
+createBedrockMCObjectFileInfo(MCContext &Ctx, bool PIC, bool LargeCodeModel) {
+  MCObjectFileInfo *Info = new BedrockMCObjectFileInfo();
+  Info->initMCObjectFileInfo(Ctx, PIC, LargeCodeModel);
+  return Info;
+}
 
 static MCInstrInfo *createBedrockMCInstrInfo() {
   MCInstrInfo *X = new MCInstrInfo();
@@ -71,6 +87,7 @@ LLVMInitializeBedrockTargetMC() {
   Target &T = getTheBedrockTarget();
 
   TargetRegistry::RegisterMCAsmInfo(T, createBedrockMCAsmInfo);
+  TargetRegistry::RegisterMCObjectFileInfo(T, createBedrockMCObjectFileInfo);
   TargetRegistry::RegisterMCInstrInfo(T, createBedrockMCInstrInfo);
   TargetRegistry::RegisterMCRegInfo(T, createBedrockMCRegisterInfo);
   TargetRegistry::RegisterMCSubtargetInfo(T, createBedrockMCSubtargetInfo);

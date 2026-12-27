@@ -13,6 +13,7 @@
 #include "llvm/BinaryFormat/BedrockForms.h"
 #include "llvm/BinaryFormat/ELF.h"
 #include "llvm/Support/Endian.h"
+#include "llvm/Support/LEB128.h"
 
 using namespace llvm;
 using namespace llvm::support::endian;
@@ -35,12 +36,20 @@ public:
                 uint64_t val) const override;
   bool relaxOnce(int pass) const override;
   void finalizeRelax(int passes) const override;
+  void relocateAlloc(InputSection &sec, uint8_t *buf) const override;
+  bool synthesizeAlign(uint64_t &dot, InputSection *sec) override;
   void writeGotPltHeader(uint8_t *buf) const override;
   void writeGotPlt(uint8_t *buf, const Symbol &) const override;
   void writeIgotPlt(uint8_t *buf, const Symbol &) const override;
   void writePlt(uint8_t *buf, const Symbol &sym,
                 uint64_t pltEntryAddr) const override;
   int64_t getImplicitAddend(const uint8_t *buf, RelType type) const override;
+
+private:
+  // For -r: the first input section with a mark of the output section, and the
+  // paddings between the input sections after it.
+  InputSection *baseSec = nullptr;
+  SmallVector<std::pair<uint64_t, uint64_t>, 0> synthesizedAligns;
 };
 } // namespace
 
@@ -168,8 +177,6 @@ uint32_t Bedrock::calcEFlags() const {
       ErrAlways(ctx) << file << ": shared-object ET_DYN e_entry must be zero";
     if (hdr.e_ehsize != sizeof(object::ELF64LE::Ehdr))
       ErrAlways(ctx) << file << ": invalid e_ehsize: " << hdr.e_ehsize;
-    if (hdr.e_phentsize != sizeof(object::ELF64LE::Phdr))
-      ErrAlways(ctx) << file << ": invalid e_phentsize: " << hdr.e_phentsize;
     if (hdr.e_shentsize != sizeof(object::ELF64LE::Shdr))
       ErrAlways(ctx) << file << ": invalid e_shentsize: " << hdr.e_shentsize;
     object::ELFFile<object::ELF64LE> obj =
@@ -251,6 +258,8 @@ RelExpr Bedrock::getRelExpr(RelType type, const Symbol &s,
 #define BEDROCK_LLD_RELOC_EXPR_TLSDESC_PC R_TLSDESC_PC
 #define BEDROCK_LLD_RELOC_EXPR_TLSDESC_CALL R_TLSDESC_CALL
 #define BEDROCK_LLD_RELOC_EXPR_TLSDESC R_TLSDESC
+#define BEDROCK_LLD_RELOC_EXPR_RELAX_HINT R_RELAX_HINT
+#define BEDROCK_LLD_RELOC_EXPR_DIFFERENCE RE_RISCV_ADD
 #define BEDROCK_ELF_RELOCATION(NAME, VALUE, FAMILY, RESULT_KIND, WIDTH,        \
                                IS_SIGNED, LLD_EXPRESSION, CALCULATION, FIELD)  \
   case NAME:                                                                   \
@@ -274,6 +283,8 @@ RelExpr Bedrock::getRelExpr(RelType type, const Symbol &s,
 #undef BEDROCK_LLD_RELOC_EXPR_TLSDESC_PC
 #undef BEDROCK_LLD_RELOC_EXPR_TLSDESC_CALL
 #undef BEDROCK_LLD_RELOC_EXPR_TLSDESC
+#undef BEDROCK_LLD_RELOC_EXPR_RELAX_HINT
+#undef BEDROCK_LLD_RELOC_EXPR_DIFFERENCE
 }
 
 void Bedrock::scanSection(InputSectionBase &sec) {
@@ -381,70 +392,147 @@ void Bedrock::scanSection(InputSectionBase &sec) {
   TargetInfo::scanSection(sec);
 }
 
-static RelType getRelaxedTransferType(RelType type) {
+// A transfer to a relative target. All widths of the target are one instruction.
+struct Transfer {
+  // The forms with a payload, and with the target in the header.
+  BedrockISA::Form form;
+  std::optional<BedrockISA::Form> shortForm;
+  uint64_t cond;
+};
+
+static unsigned getFieldBytes(RelType type) {
   switch (type) {
+  case R_BEDROCK_BRDISP8S:
+    return 1;
+  case R_BEDROCK_BRDISP16S:
+  case R_BEDROCK_CALL16S:
+  case R_BEDROCK_PLT16S:
+    return 2;
   case R_BEDROCK_BRDISP32S:
-    return R_BEDROCK_BRDISP16S;
   case R_BEDROCK_CALL32S:
-    return R_BEDROCK_CALL16S;
   case R_BEDROCK_PLT32S:
-    return R_BEDROCK_PLT16S;
+    return 4;
   default:
-    return R_BEDROCK_NONE;
+    return 0;
   }
 }
 
-// The form of a transfer with a 32-bit displacement, and its condition.
-static std::optional<std::pair<BedrockISA::Form, uint64_t>>
-getTransfer32(ArrayRef<uint8_t> content, uint64_t offset, bool isBranch) {
+// The relocations of narrower fields, from the narrowest.
+static ArrayRef<uint32_t> getNarrowerTypes(RelType type) {
+  static const uint32_t branch[] = {R_BEDROCK_BRDISP8S, R_BEDROCK_BRDISP16S};
+  static const uint32_t call[] = {R_BEDROCK_CALL16S};
+  static const uint32_t plt[] = {R_BEDROCK_PLT16S};
+  switch (type) {
+  case R_BEDROCK_BRDISP16S:
+    return ArrayRef(branch).take_front(1);
+  case R_BEDROCK_BRDISP32S:
+    return branch;
+  case R_BEDROCK_CALL32S:
+    return call;
+  case R_BEDROCK_PLT32S:
+    return plt;
+  default:
+    return {};
+  }
+}
+
+static SmallVector<uint8_t, 17> encodeTransfer(const Transfer &transfer,
+                                               unsigned fieldBytes) {
+  if (fieldBytes == 1)
+    return BedrockISA::encodeForm(*transfer.shortForm,
+                                  {{'c', transfer.cond}, {'i', 0}});
+  SmallVector<uint8_t, 4> field(fieldBytes, 0);
+  return BedrockISA::encodeForm(
+      transfer.form, {{'c', transfer.cond}, {'z', fieldBytes == 4}}, field);
+}
+
+// The transfer that has its target field at an offset. A length that LEN gives
+// is not the length of the encoding here, and there is no result.
+static std::optional<Transfer> getTransfer(ArrayRef<uint8_t> content,
+                                           const Relocation &rel) {
   using BedrockISA::Form;
-  for (Form form : isBranch ? ArrayRef({Form::JMP_rel, Form::Jcc_rel})
-                            : ArrayRef({Form::CALL_rel, Form::CALLcc_rel})) {
-    uint64_t opcodeBytes = BedrockISA::getOpcodeBytes(form);
-    if (offset < opcodeBytes || offset + 4 > content.size())
+  static const Transfer branches[] = {{Form::JMP_rel, Form::JMP_rel_b, 0},
+                                      {Form::Jcc_rel, Form::Jcc_rel_b, 0}};
+  static const Transfer calls[] = {{Form::CALL_rel, std::nullopt, 0},
+                                   {Form::CALLcc_rel, std::nullopt, 0}};
+  const unsigned fieldBytes = getFieldBytes(rel.type);
+  const bool isBranch =
+      rel.type == R_BEDROCK_BRDISP16S || rel.type == R_BEDROCK_BRDISP32S;
+  for (Transfer transfer : isBranch ? ArrayRef(branches) : ArrayRef(calls)) {
+    const uint64_t opcodeBytes = BedrockISA::getOpcodeBytes(transfer.form);
+    if (rel.offset < opcodeBytes || rel.offset + fieldBytes > content.size())
       continue;
-    ArrayRef<uint8_t> inst = content.slice(offset - opcodeBytes);
-    std::optional<uint64_t> bits = BedrockISA::matchForm(form, inst);
+    ArrayRef<uint8_t> inst = content.slice(rel.offset - opcodeBytes);
+    std::optional<uint64_t> bits = BedrockISA::matchForm(transfer.form, inst);
     if (!bits)
       continue;
-    StringRef pattern = BedrockISA::getPattern(form);
-    uint64_t cond = BedrockISA::extractField(pattern, *bits, 'c');
-    auto canonical = BedrockISA::encodeForm(form, {{'c', cond}, {'z', 1}},
-                                            {0, 0, 0, 0});
+    transfer.cond = BedrockISA::extractField(
+        BedrockISA::getPattern(transfer.form), *bits, 'c');
     if (inst.take_front(opcodeBytes) ==
-        ArrayRef(canonical).take_front(opcodeBytes))
-      return std::make_pair(form, cond);
+        ArrayRef(encodeTransfer(transfer, fieldBytes)).take_front(opcodeBytes))
+      return transfer;
   }
   return std::nullopt;
+}
+
+// If R_BEDROCK_RELAX marks a relocation.
+static bool isMarked(ArrayRef<Relocation> relocs, size_t i) {
+  return i + 1 != relocs.size() && relocs[i + 1].type == R_BEDROCK_RELAX &&
+         relocs[i + 1].offset == relocs[i].offset;
+}
+
+// The bytes of padding that an alignment does not need.
+static uint64_t getExcessPadding(Ctx &ctx, const InputSection &sec,
+                                 const Relocation &rel, uint64_t loc) {
+  const uint64_t align = NextPowerOf2(rel.addend);
+  const uint64_t needed = alignTo(loc, align) - loc;
+  if (needed <= static_cast<uint64_t>(rel.addend))
+    return rel.addend - needed;
+  Err(ctx) << sec.getLocation(rel.offset) << ": " << rel.type << " has "
+           << rel.addend << " bytes of padding for an alignment of " << align
+           << " bytes and needs " << needed;
+  return 0;
 }
 
 static bool relaxBedrockSection(Ctx &ctx, int pass, InputSection &sec) {
   MutableArrayRef<Relocation> relocs = sec.relocs();
   RelaxAux &aux = *sec.relaxAux;
   ArrayRef<SymbolAnchor> anchors = ArrayRef(aux.anchors);
-  uint64_t delta = 0;
+  uint64_t delta = 0, previousDelta = 0;
   bool changed = false;
 
   std::fill_n(aux.relocTypes.get(), relocs.size(), R_BEDROCK_NONE);
   for (auto [index, rel] : llvm::enumerate(relocs)) {
     uint32_t &currentDelta = aux.relocDeltas[index];
-    uint32_t previousRemove = currentDelta - delta;
-    uint32_t remove = 0;
-    RelType relaxedType = getRelaxedTransferType(rel.type);
-    if (sec.addralign <= 1 && relaxedType != R_BEDROCK_NONE &&
-        getTransfer32(sec.content(), rel.offset,
-                      rel.type == R_BEDROCK_BRDISP32S)) {
-      if (pass >= 4) {
-        remove = previousRemove;
-      } else {
-        uint64_t fieldVA = sec.getVA() + rel.offset - delta;
-        int64_t displacement =
+    const uint64_t previousRemove = currentDelta - previousDelta;
+    previousDelta = currentDelta;
+    const uint64_t fieldVA = sec.getVA() + rel.offset - delta;
+    uint64_t remove = 0;
+    if (rel.type == R_BEDROCK_ALIGN) {
+      remove = getExcessPadding(ctx, sec, rel, fieldVA);
+    } else if (ctx.arg.relax && isMarked(relocs, index)) {
+      ArrayRef<uint32_t> types = getNarrowerTypes(rel.type);
+      std::optional<Transfer> transfer;
+      if (!types.empty())
+        transfer = getTransfer(sec.content(), rel);
+      if (transfer) {
+        const int64_t distance =
             static_cast<int64_t>(sec.getRelocTargetVA(ctx, rel, fieldVA));
-        if (isInt<16>(displacement))
-          remove = 2;
+        const size_t size =
+            encodeTransfer(*transfer, getFieldBytes(rel.type)).size();
+        for (uint32_t type : types) {
+          const unsigned bytes = getFieldBytes(type);
+          const uint64_t saved = size - encodeTransfer(*transfer, bytes).size();
+          // After some passes an instruction only becomes longer, so that the
+          // passes end.
+          if (!isIntN(8 * bytes, distance) ||
+              (pass >= 4 && saved > previousRemove))
+            continue;
+          remove = saved;
+          aux.relocTypes[index] = type;
+          break;
+        }
       }
-      if (remove)
-        aux.relocTypes[index] = relaxedType;
     }
 
     for (; !anchors.empty() && anchors.front().offset <= rel.offset;
@@ -476,8 +564,6 @@ static bool relaxBedrockSection(Ctx &ctx, int pass, InputSection &sec) {
 }
 
 bool Bedrock::relaxOnce(int pass) const {
-  if (!ctx.arg.relax)
-    return false;
   if (pass == 0)
     initSymbolAnchors(ctx);
 
@@ -494,9 +580,6 @@ bool Bedrock::relaxOnce(int pass) const {
 }
 
 void Bedrock::finalizeRelax(int passes) const {
-  if (!ctx.arg.relax)
-    return;
-
   SmallVector<InputSection *, 0> storage;
   for (OutputSection *osec : ctx.outputSections) {
     if (!(osec->flags & SHF_EXECINSTR))
@@ -514,42 +597,127 @@ void Bedrock::finalizeRelax(int passes) const {
       uint64_t oldOffset = 0;
       uint32_t delta = 0;
 
+      auto copyTo = [&](uint64_t offset) {
+        out = llvm::copy(old.slice(oldOffset, offset - oldOffset), out);
+        oldOffset = offset;
+      };
       for (auto [index, rel] : llvm::enumerate(relocs)) {
-        uint32_t remove = aux.relocDeltas[index] - delta;
-        RelType newType = aux.relocTypes[index];
-        if (remove == 2 &&
-            (newType == R_BEDROCK_BRDISP16S ||
-             newType == R_BEDROCK_CALL16S || newType == R_BEDROCK_PLT16S)) {
-          auto [form, cond] =
-              *getTransfer32(old, rel.offset, newType == R_BEDROCK_BRDISP16S);
-          uint64_t instructionOffset =
-              rel.offset - BedrockISA::getOpcodeBytes(form);
-          uint64_t copySize = instructionOffset - oldOffset;
-          memcpy(out, old.data() + oldOffset, copySize);
-          out += copySize;
-
-          out = llvm::copy(BedrockISA::encodeForm(
-                               form, {{'c', cond}, {'z', 0}}, {0, 0}),
-                           out);
-          oldOffset = rel.offset + 4;
+        const uint32_t remove = aux.relocDeltas[index] - delta;
+        const uint32_t before = delta;
+        delta = aux.relocDeltas[index];
+        const RelType newType = aux.relocTypes[index];
+        if (newType != R_BEDROCK_NONE) {
+          Transfer transfer = *getTransfer(old, rel);
+          const uint64_t opcodeBytes =
+              BedrockISA::getOpcodeBytes(transfer.form);
+          copyTo(rel.offset - opcodeBytes);
+          SmallVector<uint8_t, 17> inst =
+              encodeTransfer(transfer, getFieldBytes(newType));
+          out = llvm::copy(inst, out);
+          oldOffset = rel.offset + getFieldBytes(rel.type);
+          // The field moves with the opcode, and so does its addend.
+          const int64_t moved =
+              opcodeBytes - (inst.size() - getFieldBytes(newType));
+          rel.offset -= moved;
+          rel.addend -= moved;
+          rel.type = newType;
+        } else if (rel.type == R_BEDROCK_ALIGN) {
+          copyTo(rel.offset + rel.addend - remove);
+          oldOffset += remove;
         }
-        delta = aux.relocDeltas[index];
+        // A mark stays at the place of the relocation before it.
+        if (rel.type == R_BEDROCK_RELAX && index)
+          rel.offset = relocs[index - 1].offset;
+        else
+          rel.offset -= before;
       }
-      memcpy(out, old.data() + oldOffset, old.size() - oldOffset);
-
-      delta = 0;
-      for (auto [index, rel] : llvm::enumerate(relocs)) {
-        rel.offset -= delta;
-        if (aux.relocTypes[index] != R_BEDROCK_NONE)
-          rel.type = aux.relocTypes[index];
-        delta = aux.relocDeltas[index];
-      }
+      copyTo(old.size());
 
       sec->content_ = newContent;
       sec->size = newSize;
       sec->bytesDropped = 0;
     }
   }
+}
+
+void Bedrock::relocateAlloc(InputSection &sec, uint8_t *buf) const {
+  const uint64_t secAddr = sec.getOutputSection()->addr + sec.outSecOff;
+  ArrayRef<Relocation> relocs = sec.relocs();
+  for (size_t i = 0, size = relocs.size(); i != size; ++i) {
+    const Relocation &rel = relocs[i];
+    if (rel.expr == R_RELAX_HINT)
+      continue;
+    uint8_t *loc = buf + rel.offset;
+    if (rel.type != R_BEDROCK_SET_ULEB128) {
+      relocate(loc, rel, sec.getRelocTargetVA(ctx, rel, secAddr + rel.offset));
+      continue;
+    }
+    if (i + 1 == size || relocs[i + 1].type != R_BEDROCK_SUB_ULEB128 ||
+        relocs[i + 1].offset != rel.offset) {
+      Err(ctx) << sec.getLocation(rel.offset)
+               << ": R_BEDROCK_SET_ULEB128 not paired with "
+                  "R_BEDROCK_SUB_ULEB128";
+      return;
+    }
+    const Relocation &sub = relocs[++i];
+    const uint64_t val =
+        rel.sym->getVA(ctx, rel.addend) - sub.sym->getVA(ctx, sub.addend);
+    if (overwriteULEB128(loc, val) >= 0x80)
+      Err(ctx) << sec.getLocation(rel.offset) << ": ULEB128 value " << val
+               << " exceeds available space; references '" << rel.sym << "'";
+  }
+}
+
+// With -r, a later link can shorten an input section and move the ones after
+// it. The padding before an aligned input section then needs an
+// R_BEDROCK_ALIGN. The call without a section, after all input sections, writes
+// these relocations.
+bool Bedrock::synthesizeAlign(uint64_t &dot, InputSection *sec) {
+  using ELFT = object::ELF64LE;
+  if (sec) {
+    Relocs<ELFT::Rela> rels = sec->relsOrRelas<ELFT>().relas;
+    if (!baseSec) {
+      if (llvm::any_of(rels, [](const ELFT::Rela &rel) {
+            return rel.getType(false) == R_BEDROCK_RELAX ||
+                   rel.getType(false) == R_BEDROCK_ALIGN;
+          }))
+        baseSec = sec;
+      return false;
+    }
+    if (sec->addralign < 2)
+      return false;
+    synthesizedAligns.emplace_back(dot - baseSec->getVA(), sec->addralign - 1);
+    dot += sec->addralign - 1;
+    return true;
+  }
+  if (!baseSec)
+    return false;
+
+  // A copy of the relocation section with the new relocations at its end.
+  auto *file = cast<ObjFile<ELFT>>(baseSec->file);
+  auto *oldRelSec =
+      cast<InputSection>(file->getSections()[baseSec->relSecIdx]);
+  Relocs<ELFT::Rela> rels = baseSec->relsOrRelas<ELFT>().relas;
+  baseSec = nullptr;
+  if (synthesizedAligns.empty())
+    return false;
+  auto *newRelSec = make<InputSection>(*oldRelSec);
+  const size_t count = rels.size() + synthesizedAligns.size();
+  auto *relas = makeThreadLocalN<ELFT::Rela>(count);
+  ELFT::Rela *next = llvm::copy(rels, relas);
+  for (auto [offset, padding] : synthesizedAligns) {
+    next->r_offset = offset;
+    next->setSymbolAndType(0, R_BEDROCK_ALIGN, false);
+    next->r_addend = padding;
+    ++next;
+  }
+  synthesizedAligns.clear();
+  newRelSec->content_ = reinterpret_cast<uint8_t *>(relas);
+  newRelSec->size = count * sizeof(ELFT::Rela);
+  for (SectionCommand *cmd : newRelSec->getParent()->commands)
+    if (auto *isd = dyn_cast<InputSectionDescription>(cmd))
+      llvm::replace(isd->sections, oldRelSec, newRelSec);
+  return false;
 }
 
 // Replace the TLSDESC sequence with MOV.Q tpoff, R0. The instruction covers the
@@ -679,6 +847,45 @@ void Bedrock::relocate(uint8_t *loc, const Relocation &rel,
     write64le(loc, val);
     break;
   case R_BEDROCK_TLSDESC_CALL:
+    break;
+  case R_BEDROCK_SET6:
+    *loc = (*loc & 0xc0) | (val & 0x3f);
+    break;
+  case R_BEDROCK_SUB6:
+    *loc = (*loc & 0xc0) | ((*loc - val) & 0x3f);
+    break;
+  case R_BEDROCK_SET8:
+    *loc = val;
+    break;
+  case R_BEDROCK_ADD8:
+    *loc += val;
+    break;
+  case R_BEDROCK_SUB8:
+    *loc -= val;
+    break;
+  case R_BEDROCK_SET16:
+    write16le(loc, val);
+    break;
+  case R_BEDROCK_ADD16:
+    write16le(loc, read16le(loc) + val);
+    break;
+  case R_BEDROCK_SUB16:
+    write16le(loc, read16le(loc) - val);
+    break;
+  case R_BEDROCK_SET32:
+    write32le(loc, val);
+    break;
+  case R_BEDROCK_ADD32:
+    write32le(loc, read32le(loc) + val);
+    break;
+  case R_BEDROCK_SUB32:
+    write32le(loc, read32le(loc) - val);
+    break;
+  case R_BEDROCK_ADD64:
+    write64le(loc, read64le(loc) + val);
+    break;
+  case R_BEDROCK_SUB64:
+    write64le(loc, read64le(loc) - val);
     break;
   case R_BEDROCK_TLSDESC:
     // Dynamic loaders consume a two-word descriptor. The RELA addend is

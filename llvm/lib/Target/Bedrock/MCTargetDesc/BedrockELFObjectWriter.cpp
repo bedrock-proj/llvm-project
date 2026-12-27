@@ -39,6 +39,8 @@ protected:
 
   unsigned getRelocType(const MCFixup &Fixup, const MCValue &Target,
                         bool IsPCRel) const override {
+    if (mc::isRelocation(Fixup.getKind()))
+      return Fixup.getKind();
     switch (static_cast<unsigned>(Fixup.getKind())) {
     case FK_Data_1:
       return ELF::R_BEDROCK_ABS8;

@@ -15,6 +15,8 @@
 #include "llvm/MC/MCInst.h"
 #include "llvm/MC/MCInstrInfo.h"
 #include "llvm/MC/MCRegisterInfo.h"
+#include "llvm/MC/MCSymbol.h"
+#include "llvm/MC/MCValue.h"
 
 using namespace llvm;
 
@@ -222,6 +224,16 @@ void BedrockMCCodeEmitter::encodeInstruction(const MCInst &MI,
                                                : FieldUse::Immediate;
     emitField(MI.getOperand(OpNo), Use, BedrockII::getPayloadBytes(Desc, I),
               Out, Fixups);
+  }
+
+  // The linker may shorten a transfer to a symbol. The text can fix the length,
+  // and the assembler knows the distance to a temporary symbol.
+  if (IsRelative && MI.end()[-1].isExpr() &&
+      !(MI.getFlags() & (BedrockII::LengthMask | BedrockII::ExactTarget))) {
+    MCValue Target;
+    if (MI.end()[-1].getExpr()->evaluateAsRelocatable(Target, nullptr) &&
+        Target.getAddSym() && !Target.getAddSym()->isTemporary())
+      Fixups.back().setLinkerRelaxable();
   }
 
   // The length that LEN gives.

@@ -20,9 +20,6 @@
 # RUN: llvm-mc -triple=bedrock -filetype=obj %s -o %t.ehsize.o
 # RUN: %python -c "with open(r'%t.ehsize.o', 'r+b') as f: f.seek(52); f.write(b'\x00\x00')"
 # RUN: not ld.lld %t.ehsize.o -o /dev/null 2>&1 | FileCheck %s --check-prefix=EHSIZE
-# RUN: llvm-mc -triple=bedrock -filetype=obj %s -o %t.phentsize.o
-# RUN: %python -c "with open(r'%t.phentsize.o', 'r+b') as f: f.seek(54); f.write(b'\x00\x00')"
-# RUN: not ld.lld %t.phentsize.o -o /dev/null 2>&1 | FileCheck %s --check-prefix=PHENTSIZE
 # RUN: llvm-mc -triple=bedrock -filetype=obj %s -o %t.good.o
 # RUN: ld.lld -shared %t.good.o -o %t.entry.so
 # RUN: llvm-objcopy --set-start=1 %t.entry.so %t.bad-entry.so
@@ -37,7 +34,6 @@
 # HDRVER: error: {{.*}}.hdrver.o: unrecognized ELF header version: 0
 # ENTRY: error: {{.*}}.entry.o: ET_REL e_entry must be zero
 # EHSIZE: error: {{.*}}.ehsize.o: invalid e_ehsize: 0
-# PHENTSIZE: error: {{.*}}.phentsize.o: invalid e_phentsize: 0
 # DYNENTRY: error: {{.*}}.bad-entry.so: shared-object ET_DYN e_entry must be zero
 
 # OUTPUT: Class:                             ELF64
