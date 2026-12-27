@@ -589,6 +589,9 @@ SDValue BedrockTargetLowering::LowerOperation(SDValue Op,
     // A C atomic_signal_fence synchronizes only with signal handlers in the
     // current thread, which takes no more than compiler ordering. AFENCE has
     // no form in the ISA specification, so any other fence is a library call.
+    // TODO: Lower every other fence to AFENCE when the ISA specification has a
+    // form of it. Until then no instruction orders a normal-memory access with
+    // an MMIO access, which a driver needs before it starts a device.
     if (static_cast<SyncScope::ID>(Op.getConstantOperandVal(2)) ==
         SyncScope::SingleThread)
       return DAG.getNode(ISD::MEMBARRIER, SDLoc(Op), MVT::Other,
