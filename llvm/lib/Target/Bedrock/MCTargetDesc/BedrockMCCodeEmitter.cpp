@@ -219,16 +219,23 @@ void BedrockMCCodeEmitter::encodeInstruction(const MCInst &MI,
     unsigned OpNo = BedrockII::getPayloadOperand(Desc, I);
     if (OpNo == BedrockII::NoOperand)
       continue;
-    FieldUse Use = IsRelative && Desc.isCall() ? FieldUse::Call
-                   : IsRelative                ? FieldUse::Branch
-                                               : FieldUse::Immediate;
+    // The target is the last operand.
+    bool IsTarget = IsRelative && OpNo == MI.getNumOperands() - 1;
+    FieldUse Use = !IsTarget       ? FieldUse::Immediate
+                   : Desc.isCall() ? FieldUse::Call
+                                   : FieldUse::Branch;
     emitField(MI.getOperand(OpNo), Use, BedrockII::getPayloadBytes(Desc, I),
               Out, Fixups);
   }
 
-  // The linker may shorten a transfer to a symbol. The text can fix the length,
-  // and the assembler knows the distance to a temporary symbol.
-  if (IsRelative && MI.end()[-1].isExpr() &&
+  // The linker may shorten a transfer to a symbol, but not one that compares.
+  // The text can fix the length, and the assembler knows the distance to a
+  // temporary symbol.
+  if ((Desc.isCall() || MI.getOpcode() == Bedrock::JMP_rel_I16 ||
+       MI.getOpcode() == Bedrock::JMP_rel_I32 ||
+       MI.getOpcode() == Bedrock::Jcc_rel_I16 ||
+       MI.getOpcode() == Bedrock::Jcc_rel_I32) &&
+      IsRelative && MI.end()[-1].isExpr() &&
       !(MI.getFlags() & (BedrockII::LengthMask | BedrockII::ExactTarget))) {
     MCValue Target;
     if (MI.end()[-1].getExpr()->evaluateAsRelocatable(Target, nullptr) &&

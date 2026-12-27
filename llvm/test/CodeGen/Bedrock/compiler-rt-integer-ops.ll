@@ -169,9 +169,10 @@ define i64 @mulhs_i64(i64 %lhs, i64 %rhs) nounwind {
 define i64 @mulhsu_i64(i64 %lhs, i64 %rhs) nounwind {
 ; CHECK-LABEL: mulhsu_i64:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    bfexts.q 63, 0, r0, r2
-; CHECK-NEXT:    mulhu.q r1, r0
-; CHECK-NEXT:    mul.q r1, r2
+; CHECK-NEXT:    mov.q r0, r2
+; CHECK-NEXT:    mulhu.q r1, r2
+; CHECK-NEXT:    sar.q 63, r0
+; CHECK-NEXT:    mul.q r1, r0
 ; CHECK-NEXT:    add.q r2, r0
 ; CHECK-NEXT:    ret
   %lhs.wide = sext i64 %lhs to i128

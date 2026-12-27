@@ -42,8 +42,8 @@ movt.q r1, [r2]
 movf.q r1, r2
 // CHECK-INST: movf.q	r1, r2                          ; encoding: [0xc7,0xd1,0x71,0x12]
 
-movf.q 0, r1
-// CHECK-INST: movf.q	0, r1                           ; encoding: [0xcf,0xf4,0x00,0xec,0x44,0x00]
+movf 0, r1
+// CHECK-INST: movf	0, r1                           ; encoding: [0xcf,0xf4,0x00,0xe0,0x44,0x00]
 
 movf.q r1, [r2]
 // CHECK-INST: movf.q	r1, [r2]                        ; encoding: [0xcb,0xf1,0x1d,0x88,0x82]
@@ -59,9 +59,6 @@ callz -200
 
 clz.q [r2], r1
 // CHECK-INST: clz.q	[r2], r1                        ; encoding: [0xc7,0xca,0xe8,0x82]
-
-ctz.l 7, r1
-// CHECK-INST: ctz.l	7, r1                           ; encoding: [0xcf,0xf4,0x01,0x32,0x84,0x07]
 
 minu.q [r2], r1
 // CHECK-INST: minu.q	[r2], r1                        ; encoding: [0xc7,0xc9,0xe8,0x82]

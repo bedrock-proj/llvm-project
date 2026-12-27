@@ -539,28 +539,24 @@ defm : ShiftPats<sra, "SAR">;
 defm : ShiftPats<rotl, "ROL">;
 defm : ShiftPats<rotr, "ROR">;
 
-// The bits that a right shift by a constant keeps are a field that ends at the
-// highest bit. The instruction takes the width less one.
-class FieldWidth<int width> : SDNodeXForm<imm, [{
-  return CurDAG->getTargetConstant(}]#width#[{ - 1 - N->getZExtValue(),
-                                   SDLoc(N), MVT::i64);
-}]>;
 foreach T = IntTypes in {
-  def field_width_#T.Letter : FieldWidth<T.Width>;
   defvar Amount = PatLeaf<(i32 imm), [{
     return N->getZExtValue() < }]#T.Width#[{;
   }]>;
   let AddedComplexity = 10 in {
-  def : Pat<(T.VT (srl T.VT:$src, Amount:$amount)),
-            (!cast<Instruction>("BFEXTU_regs_"#T.Letter)
-                (payload $amount),
-                (!cast<SDNodeXForm>("field_width_"#T.Letter) $amount),
-                GPR64:$src)>;
-  def : Pat<(T.VT (sra T.VT:$src, Amount:$amount)),
-            (!cast<Instruction>("BFEXTS_regs_"#T.Letter)
-                (payload $amount),
-                (!cast<SDNodeXForm>("field_width_"#T.Letter) $amount),
-                GPR64:$src)>;
+  foreach S = [["shl", "SHL"], ["srl", "SHR"], ["sra", "SAR"], ["rotl", "ROL"],
+               ["rotr", "ROR"]] in {
+    defvar Op = !cast<SDNode>(S[0]);
+    def : Pat<(T.VT (Op T.VT:$src, Amount:$amount)),
+              (!cast<Instruction>(S[1]#"_imm_reg_"#T.Letter)
+                  (payload $amount), GPR64:$src)>;
+    def : Pat<(store (T.VT (Op (T.VT (load T.Addr:$ea)), Amount:$amount)),
+                     T.Addr:$ea),
+              (!cast<Instruction>(S[1]#"_imm_ea_"#T.Letter)
+                  (payload $amount), T.Addr:$ea)>;
+  }
+  }
+  let AddedComplexity = 20 in {
   def : Pat<(T.VT (shl T.VT:$src, (i32 1))),
             (!cast<Instruction>("ADD_reg_reg_"#T.Letter)
                 GPR64:$src, GPR64:$src)>;
@@ -605,12 +601,23 @@ multiclass NarrowComparePats<ValueType vt, int vtwidth, PatFrags zextload,
                                   ZExtImm<vt, Bits, width>:$rhs),
               (!cast<Instruction>("CMP_imm_ea_"#letter#"_I"#Bits)
                   (!cast<SDNodeXForm>("payload_"#width) $rhs), addr:$lhs)>;
+    def : Pat<(BedrockCMPUnsigned (vt (and (vt (zextload addr:$lhs)),
+                                           ZExtImm<vt, Bits, width>:$rhs)),
+                                  (vt 0)),
+              (!cast<Instruction>("TEST_imm_ea_"#letter#"_I"#Bits)
+                  (!cast<SDNodeXForm>("payload_"#width) $rhs), addr:$lhs)>;
     def : Pat<(BedrockCMPSigned (vt (sextload addr:$lhs)),
                                 SImm<vt, Bits, vtwidth>:$rhs),
               (!cast<Instruction>("CMP_imm_ea_"#letter#"_I"#Bits)
                   (payload $rhs), addr:$lhs)>;
     }
 }
+
+// A condition and its opposite differ in the lowest bit.
+def opposite_condition : SDNodeXForm<timm, [{
+  return CurDAG->getTargetConstant(N->getZExtValue() ^ 1, SDLoc(N),
+                                   N->getValueType(0));
+}]>;
 
 foreach T = IntTypes in {
   def : Pat<(BedrockCMP T.VT:$lhs, T.VT:$rhs),
@@ -659,6 +666,14 @@ foreach T = IntTypes in {
               (!cast<Instruction>("CMP_imm_ea_"#T.Letter#"_I"#Bits)
                   (payload $rhs), T.Addr:$lhs)>;
 
+  foreach Bits = [8, 16, 32] in
+    let AddedComplexity = !add(10, ImmPriority<Bits>.Value) in
+    def : Pat<(BedrockCMP (T.VT (and (T.VT (load T.Addr:$lhs)),
+                                     SImm<T.VT, Bits, T.Width>:$rhs)),
+                          (T.VT 0)),
+              (!cast<Instruction>("TEST_imm_ea_"#T.Letter#"_I"#Bits)
+                  (payload $rhs), T.Addr:$lhs)>;
+
   defm : NarrowComparePats<T.VT, T.Width, zextloadi8, sextloadi8, addr_1, "B",
                            8, [8]>;
   defm : NarrowComparePats<T.VT, T.Width, zextloadi16, sextloadi16, addr_2,
@@ -667,6 +682,30 @@ foreach T = IntTypes in {
   def : Pat<(T.VT (BedrockSETCC timm:$cc)), (SETcc_reg timm:$cc)>;
   def : Pat<(T.VT (BedrockSELECT T.VT:$true, T.VT:$false, timm:$cc)),
             (MOVcc_reg_reg_Q timm:$cc, GPR64:$true, GPR64:$false)>;
+  foreach Bits = [8, 16, 32] in {
+    defvar Priority = !mul(ImmPriority<Bits>.Value, 2);
+    let AddedComplexity = Priority in {
+    def : Pat<(T.VT (BedrockSELECT SImm<T.VT, Bits, T.Width>:$true, T.VT:$false,
+                                   timm:$cc)),
+              (!cast<Instruction>("MOVcc_simm_reg_I"#Bits)
+                  timm:$cc, (payload $true), GPR64:$false)>;
+    def : Pat<(T.VT (BedrockSELECT T.VT:$true, SImm<T.VT, Bits, T.Width>:$false,
+                                   timm:$cc)),
+              (!cast<Instruction>("MOVcc_simm_reg_I"#Bits)
+                  (opposite_condition $cc), (payload $false), GPR64:$true)>;
+    }
+    let AddedComplexity = !sub(Priority, 1) in {
+    def : Pat<(T.VT (BedrockSELECT UImm<T.VT, Bits, T.Width>:$true, T.VT:$false,
+                                   timm:$cc)),
+              (!cast<Instruction>("MOVcc_uimm_reg_I"#Bits)
+                  timm:$cc, (unsigned_payload $true), GPR64:$false)>;
+    def : Pat<(T.VT (BedrockSELECT T.VT:$true, UImm<T.VT, Bits, T.Width>:$false,
+                                   timm:$cc)),
+              (!cast<Instruction>("MOVcc_uimm_reg_I"#Bits)
+                  (opposite_condition $cc), (unsigned_payload $false),
+                  GPR64:$true)>;
+    }
+  }
 }
 
 def : Pat<(br bb:$target), (JMP_rel_I16 bb:$target)>;

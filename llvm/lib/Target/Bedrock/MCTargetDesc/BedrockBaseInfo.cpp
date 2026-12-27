@@ -218,11 +218,21 @@ BedrockMC::getRelativeForms(unsigned Opcode) {
     SHORT_JUMP(CMPJcc_regs_W)
     SHORT_JUMP(CMPJcc_regs_L)
     SHORT_JUMP(CMPJcc_regs_Q)
+#define SHORT_IMMEDIATE_JUMPS(NAME)                                            \
+  SHORT_JUMP(NAME##_I8)                                                        \
+  SHORT_JUMP(NAME##_I16)                                                       \
+  SHORT_JUMP(NAME##_I32)                                                       \
+  SHORT_JUMP(NAME##_I64)
+    SHORT_IMMEDIATE_JUMPS(CMPJcc_imm_reg_B)
+    SHORT_IMMEDIATE_JUMPS(CMPJcc_imm_reg_W)
+    SHORT_IMMEDIATE_JUMPS(CMPJcc_imm_reg_L)
+    SHORT_IMMEDIATE_JUMPS(CMPJcc_imm_reg_Q)
     SHORT_JUMP(TESTJcc_regs_B)
     SHORT_JUMP(TESTJcc_regs_W)
     SHORT_JUMP(TESTJcc_regs_L)
     SHORT_JUMP(TESTJcc_regs_Q)
   }
+#undef SHORT_IMMEDIATE_JUMPS
 #undef SHORT_JUMP
 #undef FORMS
 }

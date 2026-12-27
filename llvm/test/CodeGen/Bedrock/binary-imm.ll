@@ -115,7 +115,7 @@ define i1 @test_single_bit_i64(i64 %a) nounwind {
 define i1 @test_single_bit_i32(i32 %a) nounwind {
 ; CHECK-LABEL: test_single_bit_i32:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    bfextu.l 31, 0, r0, r0
+; CHECK-NEXT:    shr.l 31, r0
 ; CHECK-NEXT:    ret
   %masked = and i32 %a, -2147483648
   %result = icmp ne i32 %masked, 0
@@ -161,7 +161,7 @@ define i32 @shl_imm(i32 %a) nounwind {
 define i32 @srl_imm(i32 %a) nounwind {
 ; CHECK-LABEL: srl_imm:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    bfextu.l 3, 28, r0, r0
+; CHECK-NEXT:    shr.l 3, r0
 ; CHECK-NEXT:    ret
   %r = lshr i32 %a, 3
   ret i32 %r
@@ -170,7 +170,7 @@ define i32 @srl_imm(i32 %a) nounwind {
 define i32 @sra_imm(i32 %a) nounwind {
 ; CHECK-LABEL: sra_imm:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    bfexts.l 4, 27, r0, r0
+; CHECK-NEXT:    sar.l 4, r0
 ; CHECK-NEXT:    ret
   %r = ashr i32 %a, 4
   ret i32 %r

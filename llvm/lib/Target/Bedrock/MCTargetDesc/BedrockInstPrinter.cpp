@@ -80,7 +80,8 @@ void BedrockInstPrinter::printImm(const MCInst *MI, unsigned OpNo,
   O << Value;
   // Say the size if a shorter payload takes the value.
   bool FitsShorter = isIntN(4 * Payload, Value);
-  if (MII.getName(MI->getOpcode()).starts_with("MOV_simm_"))
+  StringRef Name = MII.getName(MI->getOpcode());
+  if (Name.starts_with("MOV_simm_") || Name.starts_with("MOVcc_simm_"))
     FitsShorter |= isUIntN(4 * Payload,
                            uint64_t(Value) & maskTrailingOnes<uint64_t>(Width));
   if (Payload > BedrockMC::getLeastPayloadBytes(MI->getOpcode(), MII) &&

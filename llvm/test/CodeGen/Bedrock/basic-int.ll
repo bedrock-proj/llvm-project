@@ -40,8 +40,7 @@ define signext i32 @add_i32(i32 signext %a, i32 signext %b) nounwind {
 define i32 @zero_or_n(i32 %n) nounwind {
 ; CHECK-LABEL: zero_or_n:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    cmp.l 1, r0
-; CHECK-NEXT:    jlt .LBB3_2
+; CHECK-NEXT:    cmpjlt.l 1, r0, .LBB3_2
 ; CHECK-NEXT:  ; %bb.1: ; %ret
 ; CHECK-NEXT:    ret
 ; CHECK-NEXT:  .LBB3_2: ; %zero

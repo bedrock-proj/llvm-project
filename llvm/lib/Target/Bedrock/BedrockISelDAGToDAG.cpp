@@ -256,6 +256,12 @@ bool BedrockDAGToDAGISel::isUsedForCondition(const SDNode *Compare,
       return false;
     case Bedrock::SETcc_reg:
     case Bedrock::MOVcc_reg_reg_Q:
+    case Bedrock::MOVcc_simm_reg_I8:
+    case Bedrock::MOVcc_simm_reg_I16:
+    case Bedrock::MOVcc_simm_reg_I32:
+    case Bedrock::MOVcc_uimm_reg_I8:
+    case Bedrock::MOVcc_uimm_reg_I16:
+    case Bedrock::MOVcc_uimm_reg_I32:
     case Bedrock::Jcc_rel_I16:
       break;
     }

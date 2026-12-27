@@ -70,8 +70,7 @@ done:
 define i32 @copy_countdown(ptr %dst, ptr %src, i32 %n) nounwind {
 ; CHECK-LABEL: copy_countdown:
 ; CHECK:       ; %bb.0: ; %entry
-; CHECK-NEXT:    cmp.l 1, r2
-; CHECK-NEXT:    jlt .LBB4_4
+; CHECK-NEXT:    cmpjlt.l 1, r2, .LBB4_4
 ; CHECK-NEXT:  ; %bb.1: ; %pre
 ; CHECK-NEXT:    clr.q r3
 ; CHECK-NEXT:    mov.l r2, r4

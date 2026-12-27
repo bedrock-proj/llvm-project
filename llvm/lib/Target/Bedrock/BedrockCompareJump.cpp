@@ -6,8 +6,8 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// CMPJcc and TESTJcc compare two registers and jump, without FLAGS. DJcc and
-// IJcc also step a register before they compare it.
+// CMPJcc and TESTJcc compare and jump, without FLAGS. DJcc and IJcc also step a
+// register before they compare it.
 // Their targets reach 32 KiB, which is less than Jcc reaches, so this pass runs
 // last and uses them where the target is certainly near enough.
 //
@@ -63,9 +63,16 @@ static unsigned getJoinedOpcode(unsigned Opcode) {
   case Bedrock::CMP_reg_reg_##LETTER:                                          \
     return Bedrock::CMPJcc_regs_##LETTER##_I8;                                 \
   case Bedrock::TEST_reg_reg_##LETTER:                                         \
-    return Bedrock::TESTJcc_regs_##LETTER##_I8;
+    return Bedrock::TESTJcc_regs_##LETTER##_I8;                                \
+    IMMEDIATE(LETTER, I8)                                                      \
+    IMMEDIATE(LETTER, I16)                                                     \
+    IMMEDIATE(LETTER, I32)
+#define IMMEDIATE(LETTER, WIDTH)                                               \
+  case Bedrock::CMP_imm_reg_##LETTER##_##WIDTH:                                \
+    return Bedrock::CMPJcc_imm_reg_##LETTER##_##WIDTH##_I8;
     SIZE(L)
     SIZE(Q)
+#undef IMMEDIATE
 #undef SIZE
   }
 }
@@ -159,10 +166,11 @@ static bool joinComparison(MachineInstr &Comparison, MachineInstr &Jump,
   if (!Opcode)
     return joinLowTest(Comparison, Jump, TII, TRI);
   for (const MachineOperand &MO : Comparison.explicit_uses())
-    if (isModifiedBetween(MO.getReg(), Comparison, Jump, TRI))
+    if (MO.isReg() && isModifiedBetween(MO.getReg(), Comparison, Jump, TRI))
       return false;
   for (const MachineOperand &MO : Comparison.explicit_uses())
-    clearKillsBetween(MO.getReg(), Comparison, Jump, TRI);
+    if (MO.isReg())
+      clearKillsBetween(MO.getReg(), Comparison, Jump, TRI);
   BuildMI(*Jump.getParent(), Jump, Jump.getDebugLoc(), TII.get(Opcode))
       .add(Jump.getOperand(0))
       .add(Comparison.getOperand(0))

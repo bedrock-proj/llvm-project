@@ -98,8 +98,7 @@ define void @end_with_switch(ptr %p) nounwind {
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    mov 4, r1
 ; CHECK-NEXT:    or.l [r0], r1
-; CHECK-NEXT:    cmp.l 5, r1
-; CHECK-NEXT:    jne .LBB3_1
+; CHECK-NEXT:    cmpjne.l 5, r1, .LBB3_1
 ; CHECK-NEXT:  ; %bb.2: ; %done
 ; CHECK-NEXT:    ret
 entry:

@@ -15,8 +15,7 @@ define ptr @gep_i16(ptr %base, i64 %index) nounwind {
 define ptr @gep_i32(ptr %base, i64 %index) nounwind {
 ; CHECK-LABEL: gep_i32:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov 2, r2
-; CHECK-NEXT:    shl.q r2, r1
+; CHECK-NEXT:    shl.q 2, r1
 ; CHECK-NEXT:    add.q r1, r0
 ; CHECK-NEXT:    ret
   %p = getelementptr i32, ptr %base, i64 %index
@@ -35,8 +34,7 @@ define ptr @gep_i64(ptr %base, i64 %index) nounwind {
 define ptr @gep_i32_commuted(ptr %base, i64 %index) nounwind {
 ; CHECK-LABEL: gep_i32_commuted:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov 2, r2
-; CHECK-NEXT:    shl.q r2, r1
+; CHECK-NEXT:    shl.q 2, r1
 ; CHECK-NEXT:    add.q r1, r0
 ; CHECK-NEXT:    ret
   %scaled = shl i64 %index, 2
@@ -61,8 +59,9 @@ define void @shared_scaled_index(ptr %dst, ptr %src, i64 %index) nounwind {
 define ptr @sdiv_gep_i32(ptr %base, i64 %byte_offset) minsize optsize nounwind {
 ; CHECK-LABEL: sdiv_gep_i32:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    bfexts.q 63, 0, r1, r2
-; CHECK-NEXT:    bfextu.q 62, 1, r2, r2
+; CHECK-NEXT:    mov.q r1, r2
+; CHECK-NEXT:    sar.q 63, r2
+; CHECK-NEXT:    shr.q 62, r2
 ; CHECK-NEXT:    add.q r1, r2
 ; CHECK-NEXT:    and.q -4, r2
 ; CHECK-NEXT:    add.q r2, r0
@@ -75,18 +74,17 @@ define ptr @sdiv_gep_i32(ptr %base, i64 %byte_offset) minsize optsize nounwind {
 define i32 @pointer_integer_mix(ptr %base, ptr %end, i32 %count,
 ; CHECK-LABEL: pointer_integer_mix:
 ; CHECK:       ; %bb.0: ; %entry
-; CHECK-NEXT:    cmp.l 1, r2
-; CHECK-NEXT:    jlt .LBB6_4
+; CHECK-NEXT:    cmpjlt.l 1, r2, .LBB6_4
 ; CHECK-NEXT:  ; %bb.1: ; %preheader
 ; CHECK-NEXT:    sub.q r0, r1
-; CHECK-NEXT:    bfexts.q 2, 61, r1, r1
-; CHECK-NEXT:    bfexts.q 63, 0, r3, r4
-; CHECK-NEXT:    bfextu.q 62, 1, r4, r4
+; CHECK-NEXT:    sar.q 2, r1
+; CHECK-NEXT:    mov.q r3, r4
+; CHECK-NEXT:    sar.q 63, r4
+; CHECK-NEXT:    shr.q 62, r4
 ; CHECK-NEXT:    add.q r3, r4
 ; CHECK-NEXT:    mov.l r2, r2
-; CHECK-NEXT:    mov 2, r5
 ; CHECK-NEXT:    mov.q r2, r3
-; CHECK-NEXT:    shl.q r5, r3
+; CHECK-NEXT:    shl.q 2, r3
 ; CHECK-NEXT:    add.q r0, r3
 ; CHECK-NEXT:    and.q -4, r4
 ; CHECK-NEXT:    add.q r0, r4
@@ -148,8 +146,9 @@ exit:
 define ptr @expanded_sdiv_gep_i32(ptr %base, i64 %byte_offset)
 ; CHECK-LABEL: expanded_sdiv_gep_i32:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    bfexts.q 63, 0, r1, r2
-; CHECK-NEXT:    bfextu.q 62, 1, r2, r2
+; CHECK-NEXT:    mov.q r1, r2
+; CHECK-NEXT:    sar.q 63, r2
+; CHECK-NEXT:    shr.q 62, r2
 ; CHECK-NEXT:    add.q r1, r2
 ; CHECK-NEXT:    and.q -4, r2
 ; CHECK-NEXT:    add.q r2, r0
@@ -168,10 +167,11 @@ define ptr @expanded_sdiv_gep_i32(ptr %base, i64 %byte_offset)
 define i32 @sdiv_i32_oz(i32 %value) minsize optsize nounwind {
 ; CHECK-LABEL: sdiv_i32_oz:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    bfexts.l 31, 0, r0, r1
-; CHECK-NEXT:    bfextu.l 30, 1, r1, r1
-; CHECK-NEXT:    add.l r0, r1
-; CHECK-NEXT:    bfexts.l 2, 29, r1, r0
+; CHECK-NEXT:    mov.q r0, r1
+; CHECK-NEXT:    sar.l 31, r1
+; CHECK-NEXT:    shr.l 30, r1
+; CHECK-NEXT:    add.l r1, r0
+; CHECK-NEXT:    sar.l 2, r0
 ; CHECK-NEXT:    ret
   %result = sdiv i32 %value, 4
   ret i32 %result
@@ -180,10 +180,11 @@ define i32 @sdiv_i32_oz(i32 %value) minsize optsize nounwind {
 define i64 @sdiv_i64_oz(i64 %value) minsize optsize nounwind {
 ; CHECK-LABEL: sdiv_i64_oz:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    bfexts.q 63, 0, r0, r1
-; CHECK-NEXT:    bfextu.q 62, 1, r1, r1
-; CHECK-NEXT:    add.q r0, r1
-; CHECK-NEXT:    bfexts.q 2, 61, r1, r0
+; CHECK-NEXT:    mov.q r0, r1
+; CHECK-NEXT:    sar.q 63, r1
+; CHECK-NEXT:    shr.q 62, r1
+; CHECK-NEXT:    add.q r1, r0
+; CHECK-NEXT:    sar.q 2, r0
 ; CHECK-NEXT:    ret
   %result = sdiv i64 %value, 4
   ret i64 %result
@@ -192,10 +193,11 @@ define i64 @sdiv_i64_oz(i64 %value) minsize optsize nounwind {
 define i64 @sdiv_i64_speed(i64 %value) nounwind {
 ; CHECK-LABEL: sdiv_i64_speed:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    bfexts.q 63, 0, r0, r1
-; CHECK-NEXT:    bfextu.q 62, 1, r1, r1
-; CHECK-NEXT:    add.q r0, r1
-; CHECK-NEXT:    bfexts.q 2, 61, r1, r0
+; CHECK-NEXT:    mov.q r0, r1
+; CHECK-NEXT:    sar.q 63, r1
+; CHECK-NEXT:    shr.q 62, r1
+; CHECK-NEXT:    add.q r1, r0
+; CHECK-NEXT:    sar.q 2, r0
 ; CHECK-NEXT:    ret
   %result = sdiv i64 %value, 4
   ret i64 %result

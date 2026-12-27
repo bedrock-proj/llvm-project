@@ -22,8 +22,7 @@ declare void @f15()
 define void @dense_switch(i32 %x) nounwind {
 ; CHECK-LABEL: dense_switch:
 ; CHECK:       ; %bb.0: ; %entry
-; CHECK-NEXT:    cmp.l 15, r0
-; CHECK-NEXT:    jugt .LBB0_18
+; CHECK-NEXT:    cmpjugt.l 15, r0, .LBB0_18
 ; CHECK-NEXT:  ; %bb.1: ; %entry
 ; CHECK-NEXT:    mov.l r0, r0
 ; CHECK-NEXT:    extsq.l [pc + r0 * 4 + .LJTI0_0], r0
