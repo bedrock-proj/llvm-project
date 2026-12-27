@@ -195,6 +195,8 @@ private:
   void emitCmpTestJump(const MachineInstr *MI);
   void emitRegOffsetAddress(const MachineInstr *MI);
   void emitScaledIndexAddress(const MachineInstr *MI);
+  void getLoadStoreEA(const MachineInstr *MI, MemAddrKind AddrKind,
+                      uint8_t &EA, SmallVectorImpl<uint8_t> &Tail) const;
   void emitMemMoveFold(const MachineInstr *LoadMI,
                        const MachineInstr *StoreMI, unsigned Size,
                        MemAddrKind SrcKind, MemAddrKind DstKind);
@@ -5436,6 +5438,17 @@ void BedrockAsmPrinter::emitMemMoveRegRegPseudo(const MachineInstr *MI,
   emitRaw(Bytes);
 }
 
+/// The EA of a load or a store, with the increment that the instruction took
+/// over from an ADD. A fold that replaces the instruction must keep it.
+void BedrockAsmPrinter::getLoadStoreEA(const MachineInstr *MI,
+                                       MemAddrKind AddrKind, uint8_t &EA,
+                                       SmallVectorImpl<uint8_t> &Tail) const {
+  if (AddrKind == MemAddrKind::Reg && PostIncMemOps.contains(MI))
+    getMemEAForRegPostInc(MI->getOperand(1).getReg(), EA, Tail);
+  else
+    getMemEAFromOperands(MI, 1, AddrKind, EA, Tail);
+}
+
 void BedrockAsmPrinter::emitMemMoveFold(const MachineInstr *LoadMI,
                                         const MachineInstr *StoreMI,
                                         unsigned Size, MemAddrKind SrcKind,
@@ -5444,8 +5457,8 @@ void BedrockAsmPrinter::emitMemMoveFold(const MachineInstr *LoadMI,
   uint8_t DstEA;
   SmallVector<uint8_t, 8> SrcTail;
   SmallVector<uint8_t, 8> DstTail;
-  getMemEAFromOperands(LoadMI, 1, SrcKind, SrcEA, SrcTail);
-  getMemEAFromOperands(StoreMI, 1, DstKind, DstEA, DstTail);
+  getLoadStoreEA(LoadMI, SrcKind, SrcEA, SrcTail);
+  getLoadStoreEA(StoreMI, DstKind, DstEA, DstTail);
   TwoEAPayload Tail(DstEA, DstTail, SrcEA, SrcTail);
 
   SmallVector<uint8_t, 16> Bytes;
@@ -5880,7 +5893,7 @@ void BedrockAsmPrinter::emitConstStoreFold(const MachineInstr *ConstMI,
     case MemAddrKind::Reg:
       OS << "[" << BedrockInstPrinter::getRegisterName(
                        StoreMI->getOperand(1).getReg())
-         << "]";
+         << (PostIncMemOps.contains(StoreMI) ? "++]" : "]");
       break;
     case MemAddrKind::RegOffset:
       OS << "[" << BedrockInstPrinter::getRegisterName(
@@ -5907,7 +5920,7 @@ void BedrockAsmPrinter::emitConstStoreFold(const MachineInstr *ConstMI,
 
   uint8_t DstEA;
   SmallVector<uint8_t, 16> Tail;
-  getMemEAFromOperands(StoreMI, 1, AddrKind, DstEA, Tail);
+  getLoadStoreEA(StoreMI, AddrKind, DstEA, Tail);
   unsigned ImmOffset = Tail.size();
   appendLE(Tail, 0, 4);
 
@@ -5963,10 +5976,7 @@ void BedrockAsmPrinter::emitZeroMemStore(const MachineInstr *MI, unsigned Size,
 
   uint8_t EA;
   SmallVector<uint8_t, 8> Tail;
-  if (IsPostInc)
-    getMemEAForRegPostInc(MI->getOperand(1).getReg(), EA, Tail);
-  else
-    getMemEAFromOperands(MI, 1, AddrKind, EA, Tail);
+  getLoadStoreEA(MI, AddrKind, EA, Tail);
 
   SmallVector<uint8_t, 16> Bytes;
   OpcodeBits Payload = applyPatternValues(
