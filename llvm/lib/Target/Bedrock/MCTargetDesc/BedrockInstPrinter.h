@@ -36,6 +36,8 @@ private:
   /// An immediate of an operation on Width bits.
   template <unsigned Width>
   void printImm(const MCInst *MI, unsigned OpNo, raw_ostream &O);
+  template <unsigned Width>
+  void printUImm(const MCInst *MI, unsigned OpNo, raw_ostream &O);
   void printRel(const MCInst *MI, uint64_t Address, unsigned OpNo,
                 raw_ostream &O);
   void printCond(const MCInst *MI, unsigned OpNo, raw_ostream &O);

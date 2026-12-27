@@ -1032,6 +1032,12 @@ def ADD_sp_inc8 : BedrockForm<"ADD", 1, (outs), (ins),
   let Uses = [SP];
 }
 
+def AFENCE_none : BedrockForm<"AFENCE", 1, (outs), (ins),
+    "afence", ""> {
+  let Inst{7-0} = 0b00001100;
+  let hasSideEffects = 1;
+}
+
 def AND_ea_reg_B : BedrockForm<"AND", 3, (outs GPR64:$dst), (ins mem_1:$src, GPR64:$dst_in),
     "and.b\t$src, $dst", "$dst = $dst_in"> {
   bits<7> src;
@@ -13872,6 +13878,42 @@ def INC_reg_Q : BedrockForm<"INC", 2, (outs GPR64:$dst), (ins GPR64:$dst_in),
   let Inst{3-0} = dst{3-0};
 }
 
+def INVASID_imm16 : BedrockForm<"INVASID", 3, (outs), (ins uimm_i16:$asid),
+    "invasid\t$asid", ""> {
+  bits<0> asid;
+  let Inst{23-22} = 0b11;
+  let Inst{17-0} = 0b111011110000000100;
+  let Payload0 = 0;
+  let Payload0Bytes = 2;
+  let hasSideEffects = 1;
+}
+
+def INVPAGE_ea : BedrockForm<"INVPAGE", 3, (outs), (ins mem_1:$address),
+    "invpage\t$address", ""> {
+  bits<7> address;
+  let Inst{23-22} = 0b11;
+  let Inst{17-7} = 0b11101000110;
+  let Inst{6-0} = address{6-0};
+  let EALow = 0;
+  let hasSideEffects = 1;
+}
+
+def INVPAGE_reg : BedrockForm<"INVPAGE", 3, (outs), (ins GPR64:$address),
+    "invpage\t$address", ""> {
+  bits<4> address;
+  let Inst{23-22} = 0b11;
+  let Inst{17-4} = 0b11101101000110;
+  let Inst{3-0} = address{3-0};
+  let hasSideEffects = 1;
+}
+
+def INVTLB_none : BedrockForm<"INVTLB", 3, (outs), (ins),
+    "invtlb", ""> {
+  let Inst{23-22} = 0b11;
+  let Inst{17-0} = 0b111011110000000101;
+  let hasSideEffects = 1;
+}
+
 def JMP_ea_L : BedrockForm<"JMP", 3, (outs), (ins mem_4:$target),
     "jmp.l\t$target", ""> {
   bits<7> target;
@@ -19585,6 +19627,12 @@ def REVBYTE_reg_Q : BedrockForm<"REVBYTE", 2, (outs GPR64:$dst), (ins GPR64:$dst
   let Inst{3-0} = dst{3-0};
 }
 
+def RFENCE_none : BedrockForm<"RFENCE", 1, (outs), (ins),
+    "rfence", ""> {
+  let Inst{7-0} = 0b00001010;
+  let hasSideEffects = 1;
+}
+
 def ROL_imm_ea_B : BedrockForm<"ROL", 4, (outs), (ins uimm6:$src, mem_1:$dst),
     "rol.b\t$src, $dst", ""> {
   bits<6> src;
@@ -20845,6 +20893,13 @@ def SHR_reg_reg_Q : BedrockForm<"SHR", 2, (outs GPR64:$dst), (ins GPR64:$src, GP
   let Inst{8} = 0b1;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+}
+
+def SPECFENCE_none : BedrockForm<"SPECFENCE", 5, (outs), (ins),
+    "specfence", ""> {
+  let Inst{39-38} = 0b11;
+  let Inst{33-0} = 0b1111110001010100100000000000000000;
+  let hasSideEffects = 1;
 }
 
 def STP_pair_ea : BedrockForm<"STP", 5, (outs), (ins GPRPairOp:$src, mem_16:$memory),
@@ -22126,6 +22181,12 @@ def TEST_reg_reg_Q : BedrockForm<"TEST", 2, (outs), (ins GPR64:$rhs, GPR64:$lhs)
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = lhs{3-0};
   let Defs = [FLAGS];
+}
+
+def WFENCE_none : BedrockForm<"WFENCE", 1, (outs), (ins),
+    "wfence", ""> {
+  let Inst{7-0} = 0b00001011;
+  let hasSideEffects = 1;
 }
 
 def WRCR_reg_selector : BedrockForm<"WRCR", 5, (outs), (ins GPR64:$src, selector16:$dst),

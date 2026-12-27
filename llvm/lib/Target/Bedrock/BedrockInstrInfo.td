@@ -478,6 +478,11 @@ def : Pat<(BedrockRet), (RET_ret)>;
 //===----------------------------------------------------------------------===//
 
 def : Pat<(i64 (readsteadycounter)), (RDTIME_reg)>;
+
+// AFENCE is the only fence that orders a read before a write, which every C
+// memory order of a fence needs.
+def : Pat<(atomic_fence (timm), (timm)), (AFENCE_none)>;
+
 def : Pat<(int_bedrock_read_status), (RDSTATUS_reg)>;
 def : Pat<(int_bedrock_write_status i64:$src), (WRSTATUS_reg GPR64:$src)>;
 def : Pat<(int_bedrock_read_control_register timm:$reg),

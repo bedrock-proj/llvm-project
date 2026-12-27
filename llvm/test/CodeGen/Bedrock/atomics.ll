@@ -6,7 +6,7 @@ target triple = "bedrock"
 
 define i64 @load_relaxed(ptr %p) {
 ; ASM-LABEL: load_relaxed:
-; ASM-NOT: __sync_synchronize
+; ASM-NOT: afence
 ; ASM: mov.q	[r0], r0
 ; ASM-NEXT: ret
   %v = load atomic i64, ptr %p monotonic, align 8
@@ -16,7 +16,7 @@ define i64 @load_relaxed(ptr %p) {
 define i64 @load_acquire(ptr %p) {
 ; ASM-LABEL: load_acquire:
 ; ASM: mov.q	[r0], [[V:r[0-9]+]]
-; ASM: call __sync_synchronize
+; ASM: afence
 ; ASM: ret
   %v = load atomic i64, ptr %p acquire, align 8
   ret i64 %v
@@ -24,16 +24,16 @@ define i64 @load_acquire(ptr %p) {
 
 define i64 @load_seq_cst(ptr %p) {
 ; ASM-LABEL: load_seq_cst:
-; ASM: call __sync_synchronize
+; ASM: afence
 ; ASM-NEXT: mov.q	[{{r[0-9]+}}], {{r[0-9]+}}
-; ASM: call __sync_synchronize
+; ASM: afence
   %v = load atomic i64, ptr %p seq_cst, align 8
   ret i64 %v
 }
 
 define void @store_relaxed(ptr %p, i64 %v) {
 ; ASM-LABEL: store_relaxed:
-; ASM-NOT: __sync_synchronize
+; ASM-NOT: afence
 ; ASM: mov.q	r1, [r0]
 ; ASM-NEXT: ret
   store atomic i64 %v, ptr %p monotonic, align 8
@@ -42,7 +42,7 @@ define void @store_relaxed(ptr %p, i64 %v) {
 
 define void @store_release(ptr %p, i64 %v) {
 ; ASM-LABEL: store_release:
-; ASM: call __sync_synchronize
+; ASM: afence
 ; ASM-NEXT: mov.q	{{r[0-9]+}}, [{{r[0-9]+}}]
 ; ASM: ret
   store atomic i64 %v, ptr %p release, align 8
@@ -51,19 +51,19 @@ define void @store_release(ptr %p, i64 %v) {
 
 define void @store_seq_cst(ptr %p, i64 %v) {
 ; ASM-LABEL: store_seq_cst:
-; ASM: call __sync_synchronize
+; ASM: afence
 ; ASM-NEXT: mov.q	{{r[0-9]+}}, [{{r[0-9]+}}]
-; ASM: call __sync_synchronize
+; ASM: afence
   store atomic i64 %v, ptr %p seq_cst, align 8
   ret void
 }
 
 define void @thread_fences() {
 ; ASM-LABEL: thread_fences:
-; ASM: call __sync_synchronize
-; ASM: call __sync_synchronize
-; ASM: call __sync_synchronize
-; ASM: call __sync_synchronize
+; ASM: afence
+; ASM: afence
+; ASM: afence
+; ASM: afence
   fence acquire
   fence release
   fence acq_rel
@@ -73,7 +73,7 @@ define void @thread_fences() {
 
 define void @signal_fence() {
 ; ASM-LABEL: signal_fence:
-; ASM-NOT: __sync_synchronize
+; ASM-NOT: afence
 ; ASM: ret
 ; OBJ-LABEL: <signal_fence>:
 ; OBJ-NOT: call

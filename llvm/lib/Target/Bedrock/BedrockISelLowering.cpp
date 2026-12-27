@@ -563,10 +563,7 @@ SDValue BedrockTargetLowering::LowerOperation(SDValue Op,
   case ISD::ATOMIC_FENCE:
     if (Op.getConstantOperandVal(2) == SyncScope::SingleThread)
       return DAG.getNode(ISD::MEMBARRIER, DL, MVT::Other, Op.getOperand(0));
-    // TODO: Lower every other fence to AFENCE when the ISA specification has a
-    // form of it. Until then no instruction orders a normal-memory access with
-    // an MMIO access, which a driver needs before it starts a device.
-    return SDValue();
+    return Op;
   }
   llvm_unreachable("this operation is not custom");
 }

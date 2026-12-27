@@ -236,3 +236,27 @@ add.q 0, [r0 + 0] : LEN 14
 
 jmp 0 : LEN 7
 // CHECK-INST: jmp	0 : LEN 7                       ; encoding: [0xd3,0xbc,0x07,0x00,0x00,0x00,0x00]
+
+afence
+// CHECK-INST: afence                                  ; encoding: [0x0c]
+
+rfence
+// CHECK-INST: rfence                                  ; encoding: [0x0a]
+
+wfence
+// CHECK-INST: wfence                                  ; encoding: [0x0b]
+
+specfence
+// CHECK-INST: specfence                               ; encoding: [0xcb,0xf1,0x52,0x00,0x00]
+
+invtlb
+// CHECK-INST: invtlb                                  ; encoding: [0xc3,0xbc,0x05]
+
+invasid 0xff05
+// CHECK-INST: invasid	65285                           ; encoding: [0xcb,0xbc,0x04,0x05,0xff]
+
+invpage r1
+// CHECK-INST: invpage	r1                              ; encoding: [0xc3,0xb4,0x61]
+
+invpage [r1 + 8]
+// CHECK-INST: invpage	[r1 + 8]                        ; encoding: [0xc7,0xa3,0x44,0x08]

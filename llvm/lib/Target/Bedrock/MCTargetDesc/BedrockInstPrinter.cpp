@@ -65,6 +65,16 @@ void BedrockInstPrinter::printImm(const MCInst *MI, unsigned OpNo,
     O << SignExtend64<Width>(Op.getImm());
 }
 
+template <unsigned Width>
+void BedrockInstPrinter::printUImm(const MCInst *MI, unsigned OpNo,
+                                   raw_ostream &O) {
+  const MCOperand &Op = MI->getOperand(OpNo);
+  if (Op.isExpr())
+    MAI.printExpr(O, *Op.getExpr());
+  else
+    O << (uint64_t(Op.getImm()) & maskTrailingOnes<uint64_t>(Width));
+}
+
 void BedrockInstPrinter::printRel(const MCInst *MI, uint64_t Address,
                                   unsigned OpNo, raw_ostream &O) {
   printImm<64>(MI, OpNo, O);
