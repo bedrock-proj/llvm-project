@@ -12,7 +12,6 @@
 #include "llvm/CodeGen/MachineFrameInfo.h"
 #include "llvm/CodeGen/MachineFunction.h"
 #include "llvm/CodeGen/MachineInstrBuilder.h"
-#include "llvm/IR/Module.h"
 #include "llvm/Target/TargetMachine.h"
 
 using namespace llvm;
@@ -39,14 +38,6 @@ bool BedrockFrameLowering::hasFPImpl(const MachineFunction &MF) const {
 bool BedrockFrameLowering::hasReservedCallFrame(
     const MachineFunction &MF) const {
   return !MF.getFrameInfo().hasVarSizedObjects() && !isRealigned(MF);
-}
-
-/// If the function has an unwind table, or debug information that needs one.
-/// needsFrameMoves is also true for assembly text with neither.
-static bool needsCFI(const MachineFunction &MF) {
-  const Function &F = MF.getFunction();
-  return F.hasUWTable() || MF.getTarget().Options.ForceDwarfFrameSection ||
-         !F.getParent()->debug_compile_units().empty();
 }
 
 void BedrockFrameLowering::adjustSP(MachineBasicBlock &MBB,
@@ -93,7 +84,7 @@ void BedrockFrameLowering::emitPrologue(MachineFunction &MF,
 
   adjustSP(MBB, I, DL, -int64_t(FrameBytes), Flag);
   CFIInstBuilder CFI(MBB, I, Flag);
-  if (needsCFI(MF)) {
+  if (MF.needsFrameMoves()) {
     // At the entry, the return address is at SP. The assembler has no initial
     // state for it.
     CFIInstBuilder Entry(MBB, MBB.begin(), Flag);
@@ -106,7 +97,7 @@ void BedrockFrameLowering::emitPrologue(MachineFunction &MF,
   // The saves are already there.
   std::advance(I, MFI.getCalleeSavedInfo().size());
   CFI.setInsertPoint(I);
-  if (needsCFI(MF))
+  if (MF.needsFrameMoves())
     for (const CalleeSavedInfo &CS : MFI.getCalleeSavedInfo())
       CFI.buildOffset(CS.getReg(), MFI.getObjectOffset(CS.getFrameIdx()) -
                                        ReturnAddressBytes);
@@ -115,7 +106,7 @@ void BedrockFrameLowering::emitPrologue(MachineFunction &MF,
     return;
   BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_from_sp), FramePointer)
       .setMIFlag(Flag);
-  if (needsCFI(MF))
+  if (MF.needsFrameMoves())
     CFI.buildDefCFARegister(FramePointer);
   if (!isRealigned(MF))
     return;
@@ -146,12 +137,12 @@ void BedrockFrameLowering::emitEpilogue(MachineFunction &MF,
     BuildMI(MBB, Restores, DL, TII.get(Bedrock::MOV_to_sp))
         .addReg(FramePointer)
         .setMIFlag(Flag);
-    if (needsCFI(MF))
+    if (MF.needsFrameMoves())
       CFIInstBuilder(MBB, Restores, Flag)
           .buildDefCFA(Bedrock::SP, FrameBytes + ReturnAddressBytes);
   }
   adjustSP(MBB, End, DL, FrameBytes, Flag);
-  if (needsCFI(MF) && FrameBytes)
+  if (MF.needsFrameMoves() && FrameBytes)
     CFIInstBuilder(MBB, End, Flag).buildDefCFAOffset(ReturnAddressBytes);
 }
 

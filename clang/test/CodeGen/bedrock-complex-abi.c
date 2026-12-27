@@ -60,8 +60,8 @@ extern void consume_variadic(int tag, ...);
 // An unnamed double complex value occupies one 16-byte slot, not two slots.
 // ASM-LABEL: pass_variadic_complex:
 // ASM: sub.q 24, sp
-// ASM: mov.q r1, [{{r[0-9]+}} + 16]
-// ASM: mov.q r0, [{{r[0-9]+}} + 8]
+// ASM: mov.q r1, [sp + 16]
+// ASM: mov.q r0, [sp + 8]
 // ASM: call consume_variadic
 // ASM: add.q 24, sp
 void pass_variadic_complex(double _Complex value) {

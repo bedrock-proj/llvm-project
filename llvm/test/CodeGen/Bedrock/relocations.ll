@@ -13,7 +13,7 @@ declare i64 @callee(i64)
 
 define i64 @obj_smoke(i64 %x) {
 ; DISASM-LABEL: <obj_smoke>:
-; DISASM: mov.q [0], r1
+; DISASM: add.q [0], r0
 ; DISASM: R_BEDROCK_ABS32S g
 ; DISASM: call 0
 ; DISASM: R_BEDROCK_CALL32S callee
@@ -27,9 +27,10 @@ define i64 @obj_smoke(i64 %x) {
 
 define void @store_symbol_ptr() {
 ; DISASM-LABEL: <store_symbol_ptr>:
-; DISASM: mov.q 0, [0]
-; DISASM-NEXT: R_BEDROCK_ABS32S ptrdst
+; DISASM: mov.q 0, [[SRC:r[0-9]+]]
 ; DISASM-NEXT: R_BEDROCK_IMM32S ptrsrc
+; DISASM-NEXT: mov.q [[SRC]], [0]
+; DISASM-NEXT: R_BEDROCK_ABS32S ptrdst
 ; DISASM: ret
   store ptr @ptrsrc, ptr @ptrdst, align 8
   ret void
@@ -37,8 +38,9 @@ define void @store_symbol_ptr() {
 
 define i64 @cmp_symbol_ptr(ptr %p) {
 ; DISASM-LABEL: <cmp_symbol_ptr>:
-; DISASM: cmp.q 0, r0
+; DISASM: mov.q 0, [[SRC:r[0-9]+]]
 ; DISASM-NEXT: R_BEDROCK_IMM32S ptrsrc
+; DISASM-NEXT: cmp.q [[SRC]], r0
 ; DISASM: setne r0
 ; DISASM: ret
   %cmp = icmp ne ptr %p, @ptrsrc
@@ -50,9 +52,9 @@ define i64 @cmp_symbol_ptr(ptr %p) {
 ; RELOC-SAME: g + 0
 ; RELOC: R_BEDROCK_CALL32S
 ; RELOC-SAME: callee + 3
-; RELOC: R_BEDROCK_ABS32S
-; RELOC-SAME: ptrdst + 0
 ; RELOC: R_BEDROCK_IMM32S
 ; RELOC-SAME: ptrsrc + 0
+; RELOC: R_BEDROCK_ABS32S
+; RELOC-SAME: ptrdst + 0
 ; RELOC: R_BEDROCK_IMM32S
 ; RELOC-SAME: ptrsrc + 0

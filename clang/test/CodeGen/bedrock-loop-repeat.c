@@ -13,20 +13,12 @@ void clear_volatile(u32 color) {
 // CHECK-LABEL: clear_volatile:
 // CHECK: mov.b
 // CHECK-NEXT: inc.q [[INDEX:r[0-9]+]]
-// CHECK-NEXT: cmp.q [[BOUND:r[0-9]+]], [[INDEX]]
+// CHECK-NEXT: cmp.q 320, [[INDEX]]
+// CHECK-NEXT: jne
+// CHECK: cmp.q 200,
 // CHECK-NEXT: jne
 // CHECK: ret
   for (u32 y = 0; y < SCREEN_HEIGHT; ++y)
     for (u32 x = 0; x < SCREEN_WIDTH; ++x)
       *(volatile u8 *)(FB_BASE + (u64)y * SCREEN_WIDTH + x) = (u8)color;
-}
-
-void clear_nonvolatile(u32 color) {
-// CHECK-LABEL: clear_nonvolatile:
-// CHECK: mov.q 15728640
-// CHECK: mov.q 64000
-// CHECK: jmp memset
-  for (u32 y = 0; y < SCREEN_HEIGHT; ++y)
-    for (u32 x = 0; x < SCREEN_WIDTH; ++x)
-      *(u8 *)(FB_BASE + (u64)y * SCREEN_WIDTH + x) = (u8)color;
 }

@@ -41,15 +41,15 @@ define i64 @unnamed_after_named_stack(
   ret i64 %value
 }
 
-define i64 @call_variadic(ptr %pair) {
+define i64 @call_variadic(ptr %pair) nounwind {
 ; CHECK-LABEL: call_variadic:
 ; CHECK: sub.q 88, sp
 ; CHECK: lea.q [sp + 72],
-; CHECK: mov.q {{.*}}, [{{r[0-9]+}} + 56]
-; CHECK: mov.q {{.*}}, [{{r[0-9]+}} + 48]
-; CHECK: mov.q {{.*}}, [{{r[0-9]+}} + 40]
-; CHECK: mov.q {{.*}}, [{{r[0-9]+}} + 24]
-; CHECK: mov.q {{.*}}, [{{r[0-9]+}} + 8]
+; CHECK: mov.q {{.*}}, [sp + 56]
+; CHECK: mov.q {{.*}}, [sp + 48]
+; CHECK: mov.q {{.*}}, [sp + 40]
+; CHECK: mov.q {{.*}}, [sp + 24]
+; CHECK: mov.q {{.*}}, [sp + 8]
 ; CHECK: call variadic_sink
 ; CHECK-NEXT: add.q 88, sp
 ; CHECK: ret
@@ -60,11 +60,11 @@ define i64 @call_variadic(ptr %pair) {
   ret i64 %result
 }
 
-define i64 @call_unprototyped() {
+define i64 @call_unprototyped() nounwind {
 ; CHECK-LABEL: call_unprototyped:
 ; CHECK: sub.q 40, sp
-; CHECK: mov.q {{.*}}, [{{r[0-9]+}} + 24]
-; CHECK: mov.l 1, [{{r[0-9]+}} + 8]
+; CHECK: mov.q {{.*}}, [sp + 24]
+; CHECK: mov.l 1, [sp + 8]
 ; CHECK: call old_style
 ; CHECK-NEXT: add.q 40, sp
 ; CHECK-NEXT: ret
@@ -143,13 +143,13 @@ define i128 @compiler_rt_i128_cc(i64 %lhs64, i64 %rhs64) {
 ; OBJ: jmp
 
 ; MIR-LABEL: name: legal_tail_call
-; MIR: CALL_TAIL @variadic_sink
+; MIR: TAIL_rel @variadic_sink
 ; MIR-LABEL: name: stack_argument_rejects_tail
-; MIR: CALL @nine
+; MIR: CALL_rel_I16 @nine
 ; MIR-LABEL: name: compiler_rt_i128_cc
-; MIR: $r0 = COPY
-; MIR-NEXT: $r1 = COPY
-; MIR-NEXT: $r2 = COPY
-; MIR-NEXT: $r3 = COPY
-; MIR: CALL &__divti3
-; MIR-SAME: implicit $r0, implicit $r1, implicit $r2, implicit $r3
+; MIR-DAG: $r0 = COPY
+; MIR-DAG: $r1 = COPY
+; MIR-DAG: $r2 = COPY
+; MIR-DAG: $r3 = COPY
+; MIR: CALL_rel_I16 &__divti3
+; MIR-SAME: implicit $r3, implicit $r2, implicit $r1, implicit $r0

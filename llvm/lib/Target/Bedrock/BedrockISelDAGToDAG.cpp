@@ -131,7 +131,7 @@ bool BedrockDAGToDAGISel::addToAddress(SDValue N, Address &A, unsigned Bytes,
 
   case ISD::ADD:
   case ISD::OR: {
-    if (Depth == 6 || !CurDAG->isADDLike(N))
+    if (Depth == 6 || (N.getOpcode() == ISD::OR && !CurDAG->isADDLike(N)))
       break;
     if (auto *C = dyn_cast<ConstantSDNode>(N.getOperand(1))) {
       int64_t Sum = A.Displacement + C->getSExtValue();

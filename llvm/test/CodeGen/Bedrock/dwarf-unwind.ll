@@ -21,7 +21,7 @@ define i64 @near(i64 %x) uwtable {
 ; FP: mov.q r15, [sp + 8]
 ; FP-NEXT: .cfi_offset r15, -16
 ; FP: mov.q sp, r15
-; FP-NEXT: .cfi_def_cfa r15, 24
+; FP-NEXT: .cfi_def_cfa_register r15
 ; FP: mov.q r15, sp
 ; FP-NEXT: .cfi_def_cfa sp, 24
 entry:
@@ -38,7 +38,7 @@ define void @realign(i64 %x) uwtable {
 ; ASM: .cfi_offset r14, -16
 ; ASM-NEXT: .cfi_offset r15, -24
 ; ASM: mov.q sp, r15
-; ASM-NEXT: .cfi_def_cfa r15, 40
+; ASM-NEXT: .cfi_def_cfa_register r15
 ; ASM-NEXT: mov.q sp, r14
 ; ASM-NEXT: and.q -32, r14
 ; ASM-NEXT: mov.q r14, sp
@@ -54,7 +54,7 @@ entry:
 
 define void @dynamic(i64 %n) uwtable {
 ; ASM-LABEL: dynamic:
-; ASM: .cfi_def_cfa r15, 40
+; ASM: .cfi_def_cfa_register r15
 ; ASM: and.q -32, r14
 ; ASM: mov.q sp, r0
 ; ASM-NEXT: sub.q r1, r0

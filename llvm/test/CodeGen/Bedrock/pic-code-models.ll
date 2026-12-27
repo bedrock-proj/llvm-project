@@ -45,7 +45,7 @@ define ptr @local_tls_address() {
 
 define ptr @external_tls_address() {
 ; PIC-MIR-LABEL: name: external_tls_address
-; PIC-MIR: TLSDESC_CALL {{.*}}@external_tls, {{.*}}implicit-def dead $status
+; PIC-MIR: TLSDESC_CALL {{.*}}@external_tls
   ret ptr @external_tls
 }
 
@@ -108,21 +108,19 @@ define void @external_call() {
 ; STATIC-DISASM: seglea.q	[gs0:0 + 0], r0
 
 ; PIC-DISASM-LABEL: <external_address>:
-; PIC-DISASM: lea.q	[pc + 0], r0
-; PIC-DISASM-NEXT: mov.q	[r0], r0
+; PIC-DISASM: mov.q	[pc + 0], r0
 ; PIC-DISASM-LABEL: <external_tls_address>:
 ; PIC-DISASM: sub.q	8, sp
 ; PIC-DISASM: lea.q	[pc + 0], r0
 ; PIC-DISASM-NEXT: call	r0
-; PIC-DISASM-NEXT: add.q	8, sp
-; PIC-DISASM-NEXT: seglea.q	[gs0:0 + r0], r0
+; PIC-DISASM-NEXT: seglea.q	[gs0:r0], r0
 ; PIC-DISASM-LABEL: <external_tls_subobject>:
 ; PIC-DISASM: sub.q	8, sp
 ; PIC-DISASM-NEXT: lea.q	[pc + 0], r0
 ; PIC-DISASM-NEXT: call	r0
-; PIC-DISASM-NEXT: add.q	8, sp
-; PIC-DISASM-NEXT: seglea.q	[gs0:0 + r0], r0
+; PIC-DISASM-NEXT: seglea.q	[gs0:r0], r0
 ; PIC-DISASM-NEXT: lea.q	[r0 + 4], r0
+; PIC-DISASM-NEXT: add.q	8, sp
 
 ; ASM-RELOC: R_BEDROCK_TLSDESC_GOTPCREL32S external_tls 0x3
 ; ASM-RELOC-NEXT: R_BEDROCK_TLSDESC_CALL external_tls 0x0

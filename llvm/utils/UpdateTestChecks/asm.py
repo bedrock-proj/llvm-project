@@ -132,6 +132,13 @@ ASM_FUNCTION_RISCV_RE = re.compile(
     flags=(re.M | re.S),
 )
 
+ASM_FUNCTION_BEDROCK_RE = re.compile(
+    r'^_?(?P<func>[^:]+):[ \t]*;+[ \t]*@"?(?P=func)"?\n'
+    r"(?P<body>.*?)\n"
+    r"\.Lfunc_end[0-9]+:\n",
+    flags=(re.M | re.S),
+)
+
 ASM_FUNCTION_LANAI_RE = re.compile(
     r'^_?(?P<func>[^:]+):[ \t]*!+[ \t]*@"?(?P=func)"?\n'
     r"(?:[ \t]+.cfi_startproc\n)?"  # drop optional cfi noise
@@ -435,6 +442,17 @@ def scrub_asm_riscv(asm, args):
     return asm
 
 
+def scrub_asm_bedrock(asm, args):
+    # Scrub runs of whitespace out of the assembly, but leave the leading
+    # whitespace in place.
+    asm = common.SCRUB_WHITESPACE_RE.sub(r" ", asm)
+    # Expand the tabs used for indentation.
+    asm = string.expandtabs(asm, 2)
+    # Strip trailing whitespace.
+    asm = common.SCRUB_TRAILING_WHITESPACE_RE.sub(r"", asm)
+    return asm
+
+
 def scrub_asm_lanai(asm, args):
     # Scrub runs of whitespace out of the assembly, but leave the leading
     # whitespace in place.
@@ -592,6 +610,7 @@ def get_run_handler(triple):
         "powerpc": (scrub_asm_powerpc, ASM_FUNCTION_PPC_RE),
         "riscv32": (scrub_asm_riscv, ASM_FUNCTION_RISCV_RE),
         "riscv64": (scrub_asm_riscv, ASM_FUNCTION_RISCV_RE),
+        "bedrock": (scrub_asm_bedrock, ASM_FUNCTION_BEDROCK_RE),
         "lanai": (scrub_asm_lanai, ASM_FUNCTION_LANAI_RE),
         "sparc": (scrub_asm_sparc, ASM_FUNCTION_SPARC_RE),
         "spirv": (scrub_asm_spirv, ASM_FUNCTION_SPIRV_RE),

@@ -27,14 +27,14 @@ define double @from_unsigned(i32 %a) {
 ; CHECK-LABEL: from_unsigned:
 ; CHECK: mov.l r0, r0
 ; CHECK-NOT: extsq
-; CHECK: call __floatundidf
+; CHECK: call __floatunsidf
   %d = uitofp i32 %a to double
   ret double %d
 }
 
 define double @from_signed(i32 %a) {
 ; CHECK-LABEL: from_signed:
-; CHECK: sar.q {{r[0-9]+}}, r0
+; CHECK: extsq.l r0, r0
 ; CHECK: call __floatsidf
   %d = sitofp i32 %a to double
   ret double %d

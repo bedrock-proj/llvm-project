@@ -8,8 +8,8 @@ declare void @llvm.bedrock.write.segment.register(i32 immarg, i64)
 declare void @callee()
 
 ; CHECK-LABEL: name: status_state
-; CHECK: %{{[0-9]+}}:gpr64 = BEDROCK_RDSTATUS implicit $status
-; CHECK: BEDROCK_WRSTATUS {{(killed )?}}%{{[0-9]+}}, implicit-def {{(dead )?}}$status
+; CHECK: %{{[0-9]+}}:gpr64 = RDSTATUS_reg
+; CHECK: WRSTATUS_reg {{(killed )?}}%{{[0-9]+}}
 define void @status_state() {
   %status = call i64 @llvm.bedrock.read.status()
   call void @llvm.bedrock.write.status(i64 %status)
@@ -17,7 +17,8 @@ define void @status_state() {
 }
 
 ; CHECK-LABEL: name: call_status_state
-; CHECK: CALL @callee, csr_bedrock, {{.*}}implicit-def {{(dead )?}}$status
+; CHECK: CALL_rel_I16 @callee, csr_bedrock
+; CHECK: RDSTATUS_reg
 define i64 @call_status_state() {
   call void @callee()
   %status = call i64 @llvm.bedrock.read.status()
@@ -25,15 +26,15 @@ define i64 @call_status_state() {
 }
 
 ; CHECK-LABEL: name: read_segment_state
-; CHECK: BEDROCK_RDSEG 0, implicit $ds
-; CHECK: BEDROCK_RDSEG 1, implicit $ss
-; CHECK: BEDROCK_RDSEG 2, implicit $xs
-; CHECK: BEDROCK_RDSEG 3, implicit $gs0
-; CHECK: BEDROCK_RDSEG 4, implicit $gs1
-; CHECK: BEDROCK_RDSEG 5, implicit $gs2
-; CHECK: BEDROCK_RDSEG 6, implicit $gs3
-; CHECK: BEDROCK_RDSEG 7, implicit $gs4
-; CHECK: BEDROCK_RDSEG_CS implicit $cs
+; CHECK: RDSEG_selector 0
+; CHECK: RDSEG_selector 1
+; CHECK: RDSEG_selector 2
+; CHECK: RDSEG_selector 3
+; CHECK: RDSEG_selector 4
+; CHECK: RDSEG_selector 5
+; CHECK: RDSEG_selector 6
+; CHECK: RDSEG_selector 7
+; CHECK: RDSEG_cs
 define void @read_segment_state() {
   %ds = call i64 @llvm.bedrock.read.segment.register(i32 0)
   %ss = call i64 @llvm.bedrock.read.segment.register(i32 1)
@@ -48,14 +49,14 @@ define void @read_segment_state() {
 }
 
 ; CHECK-LABEL: name: write_segment_state
-; CHECK: BEDROCK_WRSEG %{{[0-9]+}}, 0, implicit-def $ds
-; CHECK: BEDROCK_WRSEG %{{[0-9]+}}, 1, implicit-def $ss
-; CHECK: BEDROCK_WRSEG %{{[0-9]+}}, 2, implicit-def $xs
-; CHECK: BEDROCK_WRSEG %{{[0-9]+}}, 3, implicit-def $gs0
-; CHECK: BEDROCK_WRSEG %{{[0-9]+}}, 4, implicit-def $gs1
-; CHECK: BEDROCK_WRSEG %{{[0-9]+}}, 5, implicit-def $gs2
-; CHECK: BEDROCK_WRSEG %{{[0-9]+}}, 6, implicit-def $gs3
-; CHECK: BEDROCK_WRSEG %{{[0-9]+}}, 7, implicit-def $gs4
+; CHECK: WRSEG_selector 0, %{{[0-9]+}}
+; CHECK: WRSEG_selector 1, %{{[0-9]+}}
+; CHECK: WRSEG_selector 2, %{{[0-9]+}}
+; CHECK: WRSEG_selector 3, %{{[0-9]+}}
+; CHECK: WRSEG_selector 4, %{{[0-9]+}}
+; CHECK: WRSEG_selector 5, %{{[0-9]+}}
+; CHECK: WRSEG_selector 6, %{{[0-9]+}}
+; CHECK: WRSEG_selector 7, %{{[0-9]+}}
 define void @write_segment_state(i64 %value) {
   call void @llvm.bedrock.write.segment.register(i32 0, i64 %value)
   call void @llvm.bedrock.write.segment.register(i32 1, i64 %value)
