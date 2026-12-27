@@ -3,7 +3,6 @@
 # to platform specific lists below.
 set(core_files
   builtins.h
-  bedrock_vector.h
   float.h
   __float_float.h
   __float_header_macro.h
@@ -303,14 +302,9 @@ set(gpu_files
 
 set(bedrock_files
   bedrockcoreintrin.h
-  bedrockmemoryintrin.h
   bedrockintegerintrin.h
-  bedrockfpuintrin.h
   bedrockintrin.h
   bedrocksysregintrin.h
-  bedrockcacheintrin.h
-  bedrockmmuintrin.h
-  bedrockstateintrin.h
   bedrocksystemintrin.h
   )
 

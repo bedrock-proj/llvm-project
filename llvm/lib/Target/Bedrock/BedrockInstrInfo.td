@@ -43,8 +43,6 @@ def BedrockFormInsts : GenericTable {
   let PrimaryKeyName = "lookupFormInst";
 }
 
-def HasFPTRANSA : Predicate<"Subtarget->hasFPTRANSA()">;
-
 def SDT_BedrockCallSeqStart : SDCallSeqStart<[SDTCisVT<0, i64>,
                                                SDTCisVT<1, i64>]>;
 def SDT_BedrockCallSeqEnd : SDCallSeqEnd<[SDTCisVT<0, i64>,
@@ -56,9 +54,6 @@ def SDT_BedrockMemset : SDTypeProfile<2, 3, [SDTCisVT<0, i64>,
                                                  SDTCisVT<3, i64>,
                                                  SDTCisVT<4, i64>]>;
 def SDT_BedrockCmp : SDTypeProfile<0, 2, [SDTCisSameAs<0, 1>]>;
-def SDT_BedrockFCmp : SDTypeProfile<0, 2, [SDTCisSameAs<0, 1>,
-                                          SDTCisFP<0>]>;
-def SDT_BedrockFTest : SDTypeProfile<0, 1, [SDTCisFP<0>]>;
 def SDT_BedrockTest : SDTypeProfile<0, 1, [SDTCisInt<0>]>;
 def SDT_BedrockBTest : SDTypeProfile<0, 2, [SDTCisInt<0>,
                                                   SDTCisVT<1, i64>]>;
@@ -70,21 +65,6 @@ def SDT_BedrockSelectCC : SDTypeProfile<1, 5, [SDTCisSameAs<1, 2>,
                                                SDTCisSameAs<0, 3>,
                                                SDTCisSameAs<0, 4>,
                                                SDTCisVT<5, i32>]>;
-def SDT_BedrockFPSelectCC : SDTypeProfile<1, 5, [SDTCisSameAs<1, 2>,
-                                                 SDTCisSameAs<0, 3>,
-                                                 SDTCisSameAs<0, 4>,
-                                                 SDTCisVT<5, i32>,
-                                                 SDTCisFP<0>,
-                                                 SDTCisFP<1>]>;
-def SDT_BedrockFPSelectTest : SDTypeProfile<1, 4, [SDTCisSameAs<0, 2>,
-                                                   SDTCisSameAs<0, 3>,
-                                                   SDTCisVT<4, i32>,
-                                                   SDTCisFP<0>,
-                                                   SDTCisFP<1>]>;
-def SDT_BedrockFPSetCC : SDTypeProfile<1, 3, [SDTCisVT<0, i64>,
-                                              SDTCisSameAs<1, 2>,
-                                              SDTCisVT<3, i32>,
-                                              SDTCisFP<1>]>;
 def SDT_BedrockUnaryInt : SDTypeProfile<1, 1, [SDTCisSameAs<0, 1>,
                                                SDTCisInt<0>]>;
 def SDT_BedrockBinaryInt : SDTypeProfile<1, 2, [SDTCisSameAs<0, 1>,
@@ -92,13 +72,6 @@ def SDT_BedrockBinaryInt : SDTypeProfile<1, 2, [SDTCisSameAs<0, 1>,
                                                 SDTCisInt<0>]>;
 def SDT_BedrockAddress : SDTypeProfile<1, 1, [SDTCisSameAs<0, 1>]>;
 def SDT_BedrockTLSDesc : SDTypeProfile<0, 1, [SDTCisPtrTy<0>]>;
-def SDT_BedrockFClrS : SDTypeProfile<1, 0, [SDTCisVT<0, f32>]>;
-def SDT_BedrockFClrD : SDTypeProfile<1, 0, [SDTCisVT<0, f64>]>;
-def SDT_BedrockFMovCrD : SDTypeProfile<1, 1, [SDTCisVT<0, f64>,
-                                               SDTCisVT<1, i32>]>;
-def SDT_BedrockFPPair : SDTypeProfile<2, 1, [SDTCisFP<0>,
-                                             SDTCisSameAs<0, 1>,
-                                             SDTCisSameAs<0, 2>]>;
 
 def BedrockCall : SDNode<"BedrockISD::CALL", SDT_BedrockCall,
                          [SDNPHasChain, SDNPOptInGlue, SDNPOutGlue,
@@ -116,24 +89,6 @@ def BedrockTailCallCandidate
 def BedrockRetFlag : SDNode<"BedrockISD::RET_FLAG", SDTNone,
                             [SDNPHasChain, SDNPOptInGlue, SDNPVariadic]>;
 def BedrockCmp : SDNode<"BedrockISD::CMP", SDT_BedrockCmp, [SDNPOutGlue]>;
-def BedrockFCmp : SDNode<"BedrockISD::FCMP", SDT_BedrockFCmp,
-                         [SDNPOutGlue]>;
-def BedrockStrictFCmp : SDNode<"BedrockISD::STRICT_FCMP", SDT_BedrockFCmp,
-                               [SDNPHasChain, SDNPOutGlue]> {
-  let IsStrictFP = true;
-}
-def BedrockFTest : SDNode<"BedrockISD::FTEST", SDT_BedrockFTest,
-                          [SDNPOutGlue]>;
-def BedrockStrictFTest : SDNode<"BedrockISD::STRICT_FTEST", SDT_BedrockFTest,
-                                [SDNPHasChain, SDNPOutGlue]> {
-  let IsStrictFP = true;
-}
-def BedrockAnyFCmp : PatFrags<(ops node:$lhs, node:$rhs),
-                              [(BedrockStrictFCmp node:$lhs, node:$rhs),
-                               (BedrockFCmp node:$lhs, node:$rhs)]>;
-def BedrockAnyFTest : PatFrags<(ops node:$src),
-                               [(BedrockStrictFTest node:$src),
-                                (BedrockFTest node:$src)]>;
 def BedrockTest : SDNode<"BedrockISD::TEST", SDT_BedrockTest, [SDNPOutGlue]>;
 def BedrockBTest : SDNode<"BedrockISD::BTEST", SDT_BedrockBTest,
                           [SDNPOutGlue]>;
@@ -143,59 +98,12 @@ def BedrockSetCC : SDNode<"BedrockISD::SET_CC", SDT_BedrockSetCC,
                           [SDNPInGlue]>;
 def BedrockSelectCC : SDNode<"BedrockISD::SELECT_CC",
                              SDT_BedrockSelectCC>;
-def BedrockFPSelectCC : SDNode<"BedrockISD::FP_SELECT_CC",
-                               SDT_BedrockFPSelectCC>;
-def BedrockFPSelectTest : SDNode<"BedrockISD::FP_SELECT_TEST",
-                                 SDT_BedrockFPSelectTest>;
-def BedrockFPSetCC : SDNode<"BedrockISD::FP_SET_CC", SDT_BedrockFPSetCC>;
-def BedrockStrictFPSetCC
-    : SDNode<"BedrockISD::STRICT_FP_SET_CC", SDT_BedrockFPSetCC,
-             [SDNPHasChain]> {
-  let IsStrictFP = true;
-}
-def BedrockAnyFPSetCC
-    : PatFrags<(ops node:$lhs, node:$rhs, node:$cc),
-               [(BedrockStrictFPSetCC node:$lhs, node:$rhs, node:$cc),
-                (BedrockFPSetCC node:$lhs, node:$rhs, node:$cc)]>;
 def BedrockSMax : SDNode<"BedrockISD::SMAX", SDT_BedrockBinaryInt>;
 def BedrockSMin : SDNode<"BedrockISD::SMIN", SDT_BedrockBinaryInt>;
 def BedrockUMax : SDNode<"BedrockISD::UMAX", SDT_BedrockBinaryInt>;
 def BedrockUMin : SDNode<"BedrockISD::UMIN", SDT_BedrockBinaryInt>;
 def BedrockSMaxZero : SDNode<"BedrockISD::SMAX_ZERO", SDT_BedrockUnaryInt>;
 def BedrockSMinZero : SDNode<"BedrockISD::SMIN_ZERO", SDT_BedrockUnaryInt>;
-def BedrockFClrS : SDNode<"BedrockISD::FCLR_S", SDT_BedrockFClrS>;
-def BedrockFClrD : SDNode<"BedrockISD::FCLR_D", SDT_BedrockFClrD>;
-def BedrockFMovCrD : SDNode<"BedrockISD::FMOVCR_D", SDT_BedrockFMovCrD>;
-def BedrockFGetExp : SDNode<"BedrockISD::FGETEXP", SDTFPUnaryOp>;
-def BedrockFGetMan : SDNode<"BedrockISD::FGETMAN", SDTFPUnaryOp>;
-def BedrockFScale : SDNode<"BedrockISD::FSCALE", SDTFPBinOp>;
-def BedrockStrictFScale : SDNode<"BedrockISD::STRICT_FSCALE", SDTFPBinOp,
-                                 [SDNPHasChain]> {
-  let IsStrictFP = true;
-}
-def BedrockAnyFScale
-    : PatFrags<(ops node:$value, node:$scale),
-               [(BedrockStrictFScale node:$value, node:$scale),
-                (BedrockFScale node:$value, node:$scale)]>;
-def BedrockFACOSA : SDNode<"BedrockISD::FACOSA", SDTFPUnaryOp>;
-def BedrockFASINA : SDNode<"BedrockISD::FASINA", SDTFPUnaryOp>;
-def BedrockFATANA : SDNode<"BedrockISD::FATANA", SDTFPUnaryOp>;
-def BedrockFATANHA : SDNode<"BedrockISD::FATANHA", SDTFPUnaryOp>;
-def BedrockFCOSA : SDNode<"BedrockISD::FCOSA", SDTFPUnaryOp>;
-def BedrockFCOSHA : SDNode<"BedrockISD::FCOSHA", SDTFPUnaryOp>;
-def BedrockFETOXA : SDNode<"BedrockISD::FETOXA", SDTFPUnaryOp>;
-def BedrockFETOXM1A : SDNode<"BedrockISD::FETOXM1A", SDTFPUnaryOp>;
-def BedrockFLOG10A : SDNode<"BedrockISD::FLOG10A", SDTFPUnaryOp>;
-def BedrockFLOG2A : SDNode<"BedrockISD::FLOG2A", SDTFPUnaryOp>;
-def BedrockFLOGNA : SDNode<"BedrockISD::FLOGNA", SDTFPUnaryOp>;
-def BedrockFLOGNP1A : SDNode<"BedrockISD::FLOGNP1A", SDTFPUnaryOp>;
-def BedrockFSINA : SDNode<"BedrockISD::FSINA", SDTFPUnaryOp>;
-def BedrockFSINHA : SDNode<"BedrockISD::FSINHA", SDTFPUnaryOp>;
-def BedrockFTANA : SDNode<"BedrockISD::FTANA", SDTFPUnaryOp>;
-def BedrockFTANHA : SDNode<"BedrockISD::FTANHA", SDTFPUnaryOp>;
-def BedrockFTENTOXA : SDNode<"BedrockISD::FTENTOXA", SDTFPUnaryOp>;
-def BedrockFTWOTOXA : SDNode<"BedrockISD::FTWOTOXA", SDTFPUnaryOp>;
-def BedrockFSINCOSA : SDNode<"BedrockISD::FSINCOSA", SDT_BedrockFPPair>;
 def BedrockIncF : SDNode<"BedrockISD::INCF", SDT_BedrockUnaryInt,
                          [SDNPOutGlue]>;
 def BedrockDecF : SDNode<"BedrockISD::DECF", SDT_BedrockUnaryInt,
@@ -221,73 +129,6 @@ class BedrockPseudo<dag outs, dag ins, list<dag> pattern = []>
   let isPseudo = 1;
   let isCodeGenOnly = 1;
   let hasNoSchedulingInfo = 1;
-}
-
-def VECTOR_COPY : BedrockPseudo<(outs VR:$dst), (ins VR:$src)>;
-def PREDICATE_COPY : BedrockPseudo<(outs PR:$dst), (ins PR:$src)>;
-let Constraints = "$dst = $lhs", Defs = [P7] in
-def VECTOR_BINARY : BedrockPseudo<
-    (outs VR:$dst),
-    (ins VR:$lhs, VR:$rhs, i64imm:$operation, i64imm:$element_type)>;
-let Defs = [P7] in
-def VECTOR_COMPARE : BedrockPseudo<
-    (outs PR:$dst),
-    (ins VR:$lhs, VR:$rhs, i64imm:$condition, i64imm:$element_type)>;
-let mayLoad = 1, Defs = [P7] in
-def VECTOR_LOAD : BedrockPseudo<
-    (outs VR:$dst), (ins GPR64:$base, i64imm:$element_type)>;
-let mayStore = 1, Defs = [P7] in
-def VECTOR_STORE : BedrockPseudo<
-    (outs), (ins VR:$src, GPR64:$base, i64imm:$element_type)>;
-let mayLoad = 1, Defs = [P7] in
-def VECTOR_OBJECT_LOAD : BedrockPseudo<
-    (outs VR:$dst),
-    (ins i64imm:$base, i64imm:$offset, i64imm:$element_type)>;
-let mayStore = 1, Defs = [P7] in
-def VECTOR_OBJECT_STORE : BedrockPseudo<
-    (outs),
-    (ins VR:$src, i64imm:$base, i64imm:$offset,
-         i64imm:$element_type)>;
-let mayLoad = 1 in
-def PREDICATE_LOAD : BedrockPseudo<(outs PR:$dst), (ins GPR64:$base)>;
-let mayStore = 1 in
-def PREDICATE_STORE : BedrockPseudo<(outs), (ins PR:$src, GPR64:$base)>;
-def VECTOR_LENGTH : BedrockPseudo<(outs GPR64:$dst), (ins)>;
-let mayLoad = 1, Defs = [P7] in
-def VECTOR_STRIDE_LOAD : BedrockPseudo<
-    (outs VR:$dst),
-    (ins GPR64:$base, GPR64:$stride, i64imm:$displacement,
-         i64imm:$element_type)>;
-let mayStore = 1, Defs = [P7] in
-def VECTOR_STRIDE_STORE : BedrockPseudo<
-    (outs),
-    (ins VR:$src, GPR64:$base, GPR64:$stride, i64imm:$displacement,
-         i64imm:$element_type)>;
-let Defs = [P7] in {
-def VECTOR_REDUCE_INT : BedrockPseudo<
-    (outs GPR64:$dst), (ins VR:$src, i64imm:$element_type)>;
-def VECTOR_REDUCE_FP : BedrockPseudo<
-    (outs FPR64:$dst), (ins VR:$src, i64imm:$element_type)>;
-}
-let mayStore = 1 in {
-def VECTOR_SPILL : BedrockPseudo<(outs),
-                                 (ins VR:$src, i64imm:$base, i64imm:$offset)>;
-def VECTOR_SPILL_RO : BedrockPseudo<
-    (outs), (ins VR:$src, GPR64:$base, i64imm:$offset)>;
-def PREDICATE_SPILL : BedrockPseudo<
-    (outs), (ins PR:$src, i64imm:$base, i64imm:$offset)>;
-def PREDICATE_SPILL_RO : BedrockPseudo<
-    (outs), (ins PR:$src, GPR64:$base, i64imm:$offset)>;
-}
-let mayLoad = 1 in {
-def VECTOR_RELOAD : BedrockPseudo<(outs VR:$dst),
-                                  (ins i64imm:$base, i64imm:$offset)>;
-def VECTOR_RELOAD_RO : BedrockPseudo<
-    (outs VR:$dst), (ins GPR64:$base, i64imm:$offset)>;
-def PREDICATE_RELOAD : BedrockPseudo<
-    (outs PR:$dst), (ins i64imm:$base, i64imm:$offset)>;
-def PREDICATE_RELOAD_RO : BedrockPseudo<
-    (outs PR:$dst), (ins GPR64:$base, i64imm:$offset)>;
 }
 
 class BedrockShort<bits<14> payload, dag outs, dag ins, string asm,
@@ -355,16 +196,6 @@ class BedrockPair<code form, string asm>
   let Size = 1;
 }
 
-class BedrockExtraShortImm3<bits<4> opcode, string asm>
-    : BedrockInst<(outs), (ins uimm3:$i), !strconcat(asm, "\t$i")> {
-  bits<3> i;
-
-  let Size = 1;
-  let Inst{7} = 0;
-  let Inst{6 -3} = opcode;
-  let Inst{2 -0} = i;
-}
-
 class BedrockImm8<Operand immop, code form, string asm>
     : BedrockInst<(outs), (ins immop:$i), asm>, BedrockForm<form, "i">;
 
@@ -393,53 +224,13 @@ def RET : BedrockFixed<"RET_ret", 1, "ret",
 def LRET : BedrockFixed<"LRET_lret", 1, "lret">;
 def SYSCALL : BedrockFixed<"SYSCALL_syscall", 1, "syscall">;
 def ERET : BedrockFixed<"ERET_eret", 1, "eret">;
-let isTrap = 1 in
-def BKPT : BedrockExtraShort<0x07, (outs), (ins), "bkpt">;
-def WAIT : BedrockExtraShort<0x08, (outs), (ins), "relax">;
-def YIELD : BedrockExtraShort<0x09, (outs), (ins), "yield">;
 def HALT : BedrockFixed<"HALT_halt", 2, "halt">;
-let isTrap = 1 in
-def ILLEGAL : BedrockExtraShort<0x00, (outs), (ins), "illegal">;
-def RFENCE : BedrockExtraShort<0x0a, (outs), (ins), "rfence">;
-def WFENCE : BedrockExtraShort<0x0b, (outs), (ins), "wfence">;
-def AFENCE : BedrockExtraShort<0x0c, (outs), (ins), "afence">;
-def : Pat<(atomic_fence timm, timm), (AFENCE)>;
-def RESET : BedrockShort<0x2e01, (outs), (ins), "reset">;
 
 let hasSideEffects = 1 in {
-def BEDROCK_CPUID : BedrockPseudo<(outs GPR64:$dst), (ins GPR64:$src),
-                                  [(set i64:$dst,
-                                        (int_bedrock_cpuid i64:$src))]> {
-  let Constraints = "$dst = $src";
-}
 def BEDROCK_RDSTATUS : BedrockPseudo<(outs GPR64:$dst), (ins),
                                      [(set i64:$dst,
                                            (int_bedrock_read_status))]> {
   let Uses = [STATUS];
-}
-def BEDROCK_RDPMC : BedrockPseudo<(outs GPR64:$dst), (ins i32imm:$selector),
-                                  [(set i64:$dst,
-                                        (int_bedrock_rdpmc timm:$selector))]>;
-def BEDROCK_TRACE : BedrockPseudo<(outs), (ins i32imm:$marker),
-                                  [(int_bedrock_trace timm:$marker)]>;
-def BEDROCK_RDFSTATUS : BedrockPseudo<(outs GPR64:$dst), (ins),
-                                      [(set i64:$dst,
-                                            (int_bedrock_read_fstatus))]> {
-  let Uses = [FSTATUS];
-}
-def BEDROCK_WRFSTATUS : BedrockPseudo<(outs), (ins GPR64:$src),
-                                      [(int_bedrock_write_fstatus
-                                            i64:$src)]> {
-  let Defs = [FSTATUS];
-}
-def BEDROCK_RDFFLAGS : BedrockPseudo<(outs GPR64:$dst), (ins),
-                                     [(set i64:$dst,
-                                           (int_bedrock_read_fflags))]> {
-  let Uses = [FFLAGS];
-}
-def BEDROCK_WRFFLAGS : BedrockPseudo<(outs), (ins GPR64:$src),
-                                     [(int_bedrock_write_fflags i64:$src)]> {
-  let Defs = [FFLAGS];
 }
 }
 
@@ -453,23 +244,6 @@ def BEDROCK_CLMUL_B : BedrockClmulPseudo<int_bedrock_clmul_u8>;
 def BEDROCK_CLMUL_W : BedrockClmulPseudo<int_bedrock_clmul_u16>;
 def BEDROCK_CLMUL_L : BedrockClmulPseudo<int_bedrock_clmul_u32>;
 def BEDROCK_CLMUL_Q : BedrockClmulPseudo<int_bedrock_clmul_u64>;
-
-class BedrockMovNTPseudo<Intrinsic intrinsic>
-    : BedrockPseudo<(outs), (ins GPR64:$src, GPR64:$address),
-                    [(intrinsic GPR64:$address, i64:$src)]> {
-  let mayStore = 1;
-}
-def BEDROCK_MOVNT_B : BedrockMovNTPseudo<int_bedrock_nontemporal_store_u8>;
-def BEDROCK_MOVNT_W : BedrockMovNTPseudo<int_bedrock_nontemporal_store_u16>;
-def BEDROCK_MOVNT_L : BedrockMovNTPseudo<int_bedrock_nontemporal_store_u32>;
-def BEDROCK_MOVNT_Q : BedrockMovNTPseudo<int_bedrock_nontemporal_store_u64>;
-
-def BEDROCK_FCLASS_S
-    : BedrockPseudo<(outs GPR64:$dst), (ins FPR64:$src),
-                    [(set i64:$dst, (int_bedrock_fclass_f32 f32:$src))]>;
-def BEDROCK_FCLASS_D
-    : BedrockPseudo<(outs GPR64:$dst), (ins FPR64:$src),
-                    [(set i64:$dst, (int_bedrock_fclass_f64 f64:$src))]>;
 
 // The ordering is carried by the MachineMemOperand and encoded by the
 // assembly printer. FETCH* overwrites its source with the old memory value;
@@ -524,16 +298,6 @@ def ATOMIC_CMPXCHG_W : BedrockAtomicCmpXchgPseudo<atomic_cmp_swap_i16, i32>;
 def ATOMIC_CMPXCHG_L : BedrockAtomicCmpXchgPseudo<atomic_cmp_swap_i32, i32>;
 def ATOMIC_CMPXCHG_Q : BedrockAtomicCmpXchgPseudo<atomic_cmp_swap_i64, i64>;
 
-def : Pat<(int_bedrock_breakpoint), (BKPT)>;
-def : Pat<(int_bedrock_yield), (YIELD)>;
-def : Pat<(int_bedrock_wait), (WAIT)>;
-def : Pat<(trap), (ILLEGAL)>;
-def : Pat<(debugtrap), (BKPT)>;
-def : Pat<(i64 (readcyclecounter)), (BEDROCK_RDPMC 1)>;
-def : Pat<(int_bedrock_read_fence), (RFENCE)>;
-def : Pat<(int_bedrock_write_fence), (WFENCE)>;
-def : Pat<(int_bedrock_address_fence), (AFENCE)>;
-
 let hasSideEffects = 1 in {
 def BEDROCK_WRSTATUS : BedrockPseudo<(outs), (ins GPR64:$src),
                                      [(int_bedrock_write_status i64:$src)]> {
@@ -563,73 +327,6 @@ def BEDROCK_WRSEG : BedrockPseudo<(outs),
                                   [(int_bedrock_write_segment_register
                                        timm:$selector, i64:$src)]> {
   let hasPostISelHook = 1;
-}
-
-class BedrockCacheRangePseudo<Intrinsic intrinsic>
-    : BedrockPseudo<(outs), (ins GPR64:$address, GPR64:$length),
-                    [(intrinsic GPR64:$address, i64:$length)]> {
-  let mayLoad = 1;
-  let mayStore = 1;
-}
-def BEDROCK_FLSHDCACHE :
-    BedrockCacheRangePseudo<int_bedrock_flush_dcache>;
-def BEDROCK_INVDCACHE :
-    BedrockCacheRangePseudo<int_bedrock_invalidate_dcache>;
-def BEDROCK_INVICACHE :
-    BedrockCacheRangePseudo<int_bedrock_invalidate_icache>;
-def BEDROCK_WRBKDCACHE :
-    BedrockCacheRangePseudo<int_bedrock_writeback_dcache>;
-def BEDROCK_SYNCCACHE :
-    BedrockCacheRangePseudo<int_bedrock_sync_cache>;
-
-def BEDROCK_INVTLB : BedrockPseudo<(outs), (ins),
-                                   [(int_bedrock_invalidate_tlb)]>;
-def BEDROCK_INVPAGE :
-    BedrockPseudo<(outs), (ins GPR64:$address),
-                  [(int_bedrock_invalidate_page GPR64:$address)]>;
-def BEDROCK_INVASID :
-    BedrockPseudo<(outs), (ins i32imm:$asid),
-                  [(int_bedrock_invalidate_asid timm:$asid)]>;
-def BEDROCK_SWPT : BedrockPseudo<(outs), (ins GPR64:$ptcr),
-                                 [(int_bedrock_switch_page_table i64:$ptcr)]>;
-def BEDROCK_SWPTA :
-    BedrockPseudo<(outs), (ins GPR64:$ptcr, GPR64:$asid),
-                  [(int_bedrock_switch_page_table_asid i64:$ptcr,
-                                                        i64:$asid)]>;
-def BEDROCK_VTOP :
-    BedrockPseudo<(outs GPR64:$dst, GPR64:$flags),
-                  (ins GPR64:$address),
-                  [(set i64:$dst, i64:$flags,
-                        (int_bedrock_virtual_to_physical i64:$address))]> {
-  let Constraints = "$dst = $address";
-  let Defs = [FLAGS];
-}
-def BEDROCK_PTQUERY :
-    BedrockPseudo<(outs GPR64:$dst, GPR64:$flags),
-                  (ins GPR64:$address, i32imm:$level),
-                  [(set i64:$dst, i64:$flags,
-                        (int_bedrock_page_table_query timm:$level,
-                                                       i64:$address))]> {
-  let Defs = [FLAGS];
-}
-
-def BEDROCK_SAVE :
-    BedrockPseudo<(outs), (ins GPR64:$address),
-                  [(int_bedrock_save_processor_state GPR64:$address)]> {
-  let Uses = [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13,
-              R14, R15, FLAGS, STATUS, GS0, GS1, GS2, GS3, GS4, GS5, F0, F1,
-              F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15,
-              FSTATUS, FFLAGS];
-  let mayStore = 1;
-}
-def BEDROCK_RESTORE :
-    BedrockPseudo<(outs), (ins GPR64:$address),
-                  [(int_bedrock_restore_processor_state GPR64:$address)]> {
-  let Defs = [R0, R1, R2, R3, R4, R5, R6, R7, R8, R9, R10, R11, R12, R13,
-              R14, R15, FLAGS, STATUS, GS0, GS1, GS2, GS3, GS4, GS5, F0, F1, F2,
-              F3, F4, F5, F6, F7, F8, F9, F10, F11, F12, F13, F14, F15,
-              FSTATUS, FFLAGS];
-  let mayLoad = 1;
 }
 
 }
@@ -764,10 +461,6 @@ def REVBYTELr : BedrockSizedReg<"REVBYTE_reg", 2, "revbyte.l">;
 def REVBYTEQr : BedrockSizedReg<"REVBYTE_reg", 3, "revbyte.q">;
 def PUSHPi : BedrockPair<"PUSHP_pair", "pushp">;
 def POPPi : BedrockPair<"POPP_pair", "popp">;
-let mayStore = 1, hasSideEffects = 1, Uses = [SP], Defs = [SP] in
-def FPUSHPi : BedrockExtraShortImm3<0b0100, "fpushp">;
-let mayLoad = 1, hasSideEffects = 1, Uses = [SP], Defs = [SP] in
-def FPOPPi : BedrockExtraShortImm3<0b0101, "fpopp">;
 
 def ADDQisp : BedrockImm8<uimm8, "ADD_sp_imm8", "add.q\t$i, sp">;
 def JMPi : BedrockImm8<simm8, "JMP_rel_b", "jmp\t$i">;
@@ -790,360 +483,6 @@ def : Pat<(i64 (sext i32:$src)), (EXTSQLrr GPR64:$src)>;
 def : Pat<(i64 (zext i32:$src)), (MOVLrr GPR64:$src)>;
 def : Pat<(i64 (anyext i32:$src)), (COPY_TO_REGCLASS $src, GPR64)>;
 def : Pat<(i32 (trunc i64:$src)), (COPY_TO_REGCLASS $src, GPR64)>;
-
-def FMOVDrr : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$src)>;
-def BEDROCK_FCLR_S
-    : BedrockPseudo<(outs FPR64:$rd), (ins),
-                    [(set f32:$rd, (BedrockFClrS))]>;
-def BEDROCK_FCLR_D
-    : BedrockPseudo<(outs FPR64:$rd), (ins),
-                    [(set f64:$rd, (BedrockFClrD))]>;
-def BEDROCK_FMOVCR_D
-    : BedrockPseudo<(outs FPR64:$rd), (ins i32imm:$constant_id),
-                    [(set f64:$rd, (BedrockFMovCrD timm:$constant_id))]>;
-
-let isCompare = 1, hasSideEffects = 1, mayRaiseFPException = 1,
-    Uses = [FSTATUS, FFLAGS], Defs = [FLAGS, FFLAGS] in {
-def FCMPSrr : BedrockPseudo<(outs), (ins FPR64:$lhs, FPR64:$rhs),
-                            [(BedrockAnyFCmp f32:$lhs, f32:$rhs)]>;
-def FCMPDrr : BedrockPseudo<(outs), (ins FPR64:$lhs, FPR64:$rhs),
-                            [(BedrockAnyFCmp f64:$lhs, f64:$rhs)]>;
-def FTESTSr : BedrockPseudo<(outs), (ins FPR64:$src),
-                            [(BedrockAnyFTest f32:$src)]>;
-def FTESTDr : BedrockPseudo<(outs), (ins FPR64:$src),
-                            [(BedrockAnyFTest f64:$src)]>;
-}
-
-let Constraints = "$rd = $fval", hasSideEffects = 1,
-    mayRaiseFPException = 1, Uses = [FSTATUS, FFLAGS],
-    Defs = [FLAGS, FFLAGS] in {
-def FP_SELECT_CC_S
-    : BedrockPseudo<(outs FPR64:$rd),
-                    (ins FPR64:$lhs, FPR64:$rhs, FPR64:$tval,
-                         FPR64:$fval, i32imm:$cc),
-                    [(set f32:$rd,
-                          (BedrockFPSelectCC f32:$lhs, f32:$rhs, f32:$tval,
-                                             f32:$fval, imm:$cc))]>;
-def FP_SELECT_CC_D
-    : BedrockPseudo<(outs FPR64:$rd),
-                    (ins FPR64:$lhs, FPR64:$rhs, FPR64:$tval,
-                         FPR64:$fval, i32imm:$cc),
-                    [(set f64:$rd,
-                          (BedrockFPSelectCC f64:$lhs, f64:$rhs, f64:$tval,
-                                             f64:$fval, imm:$cc))]>;
-def FP_SELECT_CC_SD
-    : BedrockPseudo<(outs FPR64:$rd),
-                    (ins FPR64:$lhs, FPR64:$rhs, FPR64:$tval,
-                         FPR64:$fval, i32imm:$cc),
-                    [(set f64:$rd,
-                          (BedrockFPSelectCC f32:$lhs, f32:$rhs, f64:$tval,
-                                             f64:$fval, imm:$cc))]>;
-def FP_SELECT_CC_DS
-    : BedrockPseudo<(outs FPR64:$rd),
-                    (ins FPR64:$lhs, FPR64:$rhs, FPR64:$tval,
-                         FPR64:$fval, i32imm:$cc),
-                    [(set f32:$rd,
-                          (BedrockFPSelectCC f64:$lhs, f64:$rhs, f32:$tval,
-                                             f32:$fval, imm:$cc))]>;
-}
-
-let Constraints = "$rd = $fval", hasSideEffects = 1,
-    mayRaiseFPException = 1, Uses = [FSTATUS, FFLAGS],
-    Defs = [FLAGS, FFLAGS] in {
-def FP_SELECT_TEST_SS
-    : BedrockPseudo<(outs FPR64:$rd),
-                    (ins FPR64:$src, FPR64:$tval, FPR64:$fval, i32imm:$cc),
-                    [(set f32:$rd,
-                          (BedrockFPSelectTest f32:$src, f32:$tval,
-                                               f32:$fval, imm:$cc))]>;
-def FP_SELECT_TEST_SD
-    : BedrockPseudo<(outs FPR64:$rd),
-                    (ins FPR64:$src, FPR64:$tval, FPR64:$fval, i32imm:$cc),
-                    [(set f64:$rd,
-                          (BedrockFPSelectTest f32:$src, f64:$tval,
-                                               f64:$fval, imm:$cc))]>;
-def FP_SELECT_TEST_DS
-    : BedrockPseudo<(outs FPR64:$rd),
-                    (ins FPR64:$src, FPR64:$tval, FPR64:$fval, i32imm:$cc),
-                    [(set f32:$rd,
-                          (BedrockFPSelectTest f64:$src, f32:$tval,
-                                               f32:$fval, imm:$cc))]>;
-def FP_SELECT_TEST_DD
-    : BedrockPseudo<(outs FPR64:$rd),
-                    (ins FPR64:$src, FPR64:$tval, FPR64:$fval, i32imm:$cc),
-                    [(set f64:$rd,
-                          (BedrockFPSelectTest f64:$src, f64:$tval,
-                                               f64:$fval, imm:$cc))]>;
-}
-
-let usesCustomInserter = 1, hasSideEffects = 1, mayRaiseFPException = 1,
-    Uses = [FSTATUS, FFLAGS], Defs = [FLAGS, FFLAGS] in {
-def FP_SET_CC_S
-    : BedrockPseudo<(outs GPR64:$rd),
-                    (ins FPR64:$lhs, FPR64:$rhs, i32imm:$cc),
-                    [(set i64:$rd,
-                          (BedrockAnyFPSetCC f32:$lhs, f32:$rhs, imm:$cc))]>;
-def FP_SET_CC_D
-    : BedrockPseudo<(outs GPR64:$rd),
-                    (ins FPR64:$lhs, FPR64:$rhs, i32imm:$cc),
-                    [(set i64:$rd,
-                          (BedrockAnyFPSetCC f64:$lhs, f64:$rhs, imm:$cc))]>;
-}
-
-let Constraints = "$rd = $lhs", hasSideEffects = 1,
-    mayRaiseFPException = 1, Uses = [FSTATUS, FFLAGS],
-    Defs = [FFLAGS] in {
-def FADDSrr : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$lhs, FPR64:$rhs),
-                            [(set f32:$rd, (any_fadd f32:$lhs, f32:$rhs))]>;
-def FADDDrr : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$lhs, FPR64:$rhs),
-                            [(set f64:$rd, (any_fadd f64:$lhs, f64:$rhs))]>;
-def FSUBSrr : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$lhs, FPR64:$rhs),
-                            [(set f32:$rd, (any_fsub f32:$lhs, f32:$rhs))]>;
-def FSUBDrr : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$lhs, FPR64:$rhs),
-                            [(set f64:$rd, (any_fsub f64:$lhs, f64:$rhs))]>;
-def FMULSrr : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$lhs, FPR64:$rhs),
-                            [(set f32:$rd, (any_fmul f32:$lhs, f32:$rhs))]>;
-def FMULDrr : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$lhs, FPR64:$rhs),
-                            [(set f64:$rd, (any_fmul f64:$lhs, f64:$rhs))]>;
-def FDIVSrr : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$lhs, FPR64:$rhs),
-                            [(set f32:$rd, (any_fdiv f32:$lhs, f32:$rhs))]>;
-def FDIVDrr : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$lhs, FPR64:$rhs),
-                            [(set f64:$rd, (any_fdiv f64:$lhs, f64:$rhs))]>;
-def FMODSrr : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$lhs, FPR64:$rhs),
-                            [(set f32:$rd, (any_frem f32:$lhs, f32:$rhs))]>;
-def FMODDrr : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$lhs, FPR64:$rhs),
-                            [(set f64:$rd, (any_frem f64:$lhs, f64:$rhs))]>;
-def FMINSrr
-    : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$lhs, FPR64:$rhs),
-                    [(set f32:$rd,
-                          (fminimumnum f32:$lhs, f32:$rhs))]>;
-def FMINDrr
-    : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$lhs, FPR64:$rhs),
-                    [(set f64:$rd,
-                          (fminimumnum f64:$lhs, f64:$rhs))]>;
-def FMAXSrr
-    : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$lhs, FPR64:$rhs),
-                    [(set f32:$rd,
-                          (fmaximumnum f32:$lhs, f32:$rhs))]>;
-def FMAXDrr
-    : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$lhs, FPR64:$rhs),
-                    [(set f64:$rd,
-                          (fmaximumnum f64:$lhs, f64:$rhs))]>;
-def FSCALESrr
-    : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$lhs, FPR64:$rhs),
-                    [(set f32:$rd,
-                          (BedrockAnyFScale f32:$lhs, f32:$rhs))]>;
-def FSCALEDrr
-    : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$lhs, FPR64:$rhs),
-                    [(set f64:$rd,
-                          (BedrockAnyFScale f64:$lhs, f64:$rhs))]>;
-} // Constraints
-
-def FCOPYSIGNSrrr
-    : BedrockPseudo<(outs FPR64:$rd),
-                    (ins FPR64:$magnitude, FPR64:$sign),
-                    [(set f32:$rd,
-                          (fcopysign f32:$magnitude, f32:$sign))]>;
-def FCOPYSIGNDrrr
-    : BedrockPseudo<(outs FPR64:$rd),
-                    (ins FPR64:$magnitude, FPR64:$sign),
-                    [(set f64:$rd,
-                          (fcopysign f64:$magnitude, f64:$sign))]>;
-
-let hasSideEffects = 1, mayRaiseFPException = 1,
-    Uses = [FSTATUS, FFLAGS], Defs = [FFLAGS] in {
-def FCVTSQSrr : BedrockPseudo<(outs FPR64:$rd), (ins GPR64:$src),
-                              [(set f32:$rd, (any_sint_to_fp i64:$src))]>;
-def FCVTSQDrr : BedrockPseudo<(outs FPR64:$rd), (ins GPR64:$src),
-                              [(set f64:$rd, (any_sint_to_fp i64:$src))]>;
-def FCVTUQSrr : BedrockPseudo<(outs FPR64:$rd), (ins GPR64:$src),
-                              [(set f32:$rd, (any_uint_to_fp i64:$src))]>;
-def FCVTUQDrr : BedrockPseudo<(outs FPR64:$rd), (ins GPR64:$src),
-                              [(set f64:$rd, (any_uint_to_fp i64:$src))]>;
-
-def FCVTStoQrr : BedrockPseudo<(outs GPR64:$rd), (ins FPR64:$src),
-                               [(set i64:$rd, (any_fp_to_sint f32:$src))]>;
-def FCVTDtoQrr : BedrockPseudo<(outs GPR64:$rd), (ins FPR64:$src),
-                               [(set i64:$rd, (any_fp_to_sint f64:$src))]>;
-def FCVTUStoQrr : BedrockPseudo<(outs GPR64:$rd), (ins FPR64:$src),
-                                [(set i64:$rd, (any_fp_to_uint f32:$src))]>;
-def FCVTUDtoQrr : BedrockPseudo<(outs GPR64:$rd), (ins FPR64:$src),
-                                [(set i64:$rd, (any_fp_to_uint f64:$src))]>;
-
-def FCVTDtoSrr : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$src),
-                               [(set f32:$rd, (any_fpround f64:$src))]>;
-def FCVTStoDrr : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$src),
-                               [(set f64:$rd, (any_fpextend f32:$src))]>;
-}
-
-def : Pat<(f64 (any_sint_to_fp i32:$src)),
-          (FCVTSQDrr (EXTSQLrr GPR64:$src))>;
-def : Pat<(f64 (any_uint_to_fp i32:$src)),
-          (FCVTUQDrr (MOVLrr GPR64:$src))>;
-def : Pat<(f32 (any_sint_to_fp i32:$src)),
-          (FCVTSQSrr (EXTSQLrr GPR64:$src))>;
-def : Pat<(f32 (any_uint_to_fp i32:$src)),
-          (FCVTUQSrr (MOVLrr GPR64:$src))>;
-def : Pat<(i32 (any_fp_to_sint f32:$src)), (FCVTStoQrr FPR64:$src)>;
-def : Pat<(i32 (any_fp_to_sint f64:$src)), (FCVTDtoQrr FPR64:$src)>;
-def : Pat<(i32 (any_fp_to_uint f32:$src)), (FCVTUStoQrr FPR64:$src)>;
-def : Pat<(i32 (any_fp_to_uint f64:$src)), (FCVTUDtoQrr FPR64:$src)>;
-
-multiclass BedrockFpuUnaryPseudo<SDPatternOperator Op> {
-  def _S : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$src),
-                         [(set f32:$rd, (Op f32:$src))]>;
-  def _D : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$src),
-                         [(set f64:$rd, (Op f64:$src))]>;
-}
-
-multiclass BedrockFpuStateUnaryPseudo<SDPatternOperator Op> {
-  let Uses = [FSTATUS, FFLAGS], Defs = [FFLAGS], hasSideEffects = 1,
-      mayRaiseFPException = 1 in {
-    def _S : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$src),
-                           [(set f32:$rd, (Op f32:$src))]>;
-    def _D : BedrockPseudo<(outs FPR64:$rd), (ins FPR64:$src),
-                           [(set f64:$rd, (Op f64:$src))]>;
-  }
-}
-
-defm BEDROCK_FABS : BedrockFpuUnaryPseudo<fabs>;
-defm BEDROCK_FNEG : BedrockFpuUnaryPseudo<fneg>;
-defm BEDROCK_FSQRT : BedrockFpuStateUnaryPseudo<any_fsqrt>;
-defm BEDROCK_FROUND : BedrockFpuStateUnaryPseudo<any_froundeven>;
-defm BEDROCK_FTRUNC : BedrockFpuStateUnaryPseudo<any_ftrunc>;
-defm BEDROCK_FCEIL : BedrockFpuStateUnaryPseudo<any_fceil>;
-defm BEDROCK_FFLOOR : BedrockFpuStateUnaryPseudo<any_ffloor>;
-defm BEDROCK_FINT : BedrockFpuStateUnaryPseudo<any_frint>;
-defm BEDROCK_FGETEXP : BedrockFpuStateUnaryPseudo<BedrockFGetExp>;
-defm BEDROCK_FGETMAN : BedrockFpuStateUnaryPseudo<BedrockFGetMan>;
-
-multiclass BedrockFusedPseudo {
-  let Constraints = "$rd = $acc", Size = 4, Uses = [FSTATUS, FFLAGS],
-      Defs = [FFLAGS], hasSideEffects = 1, mayRaiseFPException = 1 in {
-    def _S : BedrockPseudo<(outs FPR64:$rd),
-                           (ins FPR64:$lhs, FPR64:$rhs, FPR64:$acc)>;
-    def _D : BedrockPseudo<(outs FPR64:$rd),
-                           (ins FPR64:$lhs, FPR64:$rhs, FPR64:$acc)>;
-  }
-}
-
-defm BEDROCK_FMADD : BedrockFusedPseudo;
-defm BEDROCK_FMSUB : BedrockFusedPseudo;
-defm BEDROCK_FNMADD : BedrockFusedPseudo;
-defm BEDROCK_FNMSUB : BedrockFusedPseudo;
-
-def : Pat<(any_fma f32:$lhs, f32:$rhs, f32:$acc),
-          (BEDROCK_FMADD_S FPR64:$lhs, FPR64:$rhs, FPR64:$acc)>;
-def : Pat<(any_fma f64:$lhs, f64:$rhs, f64:$acc),
-          (BEDROCK_FMADD_D FPR64:$lhs, FPR64:$rhs, FPR64:$acc)>;
-def : Pat<(any_fma f32:$lhs, f32:$rhs, (fneg f32:$acc)),
-          (BEDROCK_FMSUB_S FPR64:$lhs, FPR64:$rhs, FPR64:$acc)>;
-def : Pat<(any_fma f64:$lhs, f64:$rhs, (fneg f64:$acc)),
-          (BEDROCK_FMSUB_D FPR64:$lhs, FPR64:$rhs, FPR64:$acc)>;
-def : Pat<(any_fma (fneg f32:$lhs), f32:$rhs, f32:$acc),
-          (BEDROCK_FNMADD_S FPR64:$lhs, FPR64:$rhs, FPR64:$acc)>;
-def : Pat<(any_fma (fneg f64:$lhs), f64:$rhs, f64:$acc),
-          (BEDROCK_FNMADD_D FPR64:$lhs, FPR64:$rhs, FPR64:$acc)>;
-def : Pat<(any_fma f32:$lhs, (fneg f32:$rhs), f32:$acc),
-          (BEDROCK_FNMADD_S FPR64:$lhs, FPR64:$rhs, FPR64:$acc)>;
-def : Pat<(any_fma f64:$lhs, (fneg f64:$rhs), f64:$acc),
-          (BEDROCK_FNMADD_D FPR64:$lhs, FPR64:$rhs, FPR64:$acc)>;
-def : Pat<(any_fma (fneg f32:$lhs), f32:$rhs, (fneg f32:$acc)),
-          (BEDROCK_FNMSUB_S FPR64:$lhs, FPR64:$rhs, FPR64:$acc)>;
-def : Pat<(any_fma (fneg f64:$lhs), f64:$rhs, (fneg f64:$acc)),
-          (BEDROCK_FNMSUB_D FPR64:$lhs, FPR64:$rhs, FPR64:$acc)>;
-def : Pat<(any_fma f32:$lhs, (fneg f32:$rhs), (fneg f32:$acc)),
-          (BEDROCK_FNMSUB_S FPR64:$lhs, FPR64:$rhs, FPR64:$acc)>;
-def : Pat<(any_fma f64:$lhs, (fneg f64:$rhs), (fneg f64:$acc)),
-          (BEDROCK_FNMSUB_D FPR64:$lhs, FPR64:$rhs, FPR64:$acc)>;
-
-multiclass BedrockApproxUnaryPseudo<Intrinsic Intr> {
-  let Size = 4, Uses = [FSTATUS, FFLAGS], Defs = [FFLAGS],
-      hasSideEffects = 1, mayRaiseFPException = 1 in {
-    def _S : BedrockPseudo<(outs FPR64:$dst), (ins FPR64:$src),
-                           [(set f32:$dst, (Intr f32:$src))]>;
-    def _D : BedrockPseudo<(outs FPR64:$dst), (ins FPR64:$src),
-                           [(set f64:$dst, (Intr f64:$src))]>;
-  }
-}
-
-let Predicates = [HasFPTRANSA] in {
-defm BEDROCK_FACOSA : BedrockApproxUnaryPseudo<int_bedrock_facosa>;
-defm BEDROCK_FASINA : BedrockApproxUnaryPseudo<int_bedrock_fasina>;
-defm BEDROCK_FATANA : BedrockApproxUnaryPseudo<int_bedrock_fatana>;
-defm BEDROCK_FATANHA : BedrockApproxUnaryPseudo<int_bedrock_fatanha>;
-defm BEDROCK_FCOSA : BedrockApproxUnaryPseudo<int_bedrock_fcosa>;
-defm BEDROCK_FCOSHA : BedrockApproxUnaryPseudo<int_bedrock_fcosha>;
-defm BEDROCK_FETOXA : BedrockApproxUnaryPseudo<int_bedrock_fetoxa>;
-defm BEDROCK_FETOXM1A : BedrockApproxUnaryPseudo<int_bedrock_fetoxm1a>;
-defm BEDROCK_FLOG10A : BedrockApproxUnaryPseudo<int_bedrock_flog10a>;
-defm BEDROCK_FLOG2A : BedrockApproxUnaryPseudo<int_bedrock_flog2a>;
-defm BEDROCK_FLOGNA : BedrockApproxUnaryPseudo<int_bedrock_flogna>;
-defm BEDROCK_FLOGNP1A : BedrockApproxUnaryPseudo<int_bedrock_flognp1a>;
-defm BEDROCK_FSINA : BedrockApproxUnaryPseudo<int_bedrock_fsina>;
-defm BEDROCK_FSINHA : BedrockApproxUnaryPseudo<int_bedrock_fsinha>;
-defm BEDROCK_FTANA : BedrockApproxUnaryPseudo<int_bedrock_ftana>;
-defm BEDROCK_FTANHA : BedrockApproxUnaryPseudo<int_bedrock_ftanha>;
-defm BEDROCK_FTENTOXA : BedrockApproxUnaryPseudo<int_bedrock_ftentoxa>;
-defm BEDROCK_FTWOTOXA : BedrockApproxUnaryPseudo<int_bedrock_ftwotoxa>;
-
-multiclass BedrockApproxUnaryNodePat<SDNode Op, Instruction InstS,
-                                     Instruction InstD> {
-  def : Pat<(Op f32:$src), (InstS FPR64:$src)>;
-  def : Pat<(Op f64:$src), (InstD FPR64:$src)>;
-}
-
-defm : BedrockApproxUnaryNodePat<BedrockFACOSA, BEDROCK_FACOSA_S,
-                                 BEDROCK_FACOSA_D>;
-defm : BedrockApproxUnaryNodePat<BedrockFASINA, BEDROCK_FASINA_S,
-                                 BEDROCK_FASINA_D>;
-defm : BedrockApproxUnaryNodePat<BedrockFATANA, BEDROCK_FATANA_S,
-                                 BEDROCK_FATANA_D>;
-defm : BedrockApproxUnaryNodePat<BedrockFATANHA, BEDROCK_FATANHA_S,
-                                 BEDROCK_FATANHA_D>;
-defm : BedrockApproxUnaryNodePat<BedrockFCOSA, BEDROCK_FCOSA_S,
-                                 BEDROCK_FCOSA_D>;
-defm : BedrockApproxUnaryNodePat<BedrockFCOSHA, BEDROCK_FCOSHA_S,
-                                 BEDROCK_FCOSHA_D>;
-defm : BedrockApproxUnaryNodePat<BedrockFETOXA, BEDROCK_FETOXA_S,
-                                 BEDROCK_FETOXA_D>;
-defm : BedrockApproxUnaryNodePat<BedrockFETOXM1A, BEDROCK_FETOXM1A_S,
-                                 BEDROCK_FETOXM1A_D>;
-defm : BedrockApproxUnaryNodePat<BedrockFLOG10A, BEDROCK_FLOG10A_S,
-                                 BEDROCK_FLOG10A_D>;
-defm : BedrockApproxUnaryNodePat<BedrockFLOG2A, BEDROCK_FLOG2A_S,
-                                 BEDROCK_FLOG2A_D>;
-defm : BedrockApproxUnaryNodePat<BedrockFLOGNA, BEDROCK_FLOGNA_S,
-                                 BEDROCK_FLOGNA_D>;
-defm : BedrockApproxUnaryNodePat<BedrockFLOGNP1A, BEDROCK_FLOGNP1A_S,
-                                 BEDROCK_FLOGNP1A_D>;
-defm : BedrockApproxUnaryNodePat<BedrockFSINA, BEDROCK_FSINA_S,
-                                 BEDROCK_FSINA_D>;
-defm : BedrockApproxUnaryNodePat<BedrockFSINHA, BEDROCK_FSINHA_S,
-                                 BEDROCK_FSINHA_D>;
-defm : BedrockApproxUnaryNodePat<BedrockFTANA, BEDROCK_FTANA_S,
-                                 BEDROCK_FTANA_D>;
-defm : BedrockApproxUnaryNodePat<BedrockFTANHA, BEDROCK_FTANHA_S,
-                                 BEDROCK_FTANHA_D>;
-defm : BedrockApproxUnaryNodePat<BedrockFTENTOXA, BEDROCK_FTENTOXA_S,
-                                 BEDROCK_FTENTOXA_D>;
-defm : BedrockApproxUnaryNodePat<BedrockFTWOTOXA, BEDROCK_FTWOTOXA_S,
-                                 BEDROCK_FTWOTOXA_D>;
-
-let Size = 5, Uses = [FSTATUS, FFLAGS], Defs = [FFLAGS], hasSideEffects = 1,
-    mayRaiseFPException = 1 in {
-  def BEDROCK_FSINCOSA_S
-      : BedrockPseudo<(outs FPR64:$sin, FPR64:$cos), (ins FPR64:$src),
-                      [(set f32:$sin, f32:$cos,
-                            (int_bedrock_fsincosa f32:$src))]>;
-  def BEDROCK_FSINCOSA_D
-      : BedrockPseudo<(outs FPR64:$sin, FPR64:$cos), (ins FPR64:$src),
-                      [(set f64:$sin, f64:$cos,
-                            (int_bedrock_fsincosa f64:$src))]>;
-}
-def : Pat<(BedrockFSINCOSA f32:$src), (BEDROCK_FSINCOSA_S FPR64:$src)>;
-def : Pat<(BedrockFSINCOSA f64:$src), (BEDROCK_FSINCOSA_D FPR64:$src)>;
-}
 
 let Constraints = "$rd = $src" in {
 def INCL3r : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$src)>;
@@ -1591,8 +930,6 @@ def LOADW_Srr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$base)>;
 def LOADL_Srr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$base)>;
 def LOADLrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$base)>;
 def LOADQrr : BedrockPseudo<(outs GPR64:$rd), (ins GPR64:$base)>;
-def FLOADSrr : BedrockPseudo<(outs FPR64:$rd), (ins GPR64:$base)>;
-def FLOADDrr : BedrockPseudo<(outs FPR64:$rd), (ins GPR64:$base)>;
 
 def LOADB_Zrx : BedrockPseudo<(outs GPR64:$rd),
                               (ins GPR64:$base, GPR64:$index)>;
@@ -1636,10 +973,6 @@ def LOADLro : BedrockPseudo<(outs GPR64:$rd),
                             (ins GPR64:$base, i64imm:$offset)>;
 def LOADQro : BedrockPseudo<(outs GPR64:$rd),
                             (ins GPR64:$base, i64imm:$offset)>;
-def FLOADSro : BedrockPseudo<(outs FPR64:$rd),
-                             (ins GPR64:$base, i64imm:$offset)>;
-def FLOADDro : BedrockPseudo<(outs FPR64:$rd),
-                             (ins GPR64:$base, i64imm:$offset)>;
 
 def LOADB_Zabs : BedrockPseudo<(outs GPR64:$rd), (ins i64imm:$addr)>;
 def LOADW_Zabs : BedrockPseudo<(outs GPR64:$rd), (ins i64imm:$addr)>;
@@ -1649,8 +982,6 @@ def LOADW_Sabs : BedrockPseudo<(outs GPR64:$rd), (ins i64imm:$addr)>;
 def LOADL_Sabs : BedrockPseudo<(outs GPR64:$rd), (ins i64imm:$addr)>;
 def LOADLabs : BedrockPseudo<(outs GPR64:$rd), (ins i64imm:$addr)>;
 def LOADQabs : BedrockPseudo<(outs GPR64:$rd), (ins i64imm:$addr)>;
-def FLOADSabs : BedrockPseudo<(outs FPR64:$rd), (ins i64imm:$addr)>;
-def FLOADDabs : BedrockPseudo<(outs FPR64:$rd), (ins i64imm:$addr)>;
 
 def LOADB_Zfi : BedrockPseudo<(outs GPR64:$rd),
                               (ins i64imm:$base, i64imm:$offset)>;
@@ -1668,10 +999,6 @@ def LOADLfi : BedrockPseudo<(outs GPR64:$rd),
                             (ins i64imm:$base, i64imm:$offset)>;
 def LOADQfi : BedrockPseudo<(outs GPR64:$rd),
                             (ins i64imm:$base, i64imm:$offset)>;
-def FLOADSfi : BedrockPseudo<(outs FPR64:$rd),
-                             (ins i64imm:$base, i64imm:$offset)>;
-def FLOADDfi : BedrockPseudo<(outs FPR64:$rd),
-                             (ins i64imm:$base, i64imm:$offset)>;
 }
 
 def LEAfi : BedrockPseudo<(outs GPR64:$rd),
@@ -1679,7 +1006,7 @@ def LEAfi : BedrockPseudo<(outs GPR64:$rd),
 def LEAro : BedrockPseudo<(outs GPR64:$rd),
                           (ins GPR64:$base, i64imm:$offset)>;
 def LEArx : BedrockPseudo<(outs GPR64:$rd),
-                          (ins GPR64:$base, GPR64:$index, i64imm:$scale)>;
+                          (ins GPR64:$base, GPR64:$index)>;
 
 let mayLoad = 1, mayStore = 1 in {
 def MOVLmmrr : BedrockPseudo<(outs), (ins GPR64:$srcbase, GPR64:$dstbase)>;
@@ -1719,8 +1046,6 @@ def STOREBspx : BedrockPseudo<(outs), (ins GPR64:$src, GPR64:$index)>;
 def STOREWspx : BedrockPseudo<(outs), (ins GPR64:$src, GPR64:$index)>;
 def STORELspx : BedrockPseudo<(outs), (ins GPR64:$src, GPR64:$index)>;
 def STOREQspx : BedrockPseudo<(outs), (ins GPR64:$src, GPR64:$index)>;
-def FSTORESrr : BedrockPseudo<(outs), (ins FPR64:$src, GPR64:$base)>;
-def FSTOREDrr : BedrockPseudo<(outs), (ins FPR64:$src, GPR64:$base)>;
 
 def STOREB_Immrr : BedrockPseudo<(outs), (ins i64imm:$imm, GPR64:$base)>;
 def STOREW_Immrr : BedrockPseudo<(outs), (ins i64imm:$imm, GPR64:$base)>;
@@ -1735,10 +1060,6 @@ def STORELro : BedrockPseudo<(outs),
                              (ins GPR64:$src, GPR64:$base, i64imm:$offset)>;
 def STOREQro : BedrockPseudo<(outs),
                              (ins GPR64:$src, GPR64:$base, i64imm:$offset)>;
-def FSTORESro : BedrockPseudo<(outs),
-                              (ins FPR64:$src, GPR64:$base, i64imm:$offset)>;
-def FSTOREDro : BedrockPseudo<(outs),
-                              (ins FPR64:$src, GPR64:$base, i64imm:$offset)>;
 
 def STOREB_Immro : BedrockPseudo<(outs),
                                  (ins i64imm:$imm, GPR64:$base,
@@ -1757,8 +1078,6 @@ def STOREBabs : BedrockPseudo<(outs), (ins GPR64:$src, i64imm:$addr)>;
 def STOREWabs : BedrockPseudo<(outs), (ins GPR64:$src, i64imm:$addr)>;
 def STORELabs : BedrockPseudo<(outs), (ins GPR64:$src, i64imm:$addr)>;
 def STOREQabs : BedrockPseudo<(outs), (ins GPR64:$src, i64imm:$addr)>;
-def FSTORESabs : BedrockPseudo<(outs), (ins FPR64:$src, i64imm:$addr)>;
-def FSTOREDabs : BedrockPseudo<(outs), (ins FPR64:$src, i64imm:$addr)>;
 
 def STOREB_Immabs : BedrockPseudo<(outs), (ins i64imm:$imm, i64imm:$addr)>;
 def STOREW_Immabs : BedrockPseudo<(outs), (ins i64imm:$imm, i64imm:$addr)>;
@@ -1773,10 +1092,6 @@ def STORELfi : BedrockPseudo<(outs),
                              (ins GPR64:$src, i64imm:$base, i64imm:$offset)>;
 def STOREQfi : BedrockPseudo<(outs),
                              (ins GPR64:$src, i64imm:$base, i64imm:$offset)>;
-def FSTORESfi : BedrockPseudo<(outs),
-                              (ins FPR64:$src, i64imm:$base, i64imm:$offset)>;
-def FSTOREDfi : BedrockPseudo<(outs),
-                              (ins FPR64:$src, i64imm:$base, i64imm:$offset)>;
 
 def STOREB_Immfi : BedrockPseudo<(outs),
                                  (ins i64imm:$imm, i64imm:$base,
@@ -1846,25 +1161,10 @@ def SELECT_CC_Q : BedrockPseudo<(outs GPR64:$rd),
                                       (BedrockSelectCC i64:$lhs, i64:$rhs,
                                                        i64:$tval, i64:$fval,
                                                        imm:$cc))]>;
-def SELECT_CC_S : BedrockPseudo<(outs FPR64:$rd),
-                                (ins GPR64:$lhs, GPR64:$rhs, FPR64:$tval,
-                                     FPR64:$fval, i32imm:$cc),
-                                [(set f32:$rd,
-                                      (BedrockSelectCC i64:$lhs, i64:$rhs,
-                                                       f32:$tval, f32:$fval,
-                                                       imm:$cc))]>;
-def SELECT_CC_D : BedrockPseudo<(outs FPR64:$rd),
-                                (ins GPR64:$lhs, GPR64:$rhs, FPR64:$tval,
-                                     FPR64:$fval, i32imm:$cc),
-                                [(set f64:$rd,
-                                      (BedrockSelectCC i64:$lhs, i64:$rhs,
-                                                       f64:$tval, f64:$fval,
-                                                       imm:$cc))]>;
 }
 
-let isCall = 1, Defs = [R0, R1, R2, R3, R4, R5, R6, R7,
-                        F0, F1, F2, F3, F4, F5, F6, F7, FLAGS,
-                        GS1, GS2, GS3, GS4, GS5, STATUS, FFLAGS] in {
+let isCall = 1, Defs = [R0, R1, R2, R3, R4, R5, R6, R7, FLAGS,
+                        GS1, GS2, GS3, GS4, STATUS] in {
 def CALL : BedrockPseudo<(outs), (ins i64imm:$dst)>;
 def CALLr : BedrockPseudo<(outs), (ins GPR64:$dst)>;
 // These retain ordinary call semantics until the late pass verifies that the
@@ -1874,9 +1174,8 @@ def CALLr_TAIL : BedrockPseudo<(outs), (ins GPR64:$dst)>;
 }
 
 let isCall = 1, hasSideEffects = 1,
-    Defs = [R0, R1, R2, R3, R4, R5, R6, R7,
-            F0, F1, F2, F3, F4, F5, F6, F7, FLAGS,
-            GS1, GS2, GS3, GS4, GS5, STATUS, FFLAGS] in
+    Defs = [R0, R1, R2, R3, R4, R5, R6, R7, FLAGS,
+            GS1, GS2, GS3, GS4, STATUS] in
 def TLSDESC_CALL : BedrockPseudo<(outs), (ins i64imm:$sym)>;
 
 let isBranch = 1, isTerminator = 1, isBarrier = 1 in

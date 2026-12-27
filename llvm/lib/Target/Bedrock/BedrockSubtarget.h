@@ -22,10 +22,6 @@
 namespace llvm {
 
 class BedrockSubtarget : public BedrockGenSubtargetInfo {
-  bool HasFPU = false;
-  bool HasFPTRANSA = false;
-  bool HasVector = false;
-  bool HasVectorFP = false;
   BedrockInstrInfo InstrInfo;
   BedrockFrameLowering FrameLowering;
   BedrockTargetLowering TLInfo;
@@ -40,10 +36,6 @@ public:
   BedrockSubtarget &initializeSubtargetDependencies(StringRef CPU,
                                                     StringRef FS);
 
-  bool hasFPU() const { return HasFPU; }
-  bool hasFPTRANSA() const { return HasFPTRANSA; }
-  bool hasVector() const { return HasVector; }
-  bool hasVectorFP() const { return HasVectorFP; }
   const BedrockInstrInfo *getInstrInfo() const override { return &InstrInfo; }
   const TargetFrameLowering *getFrameLowering() const override {
     return &FrameLowering;

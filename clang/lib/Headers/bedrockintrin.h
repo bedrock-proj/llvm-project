@@ -2,8 +2,6 @@
 #define __BEDROCKINTRIN_H
 
 #include <bedrockcoreintrin.h>
-#include <bedrockfpuintrin.h>
 #include <bedrockintegerintrin.h>
-#include <bedrockmemoryintrin.h>
 
 #endif

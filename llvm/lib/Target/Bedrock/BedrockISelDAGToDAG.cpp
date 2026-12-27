@@ -13,7 +13,6 @@
 #include "MCTargetDesc/BedrockMCTargetDesc.h"
 #include "llvm/CodeGen/SelectionDAGISel.h"
 #include "llvm/IR/Function.h"
-#include "llvm/IR/IntrinsicsBedrock.h"
 #include "llvm/Support/Debug.h"
 #include "llvm/Support/ErrorHandling.h"
 
@@ -501,8 +500,9 @@ static bool selectScaledIndexLEA(SelectionDAG *DAG, SDNode *N, SDLoc DL) {
   auto *Scale = dyn_cast<ConstantSDNode>(ScaledIndex.getOperand(1));
   if (!Scale)
     return false;
-  uint64_t ScaleAmount = Scale->getZExtValue();
-  if (ScaleAmount < 1 || ScaleAmount > 3)
+  // LEA cuts its result to its size, so only LEA.Q gives a whole address, and
+  // its size gives the scale 8.
+  if (Scale->getZExtValue() != 3)
     return false;
 
   // Keep a shared scale explicit. Folding each of its address users would
@@ -517,11 +517,7 @@ static bool selectScaledIndexLEA(SelectionDAG *DAG, SDNode *N, SDLoc DL) {
   if (N->hasOneUse() && N->use_begin()->getUser()->getOpcode() == ISD::LOAD)
     return false;
 
-  SDValue Ops[] = {
-      Base,
-      ScaledIndex.getOperand(0),
-      DAG->getTargetConstant(ScaleAmount, DL, MVT::i64),
-  };
+  SDValue Ops[] = {Base, ScaledIndex.getOperand(0)};
   DAG->SelectNodeTo(N, Bedrock::LEArx, MVT::i64, Ops);
   return true;
 }
@@ -720,10 +716,6 @@ static unsigned getLoadOpcode(const LoadSDNode *LD, bool IsFrame) {
   };
 
   if (ExtType == ISD::NON_EXTLOAD || ExtType == ISD::EXTLOAD) {
-    if (VT == MVT::f32 && MemVT == MVT::f32)
-      return Pick(Bedrock::FLOADSrr, Bedrock::FLOADSfi);
-    if (VT == MVT::f64 && MemVT == MVT::f64)
-      return Pick(Bedrock::FLOADDrr, Bedrock::FLOADDfi);
 
     switch (MemVT.SimpleTy) {
     case MVT::i8:
@@ -776,10 +768,6 @@ static unsigned getLoadAbsOpcode(const LoadSDNode *LD) {
     return Bedrock::LOADLabs;
   case Bedrock::LOADQrr:
     return Bedrock::LOADQabs;
-  case Bedrock::FLOADSrr:
-    return Bedrock::FLOADSabs;
-  case Bedrock::FLOADDrr:
-    return Bedrock::FLOADDabs;
   default:
     llvm_unreachable("unexpected Bedrock load opcode");
   }
@@ -803,10 +791,6 @@ static unsigned getLoadOffsetOpcode(const LoadSDNode *LD) {
     return Bedrock::LOADLro;
   case Bedrock::LOADQrr:
     return Bedrock::LOADQro;
-  case Bedrock::FLOADSrr:
-    return Bedrock::FLOADSro;
-  case Bedrock::FLOADDrr:
-    return Bedrock::FLOADDro;
   default:
     llvm_unreachable("unexpected Bedrock load opcode");
   }
@@ -827,10 +811,6 @@ static unsigned getStoreOpcode(const StoreSDNode *ST, bool IsFrame) {
     return Pick(Bedrock::STORELrr, Bedrock::STORELfi);
   case MVT::i64:
     return Pick(Bedrock::STOREQrr, Bedrock::STOREQfi);
-  case MVT::f32:
-    return Pick(Bedrock::FSTORESrr, Bedrock::FSTORESfi);
-  case MVT::f64:
-    return Pick(Bedrock::FSTOREDrr, Bedrock::FSTOREDfi);
   default:
     report_fatal_error("unsupported Bedrock store");
   }
@@ -885,10 +865,6 @@ static unsigned getStoreOffsetOpcode(const StoreSDNode *ST) {
     return Bedrock::STORELro;
   case Bedrock::STOREQrr:
     return Bedrock::STOREQro;
-  case Bedrock::FSTORESrr:
-    return Bedrock::FSTORESro;
-  case Bedrock::FSTOREDrr:
-    return Bedrock::FSTOREDro;
   default:
     llvm_unreachable("unexpected Bedrock store opcode");
   }
@@ -934,10 +910,6 @@ static unsigned getStoreAbsOpcode(const StoreSDNode *ST) {
     return Bedrock::STORELabs;
   case Bedrock::STOREQrr:
     return Bedrock::STOREQabs;
-  case Bedrock::FSTORESrr:
-    return Bedrock::FSTORESabs;
-  case Bedrock::FSTOREDrr:
-    return Bedrock::FSTOREDabs;
   default:
     llvm_unreachable("unexpected Bedrock store opcode");
   }
@@ -987,88 +959,6 @@ static void selectMemoryNode(SelectionDAG *DAG, SDNode *N, unsigned Opcode,
   DAG->setNodeMemRefs(cast<MachineSDNode>(Selected), {MemOperand});
 }
 
-static int getVectorElementType(EVT VT) {
-  switch (VT.getSimpleVT().SimpleTy) {
-  case MVT::nxv16i8:
-    return 0;
-  case MVT::nxv8i16:
-    return 1;
-  case MVT::nxv4i32:
-    return 2;
-  case MVT::nxv2i64:
-    return 3;
-  case MVT::nxv8f16:
-    return 5;
-  case MVT::nxv4f32:
-    return 6;
-  case MVT::nxv2f64:
-    return 7;
-  default:
-    return -1;
-  }
-}
-
-static int getVectorBinaryOperation(unsigned Opcode) {
-  switch (Opcode) {
-  case ISD::ADD:
-  case ISD::FADD:
-    return BedrockVectorPseudo::Add;
-  case ISD::SUB:
-  case ISD::FSUB:
-    return BedrockVectorPseudo::Sub;
-  case ISD::MUL:
-  case ISD::FMUL:
-    return BedrockVectorPseudo::Mul;
-  case ISD::AND:
-    return BedrockVectorPseudo::And;
-  case ISD::OR:
-    return BedrockVectorPseudo::Or;
-  case ISD::XOR:
-    return BedrockVectorPseudo::Xor;
-  case ISD::FDIV:
-    return BedrockVectorPseudo::DivFP;
-  default:
-    return -1;
-  }
-}
-
-static int getVectorCondition(ISD::CondCode Condition, bool IsFP) {
-  switch (Condition) {
-  case ISD::SETEQ:
-  case ISD::SETOEQ:
-    return 2;
-  case ISD::SETNE:
-  case ISD::SETONE:
-    return 3;
-  case ISD::SETULT:
-    return IsFP ? -1 : 4;
-  case ISD::SETUGE:
-    return IsFP ? -1 : 5;
-  case ISD::SETULE:
-    return IsFP ? -1 : 10;
-  case ISD::SETUGT:
-    return IsFP ? -1 : 11;
-  case ISD::SETLT:
-  case ISD::SETOLT:
-    return 12;
-  case ISD::SETGE:
-  case ISD::SETOGE:
-    return 13;
-  case ISD::SETLE:
-  case ISD::SETOLE:
-    return 14;
-  case ISD::SETGT:
-  case ISD::SETOGT:
-    return 15;
-  case ISD::SETUO:
-    return IsFP ? 8 : -1;
-  case ISD::SETO:
-    return IsFP ? 9 : -1;
-  default:
-    return -1;
-  }
-}
-
 void BedrockDAGToDAGISel::Select(SDNode *N) {
   if (N->isMachineOpcode()) {
     N->setNodeId(-1);
@@ -1076,104 +966,6 @@ void BedrockDAGToDAGISel::Select(SDNode *N) {
   }
 
   SDLoc DL(N);
-  if (N->getOpcode() == ISD::VSCALE) {
-    auto *Scale = dyn_cast<ConstantSDNode>(N->getOperand(0));
-    if (Scale && Scale->getZExtValue() == 16) {
-      SmallVector<SDValue, 0> Ops;
-      CurDAG->SelectNodeTo(N, Bedrock::VECTOR_LENGTH, N->getValueType(0), Ops);
-      return;
-    }
-  }
-  if (N->getOpcode() == ISD::INTRINSIC_W_CHAIN) {
-    auto IntrinsicID = cast<ConstantSDNode>(N->getOperand(1))->getZExtValue();
-    if (IntrinsicID == Intrinsic::bedrock_vector_strided_load) {
-      int ElementType = getVectorElementType(N->getValueType(0));
-      auto *Displacement = dyn_cast<ConstantSDNode>(N->getOperand(4));
-      if (ElementType < 0 || !Displacement)
-        report_fatal_error("invalid Bedrock vector strided-load intrinsic");
-      SDValue Ops[] = {
-          N->getOperand(2), N->getOperand(3),
-          CurDAG->getTargetConstant(Displacement->getSExtValue(), DL,
-                                    MVT::i64),
-          CurDAG->getTargetConstant(ElementType, DL, MVT::i64),
-          N->getOperand(0),
-      };
-      CurDAG->SelectNodeTo(N, Bedrock::VECTOR_STRIDE_LOAD, N->getVTList(),
-                           Ops);
-      return;
-    }
-  }
-  if (N->getOpcode() == ISD::INTRINSIC_VOID) {
-    auto IntrinsicID = cast<ConstantSDNode>(N->getOperand(1))->getZExtValue();
-    if (IntrinsicID == Intrinsic::bedrock_vector_strided_store) {
-      int ElementType = getVectorElementType(N->getOperand(2).getValueType());
-      auto *Displacement = dyn_cast<ConstantSDNode>(N->getOperand(5));
-      if (ElementType < 0 || !Displacement)
-        report_fatal_error("invalid Bedrock vector strided-store intrinsic");
-      SDValue Ops[] = {
-          N->getOperand(2), N->getOperand(3), N->getOperand(4),
-          CurDAG->getTargetConstant(Displacement->getSExtValue(), DL,
-                                    MVT::i64),
-          CurDAG->getTargetConstant(ElementType, DL, MVT::i64),
-          N->getOperand(0),
-      };
-      CurDAG->SelectNodeTo(N, Bedrock::VECTOR_STRIDE_STORE, N->getVTList(),
-                           Ops);
-      return;
-    }
-  }
-  if (N->getOpcode() == ISD::INTRINSIC_WO_CHAIN) {
-    auto IntrinsicID = cast<ConstantSDNode>(N->getOperand(0))->getZExtValue();
-    bool IsInteger =
-        IntrinsicID == Intrinsic::bedrock_vector_reduce_add_i64;
-    bool IsFP = IntrinsicID == Intrinsic::bedrock_vector_reduce_add_f64;
-    if (IsInteger || IsFP) {
-      int ElementType = getVectorElementType(N->getOperand(1).getValueType());
-      if (ElementType < 0 || IsFP != (ElementType >= 5))
-        report_fatal_error("invalid Bedrock vector reduction intrinsic");
-      SDValue Ops[] = {
-          N->getOperand(1),
-          CurDAG->getTargetConstant(ElementType, DL, MVT::i64),
-      };
-      CurDAG->SelectNodeTo(N, IsFP ? Bedrock::VECTOR_REDUCE_FP
-                                  : Bedrock::VECTOR_REDUCE_INT,
-                           N->getValueType(0), Ops);
-      return;
-    }
-  }
-  if (N->getOpcode() == ISD::SETCC && N->getValueType(0).isScalableVector()) {
-    auto *CC = cast<CondCodeSDNode>(N->getOperand(2));
-    EVT OperandVT = N->getOperand(0).getValueType();
-    int OperandType = getVectorElementType(OperandVT);
-    int Condition = getVectorCondition(
-        CC->get(), OperandVT.getVectorElementType().isFloatingPoint());
-    if (OperandType >= 0 && Condition >= 0) {
-      SDValue Ops[] = {
-          N->getOperand(0), N->getOperand(1),
-          CurDAG->getTargetConstant(Condition, DL, MVT::i64),
-          CurDAG->getTargetConstant(OperandType, DL, MVT::i64),
-      };
-      CurDAG->SelectNodeTo(N, Bedrock::VECTOR_COMPARE, N->getValueType(0),
-                           Ops);
-      return;
-    }
-  }
-  if (N->getNumValues() > 0) {
-    EVT ResultVT = N->getValueType(0);
-    int ElementType = getVectorElementType(ResultVT);
-    if (ElementType >= 0) {
-      int Operation = getVectorBinaryOperation(N->getOpcode());
-      if (Operation >= 0) {
-        SDValue Ops[] = {
-            N->getOperand(0), N->getOperand(1),
-            CurDAG->getTargetConstant(Operation, DL, MVT::i64),
-            CurDAG->getTargetConstant(ElementType, DL, MVT::i64),
-        };
-        CurDAG->SelectNodeTo(N, Bedrock::VECTOR_BINARY, ResultVT, Ops);
-        return;
-      }
-    }
-  }
   if (selectCompareImmediate(CurDAG, N, DL))
     return;
   if (N->getNumValues() > 0) {
@@ -1184,49 +976,6 @@ void BedrockDAGToDAGISel::Select(SDNode *N) {
   }
 
   if (auto *LD = dyn_cast<LoadSDNode>(N)) {
-    if (LD->getValueType(0).isScalableVector() &&
-        LD->getValueType(0).getVectorElementType() == MVT::i1) {
-      SDValue FrameIndex;
-      int64_t Offset = 0;
-      if (selectFrameAddress(CurDAG, LD->getBasePtr(), DL, FrameIndex,
-                             Offset)) {
-        SDValue Ops[] = {
-            FrameIndex, CurDAG->getTargetConstant(Offset, DL, MVT::i64),
-            LD->getChain(),
-        };
-        selectMemoryNode(CurDAG, N, Bedrock::PREDICATE_RELOAD, Ops,
-                         LD->getMemOperand());
-        return;
-      }
-      SDValue Ops[] = {LD->getBasePtr(), LD->getChain()};
-      selectMemoryNode(CurDAG, N, Bedrock::PREDICATE_LOAD, Ops,
-                       LD->getMemOperand());
-      return;
-    }
-    int ElementType = getVectorElementType(LD->getValueType(0));
-    if (ElementType >= 0) {
-      SDValue FrameIndex;
-      int64_t Offset = 0;
-      if (selectFrameAddress(CurDAG, LD->getBasePtr(), DL, FrameIndex,
-                             Offset)) {
-        SDValue Ops[] = {
-            FrameIndex, CurDAG->getTargetConstant(Offset, DL, MVT::i64),
-            CurDAG->getTargetConstant(ElementType, DL, MVT::i64),
-            LD->getChain(),
-        };
-        selectMemoryNode(CurDAG, N, Bedrock::VECTOR_OBJECT_LOAD, Ops,
-                         LD->getMemOperand());
-        return;
-      }
-      SDValue Ops[] = {
-          LD->getBasePtr(),
-          CurDAG->getTargetConstant(ElementType, DL, MVT::i64),
-          LD->getChain(),
-      };
-      selectMemoryNode(CurDAG, N, Bedrock::VECTOR_LOAD, Ops,
-                       LD->getMemOperand());
-      return;
-    }
     SDValue FrameIndex;
     int64_t Offset = 0;
     bool IsFrame =
@@ -1271,50 +1020,6 @@ void BedrockDAGToDAGISel::Select(SDNode *N) {
   }
 
   if (auto *ST = dyn_cast<StoreSDNode>(N)) {
-    if (ST->getMemoryVT().isScalableVector() &&
-        ST->getMemoryVT().getVectorElementType() == MVT::i1) {
-      SDValue FrameIndex;
-      int64_t Offset = 0;
-      if (selectFrameAddress(CurDAG, ST->getBasePtr(), DL, FrameIndex,
-                             Offset)) {
-        SDValue Ops[] = {
-            ST->getValue(), FrameIndex,
-            CurDAG->getTargetConstant(Offset, DL, MVT::i64), ST->getChain(),
-        };
-        selectMemoryNode(CurDAG, N, Bedrock::PREDICATE_SPILL, Ops,
-                         ST->getMemOperand());
-        return;
-      }
-      SDValue Ops[] = {ST->getValue(), ST->getBasePtr(), ST->getChain()};
-      selectMemoryNode(CurDAG, N, Bedrock::PREDICATE_STORE, Ops,
-                       ST->getMemOperand());
-      return;
-    }
-    int ElementType = getVectorElementType(ST->getMemoryVT());
-    if (ElementType >= 0) {
-      SDValue FrameIndex;
-      int64_t Offset = 0;
-      if (selectFrameAddress(CurDAG, ST->getBasePtr(), DL, FrameIndex,
-                             Offset)) {
-        SDValue Ops[] = {
-            ST->getValue(), FrameIndex,
-            CurDAG->getTargetConstant(Offset, DL, MVT::i64),
-            CurDAG->getTargetConstant(ElementType, DL, MVT::i64),
-            ST->getChain(),
-        };
-        selectMemoryNode(CurDAG, N, Bedrock::VECTOR_OBJECT_STORE, Ops,
-                         ST->getMemOperand());
-        return;
-      }
-      SDValue Ops[] = {
-          ST->getValue(), ST->getBasePtr(),
-          CurDAG->getTargetConstant(ElementType, DL, MVT::i64),
-          ST->getChain(),
-      };
-      selectMemoryNode(CurDAG, N, Bedrock::VECTOR_STORE, Ops,
-                       ST->getMemOperand());
-      return;
-    }
     int64_t StoreImm = 0;
     bool HasStoreImm = selectStoreImmediate(ST, StoreImm);
 

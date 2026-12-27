@@ -12,19 +12,7 @@ include "llvm/TableGen/SearchableTable.td"
 class Proc<string Name, list<SubtargetFeature> Features>
     : Processor<Name, NoItineraries, Features>;
 
-def FeatureFPU : SubtargetFeature<"fpu", "HasFPU", "true",
-                                  "Enable floating-point instructions">;
-def FeatureFPTRANSA
-    : SubtargetFeature<"fptransa", "HasFPTRANSA", "true",
-                       "Enable approximate transcendental floating-point instructions",
-                       [FeatureFPU]>;
-def FeatureVector : SubtargetFeature<"vector", "HasVector", "true",
-                                     "Enable scalable-vector instructions">;
-def FeatureVectorFP
-    : SubtargetFeature<"vectorfp", "HasVectorFP", "true",
-                       "Enable scalable floating-point vector instructions",
-                       [FeatureFPU, FeatureVector]>;
-def : Proc<"generic", [FeatureFPU, FeatureVector]>;
+def : Proc<"generic", []>;
 
 include "BedrockRegisterInfo.td"
 include "BedrockCallingConv.td"

@@ -16,6 +16,7 @@
 #include "llvm/ADT/Statistic.h"
 #include "llvm/CodeGen/MachineBasicBlock.h"
 #include "llvm/CodeGen/MachineFunction.h"
+#include "llvm/CodeGen/MachineFrameInfo.h"
 #include "llvm/CodeGen/MachineFunctionPass.h"
 #include "llvm/CodeGen/MachineInstr.h"
 #include "llvm/CodeGen/MachineInstrBuilder.h"
@@ -6386,7 +6387,6 @@ static bool isFrameAccessOpcode(unsigned Opcode) {
   case Bedrock::LOADL_Sfi:
   case Bedrock::LOADLfi:
   case Bedrock::LOADQfi:
-  case Bedrock::FLOADDfi:
   case Bedrock::LEAfi:
   case Bedrock::INCLfi:
   case Bedrock::INCQfi:
@@ -6396,7 +6396,6 @@ static bool isFrameAccessOpcode(unsigned Opcode) {
   case Bedrock::STOREWfi:
   case Bedrock::STORELfi:
   case Bedrock::STOREQfi:
-  case Bedrock::FSTOREDfi:
   case Bedrock::STOREB_Immfi:
   case Bedrock::STOREW_Immfi:
   case Bedrock::STOREL_Immfi:
@@ -6468,13 +6467,11 @@ static bool getFrameBaseOperandIndices(unsigned Opcode,
   case Bedrock::LOADL_Sfi:
   case Bedrock::LOADLfi:
   case Bedrock::LOADQfi:
-  case Bedrock::FLOADDfi:
   case Bedrock::LEAfi:
   case Bedrock::STOREBfi:
   case Bedrock::STOREWfi:
   case Bedrock::STORELfi:
   case Bedrock::STOREQfi:
-  case Bedrock::FSTOREDfi:
   case Bedrock::STOREB_Immfi:
   case Bedrock::STOREW_Immfi:
   case Bedrock::STOREL_Immfi:
@@ -6690,6 +6687,16 @@ bool BedrockPreEmitPeephole::foldCalleeSavedFramePaddingPair(
   int PairIndex = -1;
   int64_t Amount = 0;
   SmallVector<std::pair<MachineInstr *, unsigned>, 16> FrameBaseOps;
+  // The low eight bytes of a call frame are padding. Slots for stack arguments
+  // follow them.
+  const MachineFrameInfo &MFI = MF.getFrameInfo();
+  const int64_t CallFrameSize = MFI.getMaxCallFrameSize();
+  const int64_t LocalAreaStart = CallFrameSize > 8 ? CallFrameSize : 0;
+
+  // A move by eight bytes breaks an alignment above eight bytes.
+  for (int FI = 0, E = MFI.getObjectIndexEnd(); FI != E; ++FI)
+    if (!MFI.isDeadObjectIndex(FI) && MFI.getObjectAlign(FI) > Align(8))
+      return false;
 
   for (MachineBasicBlock &MBB : MF) {
     for (auto I = MBB.begin(); I != MBB.end(); ++I) {
@@ -6705,7 +6712,9 @@ bool BedrockPreEmitPeephole::foldCalleeSavedFramePaddingPair(
             return false;
           int64_t FrameOffset = I->getOperand(BaseOp).getImm() +
                                 I->getOperand(BaseOp + 1).getImm();
-          if (FrameOffset < 8)
+          // The local objects move down by eight bytes, and they cannot enter
+          // the area of the outgoing stack arguments.
+          if (FrameOffset < LocalAreaStart + 8)
             return false;
           FrameBaseOps.push_back({&*I, BaseOp});
         }
@@ -6812,9 +6821,13 @@ bool BedrockPreEmitPeephole::foldCalleeSavedFramePaddingPair(
     PopI->addOperand(MachineOperand::CreateImm(PairIndex));
   }
 
-  for (auto &FrameBase : FrameBaseOps)
-    FrameBase.first->getOperand(FrameBase.second).setImm(
-        FrameBase.first->getOperand(FrameBase.second).getImm() - 8);
+  // Only the local objects below the saved registers move. The incoming stack
+  // arguments above them keep their offsets, because SP does not change.
+  for (auto &[MI, BaseOp] : FrameBaseOps) {
+    MachineOperand &Base = MI->getOperand(BaseOp);
+    if (Base.getImm() + MI->getOperand(BaseOp + 1).getImm() < Amount)
+      Base.setImm(Base.getImm() - 8);
+  }
 
   ++NumCalleeSavedFramePaddingPairsFolded;
   return true;

@@ -41,42 +41,16 @@ constexpr SegmentSelector DefaultSegment = SegmentDS;
 /// The segment that holds the thread-local storage of the current thread.
 constexpr SegmentSelector ThreadSegment = SegmentGS0;
 
-struct BedrockISAForm {
-  const char *Id;
-  const char *Mnemonic;
-  const char *Syntax;
-  const char *Pattern;
-  const char *EncodingClass;
-  const char *Owner;
-  uint8_t PrimaryBytes;
-  uint8_t FixedPayloadBytes;
-  bool HasEffectiveAddress;
-  bool HasVariableLength;
-  bool TableGenCodecCandidate;
-  const char *FieldMarkers;
-  const char *FieldRoles;
-  const char *FieldTypes;
-  const char *PayloadRoles;
-  const char *PayloadTypes;
-};
-
 enum class ScalarOperandKind : uint8_t {
   None,
-  Condition,
   GPR,
-  FPR,
-  Vector,
-  Predicate,
   EA,
-  VEA,
   Immediate,
   TailSigned,
-  TailUnsigned,
   Segment,
   FixedSP,
   FixedCS,
   FixedImmediate,
-  FEA,
   MemoryOrder,
   RegisterSelector,
   /// A signed immediate after the opcode. The field gives its width.
@@ -141,75 +115,6 @@ struct ScalarEncodingForm {
   }
 };
 
-enum class VectorEncodingClass : uint8_t { Long, ExtraLong, Xxlong };
-enum class VectorOperandKind : uint8_t {
-  None,
-  Condition,
-  GPR,
-  FPR,
-  Vector,
-  Predicate,
-  EA,
-  VEA,
-  Immediate,
-  TailSigned,
-  TailUnsigned
-};
-
-struct VectorOperandDesc {
-  VectorOperandKind Kind;
-  char Field;
-  uint8_t Width;
-  bool AllowImmediateEA;
-};
-
-struct VectorEncodingForm {
-  const char *Id;
-  const char *Mnemonic;
-  const char *Owner;
-  const char *Pattern;
-  const char *Suffixes;
-  uint8_t EncodingClass;
-  uint8_t SuffixField;
-  uint8_t AllowedSuffixMask;
-  uint16_t AllowedConditionMask;
-  bool HasCondition;
-  bool HasWidthOnlyAliases;
-  uint8_t OperandCount;
-#define BEDROCK_VECTOR_OPERAND_FIELDS(N)                                    \
-  uint8_t Operand##N##Kind;                                                 \
-  uint8_t Operand##N##Field;                                                \
-  uint8_t Operand##N##Width;                                                \
-  bool Operand##N##AllowImmediateEA
-  BEDROCK_VECTOR_OPERAND_FIELDS(0);
-  BEDROCK_VECTOR_OPERAND_FIELDS(1);
-  BEDROCK_VECTOR_OPERAND_FIELDS(2);
-  BEDROCK_VECTOR_OPERAND_FIELDS(3);
-  BEDROCK_VECTOR_OPERAND_FIELDS(4);
-  BEDROCK_VECTOR_OPERAND_FIELDS(5);
-#undef BEDROCK_VECTOR_OPERAND_FIELDS
-  uint8_t DistinctOperandA;
-  uint8_t DistinctOperandB;
-
-  VectorEncodingClass encodingClass() const {
-    return static_cast<VectorEncodingClass>(EncodingClass);
-  }
-  VectorOperandDesc operand(unsigned Index) const;
-  int distinctOperandA() const {
-    return DistinctOperandA == UINT8_MAX ? -1 : DistinctOperandA;
-  }
-  int distinctOperandB() const {
-    return DistinctOperandB == UINT8_MAX ? -1 : DistinctOperandB;
-  }
-};
-
-struct RepeatEligibility {
-  const char *Mnemonic;
-  bool HasCondition;
-  bool AllowsREP;
-  bool AllowsREPcc;
-};
-
 struct RegisterSelector {
   uint8_t Group;
   const char *Name;
@@ -226,23 +131,15 @@ struct FormInst {
 };
 
 #define GET_BedrockFormInsts_DECL
-#define GET_BedrockISAForms_DECL
-#define GET_BedrockRepeatEligibilityTable_DECL
 #define GET_BedrockRegisterSelectors_DECL
 #define GET_BedrockScalarEncodingForms_DECL
-#define GET_BedrockVectorEncodingForms_DECL
 #include "BedrockGenSearchableTables.inc"
 
-ArrayRef<VectorEncodingForm> vectorEncodingForms();
 ArrayRef<ScalarEncodingForm> scalarEncodingForms();
-ArrayRef<RepeatEligibility> repeatEligibilityEntries();
 bool isRegisterSelectorName(StringRef Name);
 bool isReservedAssemblyName(StringRef Name);
 bool lookupRegisterSelector(unsigned Group, StringRef Name,
                             uint64_t &Encoding);
-
-/// REP and REPcc, for which the ISA specification has no form.
-inline constexpr StringLiteral RepPattern = "1110111110ccccrrrr";
 
 enum class EABase : uint8_t { GPR, SP, PC, Zero, Abs };
 enum class EAUpdate : uint8_t { None, PostInc, PreDec };
@@ -259,9 +156,6 @@ struct EAShape {
 };
 
 ArrayRef<EAShape> getEAShapes();
-
-bool getVectorEALayout(uint8_t EA, unsigned &DescriptorBytes,
-                       unsigned &PayloadBytes);
 
 void createRawInst(ArrayRef<uint8_t> Bytes, MCInst &Inst);
 bool getRawInstBytes(const MCInst &Inst, SmallVectorImpl<uint8_t> &Bytes);

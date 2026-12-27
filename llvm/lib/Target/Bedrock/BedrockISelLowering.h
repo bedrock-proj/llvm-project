@@ -31,15 +31,9 @@ public:
                         SmallVectorImpl<SDNode *> &Created) const override;
   unsigned getJumpTableEncoding() const override;
   bool isJumpTableRelative() const override { return true; }
-  bool ShouldShrinkFPConstant(EVT VT) const override { return false; }
-  bool enableAggressiveFMAFusion(EVT VT) const override;
   bool isCheapToSpeculateCtlz(Type *Ty) const override;
   bool isCheapToSpeculateCttz(Type *Ty) const override;
   bool isCtlzFast() const override { return true; }
-  bool isFMAFasterThanFMulAndFAdd(const MachineFunction &MF,
-                                  EVT VT) const override;
-  bool isFMAFasterThanFMulAndFAdd(const Function &F,
-                                  Type *Ty) const override;
   bool shouldSignExtendTypeInLibCall(Type *Ty,
                                      bool IsSigned) const override;
   void AdjustInstrPostInstrSelection(MachineInstr &MI,
@@ -91,19 +85,8 @@ private:
   SDValue LowerSELECT_CC(SDValue Op, SelectionDAG &DAG) const;
   SDValue LowerMinMax(SDValue Op, SelectionDAG &DAG) const;
   SDValue LowerSIGN_EXTEND_INREG(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerIS_FPCLASS(SDValue Op, SelectionDAG &DAG) const;
   SDValue LowerFSHR(SDValue Op, SelectionDAG &DAG) const;
   SDValue LowerFSHL(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerFLDEXP(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerFFREXP(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerGET_ROUNDING(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerSET_ROUNDING(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerGET_FPMODE(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerSET_FPMODE(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerRESET_FPMODE(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerGET_FPENV(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerSET_FPENV(SDValue Op, SelectionDAG &DAG) const;
-  SDValue LowerRESET_FPENV(SDValue Op, SelectionDAG &DAG) const;
   SDValue LowerOverflow(SDValue Op, SelectionDAG &DAG) const;
   SDValue LowerVASTART(SDValue Op, SelectionDAG &DAG) const;
   SDValue LowerDYNAMIC_STACKALLOC(SDValue Op, SelectionDAG &DAG) const;

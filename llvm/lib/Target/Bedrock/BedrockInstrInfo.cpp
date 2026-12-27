@@ -36,14 +36,12 @@ static bool isBranchOpcode(unsigned Opc) {
 static std::optional<unsigned> getGSSelector(Register Reg) {
   switch (Reg.id()) {
   case Bedrock::GS1:
-    return 3;
-  case Bedrock::GS2:
     return 4;
-  case Bedrock::GS3:
+  case Bedrock::GS2:
     return 5;
-  case Bedrock::GS4:
+  case Bedrock::GS3:
     return 6;
-  case Bedrock::GS5:
+  case Bedrock::GS4:
     return 7;
   default:
     return std::nullopt;
@@ -135,24 +133,6 @@ void BedrockInstrInfo::copyPhysReg(MachineBasicBlock &MBB,
     return;
   }
 
-  if (Bedrock::FPR64RegClass.contains(DestReg, SrcReg)) {
-    BuildMI(MBB, I, DL, get(Bedrock::FMOVDrr), DestReg)
-        .addReg(SrcReg, getKillRegState(KillSrc));
-    return;
-  }
-
-  if (Bedrock::VRRegClass.contains(DestReg, SrcReg)) {
-    BuildMI(MBB, I, DL, get(Bedrock::VECTOR_COPY), DestReg)
-        .addReg(SrcReg, getKillRegState(KillSrc));
-    return;
-  }
-
-  if (Bedrock::PRRegClass.contains(DestReg, SrcReg)) {
-    BuildMI(MBB, I, DL, get(Bedrock::PREDICATE_COPY), DestReg)
-        .addReg(SrcReg, getKillRegState(KillSrc));
-    return;
-  }
-
   if (!Bedrock::GPR64RegClass.contains(DestReg, SrcReg))
     report_fatal_error("Bedrock only supports same-class register copies");
 
@@ -167,36 +147,6 @@ void BedrockInstrInfo::storeRegToStackSlot(
   DebugLoc DL;
   if (MI != MBB.end())
     DL = MI->getDebugLoc();
-
-  if (RC == &Bedrock::FPR64RegClass) {
-    BuildMI(MBB, MI, DL, get(Bedrock::FSTOREDfi))
-        .addReg(SrcReg, getKillRegState(IsKill))
-        .addFrameIndex(FrameIndex)
-        .addImm(0);
-    return;
-  }
-
-  if (RC == &Bedrock::VRRegClass) {
-    MachineFrameInfo &MFI = MBB.getParent()->getFrameInfo();
-    MFI.setObjectSize(FrameIndex, 576);
-    MFI.setObjectAlignment(FrameIndex, Align(16));
-    BuildMI(MBB, MI, DL, get(Bedrock::VECTOR_SPILL))
-        .addReg(SrcReg, getKillRegState(IsKill))
-        .addFrameIndex(FrameIndex)
-        .addImm(0);
-    return;
-  }
-
-  if (RC == &Bedrock::PRRegClass) {
-    MachineFrameInfo &MFI = MBB.getParent()->getFrameInfo();
-    MFI.setObjectSize(FrameIndex, 64);
-    MFI.setObjectAlignment(FrameIndex, Align(16));
-    BuildMI(MBB, MI, DL, get(Bedrock::PREDICATE_SPILL))
-        .addReg(SrcReg, getKillRegState(IsKill))
-        .addFrameIndex(FrameIndex)
-        .addImm(0);
-    return;
-  }
 
   if (!Bedrock::GPR64RegClass.hasSubClassEq(RC))
     report_fatal_error("unsupported Bedrock stack-slot store class");
@@ -216,33 +166,6 @@ void BedrockInstrInfo::loadRegFromStackSlot(MachineBasicBlock &MBB,
   DebugLoc DL;
   if (MI != MBB.end())
     DL = MI->getDebugLoc();
-
-  if (RC == &Bedrock::FPR64RegClass) {
-    BuildMI(MBB, MI, DL, get(Bedrock::FLOADDfi), DestReg)
-        .addFrameIndex(FrameIndex)
-        .addImm(0);
-    return;
-  }
-
-  if (RC == &Bedrock::VRRegClass) {
-    MachineFrameInfo &MFI = MBB.getParent()->getFrameInfo();
-    MFI.setObjectSize(FrameIndex, 576);
-    MFI.setObjectAlignment(FrameIndex, Align(16));
-    BuildMI(MBB, MI, DL, get(Bedrock::VECTOR_RELOAD), DestReg)
-        .addFrameIndex(FrameIndex)
-        .addImm(0);
-    return;
-  }
-
-  if (RC == &Bedrock::PRRegClass) {
-    MachineFrameInfo &MFI = MBB.getParent()->getFrameInfo();
-    MFI.setObjectSize(FrameIndex, 64);
-    MFI.setObjectAlignment(FrameIndex, Align(16));
-    BuildMI(MBB, MI, DL, get(Bedrock::PREDICATE_RELOAD), DestReg)
-        .addFrameIndex(FrameIndex)
-        .addImm(0);
-    return;
-  }
 
   if (!Bedrock::GPR64RegClass.hasSubClassEq(RC))
     report_fatal_error("unsupported Bedrock stack-slot load class");

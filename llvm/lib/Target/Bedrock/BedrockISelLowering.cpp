@@ -24,7 +24,6 @@
 #include "llvm/IR/IntrinsicsBedrock.h"
 #include "llvm/Support/ErrorHandling.h"
 #include "llvm/Target/TargetMachine.h"
-#include <cmath>
 #include <optional>
 
 using namespace llvm;
@@ -38,38 +37,6 @@ BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
     : TargetLowering(TM, STI), Subtarget(STI) {
   addRegisterClass(MVT::i32, &Bedrock::GPR64RegClass);
   addRegisterClass(MVT::i64, &Bedrock::GPR64RegClass);
-  addRegisterClass(MVT::f32, &Bedrock::FPR64RegClass);
-  addRegisterClass(MVT::f64, &Bedrock::FPR64RegClass);
-  if (Subtarget.hasVector()) {
-    for (MVT VT :
-         {MVT::nxv16i8, MVT::nxv8i16, MVT::nxv4i32, MVT::nxv2i64}) {
-      addRegisterClass(VT, &Bedrock::VRRegClass);
-      setOperationAction(ISD::LOAD, VT, Legal);
-      setOperationAction(ISD::STORE, VT, Legal);
-      setOperationAction(ISD::SETCC, VT, Legal);
-    }
-    for (MVT VT : {MVT::nxv16i8, MVT::nxv8i16, MVT::nxv4i32,
-                   MVT::nxv2i64})
-      for (unsigned Opcode : {ISD::ADD, ISD::SUB, ISD::MUL, ISD::AND,
-                              ISD::OR, ISD::XOR})
-        setOperationAction(Opcode, VT, Legal);
-    for (MVT VT : {MVT::nxv16i1, MVT::nxv8i1, MVT::nxv4i1,
-                   MVT::nxv2i1}) {
-      addRegisterClass(VT, &Bedrock::PRRegClass);
-      setOperationAction(ISD::LOAD, VT, Legal);
-      setOperationAction(ISD::STORE, VT, Legal);
-    }
-  }
-  if (Subtarget.hasVectorFP()) {
-    for (MVT VT : {MVT::nxv8f16, MVT::nxv4f32, MVT::nxv2f64}) {
-      addRegisterClass(VT, &Bedrock::VRRegClass);
-      setOperationAction(ISD::LOAD, VT, Legal);
-      setOperationAction(ISD::STORE, VT, Legal);
-      setOperationAction(ISD::SETCC, VT, Legal);
-      for (unsigned Opcode : {ISD::FADD, ISD::FSUB, ISD::FMUL, ISD::FDIV})
-        setOperationAction(Opcode, VT, Legal);
-    }
-  }
 
   setBooleanContents(ZeroOrOneBooleanContent);
   for (MVT VT : {MVT::i32, MVT::i64}) {
@@ -125,7 +92,8 @@ BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
   setOperationAction(ISD::UDIVREM, MVT::i64, Legal);
   setOperationAction(ISD::SDIVREM, MVT::i32, Legal);
   setOperationAction(ISD::SDIVREM, MVT::i64, Legal);
-  setTargetDAGCombine({ISD::ADD, ISD::UDIV, ISD::UREM, ISD::SDIV, ISD::SREM});
+  setTargetDAGCombine({ISD::ADD, ISD::UDIV, ISD::UREM, ISD::SDIV, ISD::SREM,
+                       ISD::UINT_TO_FP, ISD::STRICT_UINT_TO_FP});
   setOperationAction(ISD::UMUL_LOHI, MVT::i64, Expand);
   setOperationAction(ISD::SMUL_LOHI, MVT::i64, Expand);
   setOperationAction(ISD::SHL_PARTS, MVT::i64, Expand);
@@ -135,100 +103,18 @@ BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
   setLoadExtAction(ISD::EXTLOAD, MVT::i64, MVT::i32, Legal);
   setLoadExtAction(ISD::SEXTLOAD, MVT::i64, MVT::i32, Legal);
   setLoadExtAction(ISD::ZEXTLOAD, MVT::i64, MVT::i32, Legal);
-  setLoadExtAction(ISD::EXTLOAD, MVT::f64, MVT::f32, Expand);
 
   setTruncStoreAction(MVT::i32, MVT::i8, Legal);
   setTruncStoreAction(MVT::i32, MVT::i16, Legal);
   setTruncStoreAction(MVT::i64, MVT::i8, Legal);
   setTruncStoreAction(MVT::i64, MVT::i16, Legal);
   setTruncStoreAction(MVT::i64, MVT::i32, Legal);
-  setTruncStoreAction(MVT::f64, MVT::f32, Expand);
   setOperationAction(ISD::SIGN_EXTEND_INREG, MVT::i1, Custom);
-  setOperationAction(ISD::TRAP, MVT::Other, Legal);
-  setOperationAction(ISD::DEBUGTRAP, MVT::Other, Legal);
-  setOperationAction(ISD::READCYCLECOUNTER, MVT::i64, Legal);
-  setOperationAction(ISD::GET_ROUNDING, MVT::i32, Custom);
-  setOperationAction(ISD::SET_ROUNDING, MVT::Other, Custom);
-  setOperationAction(ISD::GET_FPMODE, MVT::i32, Custom);
-  setOperationAction(ISD::SET_FPMODE, MVT::i32, Custom);
-  setOperationAction(ISD::RESET_FPMODE, MVT::Other, Custom);
-  setOperationAction(ISD::GET_FPENV, MVT::i32, Custom);
-  setOperationAction(ISD::SET_FPENV, MVT::i32, Custom);
-  setOperationAction(ISD::RESET_FPENV, MVT::Other, Custom);
-  for (MVT VT : {MVT::f32, MVT::f64}) {
-    setOperationAction(ISD::BR_CC, VT, Custom);
-    setOperationAction(ISD::ConstantFP, VT, Expand);
-    setOperationAction(ISD::FADD, VT, Legal);
-    setOperationAction(ISD::FSUB, VT, Legal);
-    setOperationAction(ISD::FMUL, VT, Legal);
-    setOperationAction(ISD::FDIV, VT, Legal);
-    setOperationAction(ISD::FREM, VT, Legal);
-    setOperationAction(ISD::FMA, VT, Legal);
-    setOperationAction(ISD::FABS, VT, Legal);
-    setOperationAction(ISD::FNEG, VT, Legal);
-    setOperationAction(ISD::FCOPYSIGN, VT, Legal);
-    setOperationAction(ISD::FMINIMUMNUM, VT, Legal);
-    setOperationAction(ISD::FMAXIMUMNUM, VT, Legal);
-    setOperationAction(ISD::FSQRT, VT, Legal);
-    setOperationAction(ISD::FROUNDEVEN, VT, Legal);
-    setOperationAction(ISD::FTRUNC, VT, Legal);
-    setOperationAction(ISD::FCEIL, VT, Legal);
-    setOperationAction(ISD::FFLOOR, VT, Legal);
-    setOperationAction(ISD::FRINT, VT, Legal);
-    for (unsigned Opcode :
-         {ISD::STRICT_FADD, ISD::STRICT_FSUB, ISD::STRICT_FMUL,
-          ISD::STRICT_FDIV, ISD::STRICT_FREM, ISD::STRICT_FMA,
-          ISD::STRICT_FSQRT, ISD::STRICT_FROUNDEVEN, ISD::STRICT_FTRUNC,
-          ISD::STRICT_FCEIL, ISD::STRICT_FFLOOR, ISD::STRICT_FRINT})
-      setOperationAction(Opcode, VT, Legal);
-    setOperationAction(ISD::FLDEXP, VT, Custom);
-    setOperationAction(ISD::STRICT_FLDEXP, VT, Custom);
-    setOperationAction(ISD::FFREXP, VT, Custom);
-    setOperationAction(ISD::IS_FPCLASS, VT, Custom);
-    setOperationAction(ISD::SETCC, VT, Custom);
-    setOperationAction(ISD::STRICT_FSETCC, VT, Custom);
-    setOperationAction(ISD::STRICT_FSETCCS, VT, Custom);
-    setOperationAction(ISD::SELECT, VT, Custom);
-    setOperationAction(ISD::SELECT_CC, VT, Custom);
-    for (unsigned Opcode :
-         {ISD::FACOS, ISD::FASIN, ISD::FATAN, ISD::FCOS, ISD::FCOSH,
-          ISD::FEXP, ISD::FEXP2, ISD::FEXP10, ISD::FLOG, ISD::FLOG2,
-          ISD::FLOG10, ISD::FSIN, ISD::FSINCOS, ISD::FSINH, ISD::FTAN,
-          ISD::FTANH})
-      setOperationAction(Opcode, VT, Expand);
-    setOperationAction(ISD::SINT_TO_FP, VT, Legal);
-    setOperationAction(ISD::UINT_TO_FP, VT, Legal);
-  }
-  setOperationAction(ISD::FP_TO_SINT, MVT::i32, Legal);
-  setOperationAction(ISD::FP_TO_SINT, MVT::i64, Legal);
-  setOperationAction(ISD::FP_TO_UINT, MVT::i32, Legal);
-  setOperationAction(ISD::FP_TO_UINT, MVT::i64, Legal);
-  setOperationAction(ISD::STRICT_FP_TO_SINT, MVT::i32, Legal);
-  setOperationAction(ISD::STRICT_FP_TO_SINT, MVT::i64, Legal);
-  setOperationAction(ISD::STRICT_FP_TO_UINT, MVT::i32, Legal);
-  setOperationAction(ISD::STRICT_FP_TO_UINT, MVT::i64, Legal);
-  for (MVT VT : {MVT::i32, MVT::i64}) {
-    setOperationAction(ISD::SINT_TO_FP, VT, Legal);
-    setOperationAction(ISD::UINT_TO_FP, VT, Legal);
-    setOperationAction(ISD::STRICT_SINT_TO_FP, VT, Legal);
-    setOperationAction(ISD::STRICT_UINT_TO_FP, VT, Legal);
-  }
-  setOperationAction(ISD::FP_ROUND, MVT::f32, Legal);
-  setOperationAction(ISD::FP_EXTEND, MVT::f64, Legal);
-  setOperationAction(ISD::STRICT_FP_ROUND, MVT::f32, Legal);
-  setOperationAction(ISD::STRICT_FP_EXTEND, MVT::f64, Legal);
-  // The ISA deliberately has no register-direct transfer between the GPR and
-  // FPR files. Legalize raw-bit casts through a stack slot so valid C type
-  // punning does not reach instruction selection as an impossible copy.
-  for (MVT VT : {MVT::i32, MVT::i64, MVT::f32, MVT::f64})
-    setOperationAction(ISD::BITCAST, VT, Expand);
-  setTargetDAGCombine(ISD::ConstantFP);
-  if (Subtarget.hasFPTRANSA())
-    setTargetDAGCombine(
-        {ISD::FACOS, ISD::FASIN, ISD::FATAN, ISD::FCOS, ISD::FCOSH,
-         ISD::FEXP, ISD::FEXP2, ISD::FEXP10, ISD::FLOG, ISD::FLOG2,
-         ISD::FLOG10, ISD::FSIN, ISD::FSINCOS, ISD::FSINH, ISD::FTAN,
-         ISD::FTANH});
+  // No form of the ISA specification stops for a debugger or reads a cycle
+  // counter, and ILLEGAL has no form either.
+  setOperationAction(ISD::TRAP, MVT::Other, Expand);
+  setOperationAction(ISD::DEBUGTRAP, MVT::Other, Expand);
+  setOperationAction(ISD::READCYCLECOUNTER, MVT::i64, Expand);
   setOperationAction(ISD::BR_JT, MVT::Other, Expand);
   setOperationAction(ISD::BRCOND, MVT::Other, Custom);
   setOperationAction(ISD::VASTART, MVT::Other, Custom);
@@ -244,27 +130,12 @@ BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
   computeRegisterProperties(Subtarget.getRegisterInfo());
 }
 
-bool BedrockTargetLowering::enableAggressiveFMAFusion(EVT VT) const {
-  return VT == MVT::f32 || VT == MVT::f64;
-}
-
 bool BedrockTargetLowering::isCheapToSpeculateCtlz(Type *Ty) const {
   return Ty->isIntegerTy(32) || Ty->isIntegerTy(64);
 }
 
 bool BedrockTargetLowering::isCheapToSpeculateCttz(Type *Ty) const {
   return Ty->isIntegerTy(32) || Ty->isIntegerTy(64);
-}
-
-bool BedrockTargetLowering::isFMAFasterThanFMulAndFAdd(
-    const MachineFunction &MF, EVT VT) const {
-  return isFMAFasterThanFMulAndFAdd(
-      MF.getFunction(), VT.getTypeForEVT(MF.getFunction().getContext()));
-}
-
-bool BedrockTargetLowering::isFMAFasterThanFMulAndFAdd(
-    const Function &F, Type *Ty) const {
-  return Ty->isFloatTy() || Ty->isDoubleTy();
 }
 
 bool BedrockTargetLowering::shouldSignExtendTypeInLibCall(Type *Ty,
@@ -278,107 +149,26 @@ bool BedrockTargetLowering::shouldSignExtendTypeInLibCall(Type *Ty,
   return IsSigned;
 }
 
-static bool isFPTRANSAConstantInPrimaryRange(SDValue Op) {
-  auto *Constant = dyn_cast<ConstantFPSDNode>(Op);
-  if (!Constant || !Constant->getValueAPF().isFinite())
-    return false;
-  constexpr double PiOverFour = 0.78539816339744830962;
-  return std::abs(Constant->getValueAPF().convertToDouble()) <= PiOverFour;
-}
-
-static int getFMOVCRConstantID(const APFloat &Value) {
-  uint64_t Bits = Value.bitcastToAPInt().getZExtValue();
-  switch (Bits) {
-  case 0x0000000000000000ULL:
-    return 0x0000;
-  case 0x8000000000000000ULL:
-    return 0x0001;
-  case 0x3ff0000000000000ULL:
-    return 0x0002;
-  case 0xbff0000000000000ULL:
-    return 0x0003;
-  case 0x3fe0000000000000ULL:
-    return 0x0004;
-  case 0xbfe0000000000000ULL:
-    return 0x0005;
-  case 0x4000000000000000ULL:
-    return 0x0006;
-  case 0xc000000000000000ULL:
-    return 0x0007;
-  case 0x4024000000000000ULL:
-    return 0x0008;
-  case 0xc024000000000000ULL:
-    return 0x0009;
-  case 0x400921fb54442d18ULL:
-    return 0x0010;
-  case 0x3ff921fb54442d18ULL:
-    return 0x0011;
-  case 0x3fe921fb54442d18ULL:
-    return 0x0012;
-  case 0x401921fb54442d18ULL:
-    return 0x0013;
-  case 0x3fd45f306dc9c883ULL:
-    return 0x0014;
-  case 0x3fe45f306dc9c883ULL:
-    return 0x0015;
-  case 0x3ff6a09e667f3bcdULL:
-    return 0x0016;
-  case 0x3fe6a09e667f3bccULL:
-    return 0x0017;
-  case 0x4005bf0a8b145769ULL:
-    return 0x0020;
-  case 0x3ff71547652b82feULL:
-    return 0x0021;
-  case 0x3fdbcb7b1526e50eULL:
-    return 0x0022;
-  case 0x3fe62e42fefa39efULL:
-    return 0x0023;
-  case 0x40026bb1bbb55516ULL:
-    return 0x0024;
-  case 0x400a934f0979a371ULL:
-    return 0x0025;
-  case 0x3fd34413509f79ffULL:
-    return 0x0026;
-  case 0x7ff0000000000000ULL:
-    return 0x0100;
-  case 0xfff0000000000000ULL:
-    return 0x0101;
-  case 0x7ff8000000000000ULL:
-    return 0x0102;
-  case 0xfff8000000000000ULL:
-    return 0x0103;
-  case 0x7ff0000000000001ULL:
-    return 0x0104;
-  case 0xfff0000000000001ULL:
-    return 0x0105;
-  case 0x7fefffffffffffffULL:
-    return 0x0110;
-  case 0xffefffffffffffffULL:
-    return 0x0111;
-  case 0x0010000000000000ULL:
-    return 0x0112;
-  case 0x8010000000000000ULL:
-    return 0x0113;
-  case 0x0000000000000001ULL:
-    return 0x0114;
-  case 0x8000000000000001ULL:
-    return 0x0115;
-  case 0x3cb0000000000000ULL:
-    return 0x0116;
-  case 0x000fffffffffffffULL:
-    return 0x0117;
-  case 0x800fffffffffffffULL:
-    return 0x0118;
-  default:
-    return -1;
-  }
-}
-
 SDValue BedrockTargetLowering::PerformDAGCombine(SDNode *N,
                                                  DAGCombinerInfo &DCI) const {
   SelectionDAG &DAG = DCI.DAG;
   SDLoc DL(N);
   switch (N->getOpcode()) {
+  case ISD::UINT_TO_FP:
+  case ISD::STRICT_UINT_TO_FP: {
+    // shouldSignExtendTypeInLibCall takes every 32-bit argument of a library
+    // call for an int. The conversion of an unsigned int goes through the
+    // helper of the 64-bit type, which takes the whole register.
+    const bool IsStrict = N->isStrictFPOpcode();
+    SDValue Source = N->getOperand(IsStrict ? 1 : 0);
+    if (Source.getValueType() != MVT::i32)
+      return {};
+    Source = DAG.getNode(ISD::ZERO_EXTEND, DL, MVT::i64, Source);
+    if (IsStrict)
+      return DAG.getNode(N->getOpcode(), DL, N->getVTList(),
+                         {N->getOperand(0), Source});
+    return DAG.getNode(N->getOpcode(), DL, N->getValueType(0), Source);
+  }
   case ISD::ADD: {
     if (N->getValueType(0) != MVT::i64)
       return {};
@@ -457,107 +247,8 @@ SDValue BedrockTargetLowering::PerformDAGCombine(SDNode *N,
     return {};
   }
   default:
-    break;
-  }
-
-  if (N->getOpcode() == ISD::ConstantFP) {
-    auto *Constant = cast<ConstantFPSDNode>(N);
-    EVT VT = N->getValueType(0);
-    if (Constant->getValueAPF().isZero()) {
-      for (SDUse &Use : N->uses())
-        if (Use.getUser()->getOpcode() == ISD::SETCC ||
-            Use.getUser()->getOpcode() == ISD::BR_CC ||
-            Use.getUser()->getOpcode() == ISD::SELECT_CC)
-          return {};
-      if (Constant->getValueAPF().isPosZero()) {
-        if (VT == MVT::f32)
-          return DAG.getNode(BedrockISD::FCLR_S, DL, VT);
-        if (VT == MVT::f64)
-          return DAG.getNode(BedrockISD::FCLR_D, DL, VT);
-      }
-    }
-    if (VT == MVT::f64) {
-      int ConstantID = getFMOVCRConstantID(Constant->getValueAPF());
-      if (ConstantID >= 0)
-        return DAG.getNode(BedrockISD::FMOVCR_D, DL, VT,
-                           DAG.getTargetConstant(ConstantID, DL, MVT::i32));
-    }
     return {};
   }
-
-  if (!Subtarget.hasFPTRANSA() || !N->getFlags().hasApproximateFuncs())
-    return {};
-
-  SDValue Arg = N->getOperand(0);
-  EVT VT = N->getValueType(0);
-  if (VT != MVT::f32 && VT != MVT::f64)
-    return {};
-
-  unsigned Opcode;
-  switch (N->getOpcode()) {
-  case ISD::FACOS:
-    Opcode = BedrockISD::FACOSA;
-    break;
-  case ISD::FASIN:
-    Opcode = BedrockISD::FASINA;
-    break;
-  case ISD::FATAN:
-    Opcode = BedrockISD::FATANA;
-    break;
-  case ISD::FCOS:
-    if (!isFPTRANSAConstantInPrimaryRange(Arg))
-      return {};
-    Opcode = BedrockISD::FCOSA;
-    break;
-  case ISD::FCOSH:
-    Opcode = BedrockISD::FCOSHA;
-    break;
-  case ISD::FEXP:
-    Opcode = BedrockISD::FETOXA;
-    break;
-  case ISD::FEXP2:
-    Opcode = BedrockISD::FTWOTOXA;
-    break;
-  case ISD::FEXP10:
-    Opcode = BedrockISD::FTENTOXA;
-    break;
-  case ISD::FLOG:
-    Opcode = BedrockISD::FLOGNA;
-    break;
-  case ISD::FLOG2:
-    Opcode = BedrockISD::FLOG2A;
-    break;
-  case ISD::FLOG10:
-    Opcode = BedrockISD::FLOG10A;
-    break;
-  case ISD::FSIN:
-    if (!isFPTRANSAConstantInPrimaryRange(Arg))
-      return {};
-    Opcode = BedrockISD::FSINA;
-    break;
-  case ISD::FSINH:
-    Opcode = BedrockISD::FSINHA;
-    break;
-  case ISD::FTAN:
-    if (!isFPTRANSAConstantInPrimaryRange(Arg))
-      return {};
-    Opcode = BedrockISD::FTANA;
-    break;
-  case ISD::FTANH:
-    Opcode = BedrockISD::FTANHA;
-    break;
-  case ISD::FSINCOS: {
-    if (!isFPTRANSAConstantInPrimaryRange(Arg))
-      return {};
-    SDValue Result = DAG.getNode(BedrockISD::FSINCOSA, DL,
-                                 DAG.getVTList(VT, VT), Arg);
-    return DCI.CombineTo(N, Result, Result.getValue(1));
-  }
-  default:
-    return {};
-  }
-
-  return DAG.getNode(Opcode, DL, VT, Arg);
 }
 
 namespace {
@@ -745,14 +436,6 @@ const char *BedrockTargetLowering::getTargetNodeName(unsigned Opcode) const {
     return "BedrockISD::TAIL_CALL_CANDIDATE";
   case BedrockISD::CMP:
     return "BedrockISD::CMP";
-  case BedrockISD::FCMP:
-    return "BedrockISD::FCMP";
-  case BedrockISD::STRICT_FCMP:
-    return "BedrockISD::STRICT_FCMP";
-  case BedrockISD::FTEST:
-    return "BedrockISD::FTEST";
-  case BedrockISD::STRICT_FTEST:
-    return "BedrockISD::STRICT_FTEST";
   case BedrockISD::TEST:
     return "BedrockISD::TEST";
   case BedrockISD::BTEST:
@@ -763,14 +446,6 @@ const char *BedrockTargetLowering::getTargetNodeName(unsigned Opcode) const {
     return "BedrockISD::SET_CC";
   case BedrockISD::SELECT_CC:
     return "BedrockISD::SELECT_CC";
-  case BedrockISD::FP_SELECT_CC:
-    return "BedrockISD::FP_SELECT_CC";
-  case BedrockISD::FP_SELECT_TEST:
-    return "BedrockISD::FP_SELECT_TEST";
-  case BedrockISD::FP_SET_CC:
-    return "BedrockISD::FP_SET_CC";
-  case BedrockISD::STRICT_FP_SET_CC:
-    return "BedrockISD::STRICT_FP_SET_CC";
   case BedrockISD::SMAX:
     return "BedrockISD::SMAX";
   case BedrockISD::SMIN:
@@ -783,58 +458,6 @@ const char *BedrockTargetLowering::getTargetNodeName(unsigned Opcode) const {
     return "BedrockISD::SMAX_ZERO";
   case BedrockISD::SMIN_ZERO:
     return "BedrockISD::SMIN_ZERO";
-  case BedrockISD::FCLR_S:
-    return "BedrockISD::FCLR_S";
-  case BedrockISD::FCLR_D:
-    return "BedrockISD::FCLR_D";
-  case BedrockISD::FMOVCR_D:
-    return "BedrockISD::FMOVCR_D";
-  case BedrockISD::FGETEXP:
-    return "BedrockISD::FGETEXP";
-  case BedrockISD::FGETMAN:
-    return "BedrockISD::FGETMAN";
-  case BedrockISD::FSCALE:
-    return "BedrockISD::FSCALE";
-  case BedrockISD::STRICT_FSCALE:
-    return "BedrockISD::STRICT_FSCALE";
-  case BedrockISD::FACOSA:
-    return "BedrockISD::FACOSA";
-  case BedrockISD::FASINA:
-    return "BedrockISD::FASINA";
-  case BedrockISD::FATANA:
-    return "BedrockISD::FATANA";
-  case BedrockISD::FATANHA:
-    return "BedrockISD::FATANHA";
-  case BedrockISD::FCOSA:
-    return "BedrockISD::FCOSA";
-  case BedrockISD::FCOSHA:
-    return "BedrockISD::FCOSHA";
-  case BedrockISD::FETOXA:
-    return "BedrockISD::FETOXA";
-  case BedrockISD::FETOXM1A:
-    return "BedrockISD::FETOXM1A";
-  case BedrockISD::FLOG10A:
-    return "BedrockISD::FLOG10A";
-  case BedrockISD::FLOG2A:
-    return "BedrockISD::FLOG2A";
-  case BedrockISD::FLOGNA:
-    return "BedrockISD::FLOGNA";
-  case BedrockISD::FLOGNP1A:
-    return "BedrockISD::FLOGNP1A";
-  case BedrockISD::FSINA:
-    return "BedrockISD::FSINA";
-  case BedrockISD::FSINHA:
-    return "BedrockISD::FSINHA";
-  case BedrockISD::FTANA:
-    return "BedrockISD::FTANA";
-  case BedrockISD::FTANHA:
-    return "BedrockISD::FTANHA";
-  case BedrockISD::FTENTOXA:
-    return "BedrockISD::FTENTOXA";
-  case BedrockISD::FTWOTOXA:
-    return "BedrockISD::FTWOTOXA";
-  case BedrockISD::FSINCOSA:
-    return "BedrockISD::FSINCOSA";
   case BedrockISD::INCF:
     return "BedrockISD::INCF";
   case BedrockISD::DECF:
@@ -851,8 +474,6 @@ const char *BedrockTargetLowering::getTargetNodeName(unsigned Opcode) const {
 EVT BedrockTargetLowering::getSetCCResultType(const DataLayout &DL,
                                               LLVMContext &Context,
                                               EVT VT) const {
-  if (VT.isScalableVector())
-    return EVT::getVectorVT(Context, MVT::i1, VT.getVectorElementCount());
   return MVT::i64;
 }
 
@@ -917,50 +538,6 @@ static unsigned getBedrockCondCode(ISD::CondCode CC) {
   }
 }
 
-static constexpr unsigned BedrockFPOneCond = 0x10;
-static constexpr unsigned BedrockFPEqualOrUnorderedCond = 0x11;
-
-static unsigned getBedrockFPCondCode(ISD::CondCode CC) {
-  switch (CC) {
-  case ISD::SETFALSE:
-  case ISD::SETFALSE2:
-    return 0x1;
-  case ISD::SETOEQ:
-    return 0x2;
-  case ISD::SETOGT:
-    return 0xf;
-  case ISD::SETOGE:
-    return 0xd;
-  case ISD::SETOLT:
-    return 0x4;
-  case ISD::SETOLE:
-    return 0xa;
-  case ISD::SETONE:
-    return BedrockFPOneCond;
-  case ISD::SETO:
-    return 0x9;
-  case ISD::SETUO:
-    return 0x8;
-  case ISD::SETUEQ:
-    return BedrockFPEqualOrUnorderedCond;
-  case ISD::SETUGT:
-    return 0xb;
-  case ISD::SETUGE:
-    return 0x5;
-  case ISD::SETULT:
-    return 0xc;
-  case ISD::SETULE:
-    return 0xe;
-  case ISD::SETUNE:
-    return 0x3;
-  case ISD::SETTRUE:
-  case ISD::SETTRUE2:
-    return 0x0;
-  default:
-    report_fatal_error("unsupported Bedrock floating-point condition code");
-  }
-}
-
 static ISD::CondCode getCondCodeOperand(SDValue Op, StringRef Context) {
   if (auto *CC = dyn_cast<CondCodeSDNode>(Op))
     return CC->get();
@@ -982,9 +559,6 @@ SDValue BedrockTargetLowering::LowerOperation(SDValue Op,
     return LowerBR_CC(Op, DAG);
   case ISD::SETCC:
     return LowerSETCC(Op, DAG);
-  case ISD::STRICT_FSETCC:
-  case ISD::STRICT_FSETCCS:
-    return LowerSETCC(Op, DAG);
   case ISD::SELECT:
     return LowerSELECT(Op, DAG);
   case ISD::SELECT_CC:
@@ -996,33 +570,10 @@ SDValue BedrockTargetLowering::LowerOperation(SDValue Op,
     return LowerMinMax(Op, DAG);
   case ISD::SIGN_EXTEND_INREG:
     return LowerSIGN_EXTEND_INREG(Op, DAG);
-  case ISD::IS_FPCLASS:
-    return LowerIS_FPCLASS(Op, DAG);
   case ISD::FSHR:
     return LowerFSHR(Op, DAG);
   case ISD::FSHL:
     return LowerFSHL(Op, DAG);
-  case ISD::FLDEXP:
-  case ISD::STRICT_FLDEXP:
-    return LowerFLDEXP(Op, DAG);
-  case ISD::FFREXP:
-    return LowerFFREXP(Op, DAG);
-  case ISD::GET_ROUNDING:
-    return LowerGET_ROUNDING(Op, DAG);
-  case ISD::SET_ROUNDING:
-    return LowerSET_ROUNDING(Op, DAG);
-  case ISD::GET_FPMODE:
-    return LowerGET_FPMODE(Op, DAG);
-  case ISD::SET_FPMODE:
-    return LowerSET_FPMODE(Op, DAG);
-  case ISD::RESET_FPMODE:
-    return LowerRESET_FPMODE(Op, DAG);
-  case ISD::GET_FPENV:
-    return LowerGET_FPENV(Op, DAG);
-  case ISD::SET_FPENV:
-    return LowerSET_FPENV(Op, DAG);
-  case ISD::RESET_FPENV:
-    return LowerRESET_FPENV(Op, DAG);
   case ISD::SADDO:
   case ISD::SSUBO:
   case ISD::UADDO:
@@ -1036,13 +587,13 @@ SDValue BedrockTargetLowering::LowerOperation(SDValue Op,
     return LowerGlobalTLSAddress(Op, DAG);
   case ISD::ATOMIC_FENCE:
     // A C atomic_signal_fence synchronizes only with signal handlers in the
-    // current thread. Preserve compiler ordering without issuing a hardware
-    // AFENCE, which is reserved for cross-thread fences.
+    // current thread, which takes no more than compiler ordering. AFENCE has
+    // no form in the ISA specification, so any other fence is a library call.
     if (static_cast<SyncScope::ID>(Op.getConstantOperandVal(2)) ==
         SyncScope::SingleThread)
       return DAG.getNode(ISD::MEMBARRIER, SDLoc(Op), MVT::Other,
                          Op.getOperand(0));
-    return Op;
+    return SDValue();
   default:
     llvm_unreachable("unhandled Bedrock lowering operation");
   }
@@ -1119,330 +670,6 @@ SDValue BedrockTargetLowering::LowerFSHL(SDValue Op, SelectionDAG &DAG) const {
                      DAG.getTargetConstant(Offset, DL, MVT::i64));
 }
 
-SDValue BedrockTargetLowering::LowerFLDEXP(SDValue Op,
-                                           SelectionDAG &DAG) const {
-  bool IsStrict = Op.getOpcode() == ISD::STRICT_FLDEXP;
-  SDLoc DL(Op);
-  SDValue Value = Op.getOperand(IsStrict ? 1 : 0);
-  SDValue Exponent = Op.getOperand(IsStrict ? 2 : 1);
-  EVT VT = Value.getValueType();
-  EVT ExponentVT = Exponent.getValueType();
-
-  // FSCALE consumes a floating-point exponent and rounds it according to the
-  // current FSTATUS mode. Clamp exponents that already guarantee overflow or
-  // underflow so the integer-to-FP conversion is exact and cannot introduce
-  // an intermediate NX exception.
-  int64_t Bound = VT == MVT::f32 ? 512 : 4096;
-  SDValue Min = DAG.getSignedConstant(-Bound, DL, ExponentVT);
-  SDValue Max = DAG.getSignedConstant(Bound, DL, ExponentVT);
-  SDValue Clamped = DAG.getNode(ISD::SMAX, DL, ExponentVT, Exponent, Min);
-  Clamped = DAG.getNode(ISD::SMIN, DL, ExponentVT, Clamped, Max);
-
-  if (!IsStrict) {
-    SDValue Scale = DAG.getNode(ISD::SINT_TO_FP, DL, VT, Clamped);
-    return DAG.getNode(BedrockISD::FSCALE, DL, VT, Value, Scale);
-  }
-
-  SDVTList VTs = DAG.getVTList(VT, MVT::Other);
-  SDValue Scale = DAG.getNode(ISD::STRICT_SINT_TO_FP, DL, VTs,
-                              Op.getOperand(0), Clamped);
-  return DAG.getNode(BedrockISD::STRICT_FSCALE, DL, VTs, Scale.getValue(1),
-                     Value, Scale);
-}
-
-SDValue BedrockTargetLowering::LowerFFREXP(SDValue Op,
-                                            SelectionDAG &DAG) const {
-  SDLoc DL(Op);
-  SDValue Value = Op.getOperand(0);
-  EVT VT = Value.getValueType();
-  EVT ResultExpVT = Op->getValueType(1);
-
-  Intrinsic::ID ClassIID = VT == MVT::f32 ? Intrinsic::bedrock_fclass_f32
-                                          : Intrinsic::bedrock_fclass_f64;
-  SDValue Class = DAG.getNode(
-      ISD::INTRINSIC_WO_CHAIN, DL, MVT::i64,
-      DAG.getTargetConstant(ClassIID, DL, MVT::i32), Value);
-  SDValue Zero = DAG.getConstant(0, DL, MVT::i64);
-  auto TestClassMask = [&](uint64_t Mask) {
-    SDValue Masked = DAG.getNode(ISD::AND, DL, MVT::i64, Class,
-                                 DAG.getConstant(Mask, DL, MVT::i64));
-    return DAG.getSetCC(DL, MVT::i64, Masked, Zero, ISD::SETNE);
-  };
-
-  // FGETMAN preserves subnormal encodings instead of normalizing them. Do not
-  // normalize with FSCALE: that instruction applies FSTATUS.DAZ and would
-  // turn a subnormal input into signed zero. Decompose subnormal raw bits
-  // below, independently of every floating-point environment control.
-  SDValue IsSubnormal = TestClassMask((1u << 2) | (1u << 5));
-  SDValue IsNormal = TestClassMask((1u << 1) | (1u << 6));
-  SDValue IsFiniteNonzero =
-      TestClassMask((1u << 1) | (1u << 2) | (1u << 5) | (1u << 6));
-  unsigned FClrOpcode =
-      VT == MVT::f32 ? BedrockISD::FCLR_S : BedrockISD::FCLR_D;
-  SDValue SafeZero = DAG.getNode(FClrOpcode, DL, VT);
-  SDValue SafeValue = DAG.getNode(ISD::SELECT, DL, VT, IsNormal, Value,
-                                  SafeZero);
-
-  SDValue NormalMantissa =
-      DAG.getNode(BedrockISD::FGETMAN, DL, VT, SafeValue);
-  NormalMantissa = DAG.getNode(ISD::FMUL, DL, VT, NormalMantissa,
-                               DAG.getConstantFP(0.5, DL, VT));
-
-  SDValue NormalExponentFP =
-      DAG.getNode(BedrockISD::FGETEXP, DL, VT, SafeValue);
-  SDValue NormalExponent =
-      DAG.getNode(ISD::FP_TO_SINT, DL, MVT::i64, NormalExponentFP);
-  NormalExponent = DAG.getNode(ISD::ADD, DL, MVT::i64, NormalExponent,
-                               DAG.getConstant(1, DL, MVT::i64));
-
-  EVT BitsVT = VT == MVT::f32 ? MVT::i32 : MVT::i64;
-  unsigned TotalBits = VT == MVT::f32 ? 32 : 64;
-  unsigned FractionBits = VT == MVT::f32 ? 23 : 52;
-  uint64_t FractionMask = (uint64_t(1) << FractionBits) - 1;
-  uint64_t SignMask = uint64_t(1) << (TotalBits - 1);
-  uint64_t HalfExponentBits =
-      uint64_t(VT == MVT::f32 ? 126 : 1022) << FractionBits;
-
-  SDValue Bits = DAG.getNode(ISD::BITCAST, DL, BitsVT, Value);
-  SDValue Fraction = DAG.getNode(
-      ISD::AND, DL, BitsVT, Bits,
-      DAG.getConstant(FractionMask, DL, BitsVT));
-  SDValue LeadingZeros = DAG.getNode(ISD::CTLZ, DL, BitsVT, Fraction);
-  SDValue Shift = DAG.getNode(
-      ISD::SUB, DL, BitsVT, LeadingZeros,
-      DAG.getConstant(TotalBits - FractionBits - 1, DL, BitsVT));
-  SDValue ShiftedFraction =
-      DAG.getNode(ISD::SHL, DL, BitsVT, Fraction, Shift);
-  ShiftedFraction = DAG.getNode(
-      ISD::AND, DL, BitsVT, ShiftedFraction,
-      DAG.getConstant(FractionMask, DL, BitsVT));
-  SDValue MantissaBits = DAG.getNode(
-      ISD::OR, DL, BitsVT, ShiftedFraction,
-      DAG.getConstant(HalfExponentBits, DL, BitsVT));
-  SDValue Sign = DAG.getNode(ISD::AND, DL, BitsVT, Bits,
-                             DAG.getConstant(SignMask, DL, BitsVT));
-  MantissaBits = DAG.getNode(ISD::OR, DL, BitsVT, MantissaBits, Sign);
-  SDValue SubnormalMantissa =
-      DAG.getNode(ISD::BITCAST, DL, VT, MantissaBits);
-
-  SDValue SubnormalExponent = DAG.getNode(
-      ISD::SUB, DL, BitsVT,
-      DAG.getSignedConstant(VT == MVT::f32 ? -125 : -1021, DL, BitsVT),
-      Shift);
-  SubnormalExponent =
-      DAG.getSExtOrTrunc(SubnormalExponent, DL, MVT::i64);
-
-  SDValue FiniteMantissa = DAG.getNode(ISD::SELECT, DL, VT, IsSubnormal,
-                                       SubnormalMantissa, NormalMantissa);
-  SDValue FiniteExponent = DAG.getNode(ISD::SELECT, DL, MVT::i64, IsSubnormal,
-                                       SubnormalExponent, NormalExponent);
-
-  SDValue Mantissa = DAG.getNode(ISD::SELECT, DL, VT, IsFiniteNonzero,
-                                 FiniteMantissa, Value);
-  SDValue Exponent = DAG.getNode(ISD::SELECT, DL, MVT::i64, IsFiniteNonzero,
-                                 FiniteExponent, Zero);
-  Exponent = DAG.getSExtOrTrunc(Exponent, DL, ResultExpVT);
-  return DAG.getMergeValues({Mantissa, Exponent}, DL);
-}
-
-SDValue BedrockTargetLowering::LowerGET_ROUNDING(SDValue Op,
-                                                 SelectionDAG &DAG) const {
-  SDLoc DL(Op);
-  SDValue Chain = Op.getOperand(0);
-  SDValue Status = DAG.getNode(
-      ISD::INTRINSIC_W_CHAIN, DL, DAG.getVTList(MVT::i64, MVT::Other),
-      {Chain, DAG.getTargetConstant(Intrinsic::bedrock_read_fstatus, DL,
-                                    MVT::i64)});
-  Chain = Status.getValue(1);
-
-  // FSTATUS.RM in bits 6..5 uses nearest, zero, negative, positive. LLVM's
-  // FLT_ROUNDS convention uses zero, nearest, positive, negative. Swapping
-  // the low bit maps all four encodings.
-  SDValue Mode = DAG.getNode(ISD::SRL, DL, MVT::i64, Status,
-                             DAG.getConstant(5, DL, MVT::i64));
-  Mode = DAG.getNode(ISD::AND, DL, MVT::i64, Mode,
-                     DAG.getConstant(3, DL, MVT::i64));
-  Mode = DAG.getNode(ISD::XOR, DL, MVT::i64, Mode,
-                     DAG.getConstant(1, DL, MVT::i64));
-  Mode = DAG.getNode(ISD::TRUNCATE, DL, MVT::i32, Mode);
-  return DAG.getMergeValues({Mode, Chain}, DL);
-}
-
-SDValue BedrockTargetLowering::LowerSET_ROUNDING(SDValue Op,
-                                                 SelectionDAG &DAG) const {
-  SDLoc DL(Op);
-  SDValue Chain = Op.getOperand(0);
-  SDValue Mode = Op.getOperand(1);
-
-  // The public FLT_ROUNDS encoding and FSTATUS.RM differ only by bit 0.
-  Mode = DAG.getNode(ISD::XOR, DL, MVT::i32, Mode,
-                     DAG.getConstant(1, DL, MVT::i32));
-  Mode = DAG.getNode(ISD::AND, DL, MVT::i32, Mode,
-                     DAG.getConstant(3, DL, MVT::i32));
-  Mode = DAG.getNode(ISD::SHL, DL, MVT::i32, Mode,
-                     DAG.getConstant(5, DL, MVT::i32));
-  Mode = DAG.getNode(ISD::ZERO_EXTEND, DL, MVT::i64, Mode);
-
-  SDValue Status = DAG.getNode(
-      ISD::INTRINSIC_W_CHAIN, DL, DAG.getVTList(MVT::i64, MVT::Other),
-      {Chain, DAG.getTargetConstant(Intrinsic::bedrock_read_fstatus, DL,
-                                    MVT::i64)});
-  Chain = Status.getValue(1);
-  Status = DAG.getNode(ISD::AND, DL, MVT::i64, Status,
-                       DAG.getConstant(~UINT64_C(0x60), DL, MVT::i64));
-  Status = DAG.getNode(ISD::OR, DL, MVT::i64, Status, Mode);
-  return DAG.getNode(
-      ISD::INTRINSIC_VOID, DL, MVT::Other,
-      {Chain, DAG.getTargetConstant(Intrinsic::bedrock_write_fstatus, DL,
-                                    MVT::i64),
-       Status});
-}
-
-SDValue BedrockTargetLowering::LowerGET_FPMODE(SDValue Op,
-                                               SelectionDAG &DAG) const {
-  SDLoc DL(Op);
-  SDValue Status = DAG.getNode(
-      ISD::INTRINSIC_W_CHAIN, DL, DAG.getVTList(MVT::i64, MVT::Other),
-      {Op.getOperand(0),
-       DAG.getTargetConstant(Intrinsic::bedrock_read_fstatus, DL, MVT::i64)});
-  SDValue Mode = DAG.getNode(ISD::TRUNCATE, DL, MVT::i32, Status);
-  return DAG.getMergeValues({Mode, Status.getValue(1)}, DL);
-}
-
-SDValue BedrockTargetLowering::LowerSET_FPMODE(SDValue Op,
-                                               SelectionDAG &DAG) const {
-  SDLoc DL(Op);
-  SDValue Mode = DAG.getZExtOrTrunc(Op.getOperand(1), DL, MVT::i64);
-  // FSTATUS[9:0] are the complete architectural control modes; reserved bits
-  // must be zero on WRFSTATUS.
-  Mode = DAG.getNode(ISD::AND, DL, MVT::i64, Mode,
-                     DAG.getConstant(0x3ff, DL, MVT::i64));
-  return DAG.getNode(
-      ISD::INTRINSIC_VOID, DL, MVT::Other,
-      {Op.getOperand(0),
-       DAG.getTargetConstant(Intrinsic::bedrock_write_fstatus, DL, MVT::i64),
-       Mode});
-}
-
-SDValue BedrockTargetLowering::LowerRESET_FPMODE(SDValue Op,
-                                                 SelectionDAG &DAG) const {
-  SDLoc DL(Op);
-  return DAG.getNode(
-      ISD::INTRINSIC_VOID, DL, MVT::Other,
-      {Op.getOperand(0),
-       DAG.getTargetConstant(Intrinsic::bedrock_write_fstatus, DL, MVT::i64),
-       DAG.getConstant(0, DL, MVT::i64)});
-}
-
-SDValue BedrockTargetLowering::LowerGET_FPENV(SDValue Op,
-                                              SelectionDAG &DAG) const {
-  SDLoc DL(Op);
-  SDValue Status = DAG.getNode(
-      ISD::INTRINSIC_W_CHAIN, DL, DAG.getVTList(MVT::i64, MVT::Other),
-      {Op.getOperand(0),
-       DAG.getTargetConstant(Intrinsic::bedrock_read_fstatus, DL, MVT::i64)});
-  SDValue Flags = DAG.getNode(
-      ISD::INTRINSIC_W_CHAIN, DL, DAG.getVTList(MVT::i64, MVT::Other),
-      {Status.getValue(1),
-       DAG.getTargetConstant(Intrinsic::bedrock_read_fflags, DL, MVT::i64)});
-
-  // The opaque environment representation stores FFLAGS in bits 15..0 and
-  // FSTATUS in bits 31..16.
-  SDValue PackedStatus = DAG.getNode(
-      ISD::SHL, DL, MVT::i64, Status, DAG.getConstant(16, DL, MVT::i64));
-  SDValue Environment =
-      DAG.getNode(ISD::OR, DL, MVT::i64, PackedStatus, Flags);
-  Environment = DAG.getNode(ISD::TRUNCATE, DL, MVT::i32, Environment);
-  return DAG.getMergeValues({Environment, Flags.getValue(1)}, DL);
-}
-
-SDValue BedrockTargetLowering::LowerSET_FPENV(SDValue Op,
-                                              SelectionDAG &DAG) const {
-  SDLoc DL(Op);
-  SDValue Environment = DAG.getZExtOrTrunc(Op.getOperand(1), DL, MVT::i64);
-  SDValue Flags = DAG.getNode(ISD::AND, DL, MVT::i64, Environment,
-                              DAG.getConstant(0x1f, DL, MVT::i64));
-  SDValue Status = DAG.getNode(
-      ISD::SRL, DL, MVT::i64, Environment,
-      DAG.getConstant(16, DL, MVT::i64));
-  Status = DAG.getNode(ISD::AND, DL, MVT::i64, Status,
-                       DAG.getConstant(0x3ff, DL, MVT::i64));
-
-  SDValue Chain = DAG.getNode(
-      ISD::INTRINSIC_VOID, DL, MVT::Other,
-      {Op.getOperand(0),
-       DAG.getTargetConstant(Intrinsic::bedrock_write_fflags, DL, MVT::i64),
-       Flags});
-  return DAG.getNode(
-      ISD::INTRINSIC_VOID, DL, MVT::Other,
-      {Chain,
-       DAG.getTargetConstant(Intrinsic::bedrock_write_fstatus, DL, MVT::i64),
-       Status});
-}
-
-SDValue BedrockTargetLowering::LowerRESET_FPENV(SDValue Op,
-                                                SelectionDAG &DAG) const {
-  SDLoc DL(Op);
-  SDValue Zero = DAG.getConstant(0, DL, MVT::i64);
-  SDValue Chain = DAG.getNode(
-      ISD::INTRINSIC_VOID, DL, MVT::Other,
-      {Op.getOperand(0),
-       DAG.getTargetConstant(Intrinsic::bedrock_write_fflags, DL, MVT::i64),
-       Zero});
-  return DAG.getNode(
-      ISD::INTRINSIC_VOID, DL, MVT::Other,
-      {Chain,
-       DAG.getTargetConstant(Intrinsic::bedrock_write_fstatus, DL, MVT::i64),
-       Zero});
-}
-
-static unsigned getBedrockFClassMask(unsigned Test) {
-  unsigned Mask = 0;
-  if (Test & fcNegInf)
-    Mask |= 1u << 0;
-  if (Test & fcNegNormal)
-    Mask |= 1u << 1;
-  if (Test & fcNegSubnormal)
-    Mask |= 1u << 2;
-  if (Test & fcNegZero)
-    Mask |= 1u << 3;
-  if (Test & fcPosZero)
-    Mask |= 1u << 4;
-  if (Test & fcPosSubnormal)
-    Mask |= 1u << 5;
-  if (Test & fcPosNormal)
-    Mask |= 1u << 6;
-  if (Test & fcPosInf)
-    Mask |= 1u << 7;
-  if (Test & fcSNan)
-    Mask |= 1u << 8;
-  if (Test & fcQNan)
-    Mask |= 1u << 9;
-  return Mask;
-}
-
-SDValue BedrockTargetLowering::LowerIS_FPCLASS(SDValue Op,
-                                               SelectionDAG &DAG) const {
-  SDLoc DL(Op);
-  SDValue Value = Op.getOperand(0);
-  auto *Test = cast<ConstantSDNode>(Op.getOperand(1));
-  Intrinsic::ID IID = Value.getValueType() == MVT::f32
-                          ? Intrinsic::bedrock_fclass_f32
-                          : Intrinsic::bedrock_fclass_f64;
-  SDValue ID = DAG.getConstant(IID, DL, MVT::i32);
-  SDValue Class =
-      DAG.getNode(ISD::INTRINSIC_WO_CHAIN, DL, MVT::i64, {ID, Value});
-  SDValue Masked =
-      DAG.getNode(ISD::AND, DL, MVT::i64, Class,
-                  DAG.getConstant(getBedrockFClassMask(Test->getZExtValue()),
-                                  DL, MVT::i64));
-  SDValue Result = DAG.getSetCC(DL, MVT::i64, Masked,
-                                DAG.getConstant(0, DL, MVT::i64), ISD::SETNE);
-  if (Op.getValueType() == MVT::i64)
-    return Result;
-  return DAG.getNode(ISD::TRUNCATE, DL, Op.getValueType(), Result);
-}
-
 SDValue
 BedrockTargetLowering::LowerDYNAMIC_STACKALLOC(SDValue Op,
                                                SelectionDAG &DAG) const {
@@ -1465,12 +692,6 @@ BedrockTargetLowering::LowerDYNAMIC_STACKALLOC(SDValue Op,
 
 static SDValue emitCompare(SDValue LHS, SDValue RHS, const SDLoc &DL,
                            SelectionDAG &DAG) {
-  if (LHS.getValueType().isFloatingPoint()) {
-    auto *Constant = dyn_cast<ConstantFPSDNode>(RHS);
-    if (Constant && Constant->getValueAPF().isZero())
-      return DAG.getNode(BedrockISD::FTEST, DL, MVT::Glue, LHS);
-    return DAG.getNode(BedrockISD::FCMP, DL, MVT::Glue, LHS, RHS);
-  }
   if (isNullConstant(RHS))
     return DAG.getNode(BedrockISD::TEST, DL, MVT::Glue, LHS);
   return DAG.getNode(BedrockISD::CMP, DL, MVT::Glue, LHS, RHS);
@@ -1497,88 +718,6 @@ static SDValue emitSingleBitCompare(SDValue LHS, SDValue RHS, ISD::CondCode CC,
   unsigned Bit = Mask->getAPIntValue().countr_zero();
   return DAG.getNode(BedrockISD::BTEST, DL, MVT::Glue, Value,
                      DAG.getTargetConstant(Bit, DL, MVT::i64));
-}
-
-static SDValue lowerFPSetCC(SDValue LHS, SDValue RHS, ISD::CondCode CC,
-                            const SDLoc &DL, SelectionDAG &DAG) {
-  unsigned TargetCC = getBedrockFPCondCode(CC);
-  if (TargetCC == 0x0 || TargetCC == 0x1)
-    return DAG.getConstant(TargetCC == 0x0, DL, MVT::i64);
-  if (TargetCC == BedrockFPOneCond ||
-      TargetCC == BedrockFPEqualOrUnorderedCond)
-    return DAG.getNode(BedrockISD::FP_SET_CC, DL, MVT::i64, LHS, RHS,
-                       DAG.getConstant(TargetCC, DL, MVT::i32));
-
-  SDValue Glue = emitCompare(LHS, RHS, DL, DAG);
-  SDValue Target = DAG.getConstant(TargetCC, DL, MVT::i32);
-  return DAG.getNode(BedrockISD::SET_CC, DL, MVT::i64, Target, Glue);
-}
-
-static SDValue lowerStrictFPSetCC(SDValue Chain, SDValue LHS, SDValue RHS,
-                                  ISD::CondCode CC, const SDLoc &DL,
-                                  SelectionDAG &DAG) {
-  unsigned TargetCC = getBedrockFPCondCode(CC);
-  if (TargetCC == BedrockFPOneCond ||
-      TargetCC == BedrockFPEqualOrUnorderedCond)
-    return DAG.getNode(
-        BedrockISD::STRICT_FP_SET_CC, DL,
-        DAG.getVTList(MVT::i64, MVT::Other), Chain, LHS, RHS,
-        DAG.getConstant(TargetCC, DL, MVT::i32));
-
-  bool TestZero = false;
-  if (auto *Constant = dyn_cast<ConstantFPSDNode>(RHS))
-    TestZero = Constant->getValueAPF().isZero();
-  unsigned CompareOpcode =
-      TestZero ? BedrockISD::STRICT_FTEST : BedrockISD::STRICT_FCMP;
-  SDValue Compare =
-      TestZero
-          ? DAG.getNode(CompareOpcode, DL,
-                        DAG.getVTList(MVT::Other, MVT::Glue), Chain, LHS)
-          : DAG.getNode(CompareOpcode, DL,
-                        DAG.getVTList(MVT::Other, MVT::Glue), Chain, LHS, RHS);
-
-  SDValue Result;
-  if (TargetCC == 0x0 || TargetCC == 0x1)
-    Result = DAG.getConstant(TargetCC == 0x0, DL, MVT::i64);
-  else
-    Result = DAG.getNode(BedrockISD::SET_CC, DL, MVT::i64,
-                         DAG.getConstant(TargetCC, DL, MVT::i32),
-                         Compare.getValue(1));
-  return DAG.getMergeValues({Result, Compare}, DL);
-}
-
-static SDValue lowerStrictFPSignalingSetCC(
-    SDValue Chain, SDValue LHS, SDValue RHS, ISD::CondCode CC,
-    const SDLoc &DL, SelectionDAG &DAG) {
-  EVT VT = LHS.getValueType();
-  Intrinsic::ID ClassIID = VT == MVT::f32 ? Intrinsic::bedrock_fclass_f32
-                                          : Intrinsic::bedrock_fclass_f64;
-  auto Classify = [&](SDValue Value) {
-    return DAG.getNode(ISD::INTRINSIC_WO_CHAIN, DL, MVT::i64,
-                       DAG.getTargetConstant(ClassIID, DL, MVT::i32), Value);
-  };
-  auto IsNaN = [&](SDValue Value) {
-    SDValue Class = Classify(Value);
-    SDValue NaNClass = DAG.getNode(
-        ISD::AND, DL, MVT::i64, Class,
-        DAG.getConstant((1u << 8) | (1u << 9), DL, MVT::i64));
-    return DAG.getSetCC(DL, MVT::i64, NaNClass,
-                        DAG.getConstant(0, DL, MVT::i64), ISD::SETNE);
-  };
-
-  unsigned FClrOpcode =
-      VT == MVT::f32 ? BedrockISD::FCLR_S : BedrockISD::FCLR_D;
-  SDValue SafeZero = DAG.getNode(FClrOpcode, DL, VT);
-  SDValue NaNOrZero =
-      DAG.getNode(ISD::SELECT, DL, VT, IsNaN(RHS), RHS, SafeZero);
-  NaNOrZero = DAG.getNode(ISD::SELECT, DL, VT, IsNaN(LHS), LHS, NaNOrZero);
-
-  // FCVT raises NV for either quiet or signaling NaNs. Selecting +0 for the
-  // all-numeric case avoids conversion-specific NX/NV side effects.
-  SDValue Probe = DAG.getNode(ISD::STRICT_FP_TO_SINT, DL,
-                              DAG.getVTList(MVT::i64, MVT::Other), Chain,
-                              NaNOrZero);
-  return lowerStrictFPSetCC(Probe.getValue(1), LHS, RHS, CC, DL, DAG);
 }
 
 SDValue BedrockTargetLowering::LowerBRCOND(SDValue Op,
@@ -1609,28 +748,6 @@ SDValue BedrockTargetLowering::LowerBR_CC(SDValue Op, SelectionDAG &DAG) const {
   SDValue Dest = Op.getOperand(4);
   SDLoc DL(Op);
 
-  if (LHS.getValueType().isFloatingPoint()) {
-    unsigned FPCC = getBedrockFPCondCode(CC);
-    if (FPCC == 0x1)
-      return Chain;
-    if (FPCC == 0x0)
-      return DAG.getNode(ISD::BR, DL, Op.getValueType(), Chain, Dest);
-    if (FPCC == BedrockFPOneCond ||
-        FPCC == BedrockFPEqualOrUnorderedCond) {
-      SDValue Cond = lowerFPSetCC(LHS, RHS, CC, DL, DAG);
-      SDValue TargetCC =
-          DAG.getConstant(getBedrockCondCode(ISD::SETNE), DL, MVT::i32);
-      SDValue Glue = emitCompare(Cond, DAG.getConstant(0, DL, MVT::i64), DL,
-                                 DAG);
-      return DAG.getNode(BedrockISD::BR_CC, DL, Op.getValueType(), Chain,
-                         Dest, TargetCC, Glue);
-    }
-    SDValue TargetCC = DAG.getConstant(FPCC, DL, MVT::i32);
-    SDValue Glue = emitCompare(LHS, RHS, DL, DAG);
-    return DAG.getNode(BedrockISD::BR_CC, DL, Op.getValueType(), Chain, Dest,
-                       TargetCC, Glue);
-  }
-
   SDValue TargetCC = DAG.getConstant(getBedrockCondCode(CC), DL, MVT::i32);
   SDValue Glue = emitSingleBitCompare(LHS, RHS, CC, DL, DAG);
   if (!Glue)
@@ -1640,26 +757,10 @@ SDValue BedrockTargetLowering::LowerBR_CC(SDValue Op, SelectionDAG &DAG) const {
 }
 
 SDValue BedrockTargetLowering::LowerSETCC(SDValue Op, SelectionDAG &DAG) const {
-  if (Op.getOpcode() == ISD::STRICT_FSETCC ||
-      Op.getOpcode() == ISD::STRICT_FSETCCS) {
-    SDValue LHS = Op.getOperand(1);
-    SDValue RHS = Op.getOperand(2);
-    bool IsSignaling = Op.getOpcode() == ISD::STRICT_FSETCCS;
-    ISD::CondCode CC = getCondCodeOperand(
-        Op.getOperand(3), IsSignaling ? "STRICT_FSETCCS" : "STRICT_FSETCC");
-    if (IsSignaling)
-      return lowerStrictFPSignalingSetCC(Op.getOperand(0), LHS, RHS, CC,
-                                         SDLoc(Op), DAG);
-    return lowerStrictFPSetCC(Op.getOperand(0), LHS, RHS, CC, SDLoc(Op), DAG);
-  }
-
   SDValue LHS = Op.getOperand(0);
   SDValue RHS = Op.getOperand(1);
   ISD::CondCode CC = getCondCodeOperand(Op.getOperand(2), "SETCC");
   SDLoc DL(Op);
-
-  if (LHS.getValueType().isFloatingPoint())
-    return lowerFPSetCC(LHS, RHS, CC, DL, DAG);
 
   SDValue TargetCC = DAG.getConstant(getBedrockCondCode(CC), DL, MVT::i32);
   SDValue Glue = emitSingleBitCompare(LHS, RHS, CC, DL, DAG);
@@ -1696,7 +797,7 @@ static SDValue lowerSelectFromZeroOrOne(SDValue Cond, SDValue TrueValue,
 }
 
 static bool isNonConstantRegisterValue(SDValue Value) {
-  return !isa<ConstantSDNode>(Value) && !isa<ConstantFPSDNode>(Value);
+  return !isa<ConstantSDNode>(Value);
 }
 
 static unsigned getBedrockMinMaxOpcode(unsigned Opcode) {
@@ -1799,41 +900,11 @@ static SDValue lowerRegisterSelectCC(SDValue LHS, SDValue RHS,
                                      SelectionDAG &DAG) {
   EVT CmpVT = LHS.getValueType();
   EVT VT = TrueValue.getValueType();
-  bool IntegerCompare = CmpVT == MVT::i32 || CmpVT == MVT::i64;
-  bool IntegerResult = VT == MVT::i32 || VT == MVT::i64;
-  bool FPCompare = CmpVT == MVT::f32 || CmpVT == MVT::f64;
-  bool FPResult = VT == MVT::f32 || VT == MVT::f64;
-  if ((!IntegerCompare && !FPCompare) || (!IntegerResult && !FPResult))
+  // One pseudo gives the width of both the comparison and the values.
+  if (CmpVT != VT || (VT != MVT::i32 && VT != MVT::i64))
     return SDValue();
-
-  if (FPCompare && FPResult) {
-    unsigned TargetCC = getBedrockFPCondCode(CC);
-    if (TargetCC == 0x0)
-      return TrueValue;
-    if (TargetCC == 0x1)
-      return FalseValue;
-
-    auto *Constant = dyn_cast<ConstantFPSDNode>(RHS);
-    bool TestZero = Constant && Constant->getValueAPF().isZero();
-    auto MakeSelect = [&](SDValue TVal, SDValue FVal,
-                          unsigned Cond) -> SDValue {
-      if (TestZero)
-        return DAG.getNode(BedrockISD::FP_SELECT_TEST, DL, VT, LHS, TVal,
-                           FVal, DAG.getConstant(Cond, DL, MVT::i32));
-      return DAG.getNode(BedrockISD::FP_SELECT_CC, DL, VT, LHS, RHS, TVal,
-                         FVal, DAG.getConstant(Cond, DL, MVT::i32));
-    };
-    if (TargetCC == BedrockFPOneCond)
-      return MakeSelect(FalseValue, TrueValue,
-                        BedrockFPEqualOrUnorderedCond);
-    return MakeSelect(TrueValue, FalseValue, TargetCC);
-  }
-
-  if (FPCompare || !IntegerCompare)
-    return SDValue();
-  if (IntegerResult &&
-      (!isNonConstantRegisterValue(TrueValue) ||
-       !isNonConstantRegisterValue(FalseValue)))
+  if (!isNonConstantRegisterValue(TrueValue) ||
+      !isNonConstantRegisterValue(FalseValue))
     return SDValue();
 
   SDValue TargetCC = DAG.getConstant(getBedrockCondCode(CC), DL, MVT::i32);
@@ -1857,15 +928,6 @@ SDValue BedrockTargetLowering::LowerSELECT(SDValue Op,
             Cond.getOperand(0), Cond.getOperand(1), TrueValue, FalseValue,
             getCondCodeOperand(Cond.getOperand(2), "SELECT"), DL, DAG))
       return Select;
-  }
-
-  if (TrueValue.getValueType().isFloatingPoint()) {
-    Cond = fitIntegerToVT(Cond, MVT::i64, DL, DAG);
-    SDValue Zero = DAG.getConstant(0, DL, MVT::i64);
-    SDValue TargetCC =
-        DAG.getConstant(getBedrockCondCode(ISD::SETNE), DL, MVT::i32);
-    return DAG.getNode(BedrockISD::SELECT_CC, DL, TrueValue.getValueType(),
-                       Cond, Zero, TrueValue, FalseValue, TargetCC);
   }
 
   return lowerSelectFromZeroOrOne(Op.getOperand(0), Op.getOperand(1),
@@ -1903,17 +965,17 @@ static Register getSegmentRegister(unsigned Selector) {
   case 1:
     return Bedrock::SS;
   case 2:
-    return Bedrock::GS0;
+    return Bedrock::XS;
   case 3:
-    return Bedrock::GS1;
+    return Bedrock::GS0;
   case 4:
-    return Bedrock::GS2;
+    return Bedrock::GS1;
   case 5:
-    return Bedrock::GS3;
+    return Bedrock::GS2;
   case 6:
-    return Bedrock::GS4;
+    return Bedrock::GS3;
   case 7:
-    return Bedrock::GS5;
+    return Bedrock::GS4;
   default:
     llvm_unreachable("invalid Bedrock segment-register selector");
   }
@@ -1940,47 +1002,8 @@ void BedrockTargetLowering::AdjustInstrPostInstrSelection(
 
 MachineBasicBlock *BedrockTargetLowering::EmitInstrWithCustomInserter(
     MachineInstr &MI, MachineBasicBlock *MBB) const {
-  if (MI.getOpcode() == Bedrock::FP_SET_CC_S ||
-      MI.getOpcode() == Bedrock::FP_SET_CC_D) {
-    const TargetInstrInfo &TII = *Subtarget.getInstrInfo();
-    MachineRegisterInfo &MRI = MBB->getParent()->getRegInfo();
-    DebugLoc DL = MI.getDebugLoc();
-    Register Dst = MI.getOperand(0).getReg();
-    Register LHS = MI.getOperand(1).getReg();
-    Register RHS = MI.getOperand(2).getReg();
-    int64_t CC = MI.getOperand(3).getImm();
-    Register LHSResult = MRI.createVirtualRegister(&Bedrock::GPR64RegClass);
-    Register RHSResult = MRI.createVirtualRegister(&Bedrock::GPR64RegClass);
-
-    BuildMI(*MBB, MI, DL,
-            TII.get(MI.getOpcode() == Bedrock::FP_SET_CC_D
-                        ? Bedrock::FCMPDrr
-                        : Bedrock::FCMPSrr))
-        .addReg(LHS)
-        .addReg(RHS);
-    if (CC == BedrockFPOneCond) {
-      BuildMI(*MBB, MI, DL, TII.get(Bedrock::SETCC), LHSResult).addImm(0x3);
-      BuildMI(*MBB, MI, DL, TII.get(Bedrock::SETCC), RHSResult).addImm(0x9);
-      BuildMI(*MBB, MI, DL, TII.get(Bedrock::ANDQ3rr), Dst)
-          .addReg(LHSResult)
-          .addReg(RHSResult);
-    } else {
-      assert(CC == BedrockFPEqualOrUnorderedCond &&
-             "unexpected compound floating-point condition");
-      BuildMI(*MBB, MI, DL, TII.get(Bedrock::SETCC), LHSResult).addImm(0x2);
-      BuildMI(*MBB, MI, DL, TII.get(Bedrock::SETCC), RHSResult).addImm(0x8);
-      BuildMI(*MBB, MI, DL, TII.get(Bedrock::ORQ3rr), Dst)
-          .addReg(LHSResult)
-          .addReg(RHSResult);
-    }
-    MI.eraseFromParent();
-    return MBB;
-  }
-
   assert((MI.getOpcode() == Bedrock::SELECT_CC_L ||
-          MI.getOpcode() == Bedrock::SELECT_CC_Q ||
-          MI.getOpcode() == Bedrock::SELECT_CC_S ||
-          MI.getOpcode() == Bedrock::SELECT_CC_D) &&
+          MI.getOpcode() == Bedrock::SELECT_CC_Q) &&
          "unexpected Bedrock custom inserter opcode");
 
   const TargetInstrInfo &TII = *Subtarget.getInstrInfo();
@@ -2123,14 +1146,7 @@ SDValue BedrockTargetLowering::LowerFormalArguments(
     const CCValAssign &VA = ArgLocs[I];
     SDValue ArgValue;
     if (VA.isRegLoc()) {
-      const TargetRegisterClass *RC = &Bedrock::GPR64RegClass;
-      if (VA.getLocVT().isFloatingPoint())
-        RC = &Bedrock::FPR64RegClass;
-      else if (VA.getLocVT() == MVT::nxv16i1)
-        RC = &Bedrock::PRRegClass;
-      else if (VA.getLocVT().isScalableVector())
-        RC = &Bedrock::VRRegClass;
-      Register VReg = RegInfo.createVirtualRegister(RC);
+      Register VReg = RegInfo.createVirtualRegister(&Bedrock::GPR64RegClass);
       RegInfo.addLiveIn(VA.getLocReg(), VReg);
       ArgValue = DAG.getCopyFromReg(Chain, DL, VReg, VA.getLocVT());
       ArgChains.push_back(ArgValue.getValue(1));
@@ -2146,14 +1162,7 @@ SDValue BedrockTargetLowering::LowerFormalArguments(
           MachinePointerInfo::getFixedStack(MF, FI));
       ArgChains.push_back(ArgValue.getValue(1));
     }
-    if (VA.getLocInfo() == CCValAssign::Indirect) {
-      SDValue Loaded = DAG.getLoad(VA.getValVT(), DL, ArgValue.getValue(1),
-                                   ArgValue, MachinePointerInfo());
-      ArgChains.push_back(Loaded.getValue(1));
-      InVals.push_back(Loaded);
-    } else {
-      InVals.push_back(convertLocVT(ArgValue, VA, DL, DAG));
-    }
+    InVals.push_back(convertLocVT(ArgValue, VA, DL, DAG));
   }
 
   if (!ArgChains.empty())
@@ -2253,24 +1262,6 @@ BedrockTargetLowering::LowerCall(TargetLowering::CallLoweringInfo &CLI,
     ArgValues[I] = FIPtr;
   }
 
-  for (unsigned I = 0, E = ArgLocs.size(); I != E; ++I) {
-    if (ArgLocs[I].getLocInfo() != CCValAssign::Indirect)
-      continue;
-    EVT ValueVT = ArgValues[I].getValueType();
-    bool IsPredicate = ValueVT.isScalableVector() &&
-                       ValueVT.getVectorElementType() == MVT::i1;
-    // Reserve the maximum architectural image. Vector stack access also uses
-    // the following 64 bytes to save its P15 scratch predicate.
-    uint64_t ObjectSize = IsPredicate ? 64 : 576;
-    int FI = MF.getFrameInfo().CreateStackObject(
-        ObjectSize, Align(16), /*isSpillSlot=*/false);
-    SDValue Object =
-        DAG.getFrameIndex(FI, getPointerTy(DAG.getDataLayout()));
-    Chain = DAG.getStore(Chain, DL, ArgValues[I], Object,
-                         MachinePointerInfo::getFixedStack(MF, FI));
-    ArgValues[I] = Object;
-  }
-
   uint64_t CallFrameSize = 8 + CCInfo.getStackSize();
   Chain = DAG.getCALLSEQ_START(Chain, CallFrameSize, 0, DL);
 
@@ -2284,9 +1275,7 @@ BedrockTargetLowering::LowerCall(TargetLowering::CallLoweringInfo &CLI,
   SDValue StackPtr;
   for (unsigned I = 0, E = ArgLocs.size(); I != E; ++I) {
     const CCValAssign &VA = ArgLocs[I];
-    SDValue ArgValue = VA.getLocInfo() == CCValAssign::Indirect
-                           ? ArgValues[I]
-                           : promoteToLocVT(ArgValues[I], VA, DL, DAG);
+    SDValue ArgValue = promoteToLocVT(ArgValues[I], VA, DL, DAG);
     if (VA.isRegLoc()) {
       RegsToPass.push_back({VA.getLocReg(), ArgValue});
       continue;

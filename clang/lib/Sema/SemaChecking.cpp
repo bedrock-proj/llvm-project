@@ -2103,10 +2103,9 @@ bool Sema::CheckTSBuiltinFunctionCall(const TargetInfo &TI, unsigned BuiltinID,
         return true;
 
       constexpr uint64_t DefinedSelectors[] = {
-          0x0000, 0x0001, 0x0002, 0x0100, 0x0101, 0x0102, 0x0108,
-          0x0109, 0x010a, 0x010b, 0x010c, 0x010d, 0x0110, 0x0111,
-          0x0112, 0x0200, 0x0201, 0x0210, 0x0211, 0x0220, 0x0221,
-          0x0230, 0x0231, 0x1000, 0x1001, 0x1100,
+          0x0000, 0x0001, 0x0002, 0x0108, 0x0109, 0x010a, 0x010b, 0x010c,
+          0x010d, 0x010e, 0x010f, 0x0110, 0x0111, 0x0112, 0x0113, 0x0200,
+          0x0201, 0x0210, 0x0211, 0x0220, 0x0221, 0x0230, 0x0231, 0x1000,
       };
       uint64_t Value = Selector.getZExtValue();
       if (llvm::is_contained(DefinedSelectors, Value))
@@ -2117,19 +2116,12 @@ bool Sema::CheckTSBuiltinFunctionCall(const TargetInfo &TI, unsigned BuiltinID,
     };
 
     switch (BuiltinID) {
-    case Bedrock::BI__builtin_bedrock_rdpmc:
-    case Bedrock::BI__builtin_bedrock_trace:
-      return BuiltinConstantArgRange(TheCall, 0, 0, 65535);
     case Bedrock::BI__builtin_bedrock_read_control_register:
     case Bedrock::BI__builtin_bedrock_write_control_register:
       return CheckControlRegisterSelector();
-    case Bedrock::BI__builtin_bedrock_invalidate_asid:
-      return BuiltinConstantArgRange(TheCall, 0, 0, 65535);
     case Bedrock::BI__builtin_bedrock_read_segment_register:
     case Bedrock::BI__builtin_bedrock_write_segment_register:
       return BuiltinConstantArgRange(TheCall, 0, 0, 7);
-    case Bedrock::BI__builtin_bedrock_page_table_query:
-      return BuiltinConstantArgRange(TheCall, 0, 1, 5);
     default:
       return false;
     }
@@ -2828,7 +2820,7 @@ Sema::CheckBuiltinFunctionCall(FunctionDecl *FDecl, unsigned BuiltinID,
             {llvm::Triple::x86, llvm::Triple::x86_64, llvm::Triple::arm,
              llvm::Triple::thumb, llvm::Triple::aarch64, llvm::Triple::amdgcn,
              llvm::Triple::ppc, llvm::Triple::ppc64, llvm::Triple::ppcle,
-             llvm::Triple::ppc64le, llvm::Triple::bedrock}))
+             llvm::Triple::ppc64le}))
       return ExprError();
     break;
 

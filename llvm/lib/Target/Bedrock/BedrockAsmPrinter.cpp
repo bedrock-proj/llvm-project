@@ -110,12 +110,6 @@ private:
   void emitRawExpr(ArrayRef<uint8_t> Bytes, unsigned FixupOffset,
                    MCFixupKind Kind, const MCExpr *Expr);
   void emitRR(unsigned Opcode, Register DstReg, Register SrcReg);
-  void emitVectorCopy(const MachineInstr *MI);
-  void emitPredicateCopy(const MachineInstr *MI);
-  void emitVectorLength(const MachineInstr *MI);
-  void emitSelectedVectorInstruction(const MachineInstr *MI);
-  void emitVectorStackAccess(const MachineInstr *MI, bool IsLoad);
-  void emitPredicateStackAccess(const MachineInstr *MI, bool IsLoad);
   void emitConst(const MachineInstr *MI, bool Is64);
   void emitUnaryPseudo(const MachineInstr *MI, unsigned RealOpcode,
                        unsigned CopyOpcode);
@@ -192,35 +186,6 @@ private:
                           MemAddrKind AddrKind);
   void emitZeroMemStore(const MachineInstr *MI, unsigned Size,
                         MemAddrKind AddrKind);
-  void emitFpuMove(Register DstReg, Register SrcReg);
-  void emitFpuMove(const MachineInstr *MI);
-  void emitFpuClear(const MachineInstr *MI);
-  void emitFpuConstant(const MachineInstr *MI);
-  void emitFpuComparePseudo(const MachineInstr *MI, bool IsDouble);
-  void emitFpuTestPseudo(const MachineInstr *MI, bool IsDouble);
-  void emitFpuSelectPseudo(const MachineInstr *MI, bool IsDouble);
-  void emitFpuSelectTestPseudo(const MachineInstr *MI, bool IsDouble);
-  void emitFpuBinaryPseudo(const MachineInstr *MI, StringRef Mnemonic,
-                           StringRef Pattern, bool IsDouble,
-                           bool IsLong = false);
-  void emitFpuCopySignPseudo(const MachineInstr *MI, bool IsDouble);
-  void emitFpuUnaryPseudo(const MachineInstr *MI, StringRef Mnemonic,
-                          StringRef Pattern, bool IsDouble,
-                          bool IsLong = false);
-  void emitFusedPseudo(const MachineInstr *MI, StringRef Mnemonic,
-                       StringRef Pattern, bool IsDouble);
-  void emitApproxUnaryPseudo(const MachineInstr *MI, StringRef Mnemonic,
-                             StringRef Pattern, bool IsDouble);
-  void emitSincosPseudo(const MachineInstr *MI, bool IsDouble);
-  void emitFpuConvert(const MachineInstr *MI, StringRef Mnemonic,
-                      StringRef Pattern, bool IsDouble, bool SrcIsFPR,
-                      bool DstIsFPR);
-  void emitFpuAbsLoad(const MachineInstr *MI, bool IsDouble);
-  void emitFpuAbsStore(const MachineInstr *MI, bool IsDouble);
-  void emitFpuLoad(const MachineInstr *MI, bool IsFrame, bool IsDouble);
-  void emitFpuLoadOffset(const MachineInstr *MI, bool IsDouble);
-  void emitFpuStore(const MachineInstr *MI, bool IsFrame, bool IsDouble);
-  void emitFpuStoreOffset(const MachineInstr *MI, bool IsDouble);
   void emitStackAdjust(const MachineInstr *MI, bool IsDown);
   void emitBranch(const MachineInstr *MI, bool IsCond);
   void emitCmpTestJump(const MachineInstr *MI);
@@ -308,75 +273,6 @@ static unsigned getGPRNo(Register Reg) {
   default:
     report_fatal_error("expected Bedrock GPR");
   }
-}
-
-static unsigned getFPRNo(Register Reg) {
-  switch (Reg) {
-  case Bedrock::F0:
-    return 0;
-  case Bedrock::F1:
-    return 1;
-  case Bedrock::F2:
-    return 2;
-  case Bedrock::F3:
-    return 3;
-  case Bedrock::F4:
-    return 4;
-  case Bedrock::F5:
-    return 5;
-  case Bedrock::F6:
-    return 6;
-  case Bedrock::F7:
-    return 7;
-  case Bedrock::F8:
-    return 8;
-  case Bedrock::F9:
-    return 9;
-  case Bedrock::F10:
-    return 10;
-  case Bedrock::F11:
-    return 11;
-  case Bedrock::F12:
-    return 12;
-  case Bedrock::F13:
-    return 13;
-  case Bedrock::F14:
-    return 14;
-  case Bedrock::F15:
-    return 15;
-  default:
-    report_fatal_error("expected Bedrock FPR");
-  }
-}
-
-static unsigned getVRNo(Register Reg) {
-  static const MCPhysReg Regs[] = {
-      Bedrock::V0,  Bedrock::V1,  Bedrock::V2,  Bedrock::V3,
-      Bedrock::V4,  Bedrock::V5,  Bedrock::V6,  Bedrock::V7,
-      Bedrock::V8,  Bedrock::V9,  Bedrock::V10, Bedrock::V11,
-      Bedrock::V12, Bedrock::V13, Bedrock::V14, Bedrock::V15,
-      Bedrock::V16, Bedrock::V17, Bedrock::V18, Bedrock::V19,
-      Bedrock::V20, Bedrock::V21, Bedrock::V22, Bedrock::V23,
-      Bedrock::V24, Bedrock::V25, Bedrock::V26, Bedrock::V27,
-      Bedrock::V28, Bedrock::V29, Bedrock::V30, Bedrock::V31,
-  };
-  auto It = find(Regs, Reg);
-  if (It == std::end(Regs))
-    report_fatal_error("expected Bedrock vector register");
-  return It - std::begin(Regs);
-}
-
-static unsigned getPRNo(Register Reg) {
-  static const MCPhysReg Regs[] = {
-      Bedrock::P0,  Bedrock::P1,  Bedrock::P2,  Bedrock::P3,
-      Bedrock::P4,  Bedrock::P5,  Bedrock::P6,  Bedrock::P7,
-      Bedrock::P8,  Bedrock::P9,  Bedrock::P10, Bedrock::P11,
-      Bedrock::P12, Bedrock::P13, Bedrock::P14, Bedrock::P15,
-  };
-  auto It = find(Regs, Reg);
-  if (It == std::end(Regs))
-    report_fatal_error("expected Bedrock predicate register");
-  return It - std::begin(Regs);
 }
 
 /// The opcode of one instruction, before its payload is known.
@@ -581,17 +477,6 @@ static void getMemEAForSP(int64_t Offset, uint8_t &EA,
   unsigned WidthCode;
   appendSignedAuto(Offset, Tail, WidthCode);
   EA = encodeEA(EAForm::EA_SPDISP, {{'d', WidthCode}}, Tail);
-}
-
-static void applyFpuMemoryEAProfile(uint8_t &EA,
-                                    SmallVectorImpl<uint8_t> &Tail) {
-  // FEA reserves the scalar compact [SP] selector. Its canonical zero-offset
-  // spelling is the signed 8-bit SP displacement with an explicit zero tail.
-  SmallVector<uint8_t, 2> NoDescriptor;
-  if (EA == encodeEA(EAForm::EA_SP, {}, NoDescriptor)) {
-    EA = encodeEA(EAForm::EA_SPDISP, {{'d', 0}}, NoDescriptor);
-    Tail.push_back(0);
-  }
 }
 
 static int64_t getFrameOffset(const MachineInstr *MI, unsigned BaseOp) {
@@ -4700,319 +4585,6 @@ void BedrockAsmPrinter::emitRR(unsigned Opcode, Register DstReg,
   emitMCInst(Inst);
 }
 
-void BedrockAsmPrinter::emitVectorCopy(const MachineInstr *MI) {
-  OpcodeBits Payload = applyPatternValues(
-      "1111101001000000vvvvvwwwww",
-      {{'v', getVRNo(MI->getOperand(1).getReg())},
-       {'w', getVRNo(MI->getOperand(0).getReg())}});
-  SmallVector<uint8_t, 4> Bytes;
-  if (!encodeOpcode(Payload, {}, Bytes))
-    report_fatal_error("failed to encode Bedrock vector copy");
-  emitRaw(Bytes);
-}
-
-void BedrockAsmPrinter::emitPredicateCopy(const MachineInstr *MI) {
-  unsigned Dst = getPRNo(MI->getOperand(0).getReg());
-  unsigned Src = getPRNo(MI->getOperand(1).getReg());
-  SmallVector<uint8_t, 4> Bytes;
-  if (!encodeOpcode(
-          applyPatternValues("1111101001110000000001pppp", {{'p', Dst}}),
-          {}, Bytes))
-    report_fatal_error("failed to encode Bedrock predicate clear");
-  emitRaw(Bytes);
-  Bytes.clear();
-  if (!encodeOpcode(
-          applyPatternValues("111110100101100001ppppqqqq",
-                             {{'p', Src}, {'q', Dst}}),
-          {}, Bytes))
-    report_fatal_error("failed to encode Bedrock predicate copy");
-  emitRaw(Bytes);
-}
-
-void BedrockAsmPrinter::emitVectorLength(const MachineInstr *MI) {
-  const BedrockMC::VectorEncodingForm *Form = nullptr;
-  for (const BedrockMC::VectorEncodingForm &Candidate :
-       BedrockMC::vectorEncodingForms()) {
-    if (StringRef(Candidate.Mnemonic) == "vlcnt" &&
-        Candidate.encodingClass() == BedrockMC::VectorEncodingClass::Long) {
-      Form = &Candidate;
-      break;
-    }
-  }
-  if (!Form)
-    report_fatal_error("missing selected VLCNT encoding");
-  SmallVector<uint8_t, 4> Bytes;
-  OpcodeBits Payload = applyPatternValues(
-      Form->Pattern, {{static_cast<char>(Form->SuffixField), 0},
-                      {Form->operand(0).Field,
-                       getGPRNo(MI->getOperand(0).getReg())}});
-  if (!encodeOpcode(Payload, {}, Bytes))
-    report_fatal_error("failed to encode selected VLCNT.B");
-  emitRaw(Bytes);
-}
-
-static void getScalableSpillEA(const MachineInstr *MI, unsigned BaseOp,
-                               int64_t ExtraOffset, uint8_t &EA,
-                               SmallVectorImpl<uint8_t> &Tail);
-
-static const BedrockMC::VectorEncodingForm *
-findVectorForm(StringRef Mnemonic, BedrockMC::VectorEncodingClass Class,
-               ArrayRef<BedrockMC::VectorOperandKind> Kinds) {
-  for (const BedrockMC::VectorEncodingForm &Form :
-       BedrockMC::vectorEncodingForms()) {
-    if (Form.Mnemonic != Mnemonic || Form.encodingClass() != Class ||
-        Form.OperandCount != Kinds.size())
-      continue;
-    bool Matches = true;
-    for (unsigned I = 0; I != Kinds.size(); ++I)
-      Matches &= Form.operand(I).Kind == Kinds[I];
-    if (Matches)
-      return &Form;
-  }
-  return nullptr;
-}
-
-static void appendVectorDisplacement(int64_t Displacement, uint8_t &EA,
-                                     SmallVectorImpl<uint8_t> &Tail) {
-  Tail.clear();
-  if (Displacement == 0) {
-    EA = 0x58;
-    return;
-  }
-  unsigned Width = isInt<8>(Displacement)   ? 1
-                   : isInt<16>(Displacement) ? 2
-                   : isInt<32>(Displacement) ? 4
-                                             : 8;
-  EA = 0x5b + llvm::countr_zero(Width);
-  appendLE(Tail, static_cast<uint64_t>(Displacement), Width);
-}
-
-void BedrockAsmPrinter::emitSelectedVectorInstruction(const MachineInstr *MI) {
-  SmallVector<uint8_t, 24> Bytes;
-  if (!encodeOpcode(
-          applyPatternValues("11111010011100zz000000pppp",
-                             {{'z', 0}, {'p', 7}}),
-          {}, Bytes))
-    report_fatal_error("failed to encode vector all-lanes predicate");
-  emitRaw(Bytes);
-  Bytes.clear();
-
-  StringRef Mnemonic;
-  const BedrockMC::VectorEncodingForm *Form = nullptr;
-  SmallVector<PatternFieldValue, 8> Fields;
-  SmallVector<uint8_t, 10> Tail;
-  auto Type = [&](unsigned Operand) {
-    return unsigned(MI->getOperand(Operand).getImm());
-  };
-  auto AddType = [&](const BedrockMC::VectorEncodingForm &Selected,
-                     unsigned Value) {
-    if (Selected.SuffixField != '\0')
-      Fields.push_back({static_cast<char>(Selected.SuffixField), Value});
-  };
-  using Kind = BedrockMC::VectorOperandKind;
-  using Class = BedrockMC::VectorEncodingClass;
-
-  switch (MI->getOpcode()) {
-  case Bedrock::VECTOR_BINARY: {
-    bool IsFP = Type(4) >= 5;
-    switch (MI->getOperand(3).getImm()) {
-    case BedrockVectorPseudo::Add:
-      Mnemonic = IsFP ? "vfadd" : "vadd";
-      break;
-    case BedrockVectorPseudo::Sub:
-      Mnemonic = IsFP ? "vfsub" : "vsub";
-      break;
-    case BedrockVectorPseudo::Mul:
-      Mnemonic = IsFP ? "vfmul" : "vmul";
-      break;
-    case BedrockVectorPseudo::And:
-      Mnemonic = "vand";
-      break;
-    case BedrockVectorPseudo::Or:
-      Mnemonic = "vor";
-      break;
-    case BedrockVectorPseudo::Xor:
-      Mnemonic = "vxor";
-      break;
-    case BedrockVectorPseudo::DivFP:
-      Mnemonic = "vfdiv";
-      break;
-    default:
-      report_fatal_error("unsupported selected vector binary operation");
-    }
-    const Kind Kinds[] = {Kind::Predicate, Kind::Vector, Kind::Vector};
-    Form = findVectorForm(Mnemonic, Class::ExtraLong, Kinds);
-    if (!Form)
-      report_fatal_error("missing selected vector binary encoding");
-    AddType(*Form, Type(4));
-    Fields.push_back({'p', 7});
-    Fields.push_back({'v', getVRNo(MI->getOperand(2).getReg())});
-    Fields.push_back({'w', getVRNo(MI->getOperand(0).getReg())});
-    break;
-  }
-  case Bedrock::VECTOR_COMPARE: {
-    const Kind Kinds[] = {Kind::Condition, Kind::Predicate, Kind::Vector,
-                          Kind::Vector, Kind::Predicate};
-    Form = findVectorForm(Type(4) >= 5 ? "vfcmp" : "vcmp",
-                          Class::ExtraLong, Kinds);
-    if (!Form)
-      report_fatal_error("missing selected vector comparison encoding");
-    AddType(*Form, Type(4));
-    Fields.push_back({'c', unsigned(MI->getOperand(3).getImm())});
-    Fields.push_back({'p', 7});
-    Fields.push_back({'v', getVRNo(MI->getOperand(1).getReg())});
-    Fields.push_back({'w', getVRNo(MI->getOperand(2).getReg())});
-    Fields.push_back({'q', getPRNo(MI->getOperand(0).getReg())});
-    break;
-  }
-  case Bedrock::VECTOR_LOAD:
-  case Bedrock::VECTOR_STORE:
-  case Bedrock::VECTOR_OBJECT_LOAD:
-  case Bedrock::VECTOR_OBJECT_STORE:
-  case Bedrock::VECTOR_STRIDE_LOAD:
-  case Bedrock::VECTOR_STRIDE_STORE: {
-    bool IsLoad = MI->getOpcode() == Bedrock::VECTOR_LOAD ||
-                  MI->getOpcode() == Bedrock::VECTOR_OBJECT_LOAD ||
-                  MI->getOpcode() == Bedrock::VECTOR_STRIDE_LOAD;
-    bool IsObject = MI->getOpcode() == Bedrock::VECTOR_OBJECT_LOAD ||
-                    MI->getOpcode() == Bedrock::VECTOR_OBJECT_STORE;
-    bool IsStride = MI->getOpcode() == Bedrock::VECTOR_STRIDE_LOAD ||
-                    MI->getOpcode() == Bedrock::VECTOR_STRIDE_STORE;
-    Mnemonic = IsLoad ? "vmovz" : "vmov";
-    const Kind LoadKinds[] = {Kind::Predicate, Kind::VEA, Kind::Vector};
-    const Kind StoreKinds[] = {Kind::Predicate, Kind::Vector, Kind::VEA};
-    Form = findVectorForm(Mnemonic, Class::Xxlong,
-                          IsLoad ? ArrayRef<Kind>(LoadKinds)
-                                 : ArrayRef<Kind>(StoreKinds));
-    if (!Form)
-      report_fatal_error("missing selected vector memory encoding");
-    unsigned TypeOperand = IsStride ? 4 : IsObject ? 3 : 2;
-    AddType(*Form, Type(TypeOperand));
-    Fields.push_back({'p', 7});
-    Fields.push_back({'v', getVRNo(MI->getOperand(0).getReg())});
-    unsigned BaseOperand = 1;
-    uint8_t EA;
-    if (IsObject) {
-      getScalableSpillEA(MI, BaseOperand, 0, EA, Tail);
-    } else {
-      EA = getGPRNo(MI->getOperand(BaseOperand).getReg());
-    }
-    if (IsStride) {
-      unsigned StrideOperand = 2;
-      unsigned DispOperand = 3;
-      SmallVector<uint8_t, 8> DispTail;
-      appendVectorDisplacement(MI->getOperand(DispOperand).getImm(), EA,
-                               DispTail);
-      Tail.push_back(uint8_t((getGPRNo(MI->getOperand(BaseOperand).getReg()) << 4) |
-                             getGPRNo(MI->getOperand(StrideOperand).getReg())));
-      Tail.append(DispTail.begin(), DispTail.end());
-    }
-    Fields.push_back({'e', EA});
-    break;
-  }
-  case Bedrock::VECTOR_REDUCE_INT:
-  case Bedrock::VECTOR_REDUCE_FP: {
-    bool IsFP = MI->getOpcode() == Bedrock::VECTOR_REDUCE_FP;
-    const Kind FPKinds[] = {Kind::Predicate, Kind::Vector, Kind::FPR};
-    const Kind IntegerKinds[] = {Kind::Predicate, Kind::Vector, Kind::GPR};
-    Form = findVectorForm(IsFP ? "vfredadd" : "vredadd", Class::ExtraLong,
-                          IsFP ? ArrayRef<Kind>(FPKinds)
-                               : ArrayRef<Kind>(IntegerKinds));
-    if (!Form)
-      report_fatal_error("missing selected vector reduction encoding");
-    AddType(*Form, Type(2));
-    Fields.push_back({'p', 7});
-    Fields.push_back({'v', getVRNo(MI->getOperand(1).getReg())});
-    Fields.push_back({'r', IsFP ? getFPRNo(MI->getOperand(0).getReg())
-                                : getGPRNo(MI->getOperand(0).getReg())});
-    break;
-  }
-  default:
-    llvm_unreachable("not a selected vector instruction");
-  }
-
-  OpcodeBits Payload = applyPatternValues(Form->Pattern, Fields);
-  bool Encoded = Form->encodingClass() == Class::ExtraLong
-                     ? encodeOpcode(Payload, Tail, Bytes)
-                     : encodeOpcode(Payload, Tail, Bytes);
-  if (!Encoded)
-    report_fatal_error("failed to encode selected vector instruction");
-  emitRaw(Bytes);
-}
-
-static void getScalableSpillEA(const MachineInstr *MI, unsigned BaseOp,
-                               int64_t ExtraOffset, uint8_t &EA,
-                               SmallVectorImpl<uint8_t> &Tail) {
-  if (MI->getOperand(BaseOp).isReg()) {
-    getMemEAForRegOffset(MI->getOperand(BaseOp).getReg(),
-                         MI->getOperand(BaseOp + 1).getImm() + ExtraOffset, EA,
-                         Tail);
-    return;
-  }
-  getMemEAForSP(getFrameOffset(MI, BaseOp) + ExtraOffset, EA, Tail);
-}
-
-static SmallVector<uint8_t, 16>
-encodeXxlongRaw(StringRef Pattern, ArrayRef<PatternFieldValue> Fields,
-                uint8_t EA, ArrayRef<uint8_t> Tail) {
-  SmallVector<PatternFieldValue, 8> Values(Fields.begin(), Fields.end());
-  Values.push_back({'e', EA});
-  SmallVector<uint8_t, 16> Bytes;
-  if (!encodeOpcode(applyPatternValues(Pattern, Values), Tail,
-                               Bytes))
-    report_fatal_error("failed to encode Bedrock scalable stack access");
-  return Bytes;
-}
-
-void BedrockAsmPrinter::emitVectorStackAccess(const MachineInstr *MI,
-                                              bool IsLoad) {
-  unsigned RegOp = 0;
-  unsigned BaseOp = 1;
-  unsigned Vector = getVRNo(MI->getOperand(RegOp).getReg());
-
-  uint8_t ScratchEA;
-  SmallVector<uint8_t, 8> ScratchTail;
-  getScalableSpillEA(MI, BaseOp, 512, ScratchEA, ScratchTail);
-  emitRaw(encodeXxlongRaw("1111111100000011000000000000001ppppeeeeeee",
-                         {{'p', 15}}, ScratchEA, ScratchTail));
-
-  SmallVector<uint8_t, 4> Bytes;
-  if (!encodeOpcode(
-          applyPatternValues("11111010011100zz000000pppp",
-                             {{'z', 0}, {'p', 15}}),
-          {}, Bytes))
-    report_fatal_error("failed to encode Bedrock spill predicate setup");
-  emitRaw(Bytes);
-
-  uint8_t VectorEA;
-  SmallVector<uint8_t, 8> VectorTail;
-  getScalableSpillEA(MI, BaseOp, 0, VectorEA, VectorTail);
-  StringRef VectorPattern =
-      IsLoad ? "11111111000000100000zz0000ppppvvvvveeeeeee"
-             : "11111111000000100000zz0001ppppvvvvveeeeeee";
-  emitRaw(encodeXxlongRaw(VectorPattern,
-                         {{'z', 0}, {'p', 15}, {'v', Vector}}, VectorEA,
-                         VectorTail));
-
-  emitRaw(encodeXxlongRaw("1111111100000011000000000000000ppppeeeeeee",
-                         {{'p', 15}}, ScratchEA, ScratchTail));
-}
-
-void BedrockAsmPrinter::emitPredicateStackAccess(const MachineInstr *MI,
-                                                 bool IsLoad) {
-  unsigned Predicate = getPRNo(MI->getOperand(0).getReg());
-  uint8_t EA;
-  SmallVector<uint8_t, 8> Tail;
-  if (MI->getNumOperands() == 2)
-    EA = getGPRNo(MI->getOperand(1).getReg());
-  else
-    getScalableSpillEA(MI, 1, 0, EA, Tail);
-  StringRef Pattern = IsLoad
-                          ? "1111111100000011000000000000000ppppeeeeeee"
-                          : "1111111100000011000000000000001ppppeeeeeee";
-  emitRaw(encodeXxlongRaw(Pattern, {{'p', Predicate}}, EA, Tail));
-}
-
 void BedrockAsmPrinter::emitConst(const MachineInstr *MI, bool Is64) {
   Register DstReg = MI->getOperand(0).getReg();
   const MachineOperand &ImmOp = MI->getOperand(1);
@@ -5965,16 +5537,13 @@ void BedrockAsmPrinter::emitScaledIndexAddress(const MachineInstr *MI) {
   Register DstReg = MI->getOperand(0).getReg();
   Register BaseReg = MI->getOperand(1).getReg();
   Register IndexReg = MI->getOperand(2).getReg();
-  int64_t Scale = MI->getOperand(3).getImm();
-  if (Scale < 1 || Scale > 3)
-    report_fatal_error("invalid Bedrock scaled-index LEA scale");
 
   uint8_t EA;
   SmallVector<uint8_t, 8> Tail;
   getMemEAForRegIndex(BaseReg, IndexReg, EA, Tail);
 
   SmallVector<uint8_t, 16> Bytes;
-  if (!encodeOpcode(getLeaPayload(EA, Scale, DstReg), Tail, Bytes))
+  if (!encodeOpcode(getLeaPayload(EA, 3, DstReg), Tail, Bytes))
     report_fatal_error("failed to encode Bedrock scaled-index address");
   emitRaw(Bytes);
 }
@@ -6427,628 +5996,6 @@ void BedrockAsmPrinter::emitImmStoreAbs(const MachineInstr *MI, unsigned Size) {
   emitRawExpr(Bytes, Payload.getBytes(), AddrInfo.FixupKind, Expr);
 }
 
-void BedrockAsmPrinter::emitFpuMove(Register DstReg, Register SrcReg) {
-  if (emitsText()) {
-    SmallString<64> Text;
-    raw_svector_ostream OS(Text);
-    OS << "\tFMOV.D\t" << BedrockInstPrinter::getRegisterName(SrcReg) << ", "
-       << BedrockInstPrinter::getRegisterName(DstReg);
-    OutStreamer->emitRawText(OS.str());
-    return;
-  }
-
-  OpcodeBits Payload = applyPatternValues(
-      "101110z011ssssdddd",
-      {{'z', 1}, {'s', getFPRNo(SrcReg)}, {'d', getFPRNo(DstReg)}});
-  SmallVector<uint8_t, 4> Bytes;
-  if (!encodeOpcode(Payload, {}, Bytes))
-    report_fatal_error("failed to encode Bedrock floating-point move");
-  emitRaw(Bytes);
-}
-
-void BedrockAsmPrinter::emitFpuMove(const MachineInstr *MI) {
-  emitFpuMove(MI->getOperand(0).getReg(), MI->getOperand(1).getReg());
-}
-
-void BedrockAsmPrinter::emitFpuClear(const MachineInstr *MI) {
-  Register DstReg = MI->getOperand(0).getReg();
-  if (emitsText()) {
-    SmallString<48> Text;
-    raw_svector_ostream OS(Text);
-    OS << "\tFCLR\t" << BedrockInstPrinter::getRegisterName(DstReg);
-    OutStreamer->emitRawText(OS.str());
-    return;
-  }
-
-  OpcodeBits Payload =
-      applyPatternValues("11101101100000dddd", {{'d', getFPRNo(DstReg)}});
-  SmallVector<uint8_t, 4> Bytes;
-  if (!encodeOpcode(Payload, {}, Bytes))
-    report_fatal_error("failed to encode Bedrock floating-point clear");
-  emitRaw(Bytes);
-}
-
-void BedrockAsmPrinter::emitFpuConstant(const MachineInstr *MI) {
-  Register DstReg = MI->getOperand(0).getReg();
-  uint16_t ConstantID = MI->getOperand(1).getImm();
-  if (emitsText()) {
-    SmallString<64> Text;
-    raw_svector_ostream OS(Text);
-    OS << "\tFMOVCR.D\t" << ConstantID << ", "
-       << BedrockInstPrinter::getRegisterName(DstReg);
-    OutStreamer->emitRawText(OS.str());
-    return;
-  }
-
-  OpcodeBits Payload = applyPatternValues("11101100100z00dddd",
-                                        {{'z', 1}, {'d', getFPRNo(DstReg)}});
-  SmallVector<uint8_t, 2> Tail;
-  appendLE(Tail, ConstantID, 2);
-  SmallVector<uint8_t, 8> Bytes;
-  if (!encodeOpcode(Payload, Tail, Bytes))
-    report_fatal_error("failed to encode Bedrock floating-point constant");
-  emitRaw(Bytes);
-}
-
-void BedrockAsmPrinter::emitFpuComparePseudo(const MachineInstr *MI,
-                                             bool IsDouble) {
-  Register LHSReg = MI->getOperand(0).getReg();
-  Register RHSReg = MI->getOperand(1).getReg();
-
-  if (emitsText()) {
-    SmallString<64> Text;
-    raw_svector_ostream OS(Text);
-    OS << "\tFCMP." << (IsDouble ? 'D' : 'S') << "\t"
-       << BedrockInstPrinter::getRegisterName(RHSReg) << ", "
-       << BedrockInstPrinter::getRegisterName(LHSReg);
-    OutStreamer->emitRawText(OS.str());
-    return;
-  }
-
-  OpcodeBits Payload = applyPatternValues(
-      "101000z111ssssdddd",
-      {{'z', IsDouble},
-       {'s', getFPRNo(RHSReg)},
-       {'d', getFPRNo(LHSReg)}});
-  SmallVector<uint8_t, 4> Bytes;
-  if (!encodeOpcode(Payload, {}, Bytes))
-    report_fatal_error("failed to encode Bedrock floating-point compare");
-  emitRaw(Bytes);
-}
-
-void BedrockAsmPrinter::emitFpuTestPseudo(const MachineInstr *MI,
-                                          bool IsDouble) {
-  Register SrcReg = MI->getOperand(0).getReg();
-  if (emitsText()) {
-    SmallString<48> Text;
-    raw_svector_ostream OS(Text);
-    OS << "\tFTEST." << (IsDouble ? 'D' : 'S') << "\t"
-       << BedrockInstPrinter::getRegisterName(SrcReg);
-    OutStreamer->emitRawText(OS.str());
-    return;
-  }
-
-  OpcodeBits Payload = applyPatternValues(
-      "11101100100z01ssss",
-      {{'z', IsDouble}, {'s', getFPRNo(SrcReg)}});
-  SmallVector<uint8_t, 4> Bytes;
-  if (!encodeOpcode(Payload, {}, Bytes))
-    report_fatal_error("failed to encode Bedrock floating-point test");
-  emitRaw(Bytes);
-}
-
-void BedrockAsmPrinter::emitFpuSelectPseudo(const MachineInstr *MI,
-                                            bool IsDouble) {
-  Register DstReg = MI->getOperand(0).getReg();
-  Register LHSReg = MI->getOperand(1).getReg();
-  Register RHSReg = MI->getOperand(2).getReg();
-  Register TrueReg = MI->getOperand(3).getReg();
-  unsigned Cond = MI->getOperand(5).getImm();
-
-  if (emitsText()) {
-    SmallString<64> CompareText;
-    raw_svector_ostream CompareOS(CompareText);
-    CompareOS << "\tFCMP." << (IsDouble ? 'D' : 'S') << "\t"
-              << BedrockInstPrinter::getRegisterName(RHSReg) << ", "
-              << BedrockInstPrinter::getRegisterName(LHSReg);
-    OutStreamer->emitRawText(CompareOS.str());
-
-    auto EmitMoveText = [&](unsigned MoveCond) {
-      SmallString<64> MoveText;
-      raw_svector_ostream MoveOS(MoveText);
-      MoveOS << "\tFMOV" << getCondSuffix(MoveCond) << "\t"
-             << BedrockInstPrinter::getRegisterName(TrueReg) << ", "
-             << BedrockInstPrinter::getRegisterName(DstReg);
-      OutStreamer->emitRawText(MoveOS.str());
-    };
-    if (Cond == 0x11) {
-      EmitMoveText(0x2);
-      EmitMoveText(0x8);
-    } else {
-      EmitMoveText(Cond);
-    }
-    return;
-  }
-
-  OpcodeBits ComparePayload = applyPatternValues(
-      "101000z111ssssdddd",
-      {{'z', IsDouble},
-       {'s', getFPRNo(RHSReg)},
-       {'d', getFPRNo(LHSReg)}});
-  SmallVector<uint8_t, 4> CompareBytes;
-  if (!encodeOpcode(ComparePayload, {}, CompareBytes))
-    report_fatal_error("failed to encode Bedrock floating-point compare");
-  emitRaw(CompareBytes);
-
-  auto EmitMove = [&](unsigned MoveCond) {
-    OpcodeBits MovePayload = applyPatternValues(
-        "11111000101000ccccssssdddd",
-        {{'c', MoveCond},
-         {'s', getFPRNo(TrueReg)},
-         {'d', getFPRNo(DstReg)}});
-    SmallVector<uint8_t, 4> MoveBytes;
-    if (!encodeOpcode(MovePayload, {}, MoveBytes))
-      report_fatal_error(
-          "failed to encode Bedrock floating-point conditional move");
-    emitRaw(MoveBytes);
-  };
-  if (Cond == 0x11) {
-    EmitMove(0x2);
-    EmitMove(0x8);
-  } else {
-    EmitMove(Cond);
-  }
-}
-
-void BedrockAsmPrinter::emitFpuSelectTestPseudo(const MachineInstr *MI,
-                                                bool IsDouble) {
-  Register DstReg = MI->getOperand(0).getReg();
-  Register SrcReg = MI->getOperand(1).getReg();
-  Register TrueReg = MI->getOperand(2).getReg();
-  unsigned Cond = MI->getOperand(4).getImm();
-
-  if (emitsText()) {
-    SmallString<48> TestText;
-    raw_svector_ostream TestOS(TestText);
-    TestOS << "\tFTEST." << (IsDouble ? 'D' : 'S') << "\t"
-           << BedrockInstPrinter::getRegisterName(SrcReg);
-    OutStreamer->emitRawText(TestOS.str());
-
-    auto EmitMoveText = [&](unsigned MoveCond) {
-      SmallString<64> MoveText;
-      raw_svector_ostream MoveOS(MoveText);
-      MoveOS << "\tFMOV" << getCondSuffix(MoveCond) << "\t"
-             << BedrockInstPrinter::getRegisterName(TrueReg) << ", "
-             << BedrockInstPrinter::getRegisterName(DstReg);
-      OutStreamer->emitRawText(MoveOS.str());
-    };
-    if (Cond == 0x11) {
-      EmitMoveText(0x2);
-      EmitMoveText(0x8);
-    } else {
-      EmitMoveText(Cond);
-    }
-    return;
-  }
-
-  OpcodeBits TestPayload = applyPatternValues(
-      "11101100100z01ssss",
-      {{'z', IsDouble}, {'s', getFPRNo(SrcReg)}});
-  SmallVector<uint8_t, 4> TestBytes;
-  if (!encodeOpcode(TestPayload, {}, TestBytes))
-    report_fatal_error("failed to encode Bedrock floating-point test");
-  emitRaw(TestBytes);
-
-  auto EmitMove = [&](unsigned MoveCond) {
-    OpcodeBits MovePayload = applyPatternValues(
-        "11111000101000ccccssssdddd",
-        {{'c', MoveCond},
-         {'s', getFPRNo(TrueReg)},
-         {'d', getFPRNo(DstReg)}});
-    SmallVector<uint8_t, 4> MoveBytes;
-    if (!encodeOpcode(MovePayload, {}, MoveBytes))
-      report_fatal_error(
-          "failed to encode Bedrock floating-point conditional move");
-    emitRaw(MoveBytes);
-  };
-  if (Cond == 0x11) {
-    EmitMove(0x2);
-    EmitMove(0x8);
-  } else {
-    EmitMove(Cond);
-  }
-}
-
-void BedrockAsmPrinter::emitFpuBinaryPseudo(const MachineInstr *MI,
-                                            StringRef Mnemonic,
-                                            StringRef Pattern,
-                                            bool IsDouble, bool IsLong) {
-  Register DstReg = MI->getOperand(0).getReg();
-  Register LHSReg = MI->getOperand(1).getReg();
-  Register RHSReg = MI->getOperand(2).getReg();
-
-  if (DstReg != LHSReg)
-    emitFpuMove(DstReg, LHSReg);
-
-  if (emitsText()) {
-    SmallString<64> Text;
-    raw_svector_ostream OS(Text);
-    OS << "\t" << Mnemonic << "." << (IsDouble ? 'D' : 'S') << "\t"
-       << BedrockInstPrinter::getRegisterName(RHSReg) << ", "
-       << BedrockInstPrinter::getRegisterName(DstReg);
-    OutStreamer->emitRawText(OS.str());
-    return;
-  }
-
-  OpcodeBits Payload =
-      applyPatternValues(Pattern, {{'z', IsDouble},
-                                   {'s', getFPRNo(RHSReg)},
-                                   {'d', getFPRNo(DstReg)}});
-  SmallVector<uint8_t, 4> Bytes;
-  bool Encoded = encodeOpcode(Payload, {}, Bytes);
-  if (!Encoded)
-    report_fatal_error("failed to encode Bedrock floating-point arithmetic");
-  emitRaw(Bytes);
-}
-
-void BedrockAsmPrinter::emitFpuCopySignPseudo(const MachineInstr *MI,
-                                              bool IsDouble) {
-  Register DstReg = MI->getOperand(0).getReg();
-  Register MagnitudeReg = MI->getOperand(1).getReg();
-  Register SignReg = MI->getOperand(2).getReg();
-
-  if (emitsText()) {
-    SmallString<80> Text;
-    raw_svector_ostream OS(Text);
-    OS << "\tFCOPYSIGN." << (IsDouble ? 'D' : 'S') << "\t"
-       << BedrockInstPrinter::getRegisterName(SignReg) << ", "
-       << BedrockInstPrinter::getRegisterName(MagnitudeReg) << ", "
-       << BedrockInstPrinter::getRegisterName(DstReg);
-    OutStreamer->emitRawText(OS.str());
-    return;
-  }
-
-  OpcodeBits Payload = applyPatternValues(
-      "1111100110z100ssssmmmmdddd",
-      {{'z', IsDouble},
-       {'s', getFPRNo(SignReg)},
-       {'m', getFPRNo(MagnitudeReg)},
-       {'d', getFPRNo(DstReg)}});
-  SmallVector<uint8_t, 4> Bytes;
-  if (!encodeOpcode(Payload, {}, Bytes))
-    report_fatal_error("failed to encode Bedrock floating-point copy sign");
-  emitRaw(Bytes);
-}
-
-void BedrockAsmPrinter::emitFpuUnaryPseudo(const MachineInstr *MI,
-                                           StringRef Mnemonic,
-                                           StringRef Pattern,
-                                           bool IsDouble, bool IsLong) {
-  Register DstReg = MI->getOperand(0).getReg();
-  Register SrcReg = MI->getOperand(1).getReg();
-  if (emitsText()) {
-    SmallString<64> Text;
-    raw_svector_ostream OS(Text);
-    OS << "\t" << Mnemonic << "." << (IsDouble ? 'D' : 'S') << "\t"
-       << BedrockInstPrinter::getRegisterName(SrcReg) << ", "
-       << BedrockInstPrinter::getRegisterName(DstReg);
-    OutStreamer->emitRawText(OS.str());
-    return;
-  }
-
-  OpcodeBits Payload =
-      applyPatternValues(Pattern, {{'z', IsDouble},
-                                   {'s', getFPRNo(SrcReg)},
-                                   {'d', getFPRNo(DstReg)}});
-  SmallVector<uint8_t, 4> Bytes;
-  bool Encoded = encodeOpcode(Payload, {}, Bytes);
-  if (!Encoded)
-    report_fatal_error("failed to encode Bedrock floating-point unary op");
-  emitRaw(Bytes);
-}
-
-void BedrockAsmPrinter::emitFusedPseudo(const MachineInstr *MI,
-                                        StringRef Mnemonic,
-                                        StringRef Pattern, bool IsDouble) {
-  Register DstReg = MI->getOperand(0).getReg();
-  Register LHSReg = MI->getOperand(1).getReg();
-  Register RHSReg = MI->getOperand(2).getReg();
-  assert(DstReg == MI->getOperand(3).getReg() &&
-         "fused accumulator must be tied to its destination");
-
-  if (emitsText()) {
-    SmallString<64> Text;
-    raw_svector_ostream OS(Text);
-    OS << "\t" << Mnemonic << "." << (IsDouble ? 'D' : 'S') << "\t"
-       << BedrockInstPrinter::getRegisterName(LHSReg) << ", "
-       << BedrockInstPrinter::getRegisterName(RHSReg) << ", "
-       << BedrockInstPrinter::getRegisterName(DstReg);
-    OutStreamer->emitRawText(OS.str());
-    return;
-  }
-
-  PatternFieldValue Fields[] = {{'z', IsDouble},
-                                {'l', getFPRNo(LHSReg)},
-                                {'r', getFPRNo(RHSReg)},
-                                {'d', getFPRNo(DstReg)}};
-  SmallVector<uint8_t, 4> Bytes;
-  if (!encodeOpcode(applyPatternValues(Pattern, Fields), {}, Bytes))
-    report_fatal_error("failed to encode Bedrock fused FPU instruction");
-  emitRaw(Bytes);
-}
-
-void BedrockAsmPrinter::emitApproxUnaryPseudo(const MachineInstr *MI,
-                                              StringRef Mnemonic,
-                                              StringRef Pattern,
-                                              bool IsDouble) {
-  Register DstReg = MI->getOperand(0).getReg();
-  Register SrcReg = MI->getOperand(1).getReg();
-  if (emitsText()) {
-    SmallString<64> Text;
-    raw_svector_ostream OS(Text);
-    OS << "\t" << Mnemonic << "." << (IsDouble ? 'D' : 'S') << "\t"
-       << BedrockInstPrinter::getRegisterName(SrcReg) << ", "
-       << BedrockInstPrinter::getRegisterName(DstReg);
-    OutStreamer->emitRawText(OS.str());
-    return;
-  }
-
-  PatternFieldValue Fields[] = {{'z', IsDouble},
-                                {'s', getFPRNo(SrcReg)},
-                                {'d', getFPRNo(DstReg)}};
-  SmallVector<uint8_t, 4> Bytes;
-  if (!encodeOpcode(applyPatternValues(Pattern, Fields), {}, Bytes))
-    report_fatal_error("failed to encode Bedrock FPTRANSA instruction");
-  emitRaw(Bytes);
-}
-
-void BedrockAsmPrinter::emitSincosPseudo(const MachineInstr *MI,
-                                         bool IsDouble) {
-  Register SinReg = MI->getOperand(0).getReg();
-  Register CosReg = MI->getOperand(1).getReg();
-  Register SrcReg = MI->getOperand(2).getReg();
-  if (emitsText()) {
-    SmallString<64> Text;
-    raw_svector_ostream OS(Text);
-    OS << "\tFSINCOSA." << (IsDouble ? 'D' : 'S') << "\t"
-       << BedrockInstPrinter::getRegisterName(SrcReg) << ", "
-       << BedrockInstPrinter::getRegisterName(SinReg) << ", "
-       << BedrockInstPrinter::getRegisterName(CosReg);
-    OutStreamer->emitRawText(OS.str());
-    return;
-  }
-
-  constexpr StringLiteral Pattern =
-      "1111100111z001ssssddddcccc";
-  PatternFieldValue Fields[] = {{'z', IsDouble},
-                                {'s', getFPRNo(SrcReg)},
-                                {'d', getFPRNo(SinReg)},
-                                {'c', getFPRNo(CosReg)}};
-  SmallVector<uint8_t, 5> Bytes;
-  if (!encodeOpcode(applyPatternValues(Pattern, Fields), {},
-                     Bytes))
-    report_fatal_error("failed to encode Bedrock FSINCOSA instruction");
-  emitRaw(Bytes);
-}
-
-void BedrockAsmPrinter::emitFpuConvert(const MachineInstr *MI,
-                                       StringRef Mnemonic, StringRef Pattern,
-                                       bool IsDouble, bool SrcIsFPR,
-                                       bool DstIsFPR) {
-  Register DstReg = MI->getOperand(0).getReg();
-  Register SrcReg = MI->getOperand(1).getReg();
-  if (emitsText()) {
-    SmallString<64> Text;
-    raw_svector_ostream OS(Text);
-    OS << "\t" << Mnemonic << "." << (IsDouble ? 'D' : 'S') << "\t"
-       << BedrockInstPrinter::getRegisterName(SrcReg) << ", "
-       << BedrockInstPrinter::getRegisterName(DstReg);
-    OutStreamer->emitRawText(OS.str());
-    return;
-  }
-
-  PatternFieldValue Fields[] = {
-      {'z', IsDouble},
-      {'s', SrcIsFPR ? getFPRNo(SrcReg) : getGPRNo(SrcReg)},
-      {'d', DstIsFPR ? getFPRNo(DstReg) : getGPRNo(DstReg)},
-  };
-  SmallVector<uint8_t, 4> Bytes;
-  if (!encodeOpcode(applyPatternValues(Pattern, Fields), {}, Bytes))
-    report_fatal_error("failed to encode Bedrock floating-point conversion");
-  emitRaw(Bytes);
-}
-
-void BedrockAsmPrinter::emitFpuAbsLoad(const MachineInstr *MI, bool IsDouble) {
-  Register DstReg = MI->getOperand(0).getReg();
-  const MachineOperand &Addr = MI->getOperand(1);
-  const MCExpr *Expr = lowerSymbolOperand(Addr);
-  SymbolMemoryAddressInfo AddrInfo = getSymbolMemoryAddressInfo(Addr);
-
-  if (emitsText()) {
-    SmallString<96> Text;
-    raw_svector_ostream OS(Text);
-    OS << "\tFMOV." << (IsDouble ? 'D' : 'S') << "\t[";
-    printSymbolMemoryAddress(OS, MAI, *Expr, AddrInfo.IsPCRelative);
-    OS << "], " << BedrockInstPrinter::getRegisterName(DstReg);
-    OutStreamer->emitRawText(OS.str());
-    return;
-  }
-
-  SmallVector<uint8_t, 4> Tail(4, 0);
-  uint8_t EA = AddrInfo.EA;
-  applyFpuMemoryEAProfile(EA, Tail);
-  SmallVector<uint8_t, 8> Bytes;
-  OpcodeBits Payload =
-      applyPatternValues("1111100101z1011ddddeeeeeee",
-                         {{'z', IsDouble}, {'d', getFPRNo(DstReg)}, {'e', EA}});
-  if (!encodeOpcode(Payload, Tail, Bytes))
-    report_fatal_error("failed to encode Bedrock absolute FPU load");
-  emitRawExpr(Bytes, 4, AddrInfo.FixupKind, Expr);
-}
-
-void BedrockAsmPrinter::emitFpuAbsStore(const MachineInstr *MI, bool IsDouble) {
-  Register SrcReg = MI->getOperand(0).getReg();
-  const MachineOperand &Addr = MI->getOperand(1);
-  const MCExpr *Expr = lowerSymbolOperand(Addr);
-  SymbolMemoryAddressInfo AddrInfo = getSymbolMemoryAddressInfo(Addr);
-
-  if (emitsText()) {
-    SmallString<96> Text;
-    raw_svector_ostream OS(Text);
-    OS << "\tFMOV." << (IsDouble ? 'D' : 'S') << "\t"
-       << BedrockInstPrinter::getRegisterName(SrcReg) << ", [";
-    printSymbolMemoryAddress(OS, MAI, *Expr, AddrInfo.IsPCRelative);
-    OS << "]";
-    OutStreamer->emitRawText(OS.str());
-    return;
-  }
-
-  SmallVector<uint8_t, 4> Tail(4, 0);
-  uint8_t EA = AddrInfo.EA;
-  applyFpuMemoryEAProfile(EA, Tail);
-  SmallVector<uint8_t, 8> Bytes;
-  OpcodeBits Payload =
-      applyPatternValues("1111100100z1110sssseeeeeee",
-                         {{'z', IsDouble}, {'s', getFPRNo(SrcReg)}, {'e', EA}});
-  if (!encodeOpcode(Payload, Tail, Bytes))
-    report_fatal_error("failed to encode Bedrock absolute FPU store");
-  emitRawExpr(Bytes, 4, AddrInfo.FixupKind, Expr);
-}
-
-void BedrockAsmPrinter::emitFpuLoad(const MachineInstr *MI, bool IsFrame,
-                                    bool IsDouble) {
-  Register DstReg = MI->getOperand(0).getReg();
-
-  if (emitsText()) {
-    SmallString<80> Text;
-    raw_svector_ostream OS(Text);
-    OS << "\tFMOV." << (IsDouble ? 'D' : 'S') << "\t[";
-    if (IsFrame) {
-      OS << "sp";
-      printMemOffset(OS, getFrameOffset(MI, 1));
-    } else {
-      OS << BedrockInstPrinter::getRegisterName(MI->getOperand(1).getReg());
-    }
-    OS << "], " << BedrockInstPrinter::getRegisterName(DstReg);
-    OutStreamer->emitRawText(OS.str());
-    return;
-  }
-
-  uint8_t EA;
-  SmallVector<uint8_t, 8> Tail;
-  if (IsFrame)
-    getMemEAForSP(getFrameOffset(MI, 1), EA, Tail);
-  else
-    getMemEAForReg(MI->getOperand(1).getReg(), EA, Tail);
-  applyFpuMemoryEAProfile(EA, Tail);
-
-  SmallVector<uint8_t, 12> Bytes;
-  OpcodeBits Payload =
-      applyPatternValues("1111100101z1011ddddeeeeeee",
-                         {{'z', IsDouble}, {'d', getFPRNo(DstReg)}, {'e', EA}});
-  if (!encodeOpcode(Payload, Tail, Bytes))
-    report_fatal_error("failed to encode Bedrock FPU load");
-  emitRaw(Bytes);
-}
-
-void BedrockAsmPrinter::emitFpuLoadOffset(const MachineInstr *MI,
-                                          bool IsDouble) {
-  Register DstReg = MI->getOperand(0).getReg();
-
-  if (emitsText()) {
-    SmallString<80> Text;
-    raw_svector_ostream OS(Text);
-    OS << "\tFMOV." << (IsDouble ? 'D' : 'S') << "\t["
-       << BedrockInstPrinter::getRegisterName(MI->getOperand(1).getReg());
-    printMemOffset(OS, MI->getOperand(2).getImm());
-    OS << "], " << BedrockInstPrinter::getRegisterName(DstReg);
-    OutStreamer->emitRawText(OS.str());
-    return;
-  }
-
-  uint8_t EA;
-  SmallVector<uint8_t, 8> Tail;
-  getMemEAForRegOffset(MI->getOperand(1).getReg(), MI->getOperand(2).getImm(),
-                       EA, Tail);
-  applyFpuMemoryEAProfile(EA, Tail);
-
-  SmallVector<uint8_t, 12> Bytes;
-  OpcodeBits Payload =
-      applyPatternValues("1111100101z1011ddddeeeeeee",
-                         {{'z', IsDouble}, {'d', getFPRNo(DstReg)}, {'e', EA}});
-  if (!encodeOpcode(Payload, Tail, Bytes))
-    report_fatal_error("failed to encode Bedrock offset FPU load");
-  emitRaw(Bytes);
-}
-
-void BedrockAsmPrinter::emitFpuStore(const MachineInstr *MI, bool IsFrame,
-                                     bool IsDouble) {
-  Register SrcReg = MI->getOperand(0).getReg();
-
-  if (emitsText()) {
-    SmallString<80> Text;
-    raw_svector_ostream OS(Text);
-    OS << "\tFMOV." << (IsDouble ? 'D' : 'S') << "\t"
-       << BedrockInstPrinter::getRegisterName(SrcReg) << ", [";
-    if (IsFrame) {
-      OS << "sp";
-      printMemOffset(OS, getFrameOffset(MI, 1));
-    } else {
-      OS << BedrockInstPrinter::getRegisterName(MI->getOperand(1).getReg());
-    }
-    OS << "]";
-    OutStreamer->emitRawText(OS.str());
-    return;
-  }
-
-  uint8_t EA;
-  SmallVector<uint8_t, 8> Tail;
-  if (IsFrame)
-    getMemEAForSP(getFrameOffset(MI, 1), EA, Tail);
-  else
-    getMemEAForReg(MI->getOperand(1).getReg(), EA, Tail);
-  applyFpuMemoryEAProfile(EA, Tail);
-
-  SmallVector<uint8_t, 12> Bytes;
-  OpcodeBits Payload =
-      applyPatternValues("1111100100z1110sssseeeeeee",
-                         {{'z', IsDouble}, {'s', getFPRNo(SrcReg)}, {'e', EA}});
-  if (!encodeOpcode(Payload, Tail, Bytes))
-    report_fatal_error("failed to encode Bedrock FPU store");
-  emitRaw(Bytes);
-}
-
-void BedrockAsmPrinter::emitFpuStoreOffset(const MachineInstr *MI,
-                                           bool IsDouble) {
-  Register SrcReg = MI->getOperand(0).getReg();
-
-  if (emitsText()) {
-    SmallString<80> Text;
-    raw_svector_ostream OS(Text);
-    OS << "\tFMOV." << (IsDouble ? 'D' : 'S') << "\t"
-       << BedrockInstPrinter::getRegisterName(SrcReg) << ", ["
-       << BedrockInstPrinter::getRegisterName(MI->getOperand(1).getReg());
-    printMemOffset(OS, MI->getOperand(2).getImm());
-    OS << "]";
-    OutStreamer->emitRawText(OS.str());
-    return;
-  }
-
-  uint8_t EA;
-  SmallVector<uint8_t, 8> Tail;
-  getMemEAForRegOffset(MI->getOperand(1).getReg(), MI->getOperand(2).getImm(),
-                       EA, Tail);
-  applyFpuMemoryEAProfile(EA, Tail);
-
-  SmallVector<uint8_t, 12> Bytes;
-  OpcodeBits Payload =
-      applyPatternValues("1111100100z1110sssseeeeeee",
-                         {{'z', IsDouble}, {'s', getFPRNo(SrcReg)}, {'e', EA}});
-  if (!encodeOpcode(Payload, Tail, Bytes))
-    report_fatal_error("failed to encode Bedrock offset FPU store");
-  emitRaw(Bytes);
-}
-
 void BedrockAsmPrinter::emitStackAdjust(const MachineInstr *MI, bool IsDown) {
   uint64_t Amount = MI->getOperand(0).getImm();
   if (Amount == 0)
@@ -7406,40 +6353,10 @@ void BedrockAsmPrinter::emitPublicIntrinsic(const MachineInstr *MI) {
   OpcodeBits Payload;
 
   switch (MI->getOpcode()) {
-  case Bedrock::BEDROCK_CPUID:
-    Payload = applyPatternValues("11101101000000rrrr",
-                                 {{'r', getGPRNo(MI->getOperand(0).getReg())}});
-    break;
-  case Bedrock::BEDROCK_TRACE:
-    Payload = applyPatternValues("111011110000001010", {});
-    appendLE(Tail, MI->getOperand(0).getImm(), 2);
-    break;
-  case Bedrock::BEDROCK_RDPMC:
-    Payload = applyPatternValues("11101101000101dddd",
-                                 {{'d', getGPRNo(MI->getOperand(0).getReg())}});
-    appendLE(Tail, MI->getOperand(1).getImm(), 2);
-    break;
   case Bedrock::BEDROCK_RDSTATUS:
-  case Bedrock::BEDROCK_RDFSTATUS:
-  case Bedrock::BEDROCK_RDFFLAGS: {
-    StringRef Pattern = MI->getOpcode() == Bedrock::BEDROCK_RDSTATUS
-                            ? getPattern(Form::RDSTATUS_reg)
-                        : MI->getOpcode() == Bedrock::BEDROCK_RDFSTATUS
-                            ? "11101101000100dddd"
-                            : "11101101001111dddd";
-    Payload = applyPatternValues(Pattern,
+    Payload = applyPatternValues(getPattern(Form::RDSTATUS_reg),
                                  {{'d', getGPRNo(MI->getOperand(0).getReg())}});
     break;
-  }
-  case Bedrock::BEDROCK_WRFSTATUS:
-  case Bedrock::BEDROCK_WRFFLAGS: {
-    StringRef Pattern = MI->getOpcode() == Bedrock::BEDROCK_WRFSTATUS
-                            ? "11101101001101ssss"
-                            : "11101101001011ssss";
-    Payload = applyPatternValues(Pattern,
-                                 {{'s', getGPRNo(MI->getOperand(0).getReg())}});
-    break;
-  }
   case Bedrock::BEDROCK_CLMUL_B:
   case Bedrock::BEDROCK_CLMUL_W:
   case Bedrock::BEDROCK_CLMUL_L:
@@ -7467,42 +6384,6 @@ void BedrockAsmPrinter::emitPublicIntrinsic(const MachineInstr *MI) {
                                   {'d', getGPRNo(MI->getOperand(0).getReg())}});
     break;
   }
-  case Bedrock::BEDROCK_MOVNT_B:
-  case Bedrock::BEDROCK_MOVNT_W:
-  case Bedrock::BEDROCK_MOVNT_L:
-  case Bedrock::BEDROCK_MOVNT_Q: {
-    unsigned Size = 0;
-    switch (MI->getOpcode()) {
-    case Bedrock::BEDROCK_MOVNT_B:
-      Size = 0;
-      break;
-    case Bedrock::BEDROCK_MOVNT_W:
-      Size = 1;
-      break;
-    case Bedrock::BEDROCK_MOVNT_L:
-      Size = 2;
-      break;
-    case Bedrock::BEDROCK_MOVNT_Q:
-      Size = 3;
-      break;
-    default:
-      llvm_unreachable("not a MOVNT pseudo");
-    }
-    uint8_t EA;
-    getMemEAForReg(MI->getOperand(1).getReg(), EA, Tail);
-    Payload = applyPatternValues(
-        "1111001110zz100sssseeeeeee",
-        {{'z', Size}, {'s', getGPRNo(MI->getOperand(0).getReg())}, {'e', EA}});
-    break;
-  }
-  case Bedrock::BEDROCK_FCLASS_S:
-  case Bedrock::BEDROCK_FCLASS_D:
-    Payload =
-        applyPatternValues("11111000111z000000ssssdddd",
-                           {{'z', MI->getOpcode() == Bedrock::BEDROCK_FCLASS_D},
-                            {'s', getFPRNo(MI->getOperand(1).getReg())},
-                            {'d', getGPRNo(MI->getOperand(0).getReg())}});
-    break;
   default:
     llvm_unreachable("not a Bedrock public intrinsic pseudo");
   }
@@ -7514,20 +6395,6 @@ void BedrockAsmPrinter::emitPublicIntrinsic(const MachineInstr *MI) {
 }
 
 void BedrockAsmPrinter::emitSystemIntrinsic(const MachineInstr *MI) {
-  auto EmitPayload = [&](const OpcodeBits &Payload, ArrayRef<uint8_t> Tail = {}) {
-    SmallVector<uint8_t, 16> Bytes;
-    bool Encoded = encodeOpcode(Payload, Tail, Bytes);
-    if (!Encoded)
-      report_fatal_error("failed to encode Bedrock system intrinsic");
-    emitRaw(Bytes);
-  };
-  auto RegEA = [&](Register Reg, SmallVectorImpl<uint8_t> &Tail) {
-    uint8_t EA;
-    getMemEAForReg(Reg, EA, Tail);
-    return EA;
-  };
-
-  SmallVector<uint8_t, 8> Tail;
   OpcodeBits Payload;
   switch (MI->getOpcode()) {
   case Bedrock::BEDROCK_WRSTATUS:
@@ -7558,146 +6425,16 @@ void BedrockAsmPrinter::emitSystemIntrinsic(const MachineInstr *MI) {
                                  {{'s', unsigned(MI->getOperand(1).getImm())},
                                   {'d', getGPRNo(MI->getOperand(0).getReg())}});
     break;
-  case Bedrock::BEDROCK_FLSHDCACHE:
-  case Bedrock::BEDROCK_INVDCACHE:
-  case Bedrock::BEDROCK_INVICACHE:
-  case Bedrock::BEDROCK_WRBKDCACHE:
-  case Bedrock::BEDROCK_SYNCCACHE: {
-    StringRef Pattern;
-    switch (MI->getOpcode()) {
-    case Bedrock::BEDROCK_FLSHDCACHE:
-      Pattern = "11101000011eeeeeee";
-      break;
-    case Bedrock::BEDROCK_INVDCACHE:
-      Pattern = "11101000100eeeeeee";
-      break;
-    case Bedrock::BEDROCK_INVICACHE:
-      Pattern = "11101000101eeeeeee";
-      break;
-    case Bedrock::BEDROCK_SYNCCACHE:
-      Pattern = "11101010000eeeeeee";
-      break;
-    case Bedrock::BEDROCK_WRBKDCACHE:
-      Pattern = "11101010001eeeeeee";
-      break;
-    default:
-      llvm_unreachable("not a cache pseudo");
-    }
-    Payload = applyPatternValues(
-        Pattern, {{'e', RegEA(MI->getOperand(0).getReg(), Tail)}});
-    break;
-  }
-  case Bedrock::BEDROCK_INVTLB:
-    Payload = applyPatternValues("111011110000000101", {});
-    break;
-  case Bedrock::BEDROCK_INVPAGE:
-    Payload = applyPatternValues(
-        "11101101000110rrrr",
-        {{'r', getGPRNo(MI->getOperand(0).getReg())}});
-    break;
-  case Bedrock::BEDROCK_INVASID:
-    Payload = applyPatternValues("111011110000000100", {});
-    appendLE(Tail, MI->getOperand(0).getImm(), 2);
-    break;
-  case Bedrock::BEDROCK_SWPT:
-    Payload = applyPatternValues("11101101001001pppp",
-                                 {{'p', getGPRNo(MI->getOperand(0).getReg())}});
-    break;
-  case Bedrock::BEDROCK_SWPTA:
-    Payload = applyPatternValues("1100000110ppppaaaa",
-                                 {{'p', getGPRNo(MI->getOperand(0).getReg())},
-                                  {'a', getGPRNo(MI->getOperand(1).getReg())}});
-    break;
-  case Bedrock::BEDROCK_VTOP: {
-    Payload = applyPatternValues("1100000111vvvvpppp",
-                                 {{'v', getGPRNo(MI->getOperand(2).getReg())},
-                                  {'p', getGPRNo(MI->getOperand(0).getReg())}});
-    EmitPayload(Payload);
-    Payload = applyPatternValues(getPattern(Form::RDFLAGS_reg),
-                                 {{'d', getGPRNo(MI->getOperand(1).getReg())}});
-    EmitPayload(Payload);
-    return;
-  }
-  case Bedrock::BEDROCK_PTQUERY: {
-    Payload = applyPatternValues("111101100111000iiissssdddd",
-                                 {{'i', unsigned(MI->getOperand(3).getImm())},
-                                  {'s', getGPRNo(MI->getOperand(2).getReg())},
-                                  {'d', getGPRNo(MI->getOperand(0).getReg())}});
-    EmitPayload(Payload);
-    Payload = applyPatternValues(getPattern(Form::RDFLAGS_reg),
-                                 {{'d', getGPRNo(MI->getOperand(1).getReg())}});
-    EmitPayload(Payload);
-    return;
-  }
-  case Bedrock::BEDROCK_SAVE:
-  case Bedrock::BEDROCK_RESTORE: {
-    StringRef Pattern = MI->getOpcode() == Bedrock::BEDROCK_SAVE
-                            ? "11101101001110rrrr"
-                            : "11101101001010rrrr";
-    Payload = applyPatternValues(
-        Pattern, {{'r', getGPRNo(MI->getOperand(0).getReg())}});
-    break;
-  }
   default:
     llvm_unreachable("not a Bedrock system intrinsic pseudo");
   }
-  EmitPayload(Payload, Tail);
+  SmallVector<uint8_t, 16> Bytes;
+  if (!encodeOpcode(Payload, {}, Bytes))
+    report_fatal_error("failed to encode Bedrock system intrinsic");
+  emitRaw(Bytes);
 }
 
 void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
-  if (MI->getOpcode() == Bedrock::VECTOR_LENGTH) {
-    emitVectorLength(MI);
-    return;
-  }
-  if (MI->getOpcode() == Bedrock::VECTOR_BINARY ||
-      MI->getOpcode() == Bedrock::VECTOR_COMPARE ||
-      MI->getOpcode() == Bedrock::VECTOR_LOAD ||
-      MI->getOpcode() == Bedrock::VECTOR_STORE ||
-      MI->getOpcode() == Bedrock::VECTOR_OBJECT_LOAD ||
-      MI->getOpcode() == Bedrock::VECTOR_OBJECT_STORE ||
-      MI->getOpcode() == Bedrock::VECTOR_STRIDE_LOAD ||
-      MI->getOpcode() == Bedrock::VECTOR_STRIDE_STORE ||
-      MI->getOpcode() == Bedrock::VECTOR_REDUCE_INT ||
-      MI->getOpcode() == Bedrock::VECTOR_REDUCE_FP) {
-    emitSelectedVectorInstruction(MI);
-    return;
-  }
-  if (MI->getOpcode() == Bedrock::VECTOR_COPY) {
-    emitVectorCopy(MI);
-    return;
-  }
-  if (MI->getOpcode() == Bedrock::PREDICATE_COPY) {
-    emitPredicateCopy(MI);
-    return;
-  }
-  if (MI->getOpcode() == Bedrock::PREDICATE_STORE) {
-    emitPredicateStackAccess(MI, /*IsLoad=*/false);
-    return;
-  }
-  if (MI->getOpcode() == Bedrock::PREDICATE_LOAD) {
-    emitPredicateStackAccess(MI, /*IsLoad=*/true);
-    return;
-  }
-  if (MI->getOpcode() == Bedrock::VECTOR_SPILL ||
-      MI->getOpcode() == Bedrock::VECTOR_SPILL_RO) {
-    emitVectorStackAccess(MI, /*IsLoad=*/false);
-    return;
-  }
-  if (MI->getOpcode() == Bedrock::VECTOR_RELOAD ||
-      MI->getOpcode() == Bedrock::VECTOR_RELOAD_RO) {
-    emitVectorStackAccess(MI, /*IsLoad=*/true);
-    return;
-  }
-  if (MI->getOpcode() == Bedrock::PREDICATE_SPILL ||
-      MI->getOpcode() == Bedrock::PREDICATE_SPILL_RO) {
-    emitPredicateStackAccess(MI, /*IsLoad=*/false);
-    return;
-  }
-  if (MI->getOpcode() == Bedrock::PREDICATE_RELOAD ||
-      MI->getOpcode() == Bedrock::PREDICATE_RELOAD_RO) {
-    emitPredicateStackAccess(MI, /*IsLoad=*/true);
-    return;
-  }
   if (CmpTestJumpCompareInstrs.contains(MI))
     return;
   if (BitTestSuppressedInstrs.contains(MI))
@@ -8344,241 +7081,6 @@ void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
   case Bedrock::CMPQmfmf:
     emitCmpFrameFramePseudo(MI, 3);
     return;
-  case Bedrock::FMOVDrr:
-    emitFpuMove(MI);
-    return;
-  case Bedrock::BEDROCK_FCLR_S:
-  case Bedrock::BEDROCK_FCLR_D:
-    emitFpuClear(MI);
-    return;
-  case Bedrock::BEDROCK_FMOVCR_D:
-    emitFpuConstant(MI);
-    return;
-  case Bedrock::FCMPSrr:
-    emitFpuComparePseudo(MI, /*IsDouble=*/false);
-    return;
-  case Bedrock::FCMPDrr:
-    emitFpuComparePseudo(MI, /*IsDouble=*/true);
-    return;
-  case Bedrock::FTESTSr:
-    emitFpuTestPseudo(MI, /*IsDouble=*/false);
-    return;
-  case Bedrock::FTESTDr:
-    emitFpuTestPseudo(MI, /*IsDouble=*/true);
-    return;
-  case Bedrock::FP_SELECT_CC_S:
-    emitFpuSelectPseudo(MI, /*IsDouble=*/false);
-    return;
-  case Bedrock::FP_SELECT_CC_D:
-    emitFpuSelectPseudo(MI, /*IsDouble=*/true);
-    return;
-  case Bedrock::FP_SELECT_CC_SD:
-    emitFpuSelectPseudo(MI, /*IsDouble=*/false);
-    return;
-  case Bedrock::FP_SELECT_CC_DS:
-    emitFpuSelectPseudo(MI, /*IsDouble=*/true);
-    return;
-  case Bedrock::FP_SELECT_TEST_SS:
-  case Bedrock::FP_SELECT_TEST_SD:
-    emitFpuSelectTestPseudo(MI, /*IsDouble=*/false);
-    return;
-  case Bedrock::FP_SELECT_TEST_DS:
-  case Bedrock::FP_SELECT_TEST_DD:
-    emitFpuSelectTestPseudo(MI, /*IsDouble=*/true);
-    return;
-  case Bedrock::FADDSrr:
-    emitFpuBinaryPseudo(MI, "FADD", "101000z010ssssdddd",
-                        /*IsDouble=*/false);
-    return;
-  case Bedrock::FADDDrr:
-    emitFpuBinaryPseudo(MI, "FADD", "101000z010ssssdddd",
-                        /*IsDouble=*/true);
-    return;
-  case Bedrock::FSUBSrr:
-    emitFpuBinaryPseudo(MI, "FSUB", "101000z100ssssdddd",
-                        /*IsDouble=*/false);
-    return;
-  case Bedrock::FSUBDrr:
-    emitFpuBinaryPseudo(MI, "FSUB", "101000z100ssssdddd",
-                        /*IsDouble=*/true);
-    return;
-  case Bedrock::FMULSrr:
-    emitFpuBinaryPseudo(MI, "FMUL", "101110z100ssssdddd",
-                        /*IsDouble=*/false);
-    return;
-  case Bedrock::FMULDrr:
-    emitFpuBinaryPseudo(MI, "FMUL", "101110z100ssssdddd",
-                        /*IsDouble=*/true);
-    return;
-  case Bedrock::FDIVSrr:
-    emitFpuBinaryPseudo(MI, "FDIV", "101010z100ssssdddd",
-                        /*IsDouble=*/false);
-    return;
-  case Bedrock::FDIVDrr:
-    emitFpuBinaryPseudo(MI, "FDIV", "101010z100ssssdddd",
-                        /*IsDouble=*/true);
-    return;
-  case Bedrock::FMODSrr:
-    emitFpuBinaryPseudo(MI, "FMOD", "101110z010ssssdddd",
-                        /*IsDouble=*/false, /*IsLong=*/true);
-    return;
-  case Bedrock::FMODDrr:
-    emitFpuBinaryPseudo(MI, "FMOD", "101110z010ssssdddd",
-                        /*IsDouble=*/true, /*IsLong=*/true);
-    return;
-  case Bedrock::FSCALESrr:
-    emitFpuBinaryPseudo(MI, "FSCALE", "101000z001ssssdddd",
-                        /*IsDouble=*/false, /*IsLong=*/true);
-    return;
-  case Bedrock::FSCALEDrr:
-    emitFpuBinaryPseudo(MI, "FSCALE", "101000z001ssssdddd",
-                        /*IsDouble=*/true, /*IsLong=*/true);
-    return;
-  case Bedrock::FMINSrr:
-    emitFpuBinaryPseudo(MI, "FMIN", "101110z001ssssdddd",
-                        /*IsDouble=*/false);
-    return;
-  case Bedrock::FMINDrr:
-    emitFpuBinaryPseudo(MI, "FMIN", "101110z001ssssdddd",
-                        /*IsDouble=*/true);
-    return;
-  case Bedrock::FMAXSrr:
-    emitFpuBinaryPseudo(MI, "FMAX", "101110z000ssssdddd",
-                        /*IsDouble=*/false);
-    return;
-  case Bedrock::FMAXDrr:
-    emitFpuBinaryPseudo(MI, "FMAX", "101110z000ssssdddd",
-                        /*IsDouble=*/true);
-    return;
-  case Bedrock::FCOPYSIGNSrrr:
-    emitFpuCopySignPseudo(MI, /*IsDouble=*/false);
-    return;
-  case Bedrock::FCOPYSIGNDrrr:
-    emitFpuCopySignPseudo(MI, /*IsDouble=*/true);
-    return;
-#define EMIT_FPU_UNARY(NAME, PATTERN)                                       \
-  case Bedrock::BEDROCK_##NAME##_S:                                         \
-    emitFpuUnaryPseudo(MI, #NAME, PATTERN, /*IsDouble=*/false);             \
-    return;                                                                  \
-  case Bedrock::BEDROCK_##NAME##_D:                                         \
-    emitFpuUnaryPseudo(MI, #NAME, PATTERN, /*IsDouble=*/true);              \
-    return;
-    EMIT_FPU_UNARY(FABS, "101000z000ssssdddd")
-    EMIT_FPU_UNARY(FNEG, "101110z101ssssdddd")
-    EMIT_FPU_UNARY(FSQRT, "101000z011ssssdddd")
-    EMIT_FPU_UNARY(FROUND, "101110z111ssssdddd")
-    EMIT_FPU_UNARY(FTRUNC, "101000z101ssssdddd")
-    EMIT_FPU_UNARY(FCEIL, "101000z110ssssdddd")
-    EMIT_FPU_UNARY(FFLOOR, "101010z111ssssdddd")
-#undef EMIT_FPU_UNARY
-  case Bedrock::BEDROCK_FINT_S:
-    emitFpuUnaryPseudo(MI, "FINT", "101100z010ssssdddd",
-                       /*IsDouble=*/false, /*IsLong=*/true);
-    return;
-  case Bedrock::BEDROCK_FINT_D:
-    emitFpuUnaryPseudo(MI, "FINT", "101100z010ssssdddd",
-                       /*IsDouble=*/true, /*IsLong=*/true);
-    return;
-  case Bedrock::BEDROCK_FGETEXP_S:
-    emitFpuUnaryPseudo(MI, "FGETEXP", "101100z000ssssdddd",
-                       /*IsDouble=*/false, /*IsLong=*/true);
-    return;
-  case Bedrock::BEDROCK_FGETEXP_D:
-    emitFpuUnaryPseudo(MI, "FGETEXP", "101100z000ssssdddd",
-                       /*IsDouble=*/true, /*IsLong=*/true);
-    return;
-  case Bedrock::BEDROCK_FGETMAN_S:
-    emitFpuUnaryPseudo(MI, "FGETMAN", "101100z001ssssdddd",
-                       /*IsDouble=*/false, /*IsLong=*/true);
-    return;
-  case Bedrock::BEDROCK_FGETMAN_D:
-    emitFpuUnaryPseudo(MI, "FGETMAN", "101100z001ssssdddd",
-                       /*IsDouble=*/true, /*IsLong=*/true);
-    return;
-#define EMIT_FUSED(NAME, PATTERN)                                            \
-  case Bedrock::BEDROCK_##NAME##_S:                                          \
-    emitFusedPseudo(MI, #NAME, PATTERN, /*IsDouble=*/false);                 \
-    return;                                                                  \
-  case Bedrock::BEDROCK_##NAME##_D:                                          \
-    emitFusedPseudo(MI, #NAME, PATTERN, /*IsDouble=*/true);                  \
-    return;
-    EMIT_FUSED(FMADD, "1111100110z101llllrrrrdddd")
-    EMIT_FUSED(FMSUB, "1111100110z110llllrrrrdddd")
-    EMIT_FUSED(FNMADD, "1111100110z111llllrrrrdddd")
-    EMIT_FUSED(FNMSUB, "1111100111z000llllrrrrdddd")
-#undef EMIT_FUSED
-#define EMIT_APPROX(NAME, PATTERN)                                           \
-  case Bedrock::BEDROCK_##NAME##_S:                                          \
-    emitApproxUnaryPseudo(MI, #NAME, PATTERN, /*IsDouble=*/false);           \
-    return;                                                                  \
-  case Bedrock::BEDROCK_##NAME##_D:                                          \
-    emitApproxUnaryPseudo(MI, #NAME, PATTERN, /*IsDouble=*/true);            \
-    return;
-    EMIT_APPROX(FCOSA, "1111100111z0100000ssssdddd")
-    EMIT_APPROX(FCOSHA, "1111100111z0100001ssssdddd")
-    EMIT_APPROX(FETOXA, "1111100111z0100010ssssdddd")
-    EMIT_APPROX(FETOXM1A, "1111100111z0100011ssssdddd")
-    EMIT_APPROX(FLOG10A, "1111100111z0100100ssssdddd")
-    EMIT_APPROX(FLOG2A, "1111100111z0100101ssssdddd")
-    EMIT_APPROX(FLOGNA, "1111100111z0100110ssssdddd")
-    EMIT_APPROX(FLOGNP1A, "1111100111z0100111ssssdddd")
-    EMIT_APPROX(FACOSA, "1111100111z0101000ssssdddd")
-    EMIT_APPROX(FSINA, "1111100111z0101001ssssdddd")
-    EMIT_APPROX(FSINHA, "1111100111z0101010ssssdddd")
-    EMIT_APPROX(FASINA, "1111100111z0101011ssssdddd")
-    EMIT_APPROX(FATANA, "1111100111z0101100ssssdddd")
-    EMIT_APPROX(FTANA, "1111100111z0101101ssssdddd")
-    EMIT_APPROX(FTANHA, "1111100111z0101110ssssdddd")
-    EMIT_APPROX(FTENTOXA, "1111100111z0101111ssssdddd")
-    EMIT_APPROX(FATANHA, "1111100111z0110000ssssdddd")
-    EMIT_APPROX(FTWOTOXA, "1111100111z0110001ssssdddd")
-#undef EMIT_APPROX
-  case Bedrock::BEDROCK_FSINCOSA_S:
-    emitSincosPseudo(MI, /*IsDouble=*/false);
-    return;
-  case Bedrock::BEDROCK_FSINCOSA_D:
-    emitSincosPseudo(MI, /*IsDouble=*/true);
-    return;
-  case Bedrock::FCVTSQSrr:
-    emitFpuConvert(MI, "FCVT", "11111000100z001010ssssdddd",
-                   /*IsDouble=*/false, /*SrcIsFPR=*/false, /*DstIsFPR=*/true);
-    return;
-  case Bedrock::FCVTSQDrr:
-    emitFpuConvert(MI, "FCVT", "11111000100z001010ssssdddd",
-                   /*IsDouble=*/true, /*SrcIsFPR=*/false, /*DstIsFPR=*/true);
-    return;
-  case Bedrock::FCVTUQSrr:
-    emitFpuConvert(MI, "FCVTU", "11111000100z001011ssssdddd",
-                   /*IsDouble=*/false, /*SrcIsFPR=*/false, /*DstIsFPR=*/true);
-    return;
-  case Bedrock::FCVTUQDrr:
-    emitFpuConvert(MI, "FCVTU", "11111000100z001011ssssdddd",
-                   /*IsDouble=*/true, /*SrcIsFPR=*/false, /*DstIsFPR=*/true);
-    return;
-  case Bedrock::FCVTStoQrr:
-    emitFpuConvert(MI, "FCVT", "11111000111z001010ssssdddd",
-                   /*IsDouble=*/false, /*SrcIsFPR=*/true, /*DstIsFPR=*/false);
-    return;
-  case Bedrock::FCVTDtoQrr:
-    emitFpuConvert(MI, "FCVT", "11111000111z001010ssssdddd",
-                   /*IsDouble=*/true, /*SrcIsFPR=*/true, /*DstIsFPR=*/false);
-    return;
-  case Bedrock::FCVTUStoQrr:
-    emitFpuConvert(MI, "FCVTU", "11111000111z001011ssssdddd",
-                   /*IsDouble=*/false, /*SrcIsFPR=*/true, /*DstIsFPR=*/false);
-    return;
-  case Bedrock::FCVTUDtoQrr:
-    emitFpuConvert(MI, "FCVTU", "11111000111z001011ssssdddd",
-                   /*IsDouble=*/true, /*SrcIsFPR=*/true, /*DstIsFPR=*/false);
-    return;
-  case Bedrock::FCVTDtoSrr:
-    emitFpuConvert(MI, "FCVT", "101010z010ssssdddd",
-                   /*IsDouble=*/false, /*SrcIsFPR=*/true, /*DstIsFPR=*/true);
-    return;
-  case Bedrock::FCVTStoDrr:
-    emitFpuConvert(MI, "FCVT", "101010z010ssssdddd",
-                   /*IsDouble=*/true, /*SrcIsFPR=*/true, /*DstIsFPR=*/true);
-    return;
   case Bedrock::LEAfi:
     emitFrameAddress(MI);
     return;
@@ -8617,12 +7119,6 @@ void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
     return;
   case Bedrock::LOADQrr:
     emitLoad(MI, 3, /*IsFrame=*/false);
-    return;
-  case Bedrock::FLOADSrr:
-    emitFpuLoad(MI, /*IsFrame=*/false, /*IsDouble=*/false);
-    return;
-  case Bedrock::FLOADDrr:
-    emitFpuLoad(MI, /*IsFrame=*/false, /*IsDouble=*/true);
     return;
   case Bedrock::LOADB_Zrx:
     emitLoadIndex(MI, 0, /*IsExt=*/true, /*IsSigned=*/false);
@@ -8696,12 +7192,6 @@ void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
   case Bedrock::LOADQro:
     emitLoadOffset(MI, 3);
     return;
-  case Bedrock::FLOADSro:
-    emitFpuLoadOffset(MI, /*IsDouble=*/false);
-    return;
-  case Bedrock::FLOADDro:
-    emitFpuLoadOffset(MI, /*IsDouble=*/true);
-    return;
   case Bedrock::LOADB_Zabs:
     emitAbsLoad(MI, 0, /*IsExt=*/true, /*IsSigned=*/false);
     return;
@@ -8726,12 +7216,6 @@ void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
   case Bedrock::LOADQabs:
     emitAbsLoad(MI, 3);
     return;
-  case Bedrock::FLOADSabs:
-    emitFpuAbsLoad(MI, /*IsDouble=*/false);
-    return;
-  case Bedrock::FLOADDabs:
-    emitFpuAbsLoad(MI, /*IsDouble=*/true);
-    return;
   case Bedrock::LOADB_Zfi:
     emitLoad(MI, 0, /*IsFrame=*/true, /*IsExt=*/true, /*IsSigned=*/false);
     return;
@@ -8755,12 +7239,6 @@ void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
     return;
   case Bedrock::LOADQfi:
     emitLoad(MI, 3, /*IsFrame=*/true);
-    return;
-  case Bedrock::FLOADSfi:
-    emitFpuLoad(MI, /*IsFrame=*/true, /*IsDouble=*/false);
-    return;
-  case Bedrock::FLOADDfi:
-    emitFpuLoad(MI, /*IsFrame=*/true, /*IsDouble=*/true);
     return;
   case Bedrock::STOREBrr:
     emitStore(MI, 0, /*IsFrame=*/false);
@@ -8798,12 +7276,6 @@ void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
   case Bedrock::STOREQspx:
     emitStoreSPIndex(MI, 3);
     return;
-  case Bedrock::FSTORESrr:
-    emitFpuStore(MI, /*IsFrame=*/false, /*IsDouble=*/false);
-    return;
-  case Bedrock::FSTOREDrr:
-    emitFpuStore(MI, /*IsFrame=*/false, /*IsDouble=*/true);
-    return;
   case Bedrock::STOREB_Immrr:
     emitImmStore(MI, 0, /*IsFrame=*/false);
     return;
@@ -8827,12 +7299,6 @@ void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
     return;
   case Bedrock::STOREQro:
     emitStoreOffset(MI, 3);
-    return;
-  case Bedrock::FSTORESro:
-    emitFpuStoreOffset(MI, /*IsDouble=*/false);
-    return;
-  case Bedrock::FSTOREDro:
-    emitFpuStoreOffset(MI, /*IsDouble=*/true);
     return;
   case Bedrock::STOREB_Immro:
     emitImmStoreOffset(MI, 0);
@@ -8858,12 +7324,6 @@ void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
   case Bedrock::STOREQabs:
     emitAbsStore(MI, 3);
     return;
-  case Bedrock::FSTORESabs:
-    emitFpuAbsStore(MI, /*IsDouble=*/false);
-    return;
-  case Bedrock::FSTOREDabs:
-    emitFpuAbsStore(MI, /*IsDouble=*/true);
-    return;
   case Bedrock::STOREB_Immabs:
     emitImmStoreAbs(MI, 0);
     return;
@@ -8887,12 +7347,6 @@ void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
     return;
   case Bedrock::STOREQfi:
     emitStore(MI, 3, /*IsFrame=*/true);
-    return;
-  case Bedrock::FSTORESfi:
-    emitFpuStore(MI, /*IsFrame=*/true, /*IsDouble=*/false);
-    return;
-  case Bedrock::FSTOREDfi:
-    emitFpuStore(MI, /*IsFrame=*/true, /*IsDouble=*/true);
     return;
   case Bedrock::STOREB_Immfi:
     emitImmStore(MI, 0, /*IsFrame=*/true);
@@ -8942,24 +7396,11 @@ void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
   case Bedrock::TLSDESC_CALL:
     emitTLSDescCall(MI);
     return;
-  case Bedrock::BEDROCK_CPUID:
   case Bedrock::BEDROCK_RDSTATUS:
-  case Bedrock::BEDROCK_RDPMC:
-  case Bedrock::BEDROCK_TRACE:
-  case Bedrock::BEDROCK_RDFSTATUS:
-  case Bedrock::BEDROCK_WRFSTATUS:
-  case Bedrock::BEDROCK_RDFFLAGS:
-  case Bedrock::BEDROCK_WRFFLAGS:
   case Bedrock::BEDROCK_CLMUL_B:
   case Bedrock::BEDROCK_CLMUL_W:
   case Bedrock::BEDROCK_CLMUL_L:
   case Bedrock::BEDROCK_CLMUL_Q:
-  case Bedrock::BEDROCK_MOVNT_B:
-  case Bedrock::BEDROCK_MOVNT_W:
-  case Bedrock::BEDROCK_MOVNT_L:
-  case Bedrock::BEDROCK_MOVNT_Q:
-  case Bedrock::BEDROCK_FCLASS_S:
-  case Bedrock::BEDROCK_FCLASS_D:
     emitPublicIntrinsic(MI);
     return;
   case Bedrock::BEDROCK_WRSTATUS:
@@ -8968,20 +7409,6 @@ void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
   case Bedrock::BEDROCK_RDSEG:
   case Bedrock::BEDROCK_RDSEG_CS:
   case Bedrock::BEDROCK_WRSEG:
-  case Bedrock::BEDROCK_FLSHDCACHE:
-  case Bedrock::BEDROCK_INVDCACHE:
-  case Bedrock::BEDROCK_INVICACHE:
-  case Bedrock::BEDROCK_WRBKDCACHE:
-  case Bedrock::BEDROCK_SYNCCACHE:
-  case Bedrock::BEDROCK_INVTLB:
-  case Bedrock::BEDROCK_INVPAGE:
-  case Bedrock::BEDROCK_INVASID:
-  case Bedrock::BEDROCK_SWPT:
-  case Bedrock::BEDROCK_SWPTA:
-  case Bedrock::BEDROCK_VTOP:
-  case Bedrock::BEDROCK_PTQUERY:
-  case Bedrock::BEDROCK_SAVE:
-  case Bedrock::BEDROCK_RESTORE:
     emitSystemIntrinsic(MI);
     return;
   }

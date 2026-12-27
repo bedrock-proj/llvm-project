@@ -19,12 +19,12 @@
 typedef enum __bedrock_segment_register {
   __BEDROCK_SEG_DS = 0,
   __BEDROCK_SEG_SS = 1,
-  __BEDROCK_SEG_GS0 = 2,
-  __BEDROCK_SEG_GS1 = 3,
-  __BEDROCK_SEG_GS2 = 4,
-  __BEDROCK_SEG_GS3 = 5,
-  __BEDROCK_SEG_GS4 = 6,
-  __BEDROCK_SEG_GS5 = 7
+  __BEDROCK_SEG_XS = 2,
+  __BEDROCK_SEG_GS0 = 3,
+  __BEDROCK_SEG_GS1 = 4,
+  __BEDROCK_SEG_GS2 = 5,
+  __BEDROCK_SEG_GS3 = 6,
+  __BEDROCK_SEG_GS4 = 7
 } __bedrock_segment_register_t;
 
 typedef enum __bedrock_control_register {
@@ -36,11 +36,13 @@ typedef enum __bedrock_control_register {
   __BEDROCK_CR_UCS = 0x010A,
   __BEDROCK_CR_UDS = 0x010B,
   __BEDROCK_CR_USS = 0x010C,
-  __BEDROCK_CR_UCTL = 0x010D,
-  __BEDROCK_CR_UINFO = 0x010E,
+  __BEDROCK_CR_UXS = 0x010D,
+  __BEDROCK_CR_UCTL = 0x010E,
+  __BEDROCK_CR_UINFO = 0x010F,
   __BEDROCK_CR_EPC = 0x0110,
   __BEDROCK_CR_ECS = 0x0111,
   __BEDROCK_CR_EDS = 0x0112,
+  __BEDROCK_CR_EXS = 0x0113,
   __BEDROCK_CR_SSS = 0x0200,
   __BEDROCK_CR_SSP = 0x0201,
   __BEDROCK_CR_ISS = 0x0210,
@@ -49,9 +51,7 @@ typedef enum __bedrock_control_register {
   __BEDROCK_CR_FSP = 0x0221,
   __BEDROCK_CR_DSS = 0x0230,
   __BEDROCK_CR_DSP = 0x0231,
-  __BEDROCK_CR_BOOTPC = 0x1000,
-  __BEDROCK_CR_BOOTCFG = 0x1001,
-  __BEDROCK_CR_PMC = 0x1100
+  __BEDROCK_CR_BOOTPC = 0x1000
 } __bedrock_control_register_t;
 
 static __inline__ void __bedrock_write_status(uint16_t value) {

@@ -42,60 +42,11 @@ inline constexpr MCPhysReg GeneralArgumentRegisters[] = {
 #undef BEDROCK_C_EMIT_VECTOR
 #undef BEDROCK_C_EMIT_PREDICATE
 
-#define BEDROCK_C_EMIT_GENERAL(REG)
-#define BEDROCK_C_EMIT_FLOATING(REG) Bedrock::REG,
-#define BEDROCK_C_EMIT_VECTOR(REG)
-#define BEDROCK_C_EMIT_PREDICATE(REG)
-#define BEDROCK_C_ARGUMENT_REGISTER(CLASS, INDEX, REG)                         \
-  BEDROCK_C_EMIT_##CLASS(REG)
-inline constexpr MCPhysReg FloatingArgumentRegisters[] = {
-#include "llvm/TargetParser/BedrockGenCABI.inc"
-};
-#undef BEDROCK_C_ARGUMENT_REGISTER
-#undef BEDROCK_C_EMIT_GENERAL
-#undef BEDROCK_C_EMIT_FLOATING
-#undef BEDROCK_C_EMIT_VECTOR
-#undef BEDROCK_C_EMIT_PREDICATE
-
-#define BEDROCK_C_EMIT_GENERAL(REG)
-#define BEDROCK_C_EMIT_FLOATING(REG)
-#define BEDROCK_C_EMIT_VECTOR(REG) Bedrock::REG,
-#define BEDROCK_C_EMIT_PREDICATE(REG)
-#define BEDROCK_C_ARGUMENT_REGISTER(CLASS, INDEX, REG)                         \
-  BEDROCK_C_EMIT_##CLASS(REG)
-inline constexpr MCPhysReg VectorArgumentRegisters[] = {
-#include "llvm/TargetParser/BedrockGenCABI.inc"
-};
-#undef BEDROCK_C_ARGUMENT_REGISTER
-#undef BEDROCK_C_EMIT_GENERAL
-#undef BEDROCK_C_EMIT_FLOATING
-#undef BEDROCK_C_EMIT_VECTOR
-#undef BEDROCK_C_EMIT_PREDICATE
-
-#define BEDROCK_C_EMIT_GENERAL(REG)
-#define BEDROCK_C_EMIT_FLOATING(REG)
-#define BEDROCK_C_EMIT_VECTOR(REG)
-#define BEDROCK_C_EMIT_PREDICATE(REG) Bedrock::REG,
-#define BEDROCK_C_ARGUMENT_REGISTER(CLASS, INDEX, REG)                         \
-  BEDROCK_C_EMIT_##CLASS(REG)
-inline constexpr MCPhysReg PredicateArgumentRegisters[] = {
-#include "llvm/TargetParser/BedrockGenCABI.inc"
-};
-#undef BEDROCK_C_ARGUMENT_REGISTER
-#undef BEDROCK_C_EMIT_GENERAL
-#undef BEDROCK_C_EMIT_FLOATING
-#undef BEDROCK_C_EMIT_VECTOR
-#undef BEDROCK_C_EMIT_PREDICATE
-
 } // namespace BedrockCABI
 
 class BedrockCCState final : public CCState {
   unsigned GeneralCursor = 0;
-  unsigned FloatCursor = 0;
-  unsigned VectorCursor = 0;
-  unsigned PredicateCursor = 0;
   bool GeneralExhausted = false;
-  bool FloatExhausted = false;
 
   bool HasPendingPair = false;
   bool PendingPairInReg = false;
@@ -109,21 +60,10 @@ public:
 
   unsigned getGeneralCursor() const { return GeneralCursor; }
   void setGeneralCursor(unsigned Cursor) { GeneralCursor = Cursor; }
-  unsigned getFloatCursor() const { return FloatCursor; }
-  void setFloatCursor(unsigned Cursor) { FloatCursor = Cursor; }
-  unsigned getVectorCursor() const { return VectorCursor; }
-  void setVectorCursor(unsigned Cursor) { VectorCursor = Cursor; }
-  unsigned getPredicateCursor() const { return PredicateCursor; }
-  void setPredicateCursor(unsigned Cursor) { PredicateCursor = Cursor; }
   bool isGeneralExhausted() const { return GeneralExhausted; }
   void exhaustGeneral() {
     GeneralExhausted = true;
     GeneralCursor = std::size(BedrockCABI::GeneralArgumentRegisters);
-  }
-  bool isFloatExhausted() const { return FloatExhausted; }
-  void exhaustFloat() {
-    FloatExhausted = true;
-    FloatCursor = std::size(BedrockCABI::FloatingArgumentRegisters);
   }
 
   bool hasPendingPair() const { return HasPendingPair; }
@@ -171,9 +111,6 @@ inline bool CC_Bedrock(unsigned ValNo, MVT ValVT, MVT LocVT,
                        Type *OrigTy, CCState &State) {
   auto &BState = static_cast<BedrockCCState &>(State);
   ArrayRef<MCPhysReg> GPRs = BedrockCABI::GeneralArgumentRegisters;
-  ArrayRef<MCPhysReg> FPRs = BedrockCABI::FloatingArgumentRegisters;
-  ArrayRef<MCPhysReg> VRs = BedrockCABI::VectorArgumentRegisters;
-  ArrayRef<MCPhysReg> PRs = BedrockCABI::PredicateArgumentRegisters;
   if (BState.hasPendingPair()) {
     if (BState.pendingPairIsReg())
       State.addLoc(CCValAssign::getReg(
@@ -186,85 +123,21 @@ inline bool CC_Bedrock(unsigned ValNo, MVT ValVT, MVT LocVT,
   }
 
   const bool IsGeneralPair = OrigTy && OrigTy->isIntegerTy(128);
-  const bool IsFloatPair = isBedrockComplexPair(OrigTy) ||
-                           ((ValVT == MVT::f32 || ValVT == MVT::f64) &&
-                            (ArgFlags.isSplit() || ArgFlags.isInReg()));
-  const bool IsPredicate =
-      ValVT.isScalableVector() && ValVT.getVectorElementType() == MVT::i1;
-  const bool IsVector = ValVT.isScalableVector() && !IsPredicate;
-  if (IsVector || IsPredicate) {
-    unsigned Cursor = IsPredicate ? BState.getPredicateCursor()
-                                  : BState.getVectorCursor();
-    ArrayRef<MCPhysReg> Regs = IsPredicate ? PRs : VRs;
-    if (!ArgFlags.isVarArg() && Cursor < Regs.size()) {
-      MCRegister Reg = State.AllocateReg(Regs[Cursor]);
-      assert(Reg && "Bedrock scalable cursor disagrees with CC state");
-      if (IsPredicate)
-        BState.setPredicateCursor(Cursor + 1);
-      else
-        BState.setVectorCursor(Cursor + 1);
-      State.addLoc(
-          CCValAssign::getReg(ValNo, ValVT, Reg, ValVT, CCValAssign::Full));
-      return false;
-    }
-
-    // The caller owns the complete scalable object. The ABI passes its
-    // address as a GENERAL value, except that an unnamed variadic argument
-    // forces that pointer itself into a complete 16-byte stack slot.
-    if (!ArgFlags.isVarArg()) {
-      unsigned GeneralCursor = BState.getGeneralCursor();
-      if (!BState.isGeneralExhausted() &&
-          GeneralCursor < std::size(GPRs)) {
-        MCRegister Reg = State.AllocateReg(GPRs[GeneralCursor]);
-        assert(Reg && "Bedrock indirect cursor disagrees with CC state");
-        BState.setGeneralCursor(GeneralCursor + 1);
-        State.addLoc(CCValAssign::getReg(ValNo, ValVT, Reg, MVT::i64,
-                                         CCValAssign::Indirect));
-        return false;
-      }
-      BState.exhaustGeneral();
-    }
-    int64_t Offset = State.AllocateStack(
-        BedrockCABI::ArgumentSlot, Align(BedrockCABI::ArgumentSlot));
-    State.addLoc(CCValAssign::getMem(ValNo, ValVT, Offset, MVT::i64,
-                                     CCValAssign::Indirect));
-    return false;
-  }
+  // The parts of a complex value are integers here. Its parts are GENERAL
+  // values of their own, except that an unnamed one shares a stack slot.
+  const bool IsComplexPair = isBedrockComplexPair(OrigTy) || ArgFlags.isInReg();
 
   // The fixed and variable portions intentionally use different placement
   // rules. Every unnamed argument occupies one complete 16-byte stack slot;
-  // it neither consumes nor exhausts either register cursor.
+  // it neither consumes nor exhausts the register cursor.
   if (ArgFlags.isVarArg()) {
     int64_t Offset = State.AllocateStack(
         BedrockCABI::ArgumentSlot, Align(BedrockCABI::ArgumentSlot));
-    if (IsGeneralPair || IsFloatPair)
+    if (IsGeneralPair || IsComplexPair)
       BState.setPendingPairOffset(Offset +
-                                  (IsFloatPair ? ValVT.getStoreSize() : 8));
+                                  (IsComplexPair ? ValVT.getStoreSize() : 8));
     State.addLoc(CCValAssign::getMem(ValNo, ValVT, Offset, LocVT,
                                      CCValAssign::Full));
-    return false;
-  }
-
-  if (IsFloatPair) {
-    unsigned Cursor = BState.getFloatCursor();
-    if (!BState.isFloatExhausted() && Cursor + 1 < std::size(FPRs)) {
-      MCRegister Real = State.AllocateReg(FPRs[Cursor]);
-      MCRegister Imaginary = State.AllocateReg(FPRs[Cursor + 1]);
-      assert(Real && Imaginary &&
-             "Bedrock float-pair cursor disagrees with CC state");
-      BState.setFloatCursor(Cursor + 2);
-      BState.setPendingPairReg(Imaginary);
-      State.addLoc(
-          CCValAssign::getReg(ValNo, ValVT, Real, ValVT, CCValAssign::Full));
-      return false;
-    }
-
-    BState.exhaustFloat();
-    int64_t Offset = State.AllocateStack(
-        BedrockCABI::ArgumentSlot, Align(BedrockCABI::ArgumentSlot));
-    BState.setPendingPairOffset(Offset + ValVT.getStoreSize());
-    State.addLoc(
-        CCValAssign::getMem(ValNo, ValVT, Offset, ValVT, CCValAssign::Full));
     return false;
   }
 
@@ -287,25 +160,6 @@ inline bool CC_Bedrock(unsigned ValNo, MVT ValVT, MVT LocVT,
     BState.setPendingPairOffset(Offset + 8);
     State.addLoc(
         CCValAssign::getMem(ValNo, ValVT, Offset, MVT::i64, CCValAssign::Full));
-    return false;
-  }
-
-  if (ValVT == MVT::f32 || ValVT == MVT::f64) {
-    unsigned Cursor = BState.getFloatCursor();
-    if (!BState.isFloatExhausted() && Cursor < std::size(FPRs)) {
-      MCRegister Reg = State.AllocateReg(FPRs[Cursor]);
-      assert(Reg && "Bedrock float cursor disagrees with CC state");
-      BState.setFloatCursor(Cursor + 1);
-      State.addLoc(
-          CCValAssign::getReg(ValNo, ValVT, Reg, ValVT, CCValAssign::Full));
-      return false;
-    }
-
-    BState.exhaustFloat();
-    int64_t Offset = State.AllocateStack(
-        BedrockCABI::ArgumentSlot, Align(BedrockCABI::ArgumentSlot));
-    State.addLoc(
-        CCValAssign::getMem(ValNo, ValVT, Offset, ValVT, CCValAssign::Full));
     return false;
   }
 
