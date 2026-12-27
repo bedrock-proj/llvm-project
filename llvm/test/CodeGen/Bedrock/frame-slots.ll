@@ -27,18 +27,16 @@ define i32 @spill(i32 %a, i32 %b) nounwind {
 ;
 ; O2-LABEL: spill:
 ; O2:       ; %bb.0:
-; O2-NEXT:    sub.q 24, sp
-; O2-NEXT:    mov.q r8, [sp + 16] ; 8-byte Folded Spill
-; O2-NEXT:    mov.q r9, [sp + 8] ; 8-byte Folded Spill
+; O2-NEXT:    pushp pair4
+; O2-NEXT:    sub.q 8, sp
 ; O2-NEXT:    mov.q r1, r8
 ; O2-NEXT:    mov.q r0, r9
 ; O2-NEXT:    extsq.l r9, r0
 ; O2-NEXT:    call narrow
 ; O2-NEXT:    add.l r8, r0
 ; O2-NEXT:    add.l r9, r0
-; O2-NEXT:    mov.q [sp + 8], r9 ; 8-byte Folded Reload
-; O2-NEXT:    mov.q [sp + 16], r8 ; 8-byte Folded Reload
-; O2-NEXT:    add.q 24, sp
+; O2-NEXT:    add.q 8, sp
+; O2-NEXT:    popp pair4
 ; O2-NEXT:    ret
   %r = call i32 @narrow(i32 signext %a)
   %s = add i32 %r, %b
@@ -51,34 +49,33 @@ define i32 @spill(i32 %a, i32 %b) nounwind {
 define i64 @incoming(i64 %a, i64 %b, i64 %c, i64 %d, i64 %e, i64 %f, i64 %g,
 ; O0-LABEL: incoming:
 ; O0:       ; %bb.0:
-; O0-NEXT:    sub.q 56, sp
-; O0-NEXT:    mov.q r2, [sp + 24] ; 8-byte Folded Spill
+; O0-NEXT:    sub.q 40, sp
+; O0-NEXT:    mov.q r2, [sp + 8] ; 8-byte Folded Spill
+; O0-NEXT:    mov.q r1, [sp] ; 8-byte Folded Spill
+; O0-NEXT:    mov.q [sp + 56], r1
 ; O0-NEXT:    mov.q r1, [sp + 16] ; 8-byte Folded Spill
-; O0-NEXT:    mov.q [sp + 72], r1
-; O0-NEXT:    mov.q r1, [sp + 32] ; 8-byte Folded Spill
-; O0-NEXT:    mov.q r0, [sp + 48]
-; O0-NEXT:    lea.q [sp + 48], r0
+; O0-NEXT:    mov.q r0, [sp + 32]
+; O0-NEXT:    lea.q [sp + 32], r0
 ; O0-NEXT:    call use
-; O0-NEXT:    mov.q [sp + 16], r0 ; 8-byte Folded Reload
+; O0-NEXT:    mov.q [sp], r0 ; 8-byte Folded Reload
 ; O0-NEXT:    call take
 ; O0-NEXT:    mov.q r0, r1
-; O0-NEXT:    mov.q [sp + 24], r0 ; 8-byte Folded Reload
-; O0-NEXT:    mov.q r1, [sp + 40] ; 8-byte Folded Spill
+; O0-NEXT:    mov.q [sp + 8], r0 ; 8-byte Folded Reload
+; O0-NEXT:    mov.q r1, [sp + 24] ; 8-byte Folded Spill
 ; O0-NEXT:    call take
-; O0-NEXT:    mov.q [sp + 32], r1 ; 8-byte Folded Reload
+; O0-NEXT:    mov.q [sp + 16], r1 ; 8-byte Folded Reload
 ; O0-NEXT:    mov.q r0, r2
-; O0-NEXT:    mov.q [sp + 40], r0 ; 8-byte Folded Reload
+; O0-NEXT:    mov.q [sp + 24], r0 ; 8-byte Folded Reload
 ; O0-NEXT:    add.q r2, r0
 ; O0-NEXT:    add.q r1, r0
-; O0-NEXT:    add.q 56, sp
+; O0-NEXT:    add.q 40, sp
 ; O0-NEXT:    ret
 ;
 ; O2-LABEL: incoming:
 ; O2:       ; %bb.0:
-; O2-NEXT:    sub.q 40, sp
-; O2-NEXT:    mov.q r8, [sp + 32] ; 8-byte Folded Spill
-; O2-NEXT:    mov.q r9, [sp + 24] ; 8-byte Folded Spill
-; O2-NEXT:    mov.q r10, [sp + 16] ; 8-byte Folded Spill
+; O2-NEXT:    pushp pair4
+; O2-NEXT:    push r10
+; O2-NEXT:    sub.q 16, sp
 ; O2-NEXT:    mov.q r2, r8
 ; O2-NEXT:    mov.q r1, r9
 ; O2-NEXT:    mov.q r0, [sp + 8]
@@ -92,10 +89,9 @@ define i64 @incoming(i64 %a, i64 %b, i64 %c, i64 %d, i64 %e, i64 %f, i64 %g,
 ; O2-NEXT:    call take
 ; O2-NEXT:    add.q r9, r0
 ; O2-NEXT:    add.q r10, r0
-; O2-NEXT:    mov.q [sp + 16], r10 ; 8-byte Folded Reload
-; O2-NEXT:    mov.q [sp + 24], r9 ; 8-byte Folded Reload
-; O2-NEXT:    mov.q [sp + 32], r8 ; 8-byte Folded Reload
-; O2-NEXT:    add.q 40, sp
+; O2-NEXT:    add.q 16, sp
+; O2-NEXT:    pop r10
+; O2-NEXT:    popp pair4
 ; O2-NEXT:    ret
                      i64 %h, i64 %stack) nounwind {
   %p = alloca i64
@@ -113,29 +109,28 @@ define i64 @incoming(i64 %a, i64 %b, i64 %c, i64 %d, i64 %e, i64 %f, i64 %g,
 define i64 @aligned(i64 %a, i64 %b, i64 %c) nounwind {
 ; O0-LABEL: aligned:
 ; O0:       ; %bb.0:
-; O0-NEXT:    sub.q 56, sp
-; O0-NEXT:    mov.q r2, [sp + 24] ; 8-byte Folded Spill
-; O0-NEXT:    mov.q r1, [sp + 16] ; 8-byte Folded Spill
-; O0-NEXT:    mov.q r0, [sp + 40]
-; O0-NEXT:    lea.q [sp + 40], r0
+; O0-NEXT:    sub.q 40, sp
+; O0-NEXT:    mov.q r2, [sp + 8] ; 8-byte Folded Spill
+; O0-NEXT:    mov.q r1, [sp] ; 8-byte Folded Spill
+; O0-NEXT:    mov.q r0, [sp + 24]
+; O0-NEXT:    lea.q [sp + 24], r0
 ; O0-NEXT:    call use
+; O0-NEXT:    mov.q [sp], r0 ; 8-byte Folded Reload
+; O0-NEXT:    call take
+; O0-NEXT:    mov.q r0, r1
+; O0-NEXT:    mov.q [sp + 8], r0 ; 8-byte Folded Reload
+; O0-NEXT:    mov.q r1, [sp + 16] ; 8-byte Folded Spill
+; O0-NEXT:    call take
+; O0-NEXT:    mov.q r0, r1
 ; O0-NEXT:    mov.q [sp + 16], r0 ; 8-byte Folded Reload
-; O0-NEXT:    call take
-; O0-NEXT:    mov.q r0, r1
-; O0-NEXT:    mov.q [sp + 24], r0 ; 8-byte Folded Reload
-; O0-NEXT:    mov.q r1, [sp + 32] ; 8-byte Folded Spill
-; O0-NEXT:    call take
-; O0-NEXT:    mov.q r0, r1
-; O0-NEXT:    mov.q [sp + 32], r0 ; 8-byte Folded Reload
 ; O0-NEXT:    add.q r1, r0
-; O0-NEXT:    add.q 56, sp
+; O0-NEXT:    add.q 40, sp
 ; O0-NEXT:    ret
 ;
 ; O2-LABEL: aligned:
 ; O2:       ; %bb.0:
-; O2-NEXT:    sub.q 40, sp
-; O2-NEXT:    mov.q r8, [sp + 32] ; 8-byte Folded Spill
-; O2-NEXT:    mov.q r9, [sp + 24] ; 8-byte Folded Spill
+; O2-NEXT:    pushp pair4
+; O2-NEXT:    sub.q 24, sp
 ; O2-NEXT:    mov.q r2, r8
 ; O2-NEXT:    mov.q r1, r9
 ; O2-NEXT:    mov.q r0, [sp + 8]
@@ -147,9 +142,8 @@ define i64 @aligned(i64 %a, i64 %b, i64 %c) nounwind {
 ; O2-NEXT:    mov.q r8, r0
 ; O2-NEXT:    call take
 ; O2-NEXT:    add.q r9, r0
-; O2-NEXT:    mov.q [sp + 24], r9 ; 8-byte Folded Reload
-; O2-NEXT:    mov.q [sp + 32], r8 ; 8-byte Folded Reload
-; O2-NEXT:    add.q 40, sp
+; O2-NEXT:    add.q 24, sp
+; O2-NEXT:    popp pair4
 ; O2-NEXT:    ret
   %p = alloca [2 x i64], align 16
   store i64 %a, ptr %p
@@ -163,15 +157,15 @@ define i64 @aligned(i64 %a, i64 %b, i64 %c) nounwind {
 define i64 @select_widths(i32 %a, i32 %b, i64 %x, i64 %y) nounwind {
 ; O0-LABEL: select_widths:
 ; O0:       ; %bb.0:
-; O0-NEXT:    sub.q 16, sp
-; O0-NEXT:    mov.q r3, [sp + 8] ; 8-byte Folded Spill
+; O0-NEXT:    sub.q 8, sp
+; O0-NEXT:    mov.q r3, [sp] ; 8-byte Folded Spill
 ; O0-NEXT:    mov.q r0, r3
-; O0-NEXT:    mov.q [sp + 8], r0 ; 8-byte Folded Reload
+; O0-NEXT:    mov.q [sp], r0 ; 8-byte Folded Reload
 ; O0-NEXT:    ; kill: def $r4 killed $r1
 ; O0-NEXT:    ; kill: def $r4 killed $r3
 ; O0-NEXT:    cmp.l r1, r3
 ; O0-NEXT:    movlt.q r2, r0
-; O0-NEXT:    add.q 16, sp
+; O0-NEXT:    add.q 8, sp
 ; O0-NEXT:    ret
 ;
 ; O2-LABEL: select_widths:

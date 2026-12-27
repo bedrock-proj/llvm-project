@@ -19,7 +19,7 @@ declare signext i32 @signext_sink(i32)
 
 define i64 @first_unnamed(i64 %tag, ...) {
 ; CHECK-LABEL: first_unnamed:
-; CHECK: mov.q [sp + 32], r0
+; CHECK: mov.q [sp + 24], r0
 ; CHECK: ret
   %list = alloca ptr, align 8
   call void @llvm.va_start.p0(ptr %list)
@@ -32,7 +32,7 @@ define i64 @unnamed_after_named_stack(
     i64 %a0, i64 %a1, i64 %a2, i64 %a3, i64 %a4,
     i64 %a5, i64 %a6, i64 %a7, i64 %a8, ...) {
 ; CHECK-LABEL: unnamed_after_named_stack:
-; CHECK: mov.q [sp + 48], r0
+; CHECK: mov.q [sp + 40], r0
 ; CHECK: ret
   %list = alloca ptr, align 8
   call void @llvm.va_start.p0(ptr %list)

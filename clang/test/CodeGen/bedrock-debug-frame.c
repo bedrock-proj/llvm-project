@@ -13,7 +13,7 @@ int near_debug_frame(int x) {
 // CFI: DW_CFA_same_value: CS
 // CFI: DW_CFA_def_cfa: SP +8
 // CFI-NEXT: DW_CFA_offset: PC -8
-// CFI: DW_CFA_def_cfa_offset: +24
+// CFI: DW_CFA_def_cfa_offset: +16
 // CFI: DW_CFA_def_cfa_offset: +8
 // SECTIONS: Name: .debug_frame
 // SECTIONS-NOT: Name: .eh_frame

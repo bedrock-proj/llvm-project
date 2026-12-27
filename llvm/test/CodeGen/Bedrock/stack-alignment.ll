@@ -14,9 +14,9 @@ declare void @use(ptr)
 define void @dynamic_aligned_alloca(i64 %size) nounwind {
 ; CHECK-LABEL: dynamic_aligned_alloca:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    sub.q 16, sp
-; CHECK-NEXT:    mov.q r15, [sp + 8] ; 8-byte Folded Spill
+; CHECK-NEXT:    push r15
 ; CHECK-NEXT:    mov.q sp, r15
+; CHECK-NEXT:    sub.q 8, sp
 ; CHECK-NEXT:    lea.q [r0 + 7], r1
 ; CHECK-NEXT:    and.q -8, r1
 ; CHECK-NEXT:    mov.q sp, r0
@@ -27,8 +27,7 @@ define void @dynamic_aligned_alloca(i64 %size) nounwind {
 ; CHECK-NEXT:    call use
 ; CHECK-NEXT:    add.q 8, sp
 ; CHECK-NEXT:    mov.q r15, sp
-; CHECK-NEXT:    mov.q [sp + 8], r15 ; 8-byte Folded Reload
-; CHECK-NEXT:    add.q 16, sp
+; CHECK-NEXT:    pop r15
 ; CHECK-NEXT:    ret
   %slot = alloca i8, i64 %size, align 16
   call void @use(ptr %slot)
@@ -41,9 +40,9 @@ define void @dynamic_aligned_alloca(i64 %size) nounwind {
 define void @dynamic_call_alignment(i64 %size) nounwind {
 ; CHECK-LABEL: dynamic_call_alignment:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    sub.q 16, sp
-; CHECK-NEXT:    mov.q r15, [sp + 8] ; 8-byte Folded Spill
+; CHECK-NEXT:    push r15
 ; CHECK-NEXT:    mov.q sp, r15
+; CHECK-NEXT:    sub.q 8, sp
 ; CHECK-NEXT:    lea.q [r0 + 7], r1
 ; CHECK-NEXT:    and.q -8, r1
 ; CHECK-NEXT:    mov.q sp, r0
@@ -54,8 +53,7 @@ define void @dynamic_call_alignment(i64 %size) nounwind {
 ; CHECK-NEXT:    call use
 ; CHECK-NEXT:    add.q 8, sp
 ; CHECK-NEXT:    mov.q r15, sp
-; CHECK-NEXT:    mov.q [sp + 8], r15 ; 8-byte Folded Reload
-; CHECK-NEXT:    add.q 16, sp
+; CHECK-NEXT:    pop r15
 ; CHECK-NEXT:    ret
   %slot = alloca i8, i64 %size, align 8
   call void @use(ptr %slot)
@@ -68,16 +66,13 @@ define void @dynamic_call_alignment(i64 %size) nounwind {
 define i64 @realigned_base_reserved(i64 %a, i64 %b, i64 %c, i64 %d,
 ; CHECK-LABEL: realigned_base_reserved:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    sub.q 192, sp
-; CHECK-NEXT:    mov.q r8, [sp + 184] ; 8-byte Folded Spill
-; CHECK-NEXT:    mov.q r9, [sp + 176] ; 8-byte Folded Spill
-; CHECK-NEXT:    mov.q r10, [sp + 168] ; 8-byte Folded Spill
-; CHECK-NEXT:    mov.q r11, [sp + 160] ; 8-byte Folded Spill
-; CHECK-NEXT:    mov.q r12, [sp + 152] ; 8-byte Folded Spill
-; CHECK-NEXT:    mov.q r13, [sp + 144] ; 8-byte Folded Spill
-; CHECK-NEXT:    mov.q r14, [sp + 136] ; 8-byte Folded Spill
-; CHECK-NEXT:    mov.q r15, [sp + 128] ; 8-byte Folded Spill
+; CHECK-NEXT:    push r15
 ; CHECK-NEXT:    mov.q sp, r15
+; CHECK-NEXT:    pushp pair4
+; CHECK-NEXT:    pushp pair5
+; CHECK-NEXT:    pushp pair6
+; CHECK-NEXT:    push r14
+; CHECK-NEXT:    sub.q 128, sp
 ; CHECK-NEXT:    mov.q sp, r14
 ; CHECK-NEXT:    and.q -64, r14
 ; CHECK-NEXT:    mov.q r14, sp
@@ -105,15 +100,12 @@ define i64 @realigned_base_reserved(i64 %a, i64 %b, i64 %c, i64 %d,
 ; CHECK-NEXT:    add.q r0, r13
 ; CHECK-NEXT:    mov.q r13, r0
 ; CHECK-NEXT:    mov.q r15, sp
-; CHECK-NEXT:    mov.q [sp + 128], r15 ; 8-byte Folded Reload
-; CHECK-NEXT:    mov.q [sp + 136], r14 ; 8-byte Folded Reload
-; CHECK-NEXT:    mov.q [sp + 144], r13 ; 8-byte Folded Reload
-; CHECK-NEXT:    mov.q [sp + 152], r12 ; 8-byte Folded Reload
-; CHECK-NEXT:    mov.q [sp + 160], r11 ; 8-byte Folded Reload
-; CHECK-NEXT:    mov.q [sp + 168], r10 ; 8-byte Folded Reload
-; CHECK-NEXT:    mov.q [sp + 176], r9 ; 8-byte Folded Reload
-; CHECK-NEXT:    mov.q [sp + 184], r8 ; 8-byte Folded Reload
-; CHECK-NEXT:    add.q 192, sp
+; CHECK-NEXT:    sub.q 56, sp
+; CHECK-NEXT:    pop r14
+; CHECK-NEXT:    popp pair6
+; CHECK-NEXT:    popp pair5
+; CHECK-NEXT:    popp pair4
+; CHECK-NEXT:    pop r15
 ; CHECK-NEXT:    ret
                                     i64 %e, i64 %f, i64 %g) nounwind {
   %slot = alloca i64, align 64
@@ -135,15 +127,15 @@ define i64 @realigned_base_reserved(i64 %a, i64 %b, i64 %c, i64 %d,
 define i64 @realigned_stack_argument(i64 %a0, i64 %a1, i64 %a2, i64 %a3,
 ; CHECK-LABEL: realigned_stack_argument:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    sub.q 64, sp
-; CHECK-NEXT:    mov.q r8, [sp + 56] ; 8-byte Folded Spill
-; CHECK-NEXT:    mov.q r14, [sp + 48] ; 8-byte Folded Spill
-; CHECK-NEXT:    mov.q r15, [sp + 40] ; 8-byte Folded Spill
+; CHECK-NEXT:    push r15
 ; CHECK-NEXT:    mov.q sp, r15
+; CHECK-NEXT:    push r8
+; CHECK-NEXT:    push r14
+; CHECK-NEXT:    sub.q 40, sp
 ; CHECK-NEXT:    mov.q sp, r14
 ; CHECK-NEXT:    and.q -64, r14
 ; CHECK-NEXT:    mov.q r14, sp
-; CHECK-NEXT:    mov.q [r15 + 80], r8
+; CHECK-NEXT:    mov.q [r15 + 24], r8
 ; CHECK-NEXT:    mov.q r8, [r14]
 ; CHECK-NEXT:    sub.q 8, sp
 ; CHECK-NEXT:    lea.q [r14], r0
@@ -151,10 +143,10 @@ define i64 @realigned_stack_argument(i64 %a0, i64 %a1, i64 %a2, i64 %a3,
 ; CHECK-NEXT:    add.q 8, sp
 ; CHECK-NEXT:    mov.q r8, r0
 ; CHECK-NEXT:    mov.q r15, sp
-; CHECK-NEXT:    mov.q [sp + 40], r15 ; 8-byte Folded Reload
-; CHECK-NEXT:    mov.q [sp + 48], r14 ; 8-byte Folded Reload
-; CHECK-NEXT:    mov.q [sp + 56], r8 ; 8-byte Folded Reload
-; CHECK-NEXT:    add.q 64, sp
+; CHECK-NEXT:    sub.q 16, sp
+; CHECK-NEXT:    pop r14
+; CHECK-NEXT:    pop r8
+; CHECK-NEXT:    pop r15
 ; CHECK-NEXT:    ret
                                      i64 %a4, i64 %a5, i64 %a6, i64 %a7,
                                      i64 %a8) nounwind {
@@ -169,12 +161,10 @@ define i64 @realigned_stack_argument(i64 %a0, i64 %a1, i64 %a2, i64 %a3,
 define void @leaf_clobber_r8() nounwind {
 ; CHECK-LABEL: leaf_clobber_r8:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    sub.q 16, sp
-; CHECK-NEXT:    mov.q r8, [sp + 8] ; 8-byte Folded Spill
+; CHECK-NEXT:    push r8
 ; CHECK-NEXT:    ;APP
 ; CHECK-NEXT:    ;NO_APP
-; CHECK-NEXT:    mov.q [sp + 8], r8 ; 8-byte Folded Reload
-; CHECK-NEXT:    add.q 16, sp
+; CHECK-NEXT:    pop r8
 ; CHECK-NEXT:    ret
   call void asm sideeffect "", "~{r8}"()
   ret void
@@ -184,14 +174,10 @@ define void @leaf_clobber_r8() nounwind {
 define void @leaf_clobber_r8_r9() nounwind {
 ; CHECK-LABEL: leaf_clobber_r8_r9:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    sub.q 16, sp
-; CHECK-NEXT:    mov.q r8, [sp + 8] ; 8-byte Folded Spill
-; CHECK-NEXT:    mov.q r9, [sp] ; 8-byte Folded Spill
+; CHECK-NEXT:    pushp pair4
 ; CHECK-NEXT:    ;APP
 ; CHECK-NEXT:    ;NO_APP
-; CHECK-NEXT:    mov.q [sp], r9 ; 8-byte Folded Reload
-; CHECK-NEXT:    mov.q [sp + 8], r8 ; 8-byte Folded Reload
-; CHECK-NEXT:    add.q 16, sp
+; CHECK-NEXT:    popp pair4
 ; CHECK-NEXT:    ret
   call void asm sideeffect "", "~{r8},~{r9}"()
   ret void
@@ -254,14 +240,12 @@ define i64 @compact_tail_call(i64 %x) minsize optsize nounwind {
 define i64 @call_with_single_save(i64 %x) nounwind {
 ; CHECK-LABEL: call_with_single_save:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    sub.q 24, sp
-; CHECK-NEXT:    mov.q r8, [sp + 16] ; 8-byte Folded Spill
+; CHECK-NEXT:    push r8
 ; CHECK-NEXT:    ;APP
 ; CHECK-NEXT:    ;NO_APP
 ; CHECK-NEXT:    call callee
 ; CHECK-NEXT:    inc.q r0
-; CHECK-NEXT:    mov.q [sp + 16], r8 ; 8-byte Folded Reload
-; CHECK-NEXT:    add.q 24, sp
+; CHECK-NEXT:    pop r8
 ; CHECK-NEXT:    ret
   call void asm sideeffect "", "~{r8}"()
   %v = call i64 @callee(i64 %x)

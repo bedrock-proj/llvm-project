@@ -189,6 +189,11 @@ void BedrockInstPrinter::printCond(const MCInst *MI, unsigned OpNo,
     O << BedrockMC::getCondName(Cond);
 }
 
+void BedrockInstPrinter::printGPRPair(const MCInst *MI, unsigned OpNo,
+                                      raw_ostream &O) {
+  O << "pair" << MI->getOperand(OpNo).getImm();
+}
+
 void BedrockInstPrinter::printOrder(const MCInst *MI, unsigned OpNo,
                                     raw_ostream &O) {
   O << BedrockMC::getOrderName(MI->getOperand(OpNo).getImm());

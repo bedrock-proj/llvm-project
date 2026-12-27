@@ -69,16 +69,14 @@ declare void @g()
 define void @call() nounwind {
 ; CHECK-LABEL: call:
 ; CHECK:       ; %bb.0: ; %entry
-; CHECK-NEXT:    sub.q 24, sp
-; CHECK-NEXT:    mov.q r8, [sp + 16] ; 8-byte Folded Spill
+; CHECK-NEXT:    push r8
 ; CHECK-NEXT:    mov.l 20, r8
 ; CHECK-NEXT:  .LBB2_1: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    call g
 ; CHECK-NEXT:    djne.l r8, .LBB2_1
 ; CHECK-NEXT:  ; %bb.2: ; %done
-; CHECK-NEXT:    mov.q [sp + 16], r8 ; 8-byte Folded Reload
-; CHECK-NEXT:    add.q 24, sp
+; CHECK-NEXT:    pop r8
 ; CHECK-NEXT:    ret
 entry:
   br label %loop

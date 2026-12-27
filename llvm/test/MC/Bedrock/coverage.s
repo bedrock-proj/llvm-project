@@ -6,11 +6,11 @@
 ; RUN:   | llvm-mc -triple=bedrock -disassemble -show-encoding \
 ; RUN:   | FileCheck %s --check-prefixes=CHECK-INST
 
-pushp 3
-// CHECK-INST: pushp	3                               ; encoding: [0x13]
+pushp PAIR3
+// CHECK-INST: pushp	pair3                           ; encoding: [0x13]
 
-popp 4
-// CHECK-INST: popp	4                               ; encoding: [0x1c]
+popp pair4
+// CHECK-INST: popp	pair4                           ; encoding: [0x1c]
 
 setf 10
 // CHECK-INST: setf	10                              ; encoding: [0xc3,0xb9,0x1a]

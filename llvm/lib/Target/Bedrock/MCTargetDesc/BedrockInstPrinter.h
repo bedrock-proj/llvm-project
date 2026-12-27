@@ -49,6 +49,7 @@ private:
                 raw_ostream &O);
   void printCond(const MCInst *MI, unsigned OpNo, raw_ostream &O);
   void printRepeatBody(const MCInst *MI, unsigned OpNo, raw_ostream &O);
+  void printGPRPair(const MCInst *MI, unsigned OpNo, raw_ostream &O);
   void printOrder(const MCInst *MI, unsigned OpNo, raw_ostream &O);
 };
 

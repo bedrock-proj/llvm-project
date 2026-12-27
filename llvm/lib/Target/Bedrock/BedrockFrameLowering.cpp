@@ -12,11 +12,13 @@
 #include "llvm/CodeGen/MachineFrameInfo.h"
 #include "llvm/CodeGen/MachineFunction.h"
 #include "llvm/CodeGen/MachineInstrBuilder.h"
+#include "llvm/CodeGen/MachineRegisterInfo.h"
 #include "llvm/Target/TargetMachine.h"
 
 using namespace llvm;
 
 static constexpr unsigned ReturnAddressBytes = 8;
+static constexpr unsigned SlotBytes = 8;
 static constexpr unsigned FrameAlignment = 16;
 
 // The areas for calls are multiples of 8 bytes.
@@ -66,6 +68,118 @@ void BedrockFrameLowering::adjustSP(MachineBasicBlock &MBB,
   BuildMI(MBB, I, DL, TII.get(Opcode)).addImm(Bytes).setMIFlag(Flag);
 }
 
+/// The register that the same push saves as R, or none.
+static MCRegister getPairSecond(ArrayRef<CalleeSavedInfo> CSI, unsigned I) {
+  unsigned First = CSI[I].getReg() - Bedrock::R0;
+  if (First % 2 == 0 && I + 1 != CSI.size() &&
+      CSI[I + 1].getReg() == CSI[I].getReg() + 1)
+    return CSI[I + 1].getReg();
+  return MCRegister();
+}
+
+bool BedrockFrameLowering::assignCalleeSavedSpillSlots(
+    MachineFunction &MF, const TargetRegisterInfo *TRI,
+    std::vector<CalleeSavedInfo> &CSI) const {
+  // The frame record comes first. A register whose pair is not saved comes
+  // last.
+  auto Order = [&](const CalleeSavedInfo &CS) {
+    MCRegister Reg = CS.getReg();
+    if (Reg == FramePointer && hasFP(MF))
+      return 0u;
+    unsigned Number = Reg - Bedrock::R0;
+    MCRegister Other = Bedrock::R0 + (Number ^ 1);
+    bool HasPair = !(Other == FramePointer && hasFP(MF)) &&
+                   any_of(CSI, [&](const CalleeSavedInfo &O) {
+                     return O.getReg() == Other;
+                   });
+    return (HasPair ? 32u : 64u) + Number;
+  };
+  SmallVector<std::pair<unsigned, CalleeSavedInfo>, 8> Ordered;
+  for (const CalleeSavedInfo &CS : CSI)
+    Ordered.emplace_back(Order(CS), CS);
+  sort(Ordered, less_first());
+
+  int64_t Offset = 0;
+  for (auto [CS, Next] : zip_equal(CSI, Ordered)) {
+    CS = Next.second;
+    Offset -= SlotBytes;
+    CS.setFrameIdx(
+        MF.getFrameInfo().CreateFixedSpillStackObject(SlotBytes, Offset));
+  }
+  return true;
+}
+
+bool BedrockFrameLowering::spillCalleeSavedRegisters(
+    MachineBasicBlock &MBB, MachineBasicBlock::iterator I,
+    ArrayRef<CalleeSavedInfo> CSI, const TargetRegisterInfo *TRI) const {
+  const TargetInstrInfo &TII = *MBB.getParent()->getSubtarget().getInstrInfo();
+  DebugLoc DL;
+  // An argument can be in none of these, but the function can read the frame
+  // pointer.
+  auto Kill = [&](MCRegister Reg) {
+    return getKillRegState(!MBB.getParent()->getRegInfo().isReserved(Reg));
+  };
+  for (unsigned N = 0; N != CSI.size(); ++N) {
+    MCRegister Reg = CSI[N].getReg();
+    MBB.addLiveIn(Reg);
+    if (MCRegister Second = getPairSecond(CSI, N)) {
+      MBB.addLiveIn(Second);
+      BuildMI(MBB, I, DL, TII.get(Bedrock::PUSHP_pair))
+          .addImm((Reg - Bedrock::R0) / 2)
+          .addReg(Reg, RegState::Implicit | Kill(Reg))
+          .addReg(Second, RegState::Implicit | Kill(Second))
+          .setMIFlag(MachineInstr::FrameSetup);
+      ++N;
+      continue;
+    }
+    BuildMI(MBB, I, DL, TII.get(Bedrock::PUSH_reg))
+        .addReg(Reg, Kill(Reg))
+        .setMIFlag(MachineInstr::FrameSetup);
+  }
+  return true;
+}
+
+bool BedrockFrameLowering::restoreCalleeSavedRegisters(
+    MachineBasicBlock &MBB, MachineBasicBlock::iterator I,
+    MutableArrayRef<CalleeSavedInfo> CSI, const TargetRegisterInfo *TRI) const {
+  const TargetInstrInfo &TII = *MBB.getParent()->getSubtarget().getInstrInfo();
+  DebugLoc DL = I != MBB.end() ? I->getDebugLoc() : DebugLoc();
+  // Each one goes before those that are there.
+  for (unsigned N = 0; N != CSI.size(); ++N) {
+    MCRegister Reg = CSI[N].getReg();
+    if (MCRegister Second = getPairSecond(CSI, N)) {
+      I = BuildMI(MBB, I, DL, TII.get(Bedrock::RESTORE_PAIR))
+              .addImm((Reg - Bedrock::R0) / 2)
+              .addReg(Reg, RegState::ImplicitDefine)
+              .addReg(Second, RegState::ImplicitDefine)
+              .setMIFlag(MachineInstr::FrameDestroy);
+      ++N;
+      continue;
+    }
+    I = BuildMI(MBB, I, DL, TII.get(Bedrock::POP_reg), Reg)
+            .setMIFlag(MachineInstr::FrameDestroy);
+  }
+  return true;
+}
+
+uint64_t BedrockFrameLowering::getFrameBytes(const MachineFunction &MF) const {
+  const MachineFrameInfo &MFI = MF.getFrameInfo();
+  uint64_t Bytes = alignTo(MFI.getStackSize(), SlotBytes);
+  // Each call makes its area at a multiple of 16. The offsets of the local
+  // objects are aligned from the top of the frame, so the bottom of a realigned
+  // one has to be as aligned as they are.
+  if (!hasReservedCallFrame(MF))
+    return alignTo(Bytes, std::max(Align(FrameAlignment), MFI.getMaxAlign()));
+  uint64_t CallBytes = MFI.getMaxCallFrameSize();
+  if (!CallBytes)
+    return Bytes;
+  // Nothing is in the last slot of the area, so a saved register can be there
+  // when no call has stack arguments.
+  if (CallBytes > SlotBytes)
+    Bytes += CallBytes;
+  return alignTo(Bytes + SlotBytes, FrameAlignment) - SlotBytes;
+}
+
 void BedrockFrameLowering::emitPrologue(MachineFunction &MF,
                                         MachineBasicBlock &MBB) const {
   constexpr MachineInstr::MIFlag Flag = MachineInstr::FrameSetup;
@@ -73,41 +187,47 @@ void BedrockFrameLowering::emitPrologue(MachineFunction &MF,
   const TargetInstrInfo &TII = *MF.getSubtarget().getInstrInfo();
   MachineBasicBlock::iterator I = MBB.begin();
   DebugLoc DL;
+  const bool HasMoves = MF.needsFrameMoves();
+  const bool HasFP = hasFP(MF);
 
-  // The offsets of the local objects are aligned from the top of the frame, so
-  // its bottom has to be as aligned as they are.
-  uint64_t FrameBytes =
-      alignTo(MFI.getStackSize(), std::max(Align(FrameAlignment), MFI.getMaxAlign()));
-  if (hasReservedCallFrame(MF))
-    FrameBytes += MFI.getMaxCallFrameSize();
+  const uint64_t FrameBytes = getFrameBytes(MF);
   MFI.setStackSize(FrameBytes);
 
-  adjustSP(MBB, I, DL, -int64_t(FrameBytes), Flag);
   CFIInstBuilder CFI(MBB, I, Flag);
-  if (MF.needsFrameMoves()) {
+  if (HasMoves) {
     // At the entry, the return address is at SP. The assembler has no initial
     // state for it.
-    CFIInstBuilder Entry(MBB, MBB.begin(), Flag);
-    Entry.buildDefCFA(Bedrock::SP, ReturnAddressBytes);
-    Entry.buildOffset(Bedrock::PC, -int64_t(ReturnAddressBytes));
-    if (FrameBytes)
-      CFI.buildDefCFAOffset(FrameBytes + ReturnAddressBytes);
+    CFI.buildDefCFA(Bedrock::SP, ReturnAddressBytes);
+    CFI.buildOffset(Bedrock::PC, -int64_t(ReturnAddressBytes));
   }
 
-  // The saves are already there.
-  std::advance(I, MFI.getCalleeSavedInfo().size());
-  CFI.setInsertPoint(I);
-  if (MF.needsFrameMoves())
-    for (const CalleeSavedInfo &CS : MFI.getCalleeSavedInfo())
-      CFI.buildOffset(CS.getReg(), MFI.getObjectOffset(CS.getFrameIdx()) -
-                                       ReturnAddressBytes);
+  // The pushes are already there.
+  ArrayRef<CalleeSavedInfo> CSI = MFI.getCalleeSavedInfo();
+  uint64_t Pushed = 0;
+  for (unsigned N = 0; N != CSI.size(); ++N) {
+    unsigned First = N;
+    if (getPairSecond(CSI, N))
+      ++N;
+    Pushed = (N + 1) * SlotBytes;
+    CFI.setInsertPoint(++I);
+    if (HasMoves) {
+      if (!HasFP || First == 0)
+        CFI.buildDefCFAOffset(Pushed + ReturnAddressBytes);
+      for (const CalleeSavedInfo &CS : CSI.slice(First, N + 1 - First))
+        CFI.buildOffset(CS.getReg(), MFI.getObjectOffset(CS.getFrameIdx()) -
+                                         ReturnAddressBytes);
+    }
+    if (!HasFP || First != 0)
+      continue;
+    BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_from_sp), FramePointer)
+        .setMIFlag(Flag);
+    if (HasMoves)
+      CFI.buildDefCFARegister(FramePointer);
+  }
 
-  if (!hasFP(MF))
-    return;
-  BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_from_sp), FramePointer)
-      .setMIFlag(Flag);
-  if (MF.needsFrameMoves())
-    CFI.buildDefCFARegister(FramePointer);
+  adjustSP(MBB, I, DL, int64_t(Pushed) - int64_t(FrameBytes), Flag);
+  if (HasMoves && !HasFP && FrameBytes != Pushed)
+    CFI.buildDefCFAOffset(FrameBytes + ReturnAddressBytes);
   if (!isRealigned(MF))
     return;
   BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_from_sp), AlignedPointer)
@@ -133,22 +253,39 @@ void BedrockFrameLowering::emitEpilogue(MachineFunction &MF,
   const TargetInstrInfo &TII = *MF.getSubtarget().getInstrInfo();
   MachineBasicBlock::iterator End = MBB.getFirstTerminator();
   DebugLoc DL = End != MBB.end() ? End->getDebugLoc() : DebugLoc();
-  uint64_t FrameBytes = MFI.getStackSize();
+  const bool HasMoves = MF.needsFrameMoves();
 
-  if (hasFP(MF)) {
-    // The restores are already there, and they use SP.
-    MachineBasicBlock::iterator Restores = End;
-    std::advance(Restores, -int64_t(MFI.getCalleeSavedInfo().size()));
-    BuildMI(MBB, Restores, DL, TII.get(Bedrock::MOV_to_sp))
+  // The pops are already there.
+  ArrayRef<CalleeSavedInfo> CSI = MFI.getCalleeSavedInfo();
+  SmallVector<unsigned, 8> Pops;
+  for (unsigned N = 0; N != CSI.size(); ++N) {
+    Pops.push_back(N);
+    if (getPairSecond(CSI, N))
+      ++N;
+  }
+  MachineBasicBlock::iterator I = std::prev(End, Pops.size());
+  const uint64_t Pushed = CSI.size() * SlotBytes;
+
+  if (hasReservedCallFrame(MF)) {
+    adjustSP(MBB, I, DL, MFI.getStackSize() - Pushed, Flag);
+  } else {
+    // SP is not known. The frame record is the first thing that is pushed.
+    BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_to_sp))
         .addReg(FramePointer)
         .setMIFlag(Flag);
-    if (MF.needsFrameMoves())
-      CFIInstBuilder(MBB, Restores, Flag)
-          .buildDefCFA(Bedrock::SP, FrameBytes + ReturnAddressBytes);
+    adjustSP(MBB, I, DL, -int64_t(Pushed - SlotBytes), Flag);
   }
-  adjustSP(MBB, End, DL, FrameBytes, Flag);
-  if (MF.needsFrameMoves() && FrameBytes)
-    CFIInstBuilder(MBB, End, Flag).buildDefCFAOffset(ReturnAddressBytes);
+  if (!HasMoves)
+    return;
+  CFIInstBuilder CFI(MBB, I, Flag);
+  if (hasFP(MF))
+    CFI.buildDefCFA(Bedrock::SP, Pushed + ReturnAddressBytes);
+  else if (MFI.getStackSize() != Pushed)
+    CFI.buildDefCFAOffset(Pushed + ReturnAddressBytes);
+  for (unsigned First : reverse(Pops)) {
+    CFI.setInsertPoint(++I);
+    CFI.buildDefCFAOffset(First * SlotBytes + ReturnAddressBytes);
+  }
 }
 
 void BedrockFrameLowering::determineCalleeSaves(MachineFunction &MF,
@@ -176,16 +313,12 @@ StackOffset
 BedrockFrameLowering::getFrameIndexReference(const MachineFunction &MF, int FI,
                                              Register &FrameReg) const {
   const MachineFrameInfo &MFI = MF.getFrameInfo();
-  bool IsSavedRegister =
-      any_of(MFI.getCalleeSavedInfo(),
-             [&](const CalleeSavedInfo &CS) { return CS.getFrameIdx() == FI; });
-  if (IsSavedRegister || !hasFP(MF))
-    FrameReg = Bedrock::SP;
+  int64_t Offset = MFI.getObjectOffset(FI) + MFI.getOffsetAdjustment();
   // How far the arguments are from the aligned pointer depends on the caller.
-  else if (isRealigned(MF) && !MFI.isFixedObjectIndex(FI))
-    FrameReg = AlignedPointer;
-  else
+  if (hasFP(MF) && (!isRealigned(MF) || MFI.isFixedObjectIndex(FI))) {
     FrameReg = FramePointer;
-  return StackOffset::getFixed(MFI.getObjectOffset(FI) + MFI.getStackSize() +
-                               MFI.getOffsetAdjustment());
+    return StackOffset::getFixed(Offset + SlotBytes);
+  }
+  FrameReg = hasFP(MF) ? AlignedPointer : MCPhysReg(Bedrock::SP);
+  return StackOffset::getFixed(Offset + MFI.getStackSize());
 }

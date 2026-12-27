@@ -112,14 +112,12 @@ define i64 @aggregate_arguments_are_caller_copies(ptr %source) nounwind {
 define void @sret_pointer_is_returned_after_call(ptr sret(%Pair) %out) nounwind {
 ; CHECK-LABEL: sret_pointer_is_returned_after_call:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    sub.q 24, sp
-; CHECK-NEXT:    mov.q r8, [sp + 16] ; 8-byte Folded Spill
+; CHECK-NEXT:    push r8
 ; CHECK-NEXT:    mov.q r0, r8
 ; CHECK-NEXT:    call clobber_sret_registers
 ; CHECK-NEXT:    mov.q 7, [r8]
 ; CHECK-NEXT:    mov.q r8, r0
-; CHECK-NEXT:    mov.q [sp + 16], r8 ; 8-byte Folded Reload
-; CHECK-NEXT:    add.q 24, sp
+; CHECK-NEXT:    pop r8
 ; CHECK-NEXT:    ret
   call void @clobber_sret_registers()
   store i64 7, ptr %out, align 8
@@ -149,19 +147,17 @@ define float @single_register_exhaustion(
 define double @complex_pair_exhausts_float_class(
 ; CHECK-LABEL: complex_pair_exhausts_float_class:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    sub.q 24, sp
-; CHECK-NEXT:    mov.q r8, [sp + 16] ; 8-byte Folded Spill
-; CHECK-NEXT:    mov.q [sp + 48], r1
-; CHECK-NEXT:    mov.q [sp + 40], r0
+; CHECK-NEXT:    push r8
+; CHECK-NEXT:    mov.q [sp + 32], r1
+; CHECK-NEXT:    mov.q [sp + 24], r0
 ; CHECK-NEXT:    call __adddf3
 ; CHECK-NEXT:    mov.q r0, r8
-; CHECK-NEXT:    mov.l [sp + 56], r0
+; CHECK-NEXT:    mov.l [sp + 40], r0
 ; CHECK-NEXT:    call __extendsfdf2
 ; CHECK-NEXT:    mov.q r0, r1
 ; CHECK-NEXT:    mov.q r8, r0
 ; CHECK-NEXT:    call __adddf3
-; CHECK-NEXT:    mov.q [sp + 16], r8 ; 8-byte Folded Reload
-; CHECK-NEXT:    add.q 24, sp
+; CHECK-NEXT:    pop r8
 ; CHECK-NEXT:    ret
     double %f0, double %f1, double %f2, double %f3,
     double %f4, double %f5, double %f6,
@@ -205,14 +201,14 @@ define double @call_complex_pair_exhaustion() nounwind {
 define i64 @call_single_register_exhaustion(
 ; CHECK-LABEL: call_single_register_exhaustion:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    sub.q 40, sp
-; CHECK-NEXT:    mov.q r8, [sp + 32] ; 8-byte Folded Spill
+; CHECK-NEXT:    push r8
+; CHECK-NEXT:    sub.q 32, sp
 ; CHECK-NEXT:    mov.l [sp + 56], r8
 ; CHECK-NEXT:    mov.l r8, [sp + 8]
 ; CHECK-NEXT:    call sink_nine_float
 ; CHECK-NEXT:    inc.q r0
-; CHECK-NEXT:    mov.q [sp + 32], r8 ; 8-byte Folded Reload
-; CHECK-NEXT:    add.q 40, sp
+; CHECK-NEXT:    add.q 32, sp
+; CHECK-NEXT:    pop r8
 ; CHECK-NEXT:    ret
     float %f0, float %f1, float %f2, float %f3, float %f4,
     float %f5, float %f6, float %f7, float %f8) nounwind {

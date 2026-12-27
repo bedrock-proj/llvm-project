@@ -172,6 +172,9 @@ void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
   case Bedrock::REP_CLEAR:
     emitRepeatedMove(*MI);
     return;
+  case Bedrock::RESTORE_PAIR:
+    Inst.setOpcode(Bedrock::POPP_pair);
+    break;
   case Bedrock::TAIL_rel:
     Inst.setOpcode(Bedrock::JMP_rel_I16);
     break;

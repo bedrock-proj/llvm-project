@@ -42,6 +42,9 @@ public:
   struct Order {
     unsigned Number;
   };
+  struct GPRPair {
+    unsigned Number;
+  };
   struct EA {
     MCRegister Segment;
     MCRegister Base;
@@ -60,7 +63,7 @@ public:
 private:
   /// The MCInst is the body of a repeat.
   std::variant<Token, MCRegister, Immediate, EA, Condition, Order,
-               const MCInst *>
+               GPRPair, const MCInst *>
       Value;
   SMLoc Start, End;
 
@@ -83,6 +86,7 @@ public:
     return E && (!E->Index || E->Scale == Bytes);
   }
   bool isOrder() const { return std::holds_alternative<Order>(Value); }
+  bool isGPRPair() const { return std::holds_alternative<GPRPair>(Value); }
 
   bool isRepeatBody() const {
     return std::holds_alternative<const MCInst *>(Value);
@@ -187,6 +191,9 @@ public:
   }
   void addOrderOperands(MCInst &Inst, unsigned) const {
     Inst.addOperand(MCOperand::createImm(std::get<Order>(Value).Number));
+  }
+  void addGPRPairOperands(MCInst &Inst, unsigned) const {
+    Inst.addOperand(MCOperand::createImm(std::get<GPRPair>(Value).Number));
   }
   static void addEA(MCInst &Inst, const EA &E) {
     Inst.addOperand(MCOperand::createReg(E.Segment));
@@ -439,6 +446,16 @@ bool BedrockAsmParser::parseOperand(StringRef Name, OperandVector &Operands) {
     Operands.push_back(std::make_unique<BedrockOperand>(Reg, Start, End));
     return false;
   }
+
+  if (getTok().is(AsmToken::Identifier))
+    if (std::optional<unsigned> Pair =
+            BedrockMC::parseGPRPairName(getTok().getIdentifier())) {
+      End = getTok().getEndLoc();
+      Lex();
+      Operands.push_back(std::make_unique<BedrockOperand>(
+          BedrockOperand::GPRPair{*Pair}, Start, End));
+      return false;
+    }
 
   // The names of the control registers mean something only where there is one.
   if (getTok().is(AsmToken::Identifier) && (Name == "rdcr" || Name == "wrcr")) {

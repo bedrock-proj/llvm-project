@@ -18,12 +18,18 @@ define i64 @near(i64 %x) uwtable {
 ;
 ; FP-LABEL: near:
 ; FP: .cfi_def_cfa sp, 8
-; FP: mov.q r15, [sp + 8]
+; The frame record holds the caller's r15 below the return address.
+; FP: push r15
+; FP-NEXT: .cfi_def_cfa_offset 16
 ; FP-NEXT: .cfi_offset r15, -16
-; FP: mov.q sp, r15
+; FP-NEXT: mov.q sp, r15
 ; FP-NEXT: .cfi_def_cfa_register r15
-; FP: mov.q r15, sp
-; FP-NEXT: .cfi_def_cfa sp, 24
+; FP-NEXT: sub.q 8, sp
+; FP: add.q 8, sp
+; FP-NEXT: .cfi_def_cfa sp, 16
+; FP-NEXT: pop r15
+; FP-NEXT: .cfi_def_cfa_offset 8
+; FP-NEXT: ret
 entry:
   %slot = alloca i64, align 16
   store volatile i64 %x, ptr %slot, align 16
@@ -33,18 +39,25 @@ entry:
 
 define void @realign(i64 %x) uwtable {
 ; ASM-LABEL: realign:
-; ASM: mov.q r14, [sp + 24]
-; ASM-NEXT: mov.q r15, [sp + 16]
-; ASM: .cfi_offset r14, -16
-; ASM-NEXT: .cfi_offset r15, -24
-; ASM: mov.q sp, r15
+; ASM: push r15
+; ASM-NEXT: .cfi_def_cfa_offset 16
+; ASM-NEXT: .cfi_offset r15, -16
+; ASM-NEXT: mov.q sp, r15
 ; ASM-NEXT: .cfi_def_cfa_register r15
+; ASM-NEXT: push r14
+; ASM-NEXT: .cfi_offset r14, -24
+; ASM-NEXT: sub.q 16, sp
 ; ASM-NEXT: mov.q sp, r14
 ; ASM-NEXT: and.q -32, r14
 ; ASM-NEXT: mov.q r14, sp
 ; ASM: mov.q r0, [r14]
 ; ASM: mov.q r15, sp
-; ASM-NEXT: .cfi_def_cfa sp, 40
+; ASM-NEXT: sub.q 8, sp
+; ASM-NEXT: .cfi_def_cfa sp, 24
+; ASM-NEXT: pop r14
+; ASM-NEXT: .cfi_def_cfa_offset 16
+; ASM-NEXT: pop r15
+; ASM-NEXT: .cfi_def_cfa_offset 8
 entry:
   %slot = alloca i64, align 32
   store volatile i64 %x, ptr %slot, align 32
@@ -61,7 +74,8 @@ define void @dynamic(i64 %n) uwtable {
 ; ASM-NEXT: and.q -32, r0
 ; ASM-NEXT: mov.q r0, sp
 ; ASM: mov.q r15, sp
-; ASM-NEXT: .cfi_def_cfa sp, 40
+; ASM-NEXT: sub.q 8, sp
+; ASM-NEXT: .cfi_def_cfa sp, 24
 entry:
   %slot = alloca i8, i64 %n, align 32
   call void @escape(ptr %slot)

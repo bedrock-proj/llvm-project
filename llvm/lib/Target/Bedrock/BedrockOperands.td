@@ -160,10 +160,14 @@ def order : Operand<i32> {
   let DecoderMethod = "decodeOrder";
 }
 
-// The registers of pair N are R(2N) and R(2N + 1).
+def GPRPairAsmOperand : AsmOperandClass {
+  let Name = "GPRPair";
+}
+
+// The registers of PAIRn are R(2n) and R(2n + 1).
 def GPRPairOp : Operand<i64> {
-  let ParserMatchClass = ImmAsmOperand<"GPRPair", "isUImm<3, 0>">;
-  let PrintMethod = "printImm<64>";
+  let ParserMatchClass = GPRPairAsmOperand;
+  let PrintMethod = "printGPRPair";
   let DecoderMethod = "decodeUImm<0>";
 }
 

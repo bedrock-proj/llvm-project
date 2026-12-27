@@ -116,6 +116,10 @@ def ADJCALLSTACKUP
                     [(callseq_end timm:$amount, timm:$callee)]>;
 }
 
+// POPP of a pair by its number. It defines the two registers implicitly.
+let mayLoad = 1, hasSideEffects = 0, Defs = [SP], Uses = [SP] in
+def RESTORE_PAIR : BedrockPseudo<(outs), (ins i64imm:$pair)>;
+
 // A jump to a function that returns to the caller of this one.
 let isCall = 1, isReturn = 1, isTerminator = 1, isBarrier = 1, Uses = [SP] in {
 def TAIL_rel : BedrockPseudo<(outs), (ins i64imm:$target)>;

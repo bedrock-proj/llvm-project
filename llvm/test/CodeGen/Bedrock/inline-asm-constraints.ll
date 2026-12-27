@@ -45,7 +45,7 @@ define i64 @frame_slot(i64 %x) {
 
 define i64 @frame_slot_with_dynamic_stack(i64 %x, i64 %n) {
 ; CHECK-LABEL: frame_slot_with_dynamic_stack:
-; CHECK: inc.q [r15{{( [+] [0-9]+)?}}]
+; CHECK: inc.q [r15{{( [+-] [0-9]+)?}}]
   %slot = alloca i64
   %area = alloca i8, i64 %n
   store i64 %x, ptr %slot

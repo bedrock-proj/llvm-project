@@ -50,11 +50,11 @@ define void @store_imm_abs_offset() nounwind {
 define void @store_imm_stack() nounwind {
 ; CHECK-LABEL: store_imm_stack:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    sub.q 24, sp
-; CHECK-NEXT:    mov.q 5, [sp + 16]
-; CHECK-NEXT:    lea.q [sp + 16], r0
+; CHECK-NEXT:    sub.q 8, sp
+; CHECK-NEXT:    mov.q 5, [sp]
+; CHECK-NEXT:    lea.q [sp], r0
 ; CHECK-NEXT:    call use
-; CHECK-NEXT:    add.q 24, sp
+; CHECK-NEXT:    add.q 8, sp
 ; CHECK-NEXT:    ret
   %slot = alloca i64, align 8
   store i64 5, ptr %slot, align 8

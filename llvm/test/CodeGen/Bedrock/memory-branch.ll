@@ -9,12 +9,12 @@ declare void @use(ptr)
 define i64 @stack_slot(i64 %x) nounwind {
 ; CHECK-LABEL: stack_slot:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    sub.q 24, sp
-; CHECK-NEXT:    mov.q r0, [sp + 16]
-; CHECK-NEXT:    lea.q [sp + 16], r0
+; CHECK-NEXT:    sub.q 8, sp
+; CHECK-NEXT:    mov.q r0, [sp]
+; CHECK-NEXT:    lea.q [sp], r0
 ; CHECK-NEXT:    call use
-; CHECK-NEXT:    mov.q [sp + 16], r0
-; CHECK-NEXT:    add.q 24, sp
+; CHECK-NEXT:    mov.q [sp], r0
+; CHECK-NEXT:    add.q 8, sp
 ; CHECK-NEXT:    ret
   %slot = alloca i64, align 8
   store i64 %x, ptr %slot, align 8
@@ -72,8 +72,7 @@ define i64 @setcc(i64 %a, i64 %b) nounwind {
 define i64 @medium_branch(i64 %a, ptr %p) nounwind {
 ; CHECK-LABEL: medium_branch:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    sub.q 24, sp
-; CHECK-NEXT:    mov.q r8, [sp + 16] ; 8-byte Folded Spill
+; CHECK-NEXT:    push r8
 ; CHECK-NEXT:    mov.q r1, r8
 ; CHECK-NEXT:    testjeq.q r0, r0, .LBB4_2
 ; CHECK-NEXT:  ; %bb.1: ; %body
@@ -118,12 +117,11 @@ define i64 @medium_branch(i64 %a, ptr %p) nounwind {
 ; CHECK-NEXT:    mov.q r8, r0
 ; CHECK-NEXT:    call use
 ; CHECK-NEXT:    clr.q r0
-; CHECK-NEXT:    jmp .LBB4_3
+; CHECK-NEXT:    pop r8
+; CHECK-NEXT:    ret
 ; CHECK-NEXT:  .LBB4_2: ; %far
 ; CHECK-NEXT:    mov.q 1, r0
-; CHECK-NEXT:  .LBB4_3: ; %far
-; CHECK-NEXT:    mov.q [sp + 16], r8 ; 8-byte Folded Reload
-; CHECK-NEXT:    add.q 24, sp
+; CHECK-NEXT:    pop r8
 ; CHECK-NEXT:    ret
   %c = icmp eq i64 %a, 0
   br i1 %c, label %far, label %body

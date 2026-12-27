@@ -259,11 +259,19 @@ unsigned BedrockMC::getLeastPayloadBytes(unsigned Opcode,
   }
 }
 
+std::optional<unsigned> BedrockMC::parseGPRPairName(StringRef Name) {
+  unsigned Number;
+  if (Name.size() != 5 || !Name.consume_front_insensitive("pair") ||
+      Name.getAsInteger(10, Number) || Number > 7)
+    return std::nullopt;
+  return Number;
+}
+
 bool BedrockMC::isReservedName(StringRef Name) {
   std::string Lower = Name.lower();
 #define BEDROCK_CONTROL_REGISTER(NAME, SELECTOR)                               \
   if (Name.equals_insensitive(#NAME))                                          \
     return true;
 #include "llvm/BinaryFormat/BedrockGenForms.def"
-  return MatchBedrockRegisterName(Lower).isValid();
+  return parseGPRPairName(Name) || MatchBedrockRegisterName(Lower).isValid();
 }

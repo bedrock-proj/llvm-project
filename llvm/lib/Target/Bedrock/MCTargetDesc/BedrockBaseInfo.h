@@ -153,6 +153,9 @@ std::optional<unsigned> parseCondName(StringRef Name);
 StringRef getOrderName(unsigned Order);
 std::optional<unsigned> parseOrderName(StringRef Name);
 
+/// The number of a pair of general registers, from PAIRn.
+std::optional<unsigned> parseGPRPairName(StringRef Name);
+
 /// If the assembler reads Name as something other than a symbol.
 bool isReservedName(StringRef Name);
 

@@ -512,12 +512,9 @@ define i64 @integer_bit_operations(i64 %value) nounwind {
 define i128 @wide_variable_shift(i128 %value, i64 %amount) nounwind {
 ; CHECK-LABEL: wide_variable_shift:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    sub.q 56, sp
-; CHECK-NEXT:    mov.q r8, [sp + 48] ; 8-byte Folded Spill
-; CHECK-NEXT:    mov.q r9, [sp + 40] ; 8-byte Folded Spill
-; CHECK-NEXT:    mov.q r10, [sp + 32] ; 8-byte Folded Spill
-; CHECK-NEXT:    mov.q r11, [sp + 24] ; 8-byte Folded Spill
-; CHECK-NEXT:    mov.q r12, [sp + 16] ; 8-byte Folded Spill
+; CHECK-NEXT:    pushp pair4
+; CHECK-NEXT:    pushp pair5
+; CHECK-NEXT:    push r12
 ; CHECK-NEXT:    mov.q r1, r8
 ; CHECK-NEXT:    mov.q r0, r9
 ; CHECK-NEXT:    mov.l r2, r10
@@ -531,12 +528,9 @@ define i128 @wide_variable_shift(i128 %value, i64 %amount) nounwind {
 ; CHECK-NEXT:    call __lshrti3
 ; CHECK-NEXT:    xor.q r11, r0
 ; CHECK-NEXT:    xor.q r12, r1
-; CHECK-NEXT:    mov.q [sp + 16], r12 ; 8-byte Folded Reload
-; CHECK-NEXT:    mov.q [sp + 24], r11 ; 8-byte Folded Reload
-; CHECK-NEXT:    mov.q [sp + 32], r10 ; 8-byte Folded Reload
-; CHECK-NEXT:    mov.q [sp + 40], r9 ; 8-byte Folded Reload
-; CHECK-NEXT:    mov.q [sp + 48], r8 ; 8-byte Folded Reload
-; CHECK-NEXT:    add.q 56, sp
+; CHECK-NEXT:    pop r12
+; CHECK-NEXT:    popp pair5
+; CHECK-NEXT:    popp pair4
 ; CHECK-NEXT:    ret
   %wide_amount = zext i64 %amount to i128
   %left = shl i128 %value, %wide_amount
