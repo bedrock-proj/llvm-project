@@ -85,7 +85,7 @@ public:
 
 enum class BedrockAggregateLayoutIssue {
   None,
-  PackedOrUnderAligned,
+  AlignasAbovePack,
   OverAligned,
   NonBaselineBitField,
   EmptyOrZeroLength,
@@ -110,19 +110,17 @@ static BedrockAggregateLayoutIssue getNonBaselineAggregateLayoutIssue(
   if (!Record || !Visited.insert(Record).second)
     return BedrockAggregateLayoutIssue::None;
 
-  if (Record->hasAttr<PackedAttr>() || Record->hasAttr<MaxFieldAlignmentAttr>())
-    return BedrockAggregateLayoutIssue::PackedOrUnderAligned;
   if (isEmptyRecord(Context, Ty, /*AllowArrays=*/true))
     return BedrockAggregateLayoutIssue::EmptyOrZeroLength;
   if (Context.getTypeAlign(Ty) > 128)
     return BedrockAggregateLayoutIssue::OverAligned;
 
-  const ASTRecordLayout &Layout = Context.getASTRecordLayout(Record);
-  unsigned Index = 0;
+  // The limit of #pragma pack in bits.
+  const auto *Pack = Record->getAttr<MaxFieldAlignmentAttr>();
   for (const FieldDecl *Field : Record->fields()) {
     QualType FieldTy = Field->getType();
-    if (Field->hasAttr<PackedAttr>())
-      return BedrockAggregateLayoutIssue::PackedOrUnderAligned;
+    if (Pack && Field->getMaxAlignment() > Pack->getAlignment())
+      return BedrockAggregateLayoutIssue::AlignasAbovePack;
 
     if (Field->isBitField()) {
       QualType BaseTy = FieldTy.getCanonicalType().getUnqualifiedType();
@@ -131,20 +129,10 @@ static BedrockAggregateLayoutIssue getNonBaselineAggregateLayoutIssue(
         return BedrockAggregateLayoutIssue::NonBaselineBitField;
     }
 
-    if (!Field->isBitField()) {
-      QualType AlignmentTy = FieldTy;
-      if (const auto *ArrayTy = Context.getAsArrayType(FieldTy))
-        AlignmentTy = ArrayTy->getElementType();
-      unsigned NaturalAlign = Context.getTypeAlign(AlignmentTy);
-      if (NaturalAlign && Layout.getFieldOffset(Index) % NaturalAlign != 0)
-        return BedrockAggregateLayoutIssue::PackedOrUnderAligned;
-    }
-
     BedrockAggregateLayoutIssue Nested = getNonBaselineAggregateLayoutIssue(
         Context, FieldTy, Visited);
     if (Nested != BedrockAggregateLayoutIssue::None)
       return Nested;
-    ++Index;
   }
   return BedrockAggregateLayoutIssue::None;
 }
@@ -258,8 +246,8 @@ static void diagnoseNonBaselineTypes(CodeGenModule &CGM, SourceLocation Loc,
     switch (Issue) {
     case BedrockAggregateLayoutIssue::None:
       llvm_unreachable("non-baseline aggregate issue expected");
-    case BedrockAggregateLayoutIssue::PackedOrUnderAligned:
-      Description = "packed or under-aligned aggregate type";
+    case BedrockAggregateLayoutIssue::AlignasAbovePack:
+      Description = "aggregate type with an _Alignas above its #pragma pack";
       break;
     case BedrockAggregateLayoutIssue::OverAligned:
       Description = "over-aligned aggregate type";

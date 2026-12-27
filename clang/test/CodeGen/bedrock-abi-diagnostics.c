@@ -2,28 +2,14 @@
 // RUN: not %clang_cc1 -triple bedrock -std=c11 -ferror-limit 0 -emit-llvm -o /dev/null %s 2>&1 | FileCheck %s
 // RUN: not %clang_cc1 -triple bedrock -std=c11 -DTEST_CALL -emit-llvm -o /dev/null %s 2>&1 | FileCheck %s --check-prefix=CALL
 
-struct AttributePacked {
-  char tag;
-  long value;
-} __attribute__((packed));
-
-// CHECK: error: Bedrock C ABI does not permit packed or under-aligned aggregate type 'struct AttributePacked' across an external ABI boundary
-
 #pragma pack(push, 1)
-struct PragmaPacked {
+struct AlignasAbovePack {
   char tag;
-  long value;
+  _Alignas(8) long value;
 };
 #pragma pack(pop)
 
-// CHECK: error: Bedrock C ABI does not permit packed or under-aligned aggregate type 'struct PragmaPacked' across an external ABI boundary
-
-struct FieldPacked {
-  char tag;
-  long value __attribute__((packed));
-};
-
-// CHECK: error: Bedrock C ABI does not permit packed or under-aligned aggregate type 'struct FieldPacked' across an external ABI boundary
+// CHECK: error: Bedrock C ABI does not permit aggregate type with an _Alignas above its #pragma pack 'struct AlignasAbovePack' across an external ABI boundary
 
 struct Empty {};
 
@@ -66,9 +52,7 @@ struct VectorMember {
 // CHECK: error: Bedrock C ABI does not permit fixed-length vector type without an extension ABI 'IntVector' across an external ABI boundary
 // CHECK: error: Bedrock C ABI does not permit fixed-length vector type without an extension ABI 'struct VectorMember' across an external ABI boundary
 #ifndef TEST_CALL
-void exported_nonbaseline_aggregates(struct AttributePacked attribute,
-                                     struct PragmaPacked pragma,
-                                     struct FieldPacked field,
+void exported_nonbaseline_aggregates(struct AlignasAbovePack above_pack,
                                      struct Empty empty,
                                      struct ZeroLength zero_length,
                                      struct OverAligned over_aligned,
@@ -80,26 +64,26 @@ void exported_nonbaseline_aggregates(struct AttributePacked attribute,
                                      struct VectorMember vector_member) {}
 #endif
 
-// Packed aggregates remain usable within one translation unit when they do
-// not cross an external ABI boundary.
-static struct AttributePacked
-internal_packed(struct AttributePacked value) {
+// The aggregate remains usable within one translation unit when it does not
+// cross an external ABI boundary.
+static struct AlignasAbovePack
+internal_packed(struct AlignasAbovePack value) {
   return value;
 }
 
 #ifdef TEST_CALL
-extern void consume_attribute_packed(struct AttributePacked);
+extern void consume_above_pack(struct AlignasAbovePack);
 extern void consume_wide_enum(enum WideEnum);
 extern void consume_bit_int(_BitInt(17));
 extern void consume_vector(IntVector);
 
-// CALL: error: Bedrock C ABI does not permit packed or under-aligned aggregate type 'struct AttributePacked' across an external ABI boundary
+// CALL: error: Bedrock C ABI does not permit aggregate type with an _Alignas above its #pragma pack 'struct AlignasAbovePack' across an external ABI boundary
 // CALL: error: Bedrock C ABI does not permit enum type with a non-int representation 'enum WideEnum' across an external ABI boundary
 // CALL: error: Bedrock C ABI does not permit bit-precise integer type without an extension ABI '_BitInt(17)' across an external ABI boundary
 // CALL: error: Bedrock C ABI does not permit fixed-length vector type without an extension ABI '{{.*}}int' across an external ABI boundary
 void call_external_boundary(void) {
-  struct AttributePacked value = {0};
-  consume_attribute_packed(value);
+  struct AlignasAbovePack value = {0};
+  consume_above_pack(value);
   consume_wide_enum(WideEnumValue);
   consume_bit_int(0);
   consume_vector((IntVector){0});
@@ -113,9 +97,9 @@ struct ValidBoundaries {
 };
 
 // Zero-width bit-fields and correctly aligned flexible arrays are baseline
-// aggregate features and must not trigger the packed/unaligned diagnostic.
+// aggregate features and must not trigger the layout diagnostic.
 void exported_valid_boundaries(struct ValidBoundaries *value) {
-  struct AttributePacked local = {0};
+  struct AlignasAbovePack local = {0};
   enum WideEnum internal_wide = WideEnumValue;
   struct WideEnumMember internal_member = {internal_wide};
   _BitInt(17) internal_bit_int = 0;
