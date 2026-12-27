@@ -115,6 +115,7 @@ BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
   setOperationAction(ISD::TRAP, MVT::Other, Expand);
   setOperationAction(ISD::DEBUGTRAP, MVT::Other, Expand);
   setOperationAction(ISD::READCYCLECOUNTER, MVT::i64, Expand);
+  setOperationAction(ISD::READSTEADYCOUNTER, MVT::i64, Legal);
   setOperationAction(ISD::BR_JT, MVT::Other, Expand);
   setOperationAction(ISD::BRCOND, MVT::Other, Custom);
   setOperationAction(ISD::VASTART, MVT::Other, Custom);

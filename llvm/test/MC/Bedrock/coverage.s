@@ -156,6 +156,9 @@ wrflags r1
 rdstatus r3
 // CHECK-INST: rdstatus	r3                              ; encoding: [0xc3,0xb4,0x73]
 
+rdtime r3
+// CHECK-INST: rdtime	r3                              ; encoding: [0xc3,0xb4,0x83]
+
 wrstatus r4
 // CHECK-INST: wrstatus	r4                              ; encoding: [0xc3,0xb5,0x24]
 

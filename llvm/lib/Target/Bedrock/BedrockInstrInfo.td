@@ -232,6 +232,9 @@ def BEDROCK_RDSTATUS : BedrockPseudo<(outs GPR64:$dst), (ins),
                                            (int_bedrock_read_status))]> {
   let Uses = [STATUS];
 }
+// The timebase advances at a constant rate.
+def BEDROCK_RDTIME : BedrockPseudo<(outs GPR64:$dst), (ins),
+                                   [(set i64:$dst, (readsteadycounter))]>;
 }
 
 class BedrockClmulPseudo<Intrinsic intrinsic>

@@ -2110,6 +2110,15 @@ def BRForm_scalar_base_RDSTATUS_rn_d : BedrockScalarEncodingForm<
   0, 0, 0, 0, 0, 1, 0, 0, 0,
   0, 0, 0, 0, 0, 1, 0, 0, 0,
   255, 255>;
+def BRForm_scalar_base_RDTIME_rn_d : BedrockScalarEncodingForm<
+  "base.RDTIME.rn_d", "rdtime",
+  "BedrockISA::getPattern(BedrockISA::Form::RDTIME_reg).data()", 0, 0,
+  0, "", 0, 1, 0, 65535, 1,
+  1, 100, 4, 0, 0, 65535, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 1, 0, 0, 0,
+  255, 255>;
 def BRForm_scalar_base_RET_plain : BedrockScalarEncodingForm<
   "base.RET.plain", "ret",
   "BedrockISA::getPattern(BedrockISA::Form::RET_ret).data()", 0, 0,

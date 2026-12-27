@@ -6408,6 +6408,10 @@ void BedrockAsmPrinter::emitPublicIntrinsic(const MachineInstr *MI) {
     Payload = applyPatternValues(getPattern(Form::RDSTATUS_reg),
                                  {{'d', getGPRNo(MI->getOperand(0).getReg())}});
     break;
+  case Bedrock::BEDROCK_RDTIME:
+    Payload = applyPatternValues(getPattern(Form::RDTIME_reg),
+                                 {{'d', getGPRNo(MI->getOperand(0).getReg())}});
+    break;
   case Bedrock::BEDROCK_CLMUL_B:
   case Bedrock::BEDROCK_CLMUL_W:
   case Bedrock::BEDROCK_CLMUL_L:
@@ -7448,6 +7452,7 @@ void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
     emitTLSDescCall(MI);
     return;
   case Bedrock::BEDROCK_RDSTATUS:
+  case Bedrock::BEDROCK_RDTIME:
   case Bedrock::BEDROCK_CLMUL_B:
   case Bedrock::BEDROCK_CLMUL_W:
   case Bedrock::BEDROCK_CLMUL_L:

@@ -6,6 +6,7 @@
 declare void @llvm.trap()
 declare void @llvm.debugtrap()
 declare i64 @llvm.readcyclecounter()
+declare i64 @llvm.readsteadycounter()
 
 define void @trap() {
 ; CHECK-LABEL: trap:
@@ -27,5 +28,13 @@ define i64 @cycle_counter() {
 ; CHECK: clr.q r0
 ; CHECK-NEXT: ret
   %value = call i64 @llvm.readcyclecounter()
+  ret i64 %value
+}
+
+define i64 @steady_counter() {
+; CHECK-LABEL: steady_counter:
+; CHECK: rdtime r0
+; CHECK-NEXT: ret
+  %value = call i64 @llvm.readsteadycounter()
   ret i64 %value
 }
