@@ -260,3 +260,6 @@ invpage r1
 
 invpage [r1 + 8]
 // CHECK-INST: invpage	[r1 + 8]                        ; encoding: [0xc7,0xa3,0x44,0x08]
+
+cpuid r1
+// CHECK-INST: cpuid	r1                                ; encoding: [0xc3,0xb4,0x01]

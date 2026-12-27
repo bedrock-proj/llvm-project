@@ -8753,6 +8753,14 @@ def CMP_reg_reg_Q : BedrockForm<"CMP", 2, (outs), (ins GPR64:$rhs, GPR64:$lhs),
   let Defs = [FLAGS];
 }
 
+def CPUID_reg : BedrockForm<"CPUID", 3, (outs GPR64:$query), (ins GPR64:$query_in),
+    "cpuid\t$query", "$query = $query_in"> {
+  bits<4> query;
+  let Inst{23-22} = 0b11;
+  let Inst{17-4} = 0b11101101000000;
+  let Inst{3-0} = query{3-0};
+}
+
 def CRC32C_ea_reg_B : BedrockForm<"CRC32C", 5, (outs GPR64:$dst), (ins mem_1:$src, GPR64:$dst_in),
     "crc32c.b\t$src, $dst", "$dst = $dst_in"> {
   bits<7> src;

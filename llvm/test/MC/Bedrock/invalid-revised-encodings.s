@@ -25,9 +25,6 @@
 ; RUN: echo '[0xa5,0x00]' \
 ; RUN:   | not llvm-mc -triple=bedrock -disassemble -show-encoding 2>&1 \
 ; RUN:   | FileCheck %s --check-prefix=SUB-ZERO
-; RUN: echo '[0xc3,0xb4,0x01]' \
-; RUN:   | not llvm-mc -triple=bedrock -disassemble -show-encoding 2>&1 \
-; RUN:   | FileCheck %s --check-prefix=CPUID
 ; RUN: echo '[0xc3,0xbe,0x10]' \
 ; RUN:   | not llvm-mc -triple=bedrock -disassemble -show-encoding 2>&1 \
 ; RUN:   | FileCheck %s --check-prefix=REP
@@ -40,7 +37,6 @@
 ; DJ-FALSE: warning: invalid instruction encoding
 ; IJ-FALSE: warning: invalid instruction encoding
 ; SUB-ZERO: warning: invalid instruction encoding
-; CPUID: warning: invalid instruction encoding
 ; REP: warning: invalid instruction encoding
 
 iret
