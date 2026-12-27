@@ -230,6 +230,7 @@ DecodeStatus BedrockDisassembler::getInstruction(MCInst &MI, uint64_t &Size,
                                          : 3 + ((First >> 2) & 15);
   if (Length > BedrockISA::MaxInstructionBytes || Length > Bytes.size())
     return MCDisassembler::Fail;
+  const ArrayRef<uint8_t> Next = Bytes.drop_front(Length);
   Bytes = Bytes.take_front(Length);
 
   static constexpr std::pair<unsigned, const uint8_t *> Tables[] = {
@@ -255,6 +256,19 @@ DecodeStatus BedrockDisassembler::getInstruction(MCInst &MI, uint64_t &Size,
   if (!IsDecoded || !decodeTail(MI, Bytes))
     return MCDisassembler::Fail;
   Size = Length;
+
+  // The body of a repeat is the instruction after it.
+  if (MI.getOpcode() == Bedrock::REPcc_reg) {
+    MCInst *Body = getContext().createMCInst();
+    uint64_t BodySize;
+    if (getInstruction(*Body, BodySize, Next, Address + Length, CStream) !=
+            MCDisassembler::Success ||
+        !BedrockMC::isRepeatBody(
+            *Body, MI.getOperand(BedrockMC::RepeatCond).getImm(), *MCII))
+      return MCDisassembler::Fail;
+    MI.getOperand(BedrockMC::RepeatedBody) = MCOperand::createInst(Body);
+    Size += BodySize;
+  }
 
   // Say the length and the padding if the text alone does not give them.
   const MCRegisterInfo &MRI = *getContext().getRegisterInfo();

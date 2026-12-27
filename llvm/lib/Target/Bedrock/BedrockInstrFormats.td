@@ -6,6 +6,10 @@
 //
 //===----------------------------------------------------------------------===//
 
+defvar RepeatBody_none = 0;
+defvar RepeatBody_REP = 1;
+defvar RepeatBody_REPcc = 2;
+
 // An instruction of BedrockGenInstrInfo.td. Inst holds the header, most
 // significant byte first. What follows it is not in Inst: the descriptors of the
 // EAs, the payloads of the EAs, and the payloads of the instruction.
@@ -38,6 +42,9 @@ class BedrockForm<string instruction, int headerBytes, dag outs, dag ins,
   bits<4> Payload1 = 15;
   bits<4> Payload1Bytes = 0;
 
+  // The repeats that the instruction can be the body of.
+  bits<2> RepeatBody = RepeatBody_none;
+
   // Keep these in step with BedrockII in MCTargetDesc/BedrockBaseInfo.h.
   let TSFlags{3-0} = EALow;
   let TSFlags{7-4} = EAHigh;
@@ -45,6 +52,7 @@ class BedrockForm<string instruction, int headerBytes, dag outs, dag ins,
   let TSFlags{15-12} = Payload0Bytes;
   let TSFlags{19-16} = Payload1;
   let TSFlags{23-20} = Payload1Bytes;
+  let TSFlags{25-24} = RepeatBody;
 
   string Form = NAME;
   let isCommutable =

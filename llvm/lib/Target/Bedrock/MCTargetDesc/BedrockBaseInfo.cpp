@@ -226,6 +226,19 @@ void BedrockMC::widenRelativeForm(MCInst &MI, unsigned Length,
   }
 }
 
+bool BedrockMC::isRepeatBody(const MCInst &Body, unsigned Cond,
+                             const MCInstrInfo &MCII) {
+  switch (BedrockII::getRepeatBody(MCII.get(Body.getOpcode()))) {
+  case BedrockII::RepeatBody::None:
+    return false;
+  case BedrockII::RepeatBody::REP:
+    return Cond == COND_T;
+  case BedrockII::RepeatBody::REPcc:
+    return true;
+  }
+  llvm_unreachable("unknown repeat eligibility");
+}
+
 unsigned BedrockMC::getAssembledBytes(const MCInst &MI, const MCInstrInfo &MCII,
                                       const MCRegisterInfo &MRI) {
   int64_t Target = MI.getNumOperands()

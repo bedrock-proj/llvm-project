@@ -71,6 +71,12 @@ inline unsigned getPayloadBytes(const MCInstrDesc &Desc, unsigned Payload) {
   return (Desc.TSFlags >> (12 + 8 * Payload)) & 15;
 }
 
+/// The repeats that an instruction can be the body of.
+enum class RepeatBody { None, REP, REPcc };
+inline RepeatBody getRepeatBody(const MCInstrDesc &Desc) {
+  return static_cast<RepeatBody>((Desc.TSFlags >> 24) & 3);
+}
+
 /// What a symbol reference stands for. A machine operand has it as its target
 /// flag, and an MC expression has it as its specifier. The number in a name is
 /// the width of the field.
@@ -158,6 +164,12 @@ struct RelativeForm {
 /// All widths of a relative instruction, narrowest first, or nothing if the
 /// instruction has no relative target. The target is the last operand.
 ArrayRef<RelativeForm> getRelativeForms(unsigned Opcode);
+
+/// The operands of REPcc.
+enum RepeatOperand : unsigned { RepeatCond, RepeatCounter, RepeatedBody };
+
+/// If a repeat with the condition Cond can have Body as its body.
+bool isRepeatBody(const MCInst &Body, unsigned Cond, const MCInstrInfo &MCII);
 
 /// Change a relative instruction to its widest form that takes at most Length
 /// bytes, if there is one.

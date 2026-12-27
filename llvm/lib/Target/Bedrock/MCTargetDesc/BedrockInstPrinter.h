@@ -26,6 +26,7 @@ public:
   std::pair<const char *, uint64_t>
   getMnemonic(const MCInst &MI) const override;
   void printInstruction(const MCInst *MI, uint64_t Address, raw_ostream &O);
+  void printWithLength(const MCInst &MI, uint64_t Address, raw_ostream &O);
   static const char *getRegisterName(MCRegister Reg);
 
   /// Inline assembly has EAs without an instruction.
@@ -41,6 +42,7 @@ private:
   void printRel(const MCInst *MI, uint64_t Address, unsigned OpNo,
                 raw_ostream &O);
   void printCond(const MCInst *MI, unsigned OpNo, raw_ostream &O);
+  void printRepeatBody(const MCInst *MI, unsigned OpNo, raw_ostream &O);
   void printOrder(const MCInst *MI, unsigned OpNo, raw_ostream &O);
 };
 

@@ -165,3 +165,15 @@ def GPRPairOp : Operand<i64> {
   let PrintMethod = "printImm<64>";
   let DecoderMethod = "decodeUImm<0>";
 }
+
+// The instruction that a REPcc repeats. It is an MCInst, and it has an encoding of its
+// own after the one of the REPcc.
+def RepeatBodyAsmOperand : AsmOperandClass {
+  let Name = "RepeatBody";
+}
+
+def repeat_body : Operand<untyped> {
+  let ParserMatchClass = RepeatBodyAsmOperand;
+  let PrintMethod = "printRepeatBody";
+  let DecoderMethod = "decodePayload";
+}

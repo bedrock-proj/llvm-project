@@ -233,6 +233,17 @@ void BedrockMCCodeEmitter::encodeInstruction(const MCInst &MI,
   if (HeaderBytes >= 3)
     Out[0] |= (Out.size() - 3) << 2;
   CB.append(Out.begin(), Out.end());
+
+  // The body of a repeat is the instruction after it.
+  if (MI.getOpcode() != Bedrock::REPcc_reg)
+    return;
+  SmallVector<char, BedrockISA::MaxInstructionBytes> Body;
+  const size_t FirstFixup = Fixups.size();
+  encodeInstruction(*MI.getOperand(BedrockMC::RepeatedBody).getInst(), Body,
+                    Fixups, STI);
+  for (MCFixup &Fixup : drop_begin(Fixups, FirstFixup))
+    Fixup.setOffset(Fixup.getOffset() + Out.size());
+  CB.append(Body.begin(), Body.end());
 }
 
 MCCodeEmitter *llvm::createBedrockMCCodeEmitter(const MCInstrInfo &MCII,
