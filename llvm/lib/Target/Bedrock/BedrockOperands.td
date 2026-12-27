@@ -71,8 +71,10 @@ foreach Width = [8, 16, 32, 64] in {
         PayloadImm<Width, !cast<ImmAsmOperand>("AsmImmI"#Bits#"W"#Width)>;
 }
 
-// An unsigned immediate of a payload.
+// An unsigned immediate of a payload, which has this one width.
 def uimm_i16 : Operand<i64> {
+  let OperandNamespace = "BedrockII";
+  let OperandType = "OPERAND_FIXED_PAYLOAD";
   let ParserMatchClass = ImmAsmOperand<"UImmI16", "isUImm<16, 0>">;
   let PrintMethod = "printUImm<16>";
   let DecoderMethod = "decodePayload";

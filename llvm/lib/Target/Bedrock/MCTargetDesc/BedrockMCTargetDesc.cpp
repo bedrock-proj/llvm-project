@@ -7,6 +7,7 @@
 //===----------------------------------------------------------------------===//
 
 #include "BedrockMCTargetDesc.h"
+#include "BedrockBaseInfo.h"
 #include "BedrockInstPrinter.h"
 #include "BedrockMCAsmInfo.h"
 #include "TargetInfo/BedrockTargetInfo.h"

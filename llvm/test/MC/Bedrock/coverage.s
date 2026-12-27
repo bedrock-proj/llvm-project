@@ -299,3 +299,60 @@ prefetch [r1 + 8]
 
 prefetchnt [r1 + 8]
 // CHECK-INST: prefetchnt	[r1 + 8]                ; encoding: [0xc7,0xa4,0xc4,0x08]
+
+bkpt
+// CHECK-INST: bkpt                                    ; encoding: [0x07]
+
+illegal
+// CHECK-INST: illegal                                 ; encoding: [0x00]
+
+relax
+// CHECK-INST: relax                                   ; encoding: [0x08]
+
+yield
+// CHECK-INST: yield                                   ; encoding: [0x09]
+
+reset
+// CHECK-INST: reset                                   ; encoding: [0xae,0x01]
+
+trace 165
+// CHECK-INST: trace	165                             ; encoding: [0xcb,0xbc,0x0a,0xa5,0x00]
+
+rdpmc 2, r3
+// CHECK-INST: rdpmc	2, r3                           ; encoding: [0xcb,0xb4,0x53,0x02,0x00]
+
+movacq.q [r1 + 8], r2
+// CHECK-INST: movacq.q	[r1 + 8], r2                    ; encoding: [0xcf,0xf1,0x50,0xc1,0x44,0x08]
+
+movrel.w r2, [r1 + 8]
+// CHECK-INST: movrel.w	r2, [r1 + 8]                    ; encoding: [0xcf,0xf1,0x51,0x41,0x44,0x08]
+
+movnt.b r2, [r1 + 8]
+// CHECK-INST: movnt.b	r2, [r1 + 8]                    ; encoding: [0xcb,0xce,0x21,0x44,0x08]
+
+movuu.l [r1 + 8], [r2 + 16]
+// CHECK-INST: movuu.l	[r1 + 8], [r2 + 16]             ; encoding: [0xcf,0xc7,0xa2,0x48,0x10,0x08]
+
+movuc.q [r1 + 8], [r2 + 16]
+// CHECK-INST: movuc.q	[r1 + 8], [r2 + 16]             ; encoding: [0xcf,0xc6,0xe2,0x48,0x10,0x08]
+
+movuc.b r1, r2
+// CHECK-INST: movuc.b	r1, r2                          ; encoding: [0xc2,0x41,0x12]
+
+movuc.w r1, [r2 + 16]
+// CHECK-INST: movuc.w	r1, [r2 + 16]                   ; encoding: [0xcb,0xce,0x48,0xc8,0x10]
+
+movuc.l [r1 + 8], r2
+// CHECK-INST: movuc.l	[r1 + 8], r2                    ; encoding: [0xcb,0xca,0x89,0x44,0x08]
+
+movcu.q [r1 + 8], [r2 + 16]
+// CHECK-INST: movcu.q	[r1 + 8], [r2 + 16]             ; encoding: [0xcf,0xc5,0xe2,0x48,0x10,0x08]
+
+movcu.b r1, [r2 + 16]
+// CHECK-INST: movcu.b	r1, [r2 + 16]                   ; encoding: [0xcb,0xce,0x00,0xc8,0x10]
+
+movcu.q -2, [r2 + 16]
+// CHECK-INST: movcu.q	-2, [r2 + 16]                   ; encoding: [0xd3,0xf4,0x01,0x4e,0x48,0x10,0xfe]
+
+invasid 5
+// CHECK-INST: invasid	5

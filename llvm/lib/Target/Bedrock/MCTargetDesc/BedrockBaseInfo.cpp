@@ -245,9 +245,11 @@ unsigned BedrockMC::getAssembledBytes(const MCInst &MI, const MCInstrInfo &MCII,
   unsigned Bytes = getRequiredBytes(MI, MCII, MRI);
   for (unsigned I = 0; I != BedrockII::MaxPayloads; ++I) {
     unsigned Payload = BedrockII::getPayloadBytes(Desc, I);
-    if (!Payload)
+    unsigned OpNo = BedrockII::getPayloadOperand(Desc, I);
+    if (!Payload ||
+        Desc.operands()[OpNo].OperandType == BedrockII::OPERAND_FIXED_PAYLOAD)
       continue;
-    int64_t Value = MI.getOperand(BedrockII::getPayloadOperand(Desc, I)).getImm();
+    int64_t Value = MI.getOperand(OpNo).getImm();
     unsigned Least = 1;
     while (Least < Payload && !isIntN(8 * Least, Value))
       Least *= 2;

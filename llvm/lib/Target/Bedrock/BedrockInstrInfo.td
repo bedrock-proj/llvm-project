@@ -478,6 +478,11 @@ def : Pat<(BedrockRet), (RET_ret)>;
 //===----------------------------------------------------------------------===//
 
 def : Pat<(i64 (readsteadycounter)), (RDTIME_reg)>;
+// 1 is the counter ID of CYCLE.
+def : Pat<(i64 (readcyclecounter)), (RDPMC_imm16_reg 1)>;
+
+def : Pat<(trap), (ILLEGAL_illegal)>;
+def : Pat<(debugtrap), (BKPT_bkpt)>;
 
 // AFENCE is the only fence that orders a read before a write, which every C
 // memory order of a fence needs.

@@ -27,6 +27,11 @@ class MCInstrInfo;
 class MCRegisterInfo;
 
 namespace BedrockII {
+enum OperandType : unsigned {
+  /// An immediate of a payload that no form has in another width.
+  OPERAND_FIXED_PAYLOAD = MCOI::OPERAND_FIRST_TARGET,
+};
+
 
 /// The operands of an EA.
 enum EAOperand : unsigned {

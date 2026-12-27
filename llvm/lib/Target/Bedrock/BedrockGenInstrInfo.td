@@ -1860,6 +1860,12 @@ def BIC_reg_reg_Q : BedrockForm<"BIC", 5, (outs GPR64:$dst), (ins GPR64:$src, GP
   let Inst{3-0} = dst{3-0};
 }
 
+def BKPT_bkpt : BedrockForm<"BKPT", 1, (outs), (ins),
+    "bkpt", ""> {
+  let Inst{7-0} = 0b00000111;
+  let hasSideEffects = 1;
+}
+
 def BNDSII_reg_reg_ea_B : BedrockForm<"BNDSII", 5, (outs), (ins GPR64:$lo, GPR64:$hi, mem_1:$value),
     "bndsii.b\t$lo, $value, $hi", ""> {
   bits<4> lo;
@@ -13782,6 +13788,12 @@ def IJcc_reg : BedrockForm<"IJcc", 5, (outs GPR64:$index), (ins cc_fffd:$cc, GPR
   let isIndirectBranch = 1;
 }
 
+def ILLEGAL_illegal : BedrockForm<"ILLEGAL", 1, (outs), (ins),
+    "illegal", ""> {
+  let Inst{7-0} = 0b00000000;
+  let hasSideEffects = 1;
+}
+
 def INCF_reg_B : BedrockForm<"INCF", 3, (outs GPR64:$dst), (ins GPR64:$dst_in),
     "incf.b\t$dst", "$dst = $dst_in"> {
   bits<4> dst;
@@ -16627,6 +16639,810 @@ def MODU_reg_reg_Q : BedrockForm<"MODU", 3, (outs GPR64:$dst), (ins GPR64:$src, 
   let Inst{10-8} = 0b100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+}
+
+def MOVACQ_ea_reg_B : BedrockForm<"MOVACQ", 5, (outs GPR64:$dst), (ins mem_1:$memory),
+    "movacq.b\t$memory, $dst", ""> {
+  bits<7> memory;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-16} = 0b111111000101010000;
+  let Inst{15-14} = 0b00;
+  let Inst{13-11} = 0b000;
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = memory{6-0};
+  let EALow = 1;
+  let mayLoad = 1;
+}
+
+def MOVACQ_ea_reg_W : BedrockForm<"MOVACQ", 5, (outs GPR64:$dst), (ins mem_2:$memory),
+    "movacq.w\t$memory, $dst", ""> {
+  bits<7> memory;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-16} = 0b111111000101010000;
+  let Inst{15-14} = 0b01;
+  let Inst{13-11} = 0b000;
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = memory{6-0};
+  let EALow = 1;
+  let mayLoad = 1;
+}
+
+def MOVACQ_ea_reg_L : BedrockForm<"MOVACQ", 5, (outs GPR64:$dst), (ins mem_4:$memory),
+    "movacq.l\t$memory, $dst", ""> {
+  bits<7> memory;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-16} = 0b111111000101010000;
+  let Inst{15-14} = 0b10;
+  let Inst{13-11} = 0b000;
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = memory{6-0};
+  let EALow = 1;
+  let mayLoad = 1;
+}
+
+def MOVACQ_ea_reg_Q : BedrockForm<"MOVACQ", 5, (outs GPR64:$dst), (ins mem_8:$memory),
+    "movacq.q\t$memory, $dst", ""> {
+  bits<7> memory;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-16} = 0b111111000101010000;
+  let Inst{15-14} = 0b11;
+  let Inst{13-11} = 0b000;
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = memory{6-0};
+  let EALow = 1;
+  let mayLoad = 1;
+}
+
+def MOVCU_ea_ea_B : BedrockForm<"MOVCU", 4, (outs), (ins mem_1:$src, mem_1:$dst),
+    "movcu.b\t$src, $dst", ""> {
+  bits<7> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000101;
+  let Inst{15-14} = 0b00;
+  let Inst{13-7} = src{6-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 5;
+  let EAHigh = 0;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def MOVCU_ea_ea_W : BedrockForm<"MOVCU", 4, (outs), (ins mem_2:$src, mem_2:$dst),
+    "movcu.w\t$src, $dst", ""> {
+  bits<7> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000101;
+  let Inst{15-14} = 0b01;
+  let Inst{13-7} = src{6-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 5;
+  let EAHigh = 0;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def MOVCU_ea_ea_L : BedrockForm<"MOVCU", 4, (outs), (ins mem_4:$src, mem_4:$dst),
+    "movcu.l\t$src, $dst", ""> {
+  bits<7> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000101;
+  let Inst{15-14} = 0b10;
+  let Inst{13-7} = src{6-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 5;
+  let EAHigh = 0;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def MOVCU_ea_ea_Q : BedrockForm<"MOVCU", 4, (outs), (ins mem_8:$src, mem_8:$dst),
+    "movcu.q\t$src, $dst", ""> {
+  bits<7> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000101;
+  let Inst{15-14} = 0b11;
+  let Inst{13-7} = src{6-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 5;
+  let EAHigh = 0;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def MOVCU_imm_ea_B_I8 : BedrockForm<"MOVCU", 5, (outs), (ins imm_i8_w8:$src, mem_1:$dst),
+    "movcu.b\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000101001;
+  let Inst{10-9} = 0b00;
+  let Inst{8-7} = 0b00;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 1;
+  let mayStore = 1;
+}
+
+def MOVCU_imm_ea_B_I16 : BedrockForm<"MOVCU", 5, (outs), (ins imm_i16_w8:$src, mem_1:$dst),
+    "movcu.b\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000101001;
+  let Inst{10-9} = 0b00;
+  let Inst{8-7} = 0b01;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 2;
+  let mayStore = 1;
+}
+
+def MOVCU_imm_ea_B_I32 : BedrockForm<"MOVCU", 5, (outs), (ins imm_i32_w8:$src, mem_1:$dst),
+    "movcu.b\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000101001;
+  let Inst{10-9} = 0b00;
+  let Inst{8-7} = 0b10;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 4;
+  let mayStore = 1;
+}
+
+def MOVCU_imm_ea_B_I64 : BedrockForm<"MOVCU", 5, (outs), (ins imm_i64_w8:$src, mem_1:$dst),
+    "movcu.b\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000101001;
+  let Inst{10-9} = 0b00;
+  let Inst{8-7} = 0b11;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 8;
+  let mayStore = 1;
+}
+
+def MOVCU_imm_ea_W_I8 : BedrockForm<"MOVCU", 5, (outs), (ins imm_i8_w16:$src, mem_2:$dst),
+    "movcu.w\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000101001;
+  let Inst{10-9} = 0b01;
+  let Inst{8-7} = 0b00;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 1;
+  let mayStore = 1;
+}
+
+def MOVCU_imm_ea_W_I16 : BedrockForm<"MOVCU", 5, (outs), (ins imm_i16_w16:$src, mem_2:$dst),
+    "movcu.w\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000101001;
+  let Inst{10-9} = 0b01;
+  let Inst{8-7} = 0b01;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 2;
+  let mayStore = 1;
+}
+
+def MOVCU_imm_ea_W_I32 : BedrockForm<"MOVCU", 5, (outs), (ins imm_i32_w16:$src, mem_2:$dst),
+    "movcu.w\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000101001;
+  let Inst{10-9} = 0b01;
+  let Inst{8-7} = 0b10;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 4;
+  let mayStore = 1;
+}
+
+def MOVCU_imm_ea_W_I64 : BedrockForm<"MOVCU", 5, (outs), (ins imm_i64_w16:$src, mem_2:$dst),
+    "movcu.w\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000101001;
+  let Inst{10-9} = 0b01;
+  let Inst{8-7} = 0b11;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 8;
+  let mayStore = 1;
+}
+
+def MOVCU_imm_ea_L_I8 : BedrockForm<"MOVCU", 5, (outs), (ins imm_i8_w32:$src, mem_4:$dst),
+    "movcu.l\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000101001;
+  let Inst{10-9} = 0b10;
+  let Inst{8-7} = 0b00;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 1;
+  let mayStore = 1;
+}
+
+def MOVCU_imm_ea_L_I16 : BedrockForm<"MOVCU", 5, (outs), (ins imm_i16_w32:$src, mem_4:$dst),
+    "movcu.l\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000101001;
+  let Inst{10-9} = 0b10;
+  let Inst{8-7} = 0b01;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 2;
+  let mayStore = 1;
+}
+
+def MOVCU_imm_ea_L_I32 : BedrockForm<"MOVCU", 5, (outs), (ins imm_i32_w32:$src, mem_4:$dst),
+    "movcu.l\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000101001;
+  let Inst{10-9} = 0b10;
+  let Inst{8-7} = 0b10;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 4;
+  let mayStore = 1;
+}
+
+def MOVCU_imm_ea_L_I64 : BedrockForm<"MOVCU", 5, (outs), (ins imm_i64_w32:$src, mem_4:$dst),
+    "movcu.l\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000101001;
+  let Inst{10-9} = 0b10;
+  let Inst{8-7} = 0b11;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 8;
+  let mayStore = 1;
+}
+
+def MOVCU_imm_ea_Q_I8 : BedrockForm<"MOVCU", 5, (outs), (ins imm_i8_w64:$src, mem_8:$dst),
+    "movcu.q\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000101001;
+  let Inst{10-9} = 0b11;
+  let Inst{8-7} = 0b00;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 1;
+  let mayStore = 1;
+}
+
+def MOVCU_imm_ea_Q_I16 : BedrockForm<"MOVCU", 5, (outs), (ins imm_i16_w64:$src, mem_8:$dst),
+    "movcu.q\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000101001;
+  let Inst{10-9} = 0b11;
+  let Inst{8-7} = 0b01;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 2;
+  let mayStore = 1;
+}
+
+def MOVCU_imm_ea_Q_I32 : BedrockForm<"MOVCU", 5, (outs), (ins imm_i32_w64:$src, mem_8:$dst),
+    "movcu.q\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000101001;
+  let Inst{10-9} = 0b11;
+  let Inst{8-7} = 0b10;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 4;
+  let mayStore = 1;
+}
+
+def MOVCU_imm_ea_Q_I64 : BedrockForm<"MOVCU", 5, (outs), (ins imm_i64_w64:$src, mem_8:$dst),
+    "movcu.q\t$src, $dst", ""> {
+  bits<0> src;
+  bits<7> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-11} = 0b11111101000000000101001;
+  let Inst{10-9} = 0b11;
+  let Inst{8-7} = 0b11;
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let Payload0 = 0;
+  let Payload0Bytes = 8;
+  let mayStore = 1;
+}
+
+def MOVCU_reg_ea_B : BedrockForm<"MOVCU", 4, (outs), (ins GPR64:$src, mem_1:$dst),
+    "movcu.b\t$src, $dst", ""> {
+  bits<4> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111001110;
+  let Inst{15-14} = 0b00;
+  let Inst{13-11} = 0b000;
+  let Inst{10-7} = src{3-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let mayStore = 1;
+}
+
+def MOVCU_reg_ea_W : BedrockForm<"MOVCU", 4, (outs), (ins GPR64:$src, mem_2:$dst),
+    "movcu.w\t$src, $dst", ""> {
+  bits<4> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111001110;
+  let Inst{15-14} = 0b01;
+  let Inst{13-11} = 0b000;
+  let Inst{10-7} = src{3-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let mayStore = 1;
+}
+
+def MOVCU_reg_ea_L : BedrockForm<"MOVCU", 4, (outs), (ins GPR64:$src, mem_4:$dst),
+    "movcu.l\t$src, $dst", ""> {
+  bits<4> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111001110;
+  let Inst{15-14} = 0b10;
+  let Inst{13-11} = 0b000;
+  let Inst{10-7} = src{3-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let mayStore = 1;
+}
+
+def MOVCU_reg_ea_Q : BedrockForm<"MOVCU", 4, (outs), (ins GPR64:$src, mem_8:$dst),
+    "movcu.q\t$src, $dst", ""> {
+  bits<4> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111001110;
+  let Inst{15-14} = 0b11;
+  let Inst{13-11} = 0b000;
+  let Inst{10-7} = src{3-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let mayStore = 1;
+}
+
+def MOVNT_reg_ea_B : BedrockForm<"MOVNT", 4, (outs), (ins GPR64:$src, mem_1:$dst),
+    "movnt.b\t$src, $dst", ""> {
+  bits<4> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111001110;
+  let Inst{15-14} = 0b00;
+  let Inst{13-11} = 0b100;
+  let Inst{10-7} = src{3-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let mayStore = 1;
+}
+
+def MOVNT_reg_ea_W : BedrockForm<"MOVNT", 4, (outs), (ins GPR64:$src, mem_2:$dst),
+    "movnt.w\t$src, $dst", ""> {
+  bits<4> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111001110;
+  let Inst{15-14} = 0b01;
+  let Inst{13-11} = 0b100;
+  let Inst{10-7} = src{3-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let mayStore = 1;
+}
+
+def MOVNT_reg_ea_L : BedrockForm<"MOVNT", 4, (outs), (ins GPR64:$src, mem_4:$dst),
+    "movnt.l\t$src, $dst", ""> {
+  bits<4> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111001110;
+  let Inst{15-14} = 0b10;
+  let Inst{13-11} = 0b100;
+  let Inst{10-7} = src{3-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let mayStore = 1;
+}
+
+def MOVNT_reg_ea_Q : BedrockForm<"MOVNT", 4, (outs), (ins GPR64:$src, mem_8:$dst),
+    "movnt.q\t$src, $dst", ""> {
+  bits<4> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111001110;
+  let Inst{15-14} = 0b11;
+  let Inst{13-11} = 0b100;
+  let Inst{10-7} = src{3-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let mayStore = 1;
+}
+
+def MOVREL_reg_ea_B : BedrockForm<"MOVREL", 5, (outs), (ins GPR64:$src, mem_1:$memory),
+    "movrel.b\t$src, $memory", ""> {
+  bits<4> src;
+  bits<7> memory;
+  let Inst{39-38} = 0b11;
+  let Inst{33-16} = 0b111111000101010001;
+  let Inst{15-14} = 0b00;
+  let Inst{13-11} = 0b000;
+  let Inst{10-7} = src{3-0};
+  let Inst{6-0} = memory{6-0};
+  let EALow = 1;
+  let mayStore = 1;
+}
+
+def MOVREL_reg_ea_W : BedrockForm<"MOVREL", 5, (outs), (ins GPR64:$src, mem_2:$memory),
+    "movrel.w\t$src, $memory", ""> {
+  bits<4> src;
+  bits<7> memory;
+  let Inst{39-38} = 0b11;
+  let Inst{33-16} = 0b111111000101010001;
+  let Inst{15-14} = 0b01;
+  let Inst{13-11} = 0b000;
+  let Inst{10-7} = src{3-0};
+  let Inst{6-0} = memory{6-0};
+  let EALow = 1;
+  let mayStore = 1;
+}
+
+def MOVREL_reg_ea_L : BedrockForm<"MOVREL", 5, (outs), (ins GPR64:$src, mem_4:$memory),
+    "movrel.l\t$src, $memory", ""> {
+  bits<4> src;
+  bits<7> memory;
+  let Inst{39-38} = 0b11;
+  let Inst{33-16} = 0b111111000101010001;
+  let Inst{15-14} = 0b10;
+  let Inst{13-11} = 0b000;
+  let Inst{10-7} = src{3-0};
+  let Inst{6-0} = memory{6-0};
+  let EALow = 1;
+  let mayStore = 1;
+}
+
+def MOVREL_reg_ea_Q : BedrockForm<"MOVREL", 5, (outs), (ins GPR64:$src, mem_8:$memory),
+    "movrel.q\t$src, $memory", ""> {
+  bits<4> src;
+  bits<7> memory;
+  let Inst{39-38} = 0b11;
+  let Inst{33-16} = 0b111111000101010001;
+  let Inst{15-14} = 0b11;
+  let Inst{13-11} = 0b000;
+  let Inst{10-7} = src{3-0};
+  let Inst{6-0} = memory{6-0};
+  let EALow = 1;
+  let mayStore = 1;
+}
+
+def MOVUC_ea_ea_B : BedrockForm<"MOVUC", 4, (outs), (ins mem_1:$src, mem_1:$dst),
+    "movuc.b\t$src, $dst", ""> {
+  bits<7> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000110;
+  let Inst{15-14} = 0b00;
+  let Inst{13-7} = src{6-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 5;
+  let EAHigh = 0;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def MOVUC_ea_ea_W : BedrockForm<"MOVUC", 4, (outs), (ins mem_2:$src, mem_2:$dst),
+    "movuc.w\t$src, $dst", ""> {
+  bits<7> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000110;
+  let Inst{15-14} = 0b01;
+  let Inst{13-7} = src{6-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 5;
+  let EAHigh = 0;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def MOVUC_ea_ea_L : BedrockForm<"MOVUC", 4, (outs), (ins mem_4:$src, mem_4:$dst),
+    "movuc.l\t$src, $dst", ""> {
+  bits<7> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000110;
+  let Inst{15-14} = 0b10;
+  let Inst{13-7} = src{6-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 5;
+  let EAHigh = 0;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def MOVUC_ea_ea_Q : BedrockForm<"MOVUC", 4, (outs), (ins mem_8:$src, mem_8:$dst),
+    "movuc.q\t$src, $dst", ""> {
+  bits<7> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000110;
+  let Inst{15-14} = 0b11;
+  let Inst{13-7} = src{6-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 5;
+  let EAHigh = 0;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def MOVUC_ea_reg_B : BedrockForm<"MOVUC", 4, (outs GPR64:$dst), (ins mem_1:$src),
+    "movuc.b\t$src, $dst", ""> {
+  bits<7> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111001010;
+  let Inst{15-14} = 0b00;
+  let Inst{13-11} = 0b001;
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 1;
+  let mayLoad = 1;
+}
+
+def MOVUC_ea_reg_W : BedrockForm<"MOVUC", 4, (outs GPR64:$dst), (ins mem_2:$src),
+    "movuc.w\t$src, $dst", ""> {
+  bits<7> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111001010;
+  let Inst{15-14} = 0b01;
+  let Inst{13-11} = 0b001;
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 1;
+  let mayLoad = 1;
+}
+
+def MOVUC_ea_reg_L : BedrockForm<"MOVUC", 4, (outs GPR64:$dst), (ins mem_4:$src),
+    "movuc.l\t$src, $dst", ""> {
+  bits<7> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111001010;
+  let Inst{15-14} = 0b10;
+  let Inst{13-11} = 0b001;
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 1;
+  let mayLoad = 1;
+}
+
+def MOVUC_ea_reg_Q : BedrockForm<"MOVUC", 4, (outs GPR64:$dst), (ins mem_8:$src),
+    "movuc.q\t$src, $dst", ""> {
+  bits<7> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111001010;
+  let Inst{15-14} = 0b11;
+  let Inst{13-11} = 0b001;
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 1;
+  let mayLoad = 1;
+}
+
+def MOVUC_reg_ea_B : BedrockForm<"MOVUC", 4, (outs), (ins GPR64:$src, mem_1:$dst),
+    "movuc.b\t$src, $dst", ""> {
+  bits<4> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111001110;
+  let Inst{15-14} = 0b00;
+  let Inst{13-11} = 0b001;
+  let Inst{10-7} = src{3-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let mayStore = 1;
+}
+
+def MOVUC_reg_ea_W : BedrockForm<"MOVUC", 4, (outs), (ins GPR64:$src, mem_2:$dst),
+    "movuc.w\t$src, $dst", ""> {
+  bits<4> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111001110;
+  let Inst{15-14} = 0b01;
+  let Inst{13-11} = 0b001;
+  let Inst{10-7} = src{3-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let mayStore = 1;
+}
+
+def MOVUC_reg_ea_L : BedrockForm<"MOVUC", 4, (outs), (ins GPR64:$src, mem_4:$dst),
+    "movuc.l\t$src, $dst", ""> {
+  bits<4> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111001110;
+  let Inst{15-14} = 0b10;
+  let Inst{13-11} = 0b001;
+  let Inst{10-7} = src{3-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let mayStore = 1;
+}
+
+def MOVUC_reg_ea_Q : BedrockForm<"MOVUC", 4, (outs), (ins GPR64:$src, mem_8:$dst),
+    "movuc.q\t$src, $dst", ""> {
+  bits<4> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111001110;
+  let Inst{15-14} = 0b11;
+  let Inst{13-11} = 0b001;
+  let Inst{10-7} = src{3-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 1;
+  let mayStore = 1;
+}
+
+def MOVUC_reg_reg_B : BedrockForm<"MOVUC", 3, (outs GPR64:$dst), (ins GPR64:$src),
+    "movuc.b\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b10010;
+  let Inst{12-11} = 0b00;
+  let Inst{10-8} = 0b001;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def MOVUC_reg_reg_W : BedrockForm<"MOVUC", 3, (outs GPR64:$dst), (ins GPR64:$src),
+    "movuc.w\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b10010;
+  let Inst{12-11} = 0b01;
+  let Inst{10-8} = 0b001;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def MOVUC_reg_reg_L : BedrockForm<"MOVUC", 3, (outs GPR64:$dst), (ins GPR64:$src),
+    "movuc.l\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b10010;
+  let Inst{12-11} = 0b10;
+  let Inst{10-8} = 0b001;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def MOVUC_reg_reg_Q : BedrockForm<"MOVUC", 3, (outs GPR64:$dst), (ins GPR64:$src),
+    "movuc.q\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b10010;
+  let Inst{12-11} = 0b11;
+  let Inst{10-8} = 0b001;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def MOVUU_ea_ea_B : BedrockForm<"MOVUU", 4, (outs), (ins mem_1:$src, mem_1:$dst),
+    "movuu.b\t$src, $dst", ""> {
+  bits<7> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-7} = src{6-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 5;
+  let EAHigh = 0;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def MOVUU_ea_ea_W : BedrockForm<"MOVUU", 4, (outs), (ins mem_2:$src, mem_2:$dst),
+    "movuu.w\t$src, $dst", ""> {
+  bits<7> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-7} = src{6-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 5;
+  let EAHigh = 0;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def MOVUU_ea_ea_L : BedrockForm<"MOVUU", 4, (outs), (ins mem_4:$src, mem_4:$dst),
+    "movuu.l\t$src, $dst", ""> {
+  bits<7> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-7} = src{6-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 5;
+  let EAHigh = 0;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def MOVUU_ea_ea_Q : BedrockForm<"MOVUU", 4, (outs), (ins mem_8:$src, mem_8:$dst),
+    "movuu.q\t$src, $dst", ""> {
+  bits<7> src;
+  bits<7> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-7} = src{6-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 5;
+  let EAHigh = 0;
+  let mayLoad = 1;
+  let mayStore = 1;
 }
 
 def MOV_ea_ea_B : BedrockForm<"MOV", 4, (outs), (ins mem_1:$src, mem_1:$dst),
@@ -19569,6 +20385,18 @@ def RDFLAGS_reg : BedrockForm<"RDFLAGS", 3, (outs GPR64:$dst), (ins),
   let Uses = [FLAGS];
 }
 
+def RDPMC_imm16_reg : BedrockForm<"RDPMC", 3, (outs GPR64:$dst), (ins uimm_i16:$counter_id),
+    "rdpmc\t$counter_id, $dst", ""> {
+  bits<0> counter_id;
+  bits<4> dst;
+  let Inst{23-22} = 0b11;
+  let Inst{17-4} = 0b11101101000101;
+  let Inst{3-0} = dst{3-0};
+  let Payload0 = 1;
+  let Payload0Bytes = 2;
+  let hasSideEffects = 1;
+}
+
 def RDSEG_cs : BedrockForm<"RDSEG", 3, (outs GPR64:$dst), (ins),
     "rdseg\tcs, $dst", ""> {
   bits<4> dst;
@@ -19603,6 +20431,18 @@ def RDTIME_reg : BedrockForm<"RDTIME", 3, (outs GPR64:$dst), (ins),
   let Inst{23-22} = 0b11;
   let Inst{17-4} = 0b11101101001000;
   let Inst{3-0} = dst{3-0};
+  let hasSideEffects = 1;
+}
+
+def RELAX_relax : BedrockForm<"RELAX", 1, (outs), (ins),
+    "relax", ""> {
+  let Inst{7-0} = 0b00001000;
+  let hasSideEffects = 1;
+}
+
+def RESET_reset : BedrockForm<"RESET", 2, (outs), (ins),
+    "reset", ""> {
+  let Inst{15-0} = 0b1010111000000001;
   let hasSideEffects = 1;
 }
 
@@ -22300,6 +23140,16 @@ def TEST_reg_reg_Q : BedrockForm<"TEST", 2, (outs), (ins GPR64:$rhs, GPR64:$lhs)
   let Defs = [FLAGS];
 }
 
+def TRACE_imm16 : BedrockForm<"TRACE", 3, (outs), (ins uimm_i16:$marker),
+    "trace\t$marker", ""> {
+  bits<0> marker;
+  let Inst{23-22} = 0b11;
+  let Inst{17-0} = 0b111011110000001010;
+  let Payload0 = 0;
+  let Payload0Bytes = 2;
+  let hasSideEffects = 1;
+}
+
 def VTOP_reg_reg : BedrockForm<"VTOP", 3, (outs GPR64:$dst), (ins GPR64:$src),
     "vtop\t$src, $dst", ""> {
   bits<4> src;
@@ -22991,4 +23841,10 @@ def XOR_reg_reg_Q : BedrockForm<"XOR", 2, (outs GPR64:$dst), (ins GPR64:$src, GP
   let Inst{8} = 0b1;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+}
+
+def YIELD_yield : BedrockForm<"YIELD", 1, (outs), (ins),
+    "yield", ""> {
+  let Inst{7-0} = 0b00001001;
+  let hasSideEffects = 1;
 }
