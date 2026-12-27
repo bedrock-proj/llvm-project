@@ -13648,6 +13648,16 @@ def FETCHXOR_reg_ea_Q : BedrockForm<"FETCHXOR", 5, (outs GPR64:$value), (ins ord
   let hasSideEffects = 1;
 }
 
+def FLSHDCACHE_ea : BedrockForm<"FLSHDCACHE", 3, (outs), (ins mem_1:$address),
+    "flshdcache\t$address", ""> {
+  bits<7> address;
+  let Inst{23-22} = 0b11;
+  let Inst{17-7} = 0b11101000011;
+  let Inst{6-0} = address{6-0};
+  let EALow = 0;
+  let hasSideEffects = 1;
+}
+
 def HALT_halt : BedrockForm<"HALT", 2, (outs), (ins),
     "halt", ""> {
   let Inst{15-0} = 0b1010111000000000;
@@ -13893,6 +13903,26 @@ def INVASID_imm16 : BedrockForm<"INVASID", 3, (outs), (ins uimm_i16:$asid),
   let Inst{17-0} = 0b111011110000000100;
   let Payload0 = 0;
   let Payload0Bytes = 2;
+  let hasSideEffects = 1;
+}
+
+def INVDCACHE_ea : BedrockForm<"INVDCACHE", 3, (outs), (ins mem_1:$address),
+    "invdcache\t$address", ""> {
+  bits<7> address;
+  let Inst{23-22} = 0b11;
+  let Inst{17-7} = 0b11101000100;
+  let Inst{6-0} = address{6-0};
+  let EALow = 0;
+  let hasSideEffects = 1;
+}
+
+def INVICACHE_ea : BedrockForm<"INVICACHE", 3, (outs), (ins mem_1:$address),
+    "invicache\t$address", ""> {
+  bits<7> address;
+  let Inst{23-22} = 0b11;
+  let Inst{17-7} = 0b11101000101;
+  let Inst{6-0} = address{6-0};
+  let EALow = 0;
   let hasSideEffects = 1;
 }
 
@@ -19431,6 +19461,26 @@ def POP_seg : BedrockForm<"POP", 2, (outs SREG:$dst), (ins),
   let hasSideEffects = 1;
 }
 
+def PREFETCHNT_ea : BedrockForm<"PREFETCHNT", 3, (outs), (ins mem_1:$address),
+    "prefetchnt\t$address", ""> {
+  bits<7> address;
+  let Inst{23-22} = 0b11;
+  let Inst{17-7} = 0b11101001001;
+  let Inst{6-0} = address{6-0};
+  let EALow = 0;
+  let hasSideEffects = 1;
+}
+
+def PREFETCH_ea : BedrockForm<"PREFETCH", 3, (outs), (ins mem_1:$address),
+    "prefetch\t$address", ""> {
+  bits<7> address;
+  let Inst{23-22} = 0b11;
+  let Inst{17-7} = 0b11101001000;
+  let Inst{6-0} = address{6-0};
+  let EALow = 0;
+  let hasSideEffects = 1;
+}
+
 def PTQUERY_level_ea_reg : BedrockForm<"PTQUERY", 4, (outs GPR64:$dst), (ins page_level:$pt_level, mem_1:$address),
     "ptquery\t$pt_level, $address, $dst", ""> {
   bits<3> pt_level;
@@ -21496,6 +21546,16 @@ def SWPT_reg : BedrockForm<"SWPT", 3, (outs), (ins GPR64:$src),
   let hasSideEffects = 1;
 }
 
+def SYNCCACHE_ea : BedrockForm<"SYNCCACHE", 3, (outs), (ins mem_1:$address),
+    "synccache\t$address", ""> {
+  bits<7> address;
+  let Inst{23-22} = 0b11;
+  let Inst{17-7} = 0b11101010000;
+  let Inst{6-0} = address{6-0};
+  let EALow = 0;
+  let hasSideEffects = 1;
+}
+
 def SYSCALL_syscall : BedrockForm<"SYSCALL", 1, (outs), (ins),
     "syscall", ""> {
   let Inst{7-0} = 0b00000101;
@@ -22255,6 +22315,16 @@ def VTOP_reg_reg : BedrockForm<"VTOP", 3, (outs GPR64:$dst), (ins GPR64:$src),
 def WFENCE_none : BedrockForm<"WFENCE", 1, (outs), (ins),
     "wfence", ""> {
   let Inst{7-0} = 0b00001011;
+  let hasSideEffects = 1;
+}
+
+def WRBKDCACHE_ea : BedrockForm<"WRBKDCACHE", 3, (outs), (ins mem_1:$address),
+    "wrbkdcache\t$address", ""> {
+  bits<7> address;
+  let Inst{23-22} = 0b11;
+  let Inst{17-7} = 0b11101010001;
+  let Inst{6-0} = address{6-0};
+  let EALow = 0;
   let hasSideEffects = 1;
 }
 

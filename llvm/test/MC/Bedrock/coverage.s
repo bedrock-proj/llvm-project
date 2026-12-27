@@ -278,3 +278,24 @@ swpt r1
 
 swpta r1, r2
 // CHECK-INST: swpta	r1, r2                  ; encoding: [0xc3,0x06,0x12]
+
+flshdcache [r1 + 8]
+// CHECK-INST: flshdcache	[r1 + 8]                ; encoding: [0xc7,0xa1,0xc4,0x08]
+
+invdcache [r1 + 8]
+// CHECK-INST: invdcache	[r1 + 8]                ; encoding: [0xc7,0xa2,0x44,0x08]
+
+wrbkdcache [r1 + 8]
+// CHECK-INST: wrbkdcache	[r1 + 8]                ; encoding: [0xc7,0xa8,0xc4,0x08]
+
+invicache [r1 + 8]
+// CHECK-INST: invicache	[r1 + 8]                ; encoding: [0xc7,0xa2,0xc4,0x08]
+
+synccache [r1 + 8]
+// CHECK-INST: synccache	[r1 + 8]                ; encoding: [0xc7,0xa8,0x44,0x08]
+
+prefetch [r1 + 8]
+// CHECK-INST: prefetch	[r1 + 8]                        ; encoding: [0xc7,0xa4,0x44,0x08]
+
+prefetchnt [r1 + 8]
+// CHECK-INST: prefetchnt	[r1 + 8]                ; encoding: [0xc7,0xa4,0xc4,0x08]
