@@ -66,12 +66,12 @@
 # RELAX-RELOC: Relocations [
 # RELAX-RELOC-NEXT: ]
 # RELAX-LABEL: <tls_ref>:
-# RELAX: d7 84 20 00 00 00 00 00 {{.*}}mov	0!l, r0
+# RELAX: df 84 20 00 00 00 00 00 00 00 {{.*}}mov	0!l, r0
 # RELAX-NEXT: seglea.q	[gs0:0 + r0 * 8], r0
 # RELAX: ret
 
 # RELAX64-LABEL: <tls_ref_large>:
-# RELAX64: e7 84 30 00 00 00 00 00 00 00 00 00 {{.*}}mov	0!q, r0
+# RELAX64: ef 84 30 00 00 00 00 00 00 00 00 00 00 00 {{.*}}mov	0!q, r0
 # RELAX64-NEXT: seglea.q	[gs0:0 + r0 * 8], r0
 # RELAX64: ret
 
@@ -90,7 +90,7 @@ entry:
   .reloc entry+10, R_BEDROCK_GOTPCREL32S, data+3
   .byte 0xd2, 0x18, 0x16, 0, 0, 0, 0
   .reloc entry+17, R_BEDROCK_TLSDESC_GOTPCREL32S, tls+3
-  .byte 0x50
+  .byte 0xc2, 0x63, 0x80
   .reloc entry+21, R_BEDROCK_TLSDESC_CALL, tls
   .byte 0xcf, 0xc4, 0xf0, 0x3c, 0xb9, 0x20
   ret
@@ -126,7 +126,7 @@ indirect_pointer:
 tls_ref:
   .byte 0xd2, 0x18, 0x16, 0, 0, 0, 0
   .reloc tls_ref+3, R_BEDROCK_TLSDESC_GOTPCREL32S, tls+3
-  .byte 0x50
+  .byte 0xc2, 0x63, 0x80
   .reloc tls_ref+7, R_BEDROCK_TLSDESC_CALL, tls
   .byte 0xcf, 0xc4, 0xf0, 0x3c, 0xb9, 0x20
   ret
@@ -146,7 +146,7 @@ tls:
 tls_ref_large:
   .byte 0xe2, 0x18, 0x17, 0, 0, 0, 0, 0, 0, 0, 0
   .reloc tls_ref_large+3, R_BEDROCK_TLSDESC_GOTPCREL64, tls+3
-  .byte 0x50
+  .byte 0xc2, 0x63, 0x80
   .reloc tls_ref_large+11, R_BEDROCK_TLSDESC_CALL, tls
   .byte 0xcf, 0xc4, 0xf0, 0x3c, 0xb9, 0x20
   ret

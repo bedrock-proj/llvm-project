@@ -129,7 +129,7 @@ Bedrock::Bedrock(Ctx &ctx) : TargetInfo(ctx) {
 #undef BEDROCK_LLD_ORDINARY_PLT_LAYOUT_RELOCATION_FIELD_OFFSET_BYTES
 }
 
-// LEA.Q [PC + disp], R0 with a displacement of 0, and CALL R0. They are the
+// LEA.Q [PC + disp], R0 with a displacement of 0, and CALL [R0]. They are the
 // TLSDESC sequence.
 static SmallVector<uint8_t, 17> getTlsDescLea(unsigned fieldSize) {
   SmallVector<uint8_t, 2> descriptor;
@@ -141,7 +141,10 @@ static SmallVector<uint8_t, 17> getTlsDescLea(unsigned fieldSize) {
 }
 
 static SmallVector<uint8_t, 17> getTlsDescCall() {
-  return BedrockISA::encodeForm(BedrockISA::Form::CALL_reg, {{'r', 0}});
+  SmallVector<uint8_t, 2> descriptor;
+  uint8_t ea =
+      BedrockISA::encodeEA(BedrockISA::EAForm::EA_GPR, {{'r', 0}}, descriptor);
+  return BedrockISA::encodeForm(BedrockISA::Form::CALL_ea, {{'e', ea}});
 }
 
 static uint32_t getEFlags(ELFFileBase *file) {

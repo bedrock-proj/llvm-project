@@ -109,7 +109,12 @@ void BedrockAsmPrinter::emitTLSDescCall(const MachineInstr &MI) {
       *MCSymbolRefExpr::create(Call, OutContext), "R_BEDROCK_TLSDESC_CALL",
       MCSymbolRefExpr::create(getOperandSymbol(Symbol), OutContext), SMLoc());
   EmitToStreamer(*OutStreamer,
-                 MCInstBuilder(Bedrock::CALL_reg).addReg(Bedrock::R0));
+                 MCInstBuilder(Bedrock::CALL_ea)
+                     .addReg(MCRegister())
+                     .addReg(Bedrock::R0)
+                     .addReg(MCRegister())
+                     .addImm(BedrockII::makeEAMode(BedrockISA::EAUpdate::None))
+                     .addImm(0));
 }
 
 /// The register of a selector operand.

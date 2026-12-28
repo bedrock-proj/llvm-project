@@ -31,14 +31,14 @@
 .byte 0xd2, 0x18, 0x16, 0, 0, 0, 0
 .reloc .-4, R_BEDROCK_TLSDESC_GOTPCREL32S, tls
 .reloc ., R_BEDROCK_TLSDESC_CALL, tls
-.byte 0x50
+.byte 0xc2, 0x63, 0x80
 .type tls,@tls_object
 
 #--- missing-marker.s
 .text
 .byte 0xd2, 0x18, 0x16, 0, 0, 0, 0
 .reloc .-4, R_BEDROCK_TLSDESC_GOTPCREL32S, tls+3
-.byte 0x50
+.byte 0xc2, 0x63, 0x80
 .type tls,@tls_object
 
 #--- bad-marker.s
@@ -46,7 +46,7 @@
 .byte 0xd2, 0x18, 0x16, 0, 0, 0, 0
 .reloc .-4, R_BEDROCK_TLSDESC_GOTPCREL32S, tls+3
 .reloc ., R_BEDROCK_TLSDESC_CALL, tls+1
-.byte 0x50
+.byte 0xc2, 0x63, 0x80
 .type tls,@tls_object
 
 #--- mismatch.s
@@ -54,7 +54,7 @@
 .byte 0xd2, 0x18, 0x16, 0, 0, 0, 0
 .reloc .-4, R_BEDROCK_TLSDESC_GOTPCREL32S, tls+3
 .reloc ., R_BEDROCK_TLSDESC_CALL, other
-.byte 0x50
+.byte 0xc2, 0x63, 0x80
 .type tls,@tls_object
 .type other,@tls_object
 
@@ -71,7 +71,7 @@
 .byte 0xd2, 0x18, 0x16, 0, 0, 0, 0
 .reloc .-4, R_BEDROCK_TLSDESC_GOTPCREL32S, object+3
 .reloc ., R_BEDROCK_TLSDESC_CALL, object
-.byte 0x50
+.byte 0xc2, 0x63, 0x80
 .type object,@object
 
 #--- weak.s
@@ -79,7 +79,7 @@
 .byte 0xd2, 0x18, 0x16, 0, 0, 0, 0
 .reloc .-4, R_BEDROCK_TLSDESC_GOTPCREL32S, tls+3
 .reloc ., R_BEDROCK_TLSDESC_CALL, tls
-.byte 0x50
+.byte 0xc2, 0x63, 0x80
 .weak tls
 .type tls,@tls_object
 
@@ -91,5 +91,5 @@ entry:
 .byte 0xd2, 0x18, 0x16, 0, 0, 0, 0
 .reloc .-4, R_BEDROCK_TLSDESC_GOTPCREL32S, tls+3
 .reloc ., R_BEDROCK_TLSDESC_CALL, tls
-.byte 0x50
+.byte 0xc2, 0x63, 0x80
 .type tls,@tls_object
