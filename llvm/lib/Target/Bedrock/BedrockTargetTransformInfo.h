@@ -32,6 +32,19 @@ public:
       : BaseT(TM, F.getDataLayout()), ST(TM->getSubtargetImpl(F)),
         TLI(ST->getTargetLowering()) {}
 
+  // An access holds the displacement of a field, but only in the block that
+  // makes the address. Where other blocks use the address, a copy of the block
+  // gives each of them another address to merge, so the address has a cost.
+  InstructionCost getInstructionCost(const User *U,
+                                     ArrayRef<const Value *> Operands,
+                                     TTI::TargetCostKind Cost) const override {
+    if (auto *GEP = dyn_cast<GetElementPtrInst>(U))
+      if (Cost == TTI::TCK_SizeAndLatency && GEP->getParent() &&
+          GEP->isUsedOutsideOfBlock(GEP->getParent()))
+        return TTI::TCC_Basic;
+    return BaseT::getInstructionCost(U, Operands, Cost);
+  }
+
   // The number of instructions in the loop comes first.
   bool isLSRCostLess(const TTI::LSRCost &A,
                      const TTI::LSRCost &B) const override {
