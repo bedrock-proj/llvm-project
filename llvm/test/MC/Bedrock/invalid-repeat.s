@@ -1,9 +1,9 @@
 ; REQUIRES: bedrock-registered-target
 ; RUN: not llvm-mc -triple=bedrock %s 2>&1 | FileCheck %s
-; RUN: echo '[0xc3,0xbe,0x00,0x05]' \
+; RUN: echo '[0xc2,0x76,0x00,0x02]' \
 ; RUN:   | not llvm-mc -triple=bedrock -disassemble 2>&1 \
 ; RUN:   | FileCheck %s --check-prefix=DISASM
-; RUN: echo '[0xc3,0xbe,0x00]' \
+; RUN: echo '[0xc2,0x76,0x00]' \
 ; RUN:   | not llvm-mc -triple=bedrock -disassemble 2>&1 \
 ; RUN:   | FileCheck %s --check-prefix=DISASM
 

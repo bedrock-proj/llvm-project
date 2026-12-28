@@ -1,9 +1,6 @@
 ; REQUIRES: bedrock-registered-target
 ; RUN: not llvm-mc -triple=bedrock -filetype=obj %s -o /dev/null 2>&1 \
 ; RUN:   | FileCheck %s
-; RUN: echo '[0xc3,0xbf,0xff]' \
-; RUN:   | not llvm-mc -triple=bedrock -disassemble -show-encoding 2>&1 \
-; RUN:   | FileCheck %s --check-prefix=CLRF
 ; RUN: echo '[0xc0,0x39,0x1c]' \
 ; RUN:   | not llvm-mc -triple=bedrock -disassemble -show-encoding 2>&1 \
 ; RUN:   | FileCheck %s --check-prefix=EA-IMM8
@@ -29,7 +26,6 @@
 ; RUN:   | not llvm-mc -triple=bedrock -disassemble -show-encoding 2>&1 \
 ; RUN:   | FileCheck %s --check-prefix=REP
 
-; CLRF: warning: invalid instruction encoding
 ; EA-IMM8: warning: invalid instruction encoding
 ; EA-IMM64: warning: invalid instruction encoding
 ; EA-IMM-DEST: warning: invalid instruction encoding

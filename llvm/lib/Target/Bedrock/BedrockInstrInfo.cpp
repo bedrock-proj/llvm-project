@@ -30,7 +30,7 @@ void BedrockInstrInfo::copyPhysReg(MachineBasicBlock &MBB,
                                    bool RenamableDest,
                                    bool RenamableSrc) const {
   if (Bedrock::FPR64RegClass.contains(Dst, Src)) {
-    BuildMI(MBB, I, DL, get(Bedrock::FMOV_reg_reg_D), Dst)
+    BuildMI(MBB, I, DL, get(Bedrock::FMOV_d_reg_reg), Dst)
         .addReg(Src, getKillRegState(KillSrc));
     return;
   }
