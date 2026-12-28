@@ -86,3 +86,18 @@ fbndix.d r1, f2, r3
 ; CHECK: fbndix.d f1, r2, f3 ; encoding: [0xcb,0xf1,0x69,0x11,0x23]
 fbndix.d f1, r2, f3
 ; It is an integer only for a conversion with an integer size: FCVTS.L above.
+; A general register receives the exponent and the significand as integers.
+; CHECK: fgetexp.d f1, f2 ; encoding: [0xc7,0xdc,0xf2,0x12]
+fgetexp.d f1, f2
+; CHECK: fgetexp.d f1, r2 ; encoding: [0xc7,0xdc,0xd2,0x12]
+fgetexp.d f1, r2
+; CHECK: fgetexp.s r1, r2 ; encoding: [0xc7,0xec,0x52,0x12]
+fgetexp.s r1, r2
+; CHECK: fgetexp.d [r1], r2 ; encoding: [0xc7,0xe8,0xe1,0x01]
+fgetexp.d [r1], r2
+; CHECK: fgetman.d f1, r2 ; encoding: [0xc7,0xdc,0xd3,0x12]
+fgetman.d f1, r2
+; CHECK: fgetman.s r1, r2 ; encoding: [0xc7,0xec,0x53,0x12]
+fgetman.s r1, r2
+; CHECK: fgetman.d [r1], r2 ; encoding: [0xc7,0xe8,0xe9,0x01]
+fgetman.d [r1], r2

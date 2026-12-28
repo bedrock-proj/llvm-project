@@ -17570,6 +17570,40 @@ def FFLOOR_reg_reg_D : BedrockForm<"FFLOOR", 4, (outs FPR64:$dst), (ins FPR64:$s
   let RepeatBody = RepeatBody_REP;
 }
 
+def FGETEXP_ea_general_S : BedrockForm<"FGETEXP", 4, (outs GPR64:$dst), (ins mem_4:$src),
+    "fgetexp.s\t$src, $dst", ""> {
+  bits<7> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101000;
+  let Inst{15} = 0b0;
+  let Inst{14-11} = 0b1100;
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 1;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FGETEXP_ea_general_D : BedrockForm<"FGETEXP", 4, (outs GPR64:$dst), (ins mem_8:$src),
+    "fgetexp.d\t$src, $dst", ""> {
+  bits<7> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101000;
+  let Inst{15} = 0b1;
+  let Inst{14-11} = 0b1100;
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 1;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
 def FGETEXP_ea_reg_S : BedrockForm<"FGETEXP", 4, (outs FPR64:$dst), (ins mem_4:$src),
     "fgetexp.s\t$src, $dst", ""> {
   bits<7> src;
@@ -17604,6 +17638,36 @@ def FGETEXP_ea_reg_D : BedrockForm<"FGETEXP", 4, (outs FPR64:$dst), (ins mem_8:$
   let RepeatBody = RepeatBody_REP;
 }
 
+def FGETEXP_general_general_S : BedrockForm<"FGETEXP", 4, (outs GPR64:$dst), (ins GPR64:$src),
+    "fgetexp.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101100;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1010010;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FGETEXP_general_general_D : BedrockForm<"FGETEXP", 4, (outs GPR64:$dst), (ins GPR64:$src),
+    "fgetexp.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101100;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1010010;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
 def FGETEXP_general_reg_S : BedrockForm<"FGETEXP", 4, (outs FPR64:$dst), (ins GPR64:$src),
     "fgetexp.s\t$src, $dst", ""> {
   bits<4> src;
@@ -17627,6 +17691,36 @@ def FGETEXP_general_reg_D : BedrockForm<"FGETEXP", 4, (outs FPR64:$dst), (ins GP
   let Inst{25-16} = 0b1111101100;
   let Inst{15} = 0b1;
   let Inst{14-8} = 0b1110010;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FGETEXP_reg_general_S : BedrockForm<"FGETEXP", 4, (outs GPR64:$dst), (ins FPR64:$src),
+    "fgetexp.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111011100;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1010010;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FGETEXP_reg_general_D : BedrockForm<"FGETEXP", 4, (outs GPR64:$dst), (ins FPR64:$src),
+    "fgetexp.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111011100;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1010010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
@@ -17660,6 +17754,40 @@ def FGETEXP_reg_reg_D : BedrockForm<"FGETEXP", 4, (outs FPR64:$dst), (ins FPR64:
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FGETMAN_ea_general_S : BedrockForm<"FGETMAN", 4, (outs GPR64:$dst), (ins mem_4:$src),
+    "fgetman.s\t$src, $dst", ""> {
+  bits<7> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101000;
+  let Inst{15} = 0b0;
+  let Inst{14-11} = 0b1101;
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 1;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FGETMAN_ea_general_D : BedrockForm<"FGETMAN", 4, (outs GPR64:$dst), (ins mem_8:$src),
+    "fgetman.d\t$src, $dst", ""> {
+  bits<7> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101000;
+  let Inst{15} = 0b1;
+  let Inst{14-11} = 0b1101;
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 1;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
   let mayRaiseFPException = 1;
   let RepeatBody = RepeatBody_REP;
 }
@@ -17698,6 +17826,36 @@ def FGETMAN_ea_reg_D : BedrockForm<"FGETMAN", 4, (outs FPR64:$dst), (ins mem_8:$
   let RepeatBody = RepeatBody_REP;
 }
 
+def FGETMAN_general_general_S : BedrockForm<"FGETMAN", 4, (outs GPR64:$dst), (ins GPR64:$src),
+    "fgetman.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101100;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1010011;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FGETMAN_general_general_D : BedrockForm<"FGETMAN", 4, (outs GPR64:$dst), (ins GPR64:$src),
+    "fgetman.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101100;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1010011;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
 def FGETMAN_general_reg_S : BedrockForm<"FGETMAN", 4, (outs FPR64:$dst), (ins GPR64:$src),
     "fgetman.s\t$src, $dst", ""> {
   bits<4> src;
@@ -17721,6 +17879,36 @@ def FGETMAN_general_reg_D : BedrockForm<"FGETMAN", 4, (outs FPR64:$dst), (ins GP
   let Inst{25-16} = 0b1111101100;
   let Inst{15} = 0b1;
   let Inst{14-8} = 0b1110011;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FGETMAN_reg_general_S : BedrockForm<"FGETMAN", 4, (outs GPR64:$dst), (ins FPR64:$src),
+    "fgetman.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111011100;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1010011;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FGETMAN_reg_general_D : BedrockForm<"FGETMAN", 4, (outs GPR64:$dst), (ins FPR64:$src),
+    "fgetman.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111011100;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1010011;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
