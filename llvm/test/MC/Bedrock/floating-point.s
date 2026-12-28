@@ -60,3 +60,29 @@ fbndii.d 1.0, f1, 0.1
 fcvtd.q r1, f2
 ; CHECK: fmovcr.d 3, f1 ; encoding: [0xcb,0xdc,0x82,0x01,0x03]
 fmovcr.d 3, f1
+; A general register holds the bits of a value.
+; CHECK: fmov.d r1, f2 ; encoding: [0xc7,0xec,0xc1,0x12]
+fmov.d r1, f2
+; CHECK: fmov.s f3, r4 ; encoding: [0xc7,0xec,0x40,0x34]
+fmov.s f3, r4
+; CHECK: fadd.s r1, f2 ; encoding: [0xc7,0xec,0x30,0x12]
+fadd.s r1, f2
+; CHECK: fcmp.d r1, f2 ; encoding: [0xc7,0xec,0x91,0x12]
+fcmp.d r1, f2
+; CHECK: ftest.s r9 ; encoding: [0xc7,0xec,0x42,0x09]
+ftest.s r9
+; CHECK: fmovne.s r1, f2 ; encoding: [0xc7,0xeb,0x03,0x12]
+fmovne.s r1, f2
+; CHECK: fcvtd.s r1, f2 ; encoding: [0xc7,0xeb,0x3b,0x12]
+fcvtd.s r1, f2
+; CHECK: fcvts.l r1, f2 ; encoding: [0xc7,0xdc,0x85,0x12]
+fcvts.l r1, f2
+; CHECK: fmadd.d r1, f2, f3 ; encoding: [0xcb,0xf1,0x69,0x41,0x23]
+fmadd.d r1, f2, f3
+; CHECK: fmadd.d f1, r2, f3 ; encoding: [0xcb,0xf1,0x69,0x81,0x23]
+fmadd.d f1, r2, f3
+; CHECK: fbndix.d r1, f2, r3 ; encoding: [0xcb,0xf1,0x68,0x11,0x23]
+fbndix.d r1, f2, r3
+; CHECK: fbndix.d f1, r2, f3 ; encoding: [0xcb,0xf1,0x69,0x11,0x23]
+fbndix.d f1, r2, f3
+; It is an integer only for a conversion with an integer size: FCVTS.L above.

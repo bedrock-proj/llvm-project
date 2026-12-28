@@ -488,10 +488,7 @@ define double @constant_signaling() nounwind {
 define double @bits(i64 %a) nounwind {
 ; CHECK-LABEL: bits:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    sub.q 8, sp
-; CHECK-NEXT:    mov.q r0, [sp]
-; CHECK-NEXT:    fmov.d [sp], f0
-; CHECK-NEXT:    add.q 8, sp
+; CHECK-NEXT:    fmov.d r0, f0
 ; CHECK-NEXT:    ret
   %r = bitcast i64 %a to double
   ret double %r
@@ -592,4 +589,102 @@ define double @across_call(double %a, double %b) nounwind {
   %1 = call double @g(double %a)
   %2 = fadd double %1, %b
   ret double %2
+}
+
+; The bits of a value move between an F register and a general one.
+define i64 @bits_of_double(double %a) nounwind {
+; CHECK-LABEL: bits_of_double:
+; CHECK:       ; %bb.0:
+; CHECK-NEXT:    fmov.d f0, r0
+; CHECK-NEXT:    ret
+  %r = bitcast double %a to i64
+  ret i64 %r
+}
+
+define i64 @bits_of_float(float %a) nounwind {
+; CHECK-LABEL: bits_of_float:
+; CHECK:       ; %bb.0:
+; CHECK-NEXT:    fmov.s f0, r0
+; CHECK-NEXT:    ret
+  %b = bitcast float %a to i32
+  %r = zext i32 %b to i64
+  ret i64 %r
+}
+
+define float @float_of_bits(i32 %a) nounwind {
+; CHECK-LABEL: float_of_bits:
+; CHECK:       ; %bb.0:
+; CHECK-NEXT:    fmov.s r0, f0
+; CHECK-NEXT:    ret
+  %r = bitcast i32 %a to float
+  ret float %r
+}
+
+; An operation takes the bits of its source from a general register.
+define float @general_operand(float %a, i32 %b, i32 %c, i32 %d) nounwind {
+; CHECK-LABEL: general_operand:
+; CHECK:       ; %bb.0:
+; CHECK-NEXT:    fmov.d f0, f1
+; CHECK-NEXT:    fdiv.s r0, f1
+; CHECK-NEXT:    fmadd.s f1, r1, f0
+; CHECK-NEXT:    fsqrt.s r2, f1
+; CHECK-NEXT:    fadd.s f1, f0
+; CHECK-NEXT:    ret
+  %x = bitcast i32 %b to float
+  %y = bitcast i32 %c to float
+  %z = bitcast i32 %d to float
+  %p = fdiv float %a, %x
+  %q = call float @llvm.fma.f32(float %p, float %y, float %a)
+  %s = call float @llvm.sqrt.f32(float %z)
+  %r = fadd float %q, %s
+  ret float %r
+}
+
+define double @general_convert(i32 %a, i64 %b) nounwind {
+; CHECK-LABEL: general_convert:
+; CHECK:       ; %bb.0:
+; CHECK-NEXT:    fcvtd.s r0, f0
+; CHECK-NEXT:    fsub.d r1, f0
+; CHECK-NEXT:    ret
+  %x = bitcast i32 %a to float
+  %y = fpext float %x to double
+  %z = bitcast i64 %b to double
+  %r = fsub double %y, %z
+  ret double %r
+}
+
+define i32 @general_compare(double %a, i64 %b) nounwind {
+; CHECK-LABEL: general_compare:
+; CHECK:       ; %bb.0:
+; CHECK-NEXT:    fqcmp.d r0, f0
+; CHECK-NEXT:    setult r0
+; CHECK-NEXT:    ret
+  %x = bitcast i64 %b to double
+  %c = fcmp olt double %a, %x
+  %r = zext i1 %c to i32
+  ret i32 %r
+}
+
+define i32 @general_compare_zero(i64 %b) nounwind {
+; CHECK-LABEL: general_compare_zero:
+; CHECK:       ; %bb.0:
+; CHECK-NEXT:    ftest.d r0
+; CHECK-NEXT:    setult r0
+; CHECK-NEXT:    ret
+  %x = bitcast i64 %b to double
+  %c = fcmp olt double %x, 0.0
+  %r = zext i1 %c to i32
+  ret i32 %r
+}
+
+define double @general_select(i64 %a, double %b, i64 %x) nounwind {
+; CHECK-LABEL: general_select:
+; CHECK:       ; %bb.0:
+; CHECK-NEXT:    test.q r1, r1
+; CHECK-NEXT:    fmovlt.d r0, f0
+; CHECK-NEXT:    ret
+  %t = bitcast i64 %a to double
+  %c = icmp slt i64 %x, 0
+  %r = select i1 %c, double %t, double %b
+  ret double %r
 }

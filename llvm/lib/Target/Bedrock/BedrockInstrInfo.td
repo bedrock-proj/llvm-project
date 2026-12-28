@@ -753,20 +753,23 @@ foreach Bits = [16, 32, 64] in
 def fpimm_pos_zero : PatLeaf<(fpimm), [{ return N->getValueAPF().isPosZero(); }]>;
 def fpimm_any_zero : PatLeaf<(fpimm), [{ return N->isZero(); }]>;
 
-class FloatType<ValueType vt, string letter, ComplexPattern addr,
-                list<int> imms> {
+class FloatType<ValueType vt, ValueType bitsVT, string letter,
+                ComplexPattern addr, list<int> imms> {
   ValueType VT = vt;
+  // The integer type of its bits.
+  ValueType BitsVT = bitsVT;
   // The size in the name of an instruction, and in the name of a form.
   string Letter = letter;
   string Lower = !tolower(letter);
   ComplexPattern Addr = addr;
   list<int> Imms = imms;
 }
-def TypeS : FloatType<f32, "S", addr_4, [16, 32]>;
-def TypeD : FloatType<f64, "D", addr_8, [16, 32, 64]>;
+def TypeS : FloatType<f32, i32, "S", addr_4, [16, 32]>;
+def TypeD : FloatType<f64, i64, "D", addr_8, [16, 32, 64]>;
 defvar FloatTypes = [TypeS, TypeD];
 
-// dst = dst op src, where src can also be an immediate or in memory.
+// dst = dst op src, where src can also be an immediate, in memory or in a
+// general register.
 multiclass FloatBinaryPats<SDPatternOperator op, string name> {
   foreach T = FloatTypes in {
     def : Pat<(T.VT (op T.VT:$lhs, T.VT:$rhs)),
@@ -775,6 +778,9 @@ multiclass FloatBinaryPats<SDPatternOperator op, string name> {
     def : Pat<(T.VT (op T.VT:$lhs, (T.VT (load T.Addr:$rhs)))),
               (!cast<Instruction>(name#"_ea_reg_"#T.Letter)
                   T.Addr:$rhs, FPR64:$lhs)>;
+    def : Pat<(T.VT (op T.VT:$lhs, (T.VT (bitconvert T.BitsVT:$rhs)))),
+              (!cast<Instruction>(name#"_general_reg_"#T.Letter)
+                  GPR64:$rhs, FPR64:$lhs)>;
     foreach Bits = T.Imms in
       let AddedComplexity = ImmPriority<Bits>.Value in
       def : Pat<(T.VT (op T.VT:$lhs, FImm<T.VT, Bits>:$rhs)),
@@ -800,6 +806,9 @@ multiclass FloatUnaryPats<SDPatternOperator op, string name> {
               (!cast<Instruction>(name#"_reg_reg_"#T.Letter) FPR64:$src)>;
     def : Pat<(T.VT (op (T.VT (load T.Addr:$src)))),
               (!cast<Instruction>(name#"_ea_reg_"#T.Letter) T.Addr:$src)>;
+    def : Pat<(T.VT (op (T.VT (bitconvert T.BitsVT:$src)))),
+              (!cast<Instruction>(name#"_general_reg_"#T.Letter)
+                  GPR64:$src)>;
     def : Pat<(store (T.VT (op T.VT:$src)), T.Addr:$dst),
               (!cast<Instruction>(name#"_reg_ea_"#T.Letter)
                   FPR64:$src, T.Addr:$dst)>;
@@ -814,7 +823,8 @@ defm : FloatUnaryPats<any_ftrunc, "FTRUNC">;
 defm : FloatUnaryPats<any_froundeven, "FROUND">;
 defm : FloatUnaryPats<any_frint, "FINT">;
 
-// The product is exact. One of its factors can be an immediate or in memory.
+// The product is exact. One of its factors can be an immediate, in memory or in
+// a general register.
 multiclass FloatFusedPats<PatFrag op, string name> {
   foreach T = FloatTypes in {
     def : Pat<(T.VT (op T.VT:$lhs, T.VT:$rhs, T.VT:$sum)),
@@ -823,6 +833,10 @@ multiclass FloatFusedPats<PatFrag op, string name> {
     def : Pat<(T.VT (op T.VT:$lhs, (T.VT (load T.Addr:$rhs)), T.VT:$sum)),
               (!cast<Instruction>(name#"_reg_ea_reg_"#T.Letter)
                   FPR64:$lhs, T.Addr:$rhs, FPR64:$sum)>;
+    def : Pat<(T.VT (op T.VT:$lhs, (T.VT (bitconvert T.BitsVT:$rhs)),
+                        T.VT:$sum)),
+              (!cast<Instruction>(name#"_reg_general_reg_"#T.Letter)
+                  FPR64:$lhs, GPR64:$rhs, FPR64:$sum)>;
     foreach Bits = T.Imms in
       let AddedComplexity = ImmPriority<Bits>.Value in
       def : Pat<(T.VT (op T.VT:$lhs, FImm<T.VT, Bits>:$rhs, T.VT:$sum)),
@@ -851,6 +865,11 @@ foreach T = FloatTypes in {
   def : Pat<(store T.VT:$src, T.Addr:$ea),
             (!cast<Instruction>("FMOV_reg_ea_"#T.Letter)
                 FPR64:$src, T.Addr:$ea)>;
+  // The bits of a value move between the registers unchanged.
+  def : Pat<(T.VT (bitconvert T.BitsVT:$src)),
+            (!cast<Instruction>("FMOV_general_reg_"#T.Letter) GPR64:$src)>;
+  def : Pat<(T.BitsVT (bitconvert T.VT:$src)),
+            (!cast<Instruction>("FMOV_reg_general_"#T.Letter) FPR64:$src)>;
   let AddedComplexity = 10 in
   def : Pat<(T.VT fpimm_pos_zero), (FCLR_reg)>;
   def : Pat<(T.VT (fcopysign T.VT:$magnitude, T.VT:$sign)),
@@ -865,6 +884,9 @@ foreach T = FloatTypes in {
   def : Pat<(Node T.VT:$lhs, (T.VT (load T.Addr:$rhs))),
             (!cast<Instruction>(Compare#"_ea_reg_"#T.Letter)
                 FPR64:$lhs, T.Addr:$rhs)>;
+  def : Pat<(Node T.VT:$lhs, (T.VT (bitconvert T.BitsVT:$rhs))),
+            (!cast<Instruction>(Compare#"_general_reg_"#T.Letter)
+                FPR64:$lhs, GPR64:$rhs)>;
   }
   // FTEST is a quiet comparison with zero, whose sign does not matter.
   let AddedComplexity = 10 in {
@@ -872,10 +894,22 @@ foreach T = FloatTypes in {
             (!cast<Instruction>("FTEST_reg_"#T.Letter) FPR64:$src)>;
   def : Pat<(BedrockFQCMP (T.VT (load T.Addr:$src)), (T.VT fpimm_any_zero)),
             (!cast<Instruction>("FTEST_ea_"#T.Letter) T.Addr:$src)>;
+  def : Pat<(BedrockFQCMP (T.VT (bitconvert T.BitsVT:$src)),
+                          (T.VT fpimm_any_zero)),
+            (!cast<Instruction>("FTEST_general_"#T.Letter) GPR64:$src)>;
   }
 
   def : Pat<(T.VT (BedrockSELECT T.VT:$true, T.VT:$false, timm:$cc)),
             (FMOVcc_reg_reg timm:$cc, FPR64:$true, FPR64:$false)>;
+  defvar SelectBits = !cast<Instruction>("FMOVcc_general_reg_"#T.Letter);
+  def : Pat<(T.VT (BedrockSELECT (T.VT (bitconvert T.BitsVT:$true)),
+                                 T.VT:$false, timm:$cc)),
+            (SelectBits timm:$cc, GPR64:$true, FPR64:$false)>;
+  def : Pat<(T.VT (BedrockSELECT T.VT:$true,
+                                 (T.VT (bitconvert T.BitsVT:$false)),
+                                 timm:$cc)),
+            (SelectBits (opposite_condition $cc), GPR64:$false,
+                        FPR64:$true)>;
 
   foreach Bits = T.Imms in {
     defvar Payload = !cast<SDNodeXForm>("float_payload_"#Bits);
@@ -949,9 +983,13 @@ foreach T = FloatTypes in {
 def : Pat<(f64 (any_fpextend f32:$src)), (FCVTD_s_reg_reg FPR64:$src)>;
 def : Pat<(f64 (any_fpextend (f32 (load addr_4:$src)))),
           (FCVTD_s_ea_reg addr_4:$src)>;
+def : Pat<(f64 (any_fpextend (f32 (bitconvert i32:$src)))),
+          (FCVTD_s_general_reg GPR64:$src)>;
 def : Pat<(f32 (any_fpround f64:$src)), (FCVTS_d_reg_reg FPR64:$src)>;
 def : Pat<(f32 (any_fpround (f64 (load addr_8:$src)))),
           (FCVTS_d_ea_reg addr_8:$src)>;
+def : Pat<(f32 (any_fpround (f64 (bitconvert i64:$src)))),
+          (FCVTS_d_general_reg GPR64:$src)>;
 def : Pat<(store (f64 (any_fpextend f32:$src)), addr_8:$dst),
           (FCVTD_s_reg_ea FPR64:$src, addr_8:$dst)>;
 def : Pat<(store (f32 (any_fpround f64:$src)), addr_4:$dst),
