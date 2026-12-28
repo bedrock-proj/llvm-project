@@ -781,7 +781,16 @@ static int64_t getTlsTpOffset(Ctx &ctx, const Symbol &s) {
     // to allow a signed 16-bit offset to reach 0x1000 of TCB/thread-library
     // data and 0xf000 of the program's TLS segment.
     return s.getVA(ctx, 0) + (tls->p_vaddr & (tls->p_align - 1)) - 0x7000;
-  case EM_BEDROCK:
+  case EM_BEDROCK: {
+    // TP is the address of the thread control block of 16 bytes, which holds a
+    // pointer to itself and a word for the runtime. The TLS block of the
+    // executable is at its size, rounded up to p_align. As for the other
+    // targets of TLSDESC=>LE, `tls` may be null and the value is then ignored.
+    if (s.type != STT_TLS)
+      return 0;
+    constexpr uint64_t tcbSize = 16;
+    return s.getVA(ctx, 0) + alignTo(tcbSize, tls->p_align);
+  }
   case EM_LOONGARCH:
   case EM_RISCV:
     // See the comment in handleTlsRelocation. For TLSDESC=>IE,

@@ -66,12 +66,12 @@
 # RELAX-RELOC: Relocations [
 # RELAX-RELOC-NEXT: ]
 # RELAX-LABEL: <tls_ref>:
-# RELAX: df 84 20 00 00 00 00 00 00 00 {{.*}}mov	0!l, r0
+# RELAX: df 84 20 10 00 00 00 00 00 00 {{.*}}mov	16!l, r0
 # RELAX-NEXT: seglea.q	[gs0:0 + r0 * 8], r0
 # RELAX: ret
 
 # RELAX64-LABEL: <tls_ref_large>:
-# RELAX64: ef 84 30 00 00 00 00 00 00 00 00 00 00 00 {{.*}}mov	0!q, r0
+# RELAX64: ef 84 30 10 00 00 00 00 00 00 00 00 00 00 {{.*}}mov	16!q, r0
 # RELAX64-NEXT: seglea.q	[gs0:0 + r0 * 8], r0
 # RELAX64: ret
 
