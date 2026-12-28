@@ -108,6 +108,37 @@ void BedrockInstPrinter::printUImm(const MCInst *MI, unsigned OpNo,
   }
 }
 
+/// A finite value as a hexadecimal floating constant, and any other as its
+/// encoding.
+static void printFloat(uint64_t Value, unsigned Bits, raw_ostream &O) {
+  APFloat Number(BedrockMC::getFloatFormat(Bits), APInt(Bits, Value));
+  if (!Number.isFinite()) {
+    O << format_hex(Value, 2 + Bits / 4);
+    return;
+  }
+  char Text[32];
+  O << StringRef(Text, Number.convertToHexString(Text, /*HexDigits=*/0,
+                                                 /*UpperCase=*/false,
+                                                 APFloat::rmNearestTiesToEven));
+}
+
+template <unsigned Width>
+void BedrockInstPrinter::printFloatImm(const MCInst *MI, unsigned OpNo,
+                                       raw_ostream &O) {
+  const unsigned Bits =
+      8 * BedrockII::getOperandPayloadBytes(MII.get(MI->getOpcode()), OpNo);
+  const uint64_t Payload = uint64_t(MI->getOperand(OpNo).getImm()) &
+                           maskTrailingOnes<uint64_t>(Bits);
+  // Say the format if a shorter payload takes the value. The text is then in
+  // that format.
+  if (Bits > 16 && BedrockMC::narrowFloat(Payload, Bits, Bits / 2)) {
+    printFloat(Payload, Bits, O);
+    O << '!' << (Bits == 64 ? 'd' : 's');
+    return;
+  }
+  printFloat(BedrockMC::widenFloat(Payload, Bits, Width), Width, O);
+}
+
 void BedrockInstPrinter::printRel(const MCInst *MI, uint64_t Address,
                                   unsigned OpNo, raw_ostream &O) {
   const MCOperand &Op = MI->getOperand(OpNo);
@@ -206,6 +237,11 @@ void BedrockInstPrinter::printCond(const MCInst *MI, unsigned OpNo,
 void BedrockInstPrinter::printGPRPair(const MCInst *MI, unsigned OpNo,
                                       raw_ostream &O) {
   O << "pair" << MI->getOperand(OpNo).getImm();
+}
+
+void BedrockInstPrinter::printFPRPair(const MCInst *MI, unsigned OpNo,
+                                      raw_ostream &O) {
+  O << "fpair" << MI->getOperand(OpNo).getImm();
 }
 
 void BedrockInstPrinter::printOrder(const MCInst *MI, unsigned OpNo,

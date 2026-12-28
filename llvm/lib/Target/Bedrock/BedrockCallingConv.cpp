@@ -11,14 +11,19 @@
 
 using namespace llvm;
 
-// Floating-point values are in general registers while there are no
-// floating-point instructions.
 #define GENERAL(REG) Bedrock::REG,
 #define FLOATING(REG)
 #define VECTOR(REG)
 #define PREDICATE(REG)
 #define BEDROCK_C_ARGUMENT_REGISTER(CLASS, INDEX, REG) CLASS(REG)
-static constexpr MCPhysReg ArgumentRegisters[] = {
+static constexpr MCPhysReg GeneralRegisters[] = {
+#include "llvm/TargetParser/BedrockGenCABI.inc"
+};
+#undef GENERAL
+#undef FLOATING
+#define GENERAL(REG)
+#define FLOATING(REG) Bedrock::REG,
+static constexpr MCPhysReg FloatingRegisters[] = {
 #include "llvm/TargetParser/BedrockGenCABI.inc"
 };
 #undef BEDROCK_C_ARGUMENT_REGISTER
@@ -44,7 +49,10 @@ bool llvm::CC_Bedrock(unsigned ValNo, MVT ValVT, MVT LocVT,
                       CCValAssign::LocInfo LocInfo, ISD::ArgFlagsTy Flags,
                       Type *OrigTy, CCState &State) {
   auto &S = static_cast<BedrockCCState &>(State);
+  bool IsFloat = ValVT.isFloatingPoint();
   auto InRegister = [&](unsigned ValNo, MCPhysReg Reg) {
+    if (IsFloat)
+      return CCValAssign::getReg(ValNo, ValVT, Reg, ValVT, CCValAssign::Full);
     CCValAssign::LocInfo Info = ValVT == MVT::i64 ? CCValAssign::Full
                                 : Flags.isSExt()  ? CCValAssign::SExt
                                 : Flags.isZExt()  ? CCValAssign::ZExt
@@ -63,9 +71,14 @@ bool llvm::CC_Bedrock(unsigned ValNo, MVT ValVT, MVT LocVT,
     S.addLoc(Second);
     return false;
   }
-  if (ValVT != MVT::i32 && ValVT != MVT::i64)
+  if (ValVT != MVT::i32 && ValVT != MVT::i64 && ValVT != MVT::f32 &&
+      ValVT != MVT::f64)
     return true;
 
+  // Each class of registers has a cursor of its own.
+  ArrayRef<MCPhysReg> Registers =
+      IsFloat ? ArrayRef(FloatingRegisters) : ArrayRef(GeneralRegisters);
+  unsigned &Used = IsFloat ? S.UsedFloatingRegisters : S.UsedGeneralRegisters;
   bool IsInt128 = OrigTy && OrigTy->isIntegerTy(128);
   unsigned Parts = IsInt128 || isComplex(OrigTy, Flags) ? 2 : 1;
 
@@ -73,18 +86,17 @@ bool llvm::CC_Bedrock(unsigned ValNo, MVT ValVT, MVT LocVT,
   // others.
   if (!Flags.isVarArg()) {
     // The first register of an __int128 has an even number.
-    unsigned First =
-        IsInt128 ? alignTo(S.UsedRegisters, 2) : S.UsedRegisters;
-    if (First + Parts <= std::size(ArgumentRegisters)) {
-      S.UsedRegisters = First + Parts;
+    unsigned First = IsInt128 ? alignTo(Used, 2) : Used;
+    if (First + Parts <= Registers.size()) {
+      Used = First + Parts;
       for (unsigned I = 0; I != Parts; ++I)
-        S.AllocateReg(ArgumentRegisters[First + I]);
-      S.addLoc(InRegister(ValNo, ArgumentRegisters[First]));
+        S.AllocateReg(Registers[First + I]);
+      S.addLoc(InRegister(ValNo, Registers[First]));
       if (Parts == 2)
-        S.SecondPart = InRegister(ValNo + 1, ArgumentRegisters[First + 1]);
+        S.SecondPart = InRegister(ValNo + 1, Registers[First + 1]);
       return false;
     }
-    S.UsedRegisters = std::size(ArgumentRegisters);
+    Used = Registers.size();
   }
 
   int64_t Offset = S.AllocateStack(BedrockCABI::ArgumentSlot,

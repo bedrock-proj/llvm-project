@@ -21,6 +21,11 @@ def FLAGS : BedrockReg<0, 18, "flags">;
 def STATUS : BedrockReg<0, 19, "status">;
 
 // The segment registers. No instruction field names CS.
+foreach I = 0-15 in
+  def F#I : BedrockReg<I, !add(I, 32), "f"#I>;
+def FFLAGS : BedrockReg<0, 57, "fflags">;
+def FSTATUS : BedrockReg<0, 58, "fstatus">;
+
 def CS : BedrockReg<0, 48, "cs">;
 def DS : BedrockReg<0, 49, "ds">;
 def SS : BedrockReg<1, 50, "ss">;
@@ -42,6 +47,11 @@ def GPR64 : RegisterClass<"Bedrock", [i64, i32], 64, (sequence "R%u", 0, 15)> {
 // restores.
 def TailGPR64 : RegisterClass<"Bedrock", [i64, i32], 64,
                               (sequence "R%u", 0, 7)> {
+  let Size = 64;
+}
+
+// A value of fewer bits is in the low bits, and a spill keeps the whole register.
+def FPR64 : RegisterClass<"Bedrock", [f64, f32], 64, (sequence "F%u", 0, 15)> {
   let Size = 64;
 }
 

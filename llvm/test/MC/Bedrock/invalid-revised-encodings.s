@@ -85,7 +85,7 @@ fmovcr.q 0, f0
 ; CHECK: error: invalid instruction mnemonic
 
 fmov.s f3, 1
-; CHECK: error: invalid instruction mnemonic
+; CHECK: error: invalid operand for instruction
 
 LEN 2, bndsii.q r1, r2, r3
 ; CHECK: error: instruction length must be between 3 and 17

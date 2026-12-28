@@ -80,7 +80,7 @@ define void @sret_reserves_r0(ptr sret(%BigResult) %out, i64 %tag,
 ; CHECK:       ; %bb.0:
 ; CHECK-NEXT:    mov.q r3, [r0 + 24]
 ; CHECK-NEXT:    mov.q r2, [r0 + 16]
-; CHECK-NEXT:    mov.q r4, [r0 + 32]
+; CHECK-NEXT:    fmov.d f0, [r0 + 32]
 ; CHECK-NEXT:    mov.q r1, [r0]
 ; CHECK-NEXT:    ret
                               i128 %wide, double %factor) nounwind {
@@ -127,7 +127,7 @@ define void @sret_pointer_is_returned_after_call(ptr sret(%Pair) %out) nounwind 
 define double @floating_register_exhaustion(
 ; CHECK-LABEL: floating_register_exhaustion:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.q [sp + 16], r0
+; CHECK-NEXT:    fmov.d [sp + 16], f0
 ; CHECK-NEXT:    ret
     double %f0, double %f1, double %f2, double %f3, double %f4,
     double %f5, double %f6, double %f7, double %f8) nounwind {
@@ -137,7 +137,7 @@ define double @floating_register_exhaustion(
 define float @single_register_exhaustion(
 ; CHECK-LABEL: single_register_exhaustion:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.l [sp + 16], r0
+; CHECK-NEXT:    fmov.s [sp + 16], f0
 ; CHECK-NEXT:    ret
     float %f0, float %f1, float %f2, float %f3, float %f4,
     float %f5, float %f6, float %f7, float %f8) nounwind {
@@ -147,17 +147,10 @@ define float @single_register_exhaustion(
 define double @complex_pair_exhausts_float_class(
 ; CHECK-LABEL: complex_pair_exhausts_float_class:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    push r8
-; CHECK-NEXT:    mov.q [sp + 32], r1
-; CHECK-NEXT:    mov.q [sp + 24], r0
-; CHECK-NEXT:    call __adddf3
-; CHECK-NEXT:    mov.q r0, r8
-; CHECK-NEXT:    mov.l [sp + 40], r0
-; CHECK-NEXT:    call __extendsfdf2
-; CHECK-NEXT:    mov.q r0, r1
-; CHECK-NEXT:    mov.q r8, r0
-; CHECK-NEXT:    call __adddf3
-; CHECK-NEXT:    pop r8
+; CHECK-NEXT:    fmov.d [sp + 16], f1
+; CHECK-NEXT:    fadd.d [sp + 24], f1
+; CHECK-NEXT:    fcvtd.s [sp + 32], f0
+; CHECK-NEXT:    fadd.d f1, f0
 ; CHECK-NEXT:    ret
     double %f0, double %f1, double %f2, double %f3,
     double %f4, double %f5, double %f6,
@@ -179,13 +172,13 @@ define double @call_complex_pair_exhaustion() nounwind {
 ; CHECK-NEXT:    mov.q r0, [sp + 16]
 ; CHECK-NEXT:    mov 4619567317775286272, r0
 ; CHECK-NEXT:    mov.q r0, [sp + 8]
-; CHECK-NEXT:    mov 4618441417868443648, r6
-; CHECK-NEXT:    mov 4617315517961601024, r5
-; CHECK-NEXT:    mov 4616189618054758400, r4
-; CHECK-NEXT:    mov 4613937818241073152, r3
-; CHECK-NEXT:    mov 4611686018427387904, r2
-; CHECK-NEXT:    mov 4607182418800017408, r1
-; CHECK-NEXT:    clr.q r0
+; CHECK-NEXT:    fmov.d 0x1.8p2, f6
+; CHECK-NEXT:    fmov.d 0x1.4p2, f5
+; CHECK-NEXT:    fmov.d 0x1p2, f4
+; CHECK-NEXT:    fmov.d 0x1.8p1, f3
+; CHECK-NEXT:    fmov.d 0x1p1, f2
+; CHECK-NEXT:    fmov.d 0x1p0, f1
+; CHECK-NEXT:    fclr f0
 ; CHECK-NEXT:    call sink_complex_exhaustion
 ; CHECK-NEXT:    add.q 40, sp
 ; CHECK-NEXT:    ret
@@ -201,14 +194,14 @@ define double @call_complex_pair_exhaustion() nounwind {
 define i64 @call_single_register_exhaustion(
 ; CHECK-LABEL: call_single_register_exhaustion:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    push r8
-; CHECK-NEXT:    sub.q 32, sp
-; CHECK-NEXT:    mov.l [sp + 56], r8
-; CHECK-NEXT:    mov.l r8, [sp + 8]
+; CHECK-NEXT:    fpushp fpair4
+; CHECK-NEXT:    sub.q 24, sp
+; CHECK-NEXT:    fmov.s [sp + 56], f8
+; CHECK-NEXT:    fmov.s f8, [sp + 8]
 ; CHECK-NEXT:    call sink_nine_float
 ; CHECK-NEXT:    inc.q r0
-; CHECK-NEXT:    add.q 32, sp
-; CHECK-NEXT:    pop r8
+; CHECK-NEXT:    add.q 24, sp
+; CHECK-NEXT:    fpopp fpair4
 ; CHECK-NEXT:    ret
     float %f0, float %f1, float %f2, float %f3, float %f4,
     float %f5, float %f6, float %f7, float %f8) nounwind {

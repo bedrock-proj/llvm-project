@@ -13,6 +13,7 @@
 #ifndef LLVM_LIB_TARGET_BEDROCK_MCTARGETDESC_BEDROCKBASEINFO_H
 #define LLVM_LIB_TARGET_BEDROCK_MCTARGETDESC_BEDROCKBASEINFO_H
 
+#include "llvm/ADT/APFloat.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/BinaryFormat/BedrockForms.h"
@@ -155,6 +156,19 @@ std::optional<unsigned> parseOrderName(StringRef Name);
 
 /// The number of a pair of general registers, from PAIRn.
 std::optional<unsigned> parseGPRPairName(StringRef Name);
+/// The number of a pair of floating-point registers, from FPAIRn.
+std::optional<unsigned> parseFPRPairName(StringRef Name);
+
+/// The format of a floating-point value of 16, 32 or 64 bits.
+const fltSemantics &getFloatFormat(unsigned Bits);
+
+/// The value of a wider format that an instruction makes of a floating-point
+/// immediate. A NaN keeps its sign, its payload, and if it is signaling.
+uint64_t widenFloat(uint64_t Value, unsigned FromBits, unsigned ToBits);
+
+/// The value that widenFloat makes Value of, if there is one.
+std::optional<uint64_t> narrowFloat(uint64_t Value, unsigned FromBits,
+                                    unsigned ToBits);
 
 /// If the assembler reads Name as something other than a symbol.
 bool isReservedName(StringRef Name);

@@ -8,7 +8,8 @@
 
 def RetCC_Bedrock : CallingConv<[
   CCIfType<[i1, i8, i16], CCPromoteToType<i32>>,
-  CCIfType<[i1, i8, i16, i32, i64], CCAssignToReg<[R0, R1]>>
+  CCIfType<[i1, i8, i16, i32, i64], CCAssignToReg<[R0, R1]>>,
+  CCIfType<[f32, f64], CCAssignToReg<[F0, F1]>>
 ]>;
 
 def CSR_Bedrock_Save : CalleeSavedRegs<
@@ -19,7 +20,15 @@ def CSR_Bedrock_Save : CalleeSavedRegs<
        R12,
        R13,
        R14,
-       R15)>;
+       R15,
+       F8,
+       F9,
+       F10,
+       F11,
+       F12,
+       F13,
+       F14,
+       F15)>;
 
 // Non-allocatable architectural state is excluded from PEI spills but
 // remains present in the complete C ABI call-preserved mask.
@@ -32,6 +41,15 @@ def CSR_Bedrock : CalleeSavedRegs<
        R13,
        R14,
        R15,
+       F8,
+       F9,
+       F10,
+       F11,
+       F12,
+       F13,
+       F14,
+       F15,
+       FSTATUS,
        CS,
        DS,
        SS,

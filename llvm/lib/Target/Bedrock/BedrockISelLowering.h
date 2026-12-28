@@ -38,6 +38,10 @@ public:
                                       Align Alignment,
                                       MachineMemOperand::Flags Flags,
                                       unsigned *Fast) const override;
+  bool isFPImmLegal(const APFloat &Imm, EVT VT,
+                    bool ForCodeSize) const override;
+  bool isFMAFasterThanFMulAndFAdd(const MachineFunction &MF,
+                                  EVT VT) const override;
   bool isOffsetFoldingLegal(const GlobalAddressSDNode *GA) const override;
   unsigned getJumpTableEncoding() const override;
   bool isJumpTableRelative() const override { return true; }
@@ -56,6 +60,7 @@ public:
   shouldExpandAtomicRMWInIR(AtomicRMWInst *RMW) const override;
 
   // Inline assembly.
+  ConstraintType getConstraintType(StringRef Constraint) const override;
   std::pair<unsigned, const TargetRegisterClass *>
   getRegForInlineAsmConstraint(const TargetRegisterInfo *TRI,
                                StringRef Constraint, MVT VT) const override;

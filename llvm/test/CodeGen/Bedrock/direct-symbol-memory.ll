@@ -90,17 +90,17 @@ define i64 @load_external() nounwind {
 define double @load_float() nounwind {
 ; STATIC-LABEL: load_float:
 ; STATIC:       ; %bb.0:
-; STATIC-NEXT:    mov.q [pc + local_double], r0
+; STATIC-NEXT:    fmov.d [pc + local_double], f0
 ; STATIC-NEXT:    ret
 ;
 ; TINY-LABEL: load_float:
 ; TINY:       ; %bb.0:
-; TINY-NEXT:    mov.q [local_double], r0
+; TINY-NEXT:    fmov.d [local_double], f0
 ; TINY-NEXT:    ret
 ;
 ; PIC-LABEL: load_float:
 ; PIC:       ; %bb.0:
-; PIC-NEXT:    mov.q [pc + local_double], r0
+; PIC-NEXT:    fmov.d [pc + local_double], f0
 ; PIC-NEXT:    ret
   %v = load double, ptr @local_double
   ret double %v
@@ -109,17 +109,17 @@ define double @load_float() nounwind {
 define void @store_float(double %v) nounwind {
 ; STATIC-LABEL: store_float:
 ; STATIC:       ; %bb.0:
-; STATIC-NEXT:    mov.q r0, [pc + local_double]
+; STATIC-NEXT:    fmov.d f0, [pc + local_double]
 ; STATIC-NEXT:    ret
 ;
 ; TINY-LABEL: store_float:
 ; TINY:       ; %bb.0:
-; TINY-NEXT:    mov.q r0, [local_double]
+; TINY-NEXT:    fmov.d f0, [local_double]
 ; TINY-NEXT:    ret
 ;
 ; PIC-LABEL: store_float:
 ; PIC:       ; %bb.0:
-; PIC-NEXT:    mov.q r0, [pc + local_double]
+; PIC-NEXT:    fmov.d f0, [pc + local_double]
 ; PIC-NEXT:    ret
   store double %v, ptr @local_double
   ret void

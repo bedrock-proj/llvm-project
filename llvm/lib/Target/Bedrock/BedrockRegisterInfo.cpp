@@ -37,7 +37,8 @@ BedrockRegisterInfo::getReservedRegs(const MachineFunction &MF) const {
       *MF.getSubtarget<BedrockSubtarget>().getFrameLowering();
   BitVector Reserved(getNumRegs());
   for (MCRegister Reg : {Bedrock::SP, Bedrock::PC, Bedrock::FLAGS,
-                         Bedrock::STATUS, Bedrock::CS})
+                         Bedrock::STATUS, Bedrock::FFLAGS, Bedrock::FSTATUS,
+                         Bedrock::CS})
     Reserved.set(Reg);
   for (MCRegister Reg : Bedrock::SREGRegClass)
     Reserved.set(Reg);

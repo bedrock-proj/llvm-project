@@ -280,12 +280,84 @@ unsigned BedrockMC::getLeastPayloadBytes(unsigned Opcode,
   }
 }
 
-std::optional<unsigned> BedrockMC::parseGPRPairName(StringRef Name) {
+static std::optional<unsigned> parsePairName(StringRef Name, StringRef Prefix) {
   unsigned Number;
-  if (Name.size() != 5 || !Name.consume_front_insensitive("pair") ||
+  if (Name.size() != Prefix.size() + 1 ||
+      !Name.consume_front_insensitive(Prefix) ||
       Name.getAsInteger(10, Number) || Number > 7)
     return std::nullopt;
   return Number;
+}
+
+std::optional<unsigned> BedrockMC::parseGPRPairName(StringRef Name) {
+  return parsePairName(Name, "pair");
+}
+
+std::optional<unsigned> BedrockMC::parseFPRPairName(StringRef Name) {
+  return parsePairName(Name, "fpair");
+}
+
+const fltSemantics &BedrockMC::getFloatFormat(unsigned Bits) {
+  switch (Bits) {
+  case 16:
+    return APFloat::IEEEhalf();
+  case 32:
+    return APFloat::IEEEsingle();
+  case 64:
+    return APFloat::IEEEdouble();
+  }
+  llvm_unreachable("no floating-point format has this size");
+}
+
+uint64_t BedrockMC::widenFloat(uint64_t Value, unsigned FromBits,
+                               unsigned ToBits) {
+  if (FromBits == ToBits)
+    return Value;
+  const fltSemantics &To = getFloatFormat(ToBits);
+  APFloat Number(getFloatFormat(FromBits), APInt(FromBits, Value));
+  if (Number.isNaN()) {
+    // A conversion of APFloat would make a signaling NaN quiet.
+    unsigned FromFraction =
+        APFloat::semanticsPrecision(getFloatFormat(FromBits)) - 1;
+    unsigned ToFraction = APFloat::semanticsPrecision(To) - 1;
+    uint64_t Infinity = APFloat::getInf(To, Number.isNegative())
+                            .bitcastToAPInt()
+                            .getZExtValue();
+    return Infinity | (Value & maskTrailingOnes<uint64_t>(FromFraction))
+                          << (ToFraction - FromFraction);
+  }
+  bool LosesInfo;
+  Number.convert(To, APFloat::rmNearestTiesToEven, &LosesInfo);
+  return Number.bitcastToAPInt().getZExtValue();
+}
+
+std::optional<uint64_t> BedrockMC::narrowFloat(uint64_t Value,
+                                               unsigned FromBits,
+                                               unsigned ToBits) {
+  if (FromBits == ToBits)
+    return Value;
+  if (FromBits < ToBits)
+    return std::nullopt;
+  const fltSemantics &To = getFloatFormat(ToBits);
+  APFloat Number(getFloatFormat(FromBits), APInt(FromBits, Value));
+  uint64_t Narrow;
+  if (Number.isNaN()) {
+    unsigned FromFraction =
+        APFloat::semanticsPrecision(Number.getSemantics()) - 1;
+    unsigned ToFraction = APFloat::semanticsPrecision(To) - 1;
+    Narrow = APFloat::getInf(To, Number.isNegative())
+                 .bitcastToAPInt()
+                 .getZExtValue() |
+             (Value & maskTrailingOnes<uint64_t>(FromFraction)) >>
+                 (FromFraction - ToFraction);
+  } else {
+    bool LosesInfo;
+    Number.convert(To, APFloat::rmNearestTiesToEven, &LosesInfo);
+    Narrow = Number.bitcastToAPInt().getZExtValue();
+  }
+  if (widenFloat(Narrow, ToBits, FromBits) != Value)
+    return std::nullopt;
+  return Narrow;
 }
 
 bool BedrockMC::isReservedName(StringRef Name) {
@@ -294,5 +366,6 @@ bool BedrockMC::isReservedName(StringRef Name) {
   if (Name.equals_insensitive(#NAME))                                          \
     return true;
 #include "llvm/BinaryFormat/BedrockGenForms.def"
-  return parseGPRPairName(Name) || MatchBedrockRegisterName(Lower).isValid();
+  return parseGPRPairName(Name) || parseFPRPairName(Name) ||
+         MatchBedrockRegisterName(Lower).isValid();
 }

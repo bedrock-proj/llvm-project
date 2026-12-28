@@ -95,6 +95,31 @@ foreach Bits = [8, 16, 32] in
 
 // An unsigned immediate in the opcode. The matcher tries it before the classes
 // Supers, whose payloads make the instruction longer.
+// A floating-point immediate, which the MCInst holds as the bits of the payload.
+// The payload has a format of the instruction or a narrower one.
+class AsmFImm<int payload, string size, int width, list<AsmOperandClass> supers>
+    : AsmOperandClass {
+  let Name = "FImmI"#payload#!toupper(size);
+  let PredicateMethod = "isFloatPayload<"#payload#", "#width#">";
+  let RenderMethod = "addFloatPayloadOperands<"#payload#", "#width#">";
+  let SuperClasses = supers;
+}
+def AsmFImmI64D : AsmFImm<64, "d", 64, []>;
+def AsmFImmI32D : AsmFImm<32, "d", 64, [AsmFImmI64D]>;
+def AsmFImmI16D : AsmFImm<16, "d", 64, [AsmFImmI32D]>;
+def AsmFImmI32S : AsmFImm<32, "s", 32, []>;
+def AsmFImmI16S : AsmFImm<16, "s", 32, [AsmFImmI32S]>;
+
+class FImmOperand<string payload, string size, int width> : Operand<i64> {
+  let ParserMatchClass = !cast<AsmOperandClass>("AsmFImm"#payload#size);
+  let PrintMethod = "printFloatImm<"#width#">";
+  let DecoderMethod = "decodePayload";
+}
+foreach Bits = [16, 32, 64] in
+  def fimm_i#Bits#_d : FImmOperand<"I"#Bits, "D", 64>;
+foreach Bits = [16, 32] in
+  def fimm_i#Bits#_s : FImmOperand<"I"#Bits, "S", 32>;
+
 class FieldImm<int width, int least, string suffix,
                list<AsmOperandClass> supers = []> : Operand<i64> {
   let ParserMatchClass =
@@ -186,6 +211,17 @@ def GPRPairAsmOperand : AsmOperandClass {
 def GPRPairOp : Operand<i64> {
   let ParserMatchClass = GPRPairAsmOperand;
   let PrintMethod = "printGPRPair";
+  let DecoderMethod = "decodeUImm<0>";
+}
+
+def FPRPairAsmOperand : AsmOperandClass {
+  let Name = "FPRPair";
+}
+
+// The registers of FPAIRn are F(2n) and F(2n + 1).
+def FPRPairOp : Operand<i64> {
+  let ParserMatchClass = FPRPairAsmOperand;
+  let PrintMethod = "printFPRPair";
   let DecoderMethod = "decodeUImm<0>";
 }
 

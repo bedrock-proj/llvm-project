@@ -34,7 +34,8 @@ BedrockTargetInfo::getTargetBuiltins() const {
 
 const char *const BedrockTargetInfo::GCCRegNames[] = {
     "r0",  "r1",  "r2",  "r3",  "r4",  "r5",  "r6",  "r7",  "r8",  "r9", "r10",
-    "r11", "r12", "r13", "r14", "r15"};
+    "r11", "r12", "r13", "r14", "r15", "f0",  "f1",  "f2",  "f3",  "f4",  "f5",
+    "f6",  "f7",  "f8",  "f9",  "f10", "f11", "f12", "f13", "f14", "f15"};
 
 ArrayRef<const char *> BedrockTargetInfo::getGCCRegNames() const {
   return llvm::ArrayRef(GCCRegNames);
@@ -61,6 +62,7 @@ bool BedrockTargetInfo::validateAsmConstraint(
   default:
     return false;
   case 'r':
+  case 'f':
     Info.setAllowsRegister();
     return true;
   case 'm':

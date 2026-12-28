@@ -30,37 +30,37 @@ define void @dense_switch(i32 %x) nounwind {
 ; CHECK-NEXT:    add.q r0, r1
 ; CHECK-NEXT:    jmp.q r1
 ; CHECK-NEXT:  .LBB0_2: ; %c0
-; CHECK-NEXT:    jmp f0
+; CHECK-NEXT:    jmp `f0`
 ; CHECK-NEXT:  .LBB0_3: ; %c14
-; CHECK-NEXT:    jmp f14
+; CHECK-NEXT:    jmp `f14`
 ; CHECK-NEXT:  .LBB0_4: ; %c11
-; CHECK-NEXT:    jmp f11
+; CHECK-NEXT:    jmp `f11`
 ; CHECK-NEXT:  .LBB0_5: ; %c4
-; CHECK-NEXT:    jmp f4
+; CHECK-NEXT:    jmp `f4`
 ; CHECK-NEXT:  .LBB0_6: ; %c12
-; CHECK-NEXT:    jmp f12
+; CHECK-NEXT:    jmp `f12`
 ; CHECK-NEXT:  .LBB0_7: ; %c9
-; CHECK-NEXT:    jmp f9
+; CHECK-NEXT:    jmp `f9`
 ; CHECK-NEXT:  .LBB0_8: ; %c2
-; CHECK-NEXT:    jmp f2
+; CHECK-NEXT:    jmp `f2`
 ; CHECK-NEXT:  .LBB0_9: ; %c15
-; CHECK-NEXT:    jmp f15
+; CHECK-NEXT:    jmp `f15`
 ; CHECK-NEXT:  .LBB0_10: ; %c3
-; CHECK-NEXT:    jmp f3
+; CHECK-NEXT:    jmp `f3`
 ; CHECK-NEXT:  .LBB0_11: ; %c7
-; CHECK-NEXT:    jmp f7
+; CHECK-NEXT:    jmp `f7`
 ; CHECK-NEXT:  .LBB0_12: ; %c1
-; CHECK-NEXT:    jmp f1
+; CHECK-NEXT:    jmp `f1`
 ; CHECK-NEXT:  .LBB0_13: ; %c5
-; CHECK-NEXT:    jmp f5
+; CHECK-NEXT:    jmp `f5`
 ; CHECK-NEXT:  .LBB0_14: ; %c13
-; CHECK-NEXT:    jmp f13
+; CHECK-NEXT:    jmp `f13`
 ; CHECK-NEXT:  .LBB0_15: ; %c6
-; CHECK-NEXT:    jmp f6
+; CHECK-NEXT:    jmp `f6`
 ; CHECK-NEXT:  .LBB0_16: ; %c10
-; CHECK-NEXT:    jmp f10
+; CHECK-NEXT:    jmp `f10`
 ; CHECK-NEXT:  .LBB0_17: ; %c8
-; CHECK-NEXT:    jmp f8
+; CHECK-NEXT:    jmp `f8`
 ; CHECK-NEXT:  .LBB0_18: ; %default
 ; CHECK-NEXT:    ret
 entry:

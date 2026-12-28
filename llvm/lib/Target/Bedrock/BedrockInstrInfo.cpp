@@ -29,6 +29,11 @@ void BedrockInstrInfo::copyPhysReg(MachineBasicBlock &MBB,
                                    Register Src, bool KillSrc,
                                    bool RenamableDest,
                                    bool RenamableSrc) const {
+  if (Bedrock::FPR64RegClass.contains(Dst, Src)) {
+    BuildMI(MBB, I, DL, get(Bedrock::FMOV_reg_reg_D), Dst)
+        .addReg(Src, getKillRegState(KillSrc));
+    return;
+  }
   bool FromGeneral = Bedrock::GPR64RegClass.contains(Src);
   if (Bedrock::GPR64RegClass.contains(Dst)) {
     if (Src == Bedrock::SP)
@@ -79,7 +84,8 @@ static const MachineInstrBuilder &addFrameIndexEA(const MachineInstrBuilder &MI,
 
 Register BedrockInstrInfo::isLoadFromStackSlot(const MachineInstr &MI,
                                                int &FrameIndex) const {
-  if (MI.getOpcode() == Bedrock::MOV_ea_reg_Q &&
+  if ((MI.getOpcode() == Bedrock::MOV_ea_reg_Q ||
+       MI.getOpcode() == Bedrock::FMOV_ea_reg_D) &&
       isFrameIndexEA(MI, 1, FrameIndex))
     return MI.getOperand(0).getReg();
   return Register();
@@ -87,7 +93,8 @@ Register BedrockInstrInfo::isLoadFromStackSlot(const MachineInstr &MI,
 
 Register BedrockInstrInfo::isStoreToStackSlot(const MachineInstr &MI,
                                               int &FrameIndex) const {
-  if (MI.getOpcode() == Bedrock::MOV_reg_ea_Q &&
+  if ((MI.getOpcode() == Bedrock::MOV_reg_ea_Q ||
+       MI.getOpcode() == Bedrock::FMOV_reg_ea_D) &&
       isFrameIndexEA(MI, 1, FrameIndex))
     return MI.getOperand(0).getReg();
   return Register();
@@ -97,8 +104,12 @@ void BedrockInstrInfo::storeRegToStackSlot(
     MachineBasicBlock &MBB, MachineBasicBlock::iterator I, Register Src,
     bool IsKill, int FrameIndex, const TargetRegisterClass *RC, Register VReg,
     MachineInstr::MIFlag Flags) const {
-  assert(Bedrock::GPR64RegClass.hasSubClassEq(RC) && "no spill of this class");
-  addFrameIndexEA(BuildMI(MBB, I, DebugLoc(), get(Bedrock::MOV_reg_ea_Q))
+  bool IsFloat = Bedrock::FPR64RegClass.hasSubClassEq(RC);
+  assert((IsFloat || Bedrock::GPR64RegClass.hasSubClassEq(RC)) &&
+         "no spill of this class");
+  addFrameIndexEA(BuildMI(MBB, I, DebugLoc(),
+                          get(IsFloat ? Bedrock::FMOV_reg_ea_D
+                                      : Bedrock::MOV_reg_ea_Q))
                       .addReg(Src, getKillRegState(IsKill)),
                   FrameIndex, MachineMemOperand::MOStore)
       .setMIFlag(Flags);
@@ -108,8 +119,13 @@ void BedrockInstrInfo::loadRegFromStackSlot(
     MachineBasicBlock &MBB, MachineBasicBlock::iterator I, Register Dst,
     int FrameIndex, const TargetRegisterClass *RC, Register VReg,
     unsigned SubReg, MachineInstr::MIFlag Flags) const {
-  assert(Bedrock::GPR64RegClass.hasSubClassEq(RC) && "no spill of this class");
-  addFrameIndexEA(BuildMI(MBB, I, DebugLoc(), get(Bedrock::MOV_ea_reg_Q), Dst),
+  bool IsFloat = Bedrock::FPR64RegClass.hasSubClassEq(RC);
+  assert((IsFloat || Bedrock::GPR64RegClass.hasSubClassEq(RC)) &&
+         "no spill of this class");
+  addFrameIndexEA(BuildMI(MBB, I, DebugLoc(),
+                          get(IsFloat ? Bedrock::FMOV_ea_reg_D
+                                      : Bedrock::MOV_ea_reg_Q),
+                          Dst),
                   FrameIndex, MachineMemOperand::MOLoad)
       .setMIFlag(Flags);
 }

@@ -63,6 +63,7 @@ static DecodeStatus decodeRegister(MCInst &MI, uint64_t Number, unsigned Class,
     return decodeRegister(MI, Number, Bedrock::NAME##RegClassID, Decoder);     \
   }
 DECODE_REGISTER_CLASS(GPR64)
+DECODE_REGISTER_CLASS(FPR64)
 DECODE_REGISTER_CLASS(SREG)
 DECODE_REGISTER_CLASS(PR)
 

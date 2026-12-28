@@ -43,14 +43,24 @@ def BedrockTLSDescCall
 
 // Every use of FLAGS is glued to what sets it.
 def BedrockCMP : SDNode<"BedrockISD::CMP", SDT_BedrockCompare, [SDNPOutGlue]>;
+def SDT_BedrockFloatCompare : SDTypeProfile<0, 2, [SDTCisFP<0>,
+                                                   SDTCisSameAs<0, 1>]>;
+def BedrockPlainFCMP
+    : SDNode<"BedrockISD::FCMP", SDT_BedrockFloatCompare, [SDNPOutGlue]>;
+def BedrockStrictFCMP
+    : SDNode<"BedrockISD::STRICT_FCMP", SDT_BedrockFloatCompare,
+             [SDNPHasChain, SDNPOutGlue]>;
+def BedrockFCMP : PatFrags<(ops node:$lhs, node:$rhs),
+                           [(BedrockStrictFCMP node:$lhs, node:$rhs),
+                            (BedrockPlainFCMP node:$lhs, node:$rhs)]>;
 def BedrockSETCC
     : SDNode<"BedrockISD::SETCC",
              SDTypeProfile<1, 1, [SDTCisInt<0>, SDTCisVT<1, i32>]>,
              [SDNPInGlue]>;
 def BedrockSELECT
     : SDNode<"BedrockISD::SELECT",
-             SDTypeProfile<1, 3, [SDTCisInt<0>, SDTCisSameAs<0, 1>,
-                                  SDTCisSameAs<0, 2>, SDTCisVT<3, i32>]>,
+             SDTypeProfile<1, 3, [SDTCisSameAs<0, 1>, SDTCisSameAs<0, 2>,
+                                  SDTCisVT<3, i32>]>,
              [SDNPInGlue]>;
 def BedrockBRCC
     : SDNode<"BedrockISD::BRCC",
@@ -117,8 +127,11 @@ def ADJCALLSTACKUP
 }
 
 // POPP of a pair by its number. It defines the two registers implicitly.
-let mayLoad = 1, hasSideEffects = 0, Defs = [SP], Uses = [SP] in
+let mayLoad = 1, hasSideEffects = 0, Defs = [SP], Uses = [SP] in {
 def RESTORE_PAIR : BedrockPseudo<(outs), (ins i64imm:$pair)>;
+// FPOPP, in the same way.
+def RESTORE_FPAIR : BedrockPseudo<(outs), (ins i64imm:$pair)>;
+}
 
 // A jump to a function that returns to the caller of this one.
 let isCall = 1, isReturn = 1, isTerminator = 1, isBarrier = 1, Uses = [SP] in {
@@ -128,7 +141,8 @@ def TAIL_reg : BedrockPseudo<(outs), (ins TailGPR64:$target)>;
 
 // A call of the resolver of a TLS descriptor, which gives an offset in R0.
 let isCall = 1, hasSideEffects = 1, Uses = [SP],
-    Defs = [SP, R0, R1, R2, R3, R4, R5, R6, R7, FLAGS] in
+    Defs = [SP, R0, R1, R2, R3, R4, R5, R6, R7, FLAGS, F0, F1, F2, F3, F4, F5,
+            F6, F7, FFLAGS] in
 def TLSDESC_CALL : BedrockPseudo<(outs), (ins i64imm:$symbol),
                                  [(BedrockTLSDescCall tglobaltlsaddr:$symbol)]>;
 
@@ -571,7 +585,7 @@ foreach T = IntTypes in {
 }
 
 //===----------------------------------------------------------------------===//
-// Comparisons, branches and returns.
+// Comparisons.
 //===----------------------------------------------------------------------===//
 
 // Two extended values compare as the narrow values do, for a condition that is
@@ -711,6 +725,236 @@ foreach T = IntTypes in {
     }
   }
 }
+
+//===----------------------------------------------------------------------===//
+// Floating point.
+//===----------------------------------------------------------------------===//
+
+// A constant that a payload of so many bits gives to an operation of the type.
+class FImm<ValueType vt, int size> : PatLeaf<(vt fpimm), [{
+  APInt Value = N->getValueAPF().bitcastToAPInt();
+  return BedrockMC::narrowFloat(Value.getZExtValue(), Value.getBitWidth(),
+                                }]#size#[{).has_value();
+}]>;
+class FloatPayloadOf<int size> : SDNodeXForm<fpimm, [{
+  APInt Value = N->getValueAPF().bitcastToAPInt();
+  return CurDAG->getSignedTargetConstant(
+      SignExtend64<}]#size#[{>(*BedrockMC::narrowFloat(
+          Value.getZExtValue(), Value.getBitWidth(), }]#size#[{)),
+      SDLoc(N), MVT::i64);
+}]>;
+foreach Bits = [16, 32, 64] in
+  def float_payload_#Bits : FloatPayloadOf<Bits>;
+
+def fpimm_pos_zero : PatLeaf<(fpimm), [{ return N->getValueAPF().isPosZero(); }]>;
+def fpimm_any_zero : PatLeaf<(fpimm), [{ return N->isZero(); }]>;
+
+class FloatType<ValueType vt, string letter, ComplexPattern addr,
+                list<int> imms> {
+  ValueType VT = vt;
+  // The size in the name of an instruction, and in the name of a form.
+  string Letter = letter;
+  string Lower = !tolower(letter);
+  ComplexPattern Addr = addr;
+  list<int> Imms = imms;
+}
+def TypeS : FloatType<f32, "S", addr_4, [16, 32]>;
+def TypeD : FloatType<f64, "D", addr_8, [16, 32, 64]>;
+defvar FloatTypes = [TypeS, TypeD];
+
+// dst = dst op src, where src can also be an immediate or in memory.
+multiclass FloatBinaryPats<SDPatternOperator op, string name> {
+  foreach T = FloatTypes in {
+    def : Pat<(T.VT (op T.VT:$lhs, T.VT:$rhs)),
+              (!cast<Instruction>(name#"_reg_reg_"#T.Letter)
+                  FPR64:$rhs, FPR64:$lhs)>;
+    def : Pat<(T.VT (op T.VT:$lhs, (T.VT (load T.Addr:$rhs)))),
+              (!cast<Instruction>(name#"_ea_reg_"#T.Letter)
+                  T.Addr:$rhs, FPR64:$lhs)>;
+    foreach Bits = T.Imms in
+      let AddedComplexity = ImmPriority<Bits>.Value in
+      def : Pat<(T.VT (op T.VT:$lhs, FImm<T.VT, Bits>:$rhs)),
+                (!cast<Instruction>(name#"_"#T.Lower#"_imm_reg_I"#Bits)
+                    (!cast<SDNodeXForm>("float_payload_"#Bits) $rhs),
+                    FPR64:$lhs)>;
+  }
+}
+defm : FloatBinaryPats<any_fadd, "FADD">;
+defm : FloatBinaryPats<any_fsub, "FSUB">;
+defm : FloatBinaryPats<any_fmul, "FMUL">;
+defm : FloatBinaryPats<any_fdiv, "FDIV">;
+defm : FloatBinaryPats<any_frem, "FMOD">;
+// If one operand is a NaN, the result is the other one.
+defm : FloatBinaryPats<any_fminnum, "FMIN">;
+defm : FloatBinaryPats<any_fmaxnum, "FMAX">;
+defm : FloatBinaryPats<fminimumnum, "FMIN">;
+defm : FloatBinaryPats<fmaximumnum, "FMAX">;
+
+multiclass FloatUnaryPats<SDPatternOperator op, string name> {
+  foreach T = FloatTypes in {
+    def : Pat<(T.VT (op T.VT:$src)),
+              (!cast<Instruction>(name#"_reg_reg_"#T.Letter) FPR64:$src)>;
+    def : Pat<(T.VT (op (T.VT (load T.Addr:$src)))),
+              (!cast<Instruction>(name#"_ea_reg_"#T.Letter) T.Addr:$src)>;
+    def : Pat<(store (T.VT (op T.VT:$src)), T.Addr:$dst),
+              (!cast<Instruction>(name#"_reg_ea_"#T.Letter)
+                  FPR64:$src, T.Addr:$dst)>;
+  }
+}
+defm : FloatUnaryPats<fneg, "FNEG">;
+defm : FloatUnaryPats<fabs, "FABS">;
+defm : FloatUnaryPats<any_fsqrt, "FSQRT">;
+defm : FloatUnaryPats<any_ffloor, "FFLOOR">;
+defm : FloatUnaryPats<any_fceil, "FCEIL">;
+defm : FloatUnaryPats<any_ftrunc, "FTRUNC">;
+defm : FloatUnaryPats<any_froundeven, "FROUND">;
+defm : FloatUnaryPats<any_frint, "FINT">;
+
+// The product is exact. One of its factors can be an immediate or in memory.
+multiclass FloatFusedPats<PatFrag op, string name> {
+  foreach T = FloatTypes in {
+    def : Pat<(T.VT (op T.VT:$lhs, T.VT:$rhs, T.VT:$sum)),
+              (!cast<Instruction>(name#"_regs_"#T.Letter)
+                  FPR64:$lhs, FPR64:$rhs, FPR64:$sum)>;
+    def : Pat<(T.VT (op T.VT:$lhs, (T.VT (load T.Addr:$rhs)), T.VT:$sum)),
+              (!cast<Instruction>(name#"_reg_ea_reg_"#T.Letter)
+                  FPR64:$lhs, T.Addr:$rhs, FPR64:$sum)>;
+    foreach Bits = T.Imms in
+      let AddedComplexity = ImmPriority<Bits>.Value in
+      def : Pat<(T.VT (op T.VT:$lhs, FImm<T.VT, Bits>:$rhs, T.VT:$sum)),
+                (!cast<Instruction>(name#"_"#T.Lower#"_reg_imm_reg_I"#Bits)
+                    FPR64:$lhs,
+                    (!cast<SDNodeXForm>("float_payload_"#Bits) $rhs),
+                    FPR64:$sum)>;
+  }
+}
+def fmadd : PatFrag<(ops node:$lhs, node:$rhs, node:$sum),
+                    (any_fma node:$lhs, node:$rhs, node:$sum)>;
+def fmsub : PatFrag<(ops node:$lhs, node:$rhs, node:$sum),
+                    (any_fma node:$lhs, node:$rhs, (fneg node:$sum))>;
+def fnmadd : PatFrag<(ops node:$lhs, node:$rhs, node:$sum),
+                     (any_fma (fneg node:$lhs), node:$rhs, (fneg node:$sum))>;
+def fnmsub : PatFrag<(ops node:$lhs, node:$rhs, node:$sum),
+                     (any_fma (fneg node:$lhs), node:$rhs, node:$sum)>;
+defm : FloatFusedPats<fmadd, "FMADD">;
+defm : FloatFusedPats<fmsub, "FMSUB">;
+defm : FloatFusedPats<fnmadd, "FNMADD">;
+defm : FloatFusedPats<fnmsub, "FNMSUB">;
+
+foreach T = FloatTypes in {
+  def : Pat<(T.VT (load T.Addr:$ea)),
+            (!cast<Instruction>("FMOV_ea_reg_"#T.Letter) T.Addr:$ea)>;
+  def : Pat<(store T.VT:$src, T.Addr:$ea),
+            (!cast<Instruction>("FMOV_reg_ea_"#T.Letter)
+                FPR64:$src, T.Addr:$ea)>;
+  let AddedComplexity = 10 in
+  def : Pat<(T.VT fpimm_pos_zero), (FCLR_reg)>;
+  def : Pat<(T.VT (fcopysign T.VT:$magnitude, T.VT:$sign)),
+            (!cast<Instruction>("FCOPYSIGN_regs_"#T.Letter)
+                FPR64:$sign, FPR64:$magnitude)>;
+
+  def : Pat<(BedrockFCMP T.VT:$lhs, T.VT:$rhs),
+            (!cast<Instruction>("FCMP_reg_reg_"#T.Letter)
+                FPR64:$lhs, FPR64:$rhs)>;
+  def : Pat<(BedrockFCMP T.VT:$lhs, (T.VT (load T.Addr:$rhs))),
+            (!cast<Instruction>("FCMP_ea_reg_"#T.Letter)
+                FPR64:$lhs, T.Addr:$rhs)>;
+  // FTEST compares with zero, whose sign does not matter.
+  let AddedComplexity = 10 in {
+  def : Pat<(BedrockFCMP T.VT:$src, (T.VT fpimm_any_zero)),
+            (!cast<Instruction>("FTEST_reg_"#T.Letter) FPR64:$src)>;
+  def : Pat<(BedrockFCMP (T.VT (load T.Addr:$src)), (T.VT fpimm_any_zero)),
+            (!cast<Instruction>("FTEST_ea_"#T.Letter) T.Addr:$src)>;
+  }
+
+  def : Pat<(T.VT (BedrockSELECT T.VT:$true, T.VT:$false, timm:$cc)),
+            (FMOVcc_reg_reg timm:$cc, FPR64:$true, FPR64:$false)>;
+
+  foreach Bits = T.Imms in {
+    defvar Payload = !cast<SDNodeXForm>("float_payload_"#Bits);
+    let AddedComplexity = ImmPriority<Bits>.Value in {
+    def : Pat<(T.VT FImm<T.VT, Bits>:$imm),
+              (!cast<Instruction>("FMOV_"#T.Lower#"_imm_reg_I"#Bits)
+                  (Payload $imm))>;
+    def : Pat<(BedrockFCMP T.VT:$lhs, FImm<T.VT, Bits>:$rhs),
+              (!cast<Instruction>("FCMP_"#T.Lower#"_imm_reg_I"#Bits)
+                  FPR64:$lhs, (Payload $rhs))>;
+    defvar Select = !cast<Instruction>("FMOVcc_"#T.Lower#"_imm_reg_I"#Bits);
+    def : Pat<(T.VT (BedrockSELECT FImm<T.VT, Bits>:$true, T.VT:$false,
+                                   timm:$cc)),
+              (Select timm:$cc, (Payload $true), FPR64:$false)>;
+    def : Pat<(T.VT (BedrockSELECT T.VT:$true, FImm<T.VT, Bits>:$false,
+                                   timm:$cc)),
+              (Select (opposite_condition $cc), (Payload $false),
+                      FPR64:$true)>;
+    }
+  }
+
+  // A conversion to an integer rounds toward zero and saturates. NaN gives 0.
+  foreach I = IntTypes in {
+    defvar Signed =
+        !cast<Instruction>("FCVT"#I.Letter#"_"#T.Lower#"_reg_reg");
+    defvar Unsigned =
+        !cast<Instruction>("FCVTU"#I.Letter#"_"#T.Lower#"_reg_reg");
+    def : Pat<(I.VT (any_fp_to_sint T.VT:$src)), (Signed FPR64:$src)>;
+    def : Pat<(I.VT (any_fp_to_uint T.VT:$src)), (Unsigned FPR64:$src)>;
+    def : Pat<(I.VT (fp_to_sint_sat T.VT:$src, I.VT)), (Signed FPR64:$src)>;
+    def : Pat<(I.VT (fp_to_uint_sat T.VT:$src, I.VT)), (Unsigned FPR64:$src)>;
+
+    def : Pat<(T.VT (any_sint_to_fp I.VT:$src)),
+              (!cast<Instruction>("FCVT"#T.Letter#"_int_reg_reg_"#I.Letter)
+                  GPR64:$src)>;
+    def : Pat<(T.VT (any_uint_to_fp I.VT:$src)),
+              (!cast<Instruction>("FCVTU"#T.Letter#"_reg_reg_"#I.Letter)
+                  GPR64:$src)>;
+    def : Pat<(T.VT (any_sint_to_fp (I.VT (load I.Addr:$src)))),
+              (!cast<Instruction>("FCVT"#T.Letter#"_int_ea_reg_"#I.Letter)
+                  I.Addr:$src)>;
+    def : Pat<(T.VT (any_uint_to_fp (I.VT (load I.Addr:$src)))),
+              (!cast<Instruction>("FCVTU"#T.Letter#"_ea_reg_"#I.Letter)
+                  I.Addr:$src)>;
+    foreach Bytes = [1, 2] in {
+      defvar Narrow = !if(!eq(Bytes, 1), "B", "W");
+      defvar Bits = !mul(Bytes, 8);
+      defvar Addr = !cast<ComplexPattern>("addr_"#Bytes);
+      def : Pat<(T.VT (any_sint_to_fp
+                          (I.VT (!cast<PatFrag>("sextloadi"#Bits)
+                                    Addr:$src)))),
+                (!cast<Instruction>("FCVT"#T.Letter#"_int_ea_reg_"#Narrow)
+                    Addr:$src)>;
+      foreach Convert = [any_sint_to_fp, any_uint_to_fp] in
+        def : Pat<(T.VT (Convert (I.VT (!cast<PatFrag>("zextloadi"#Bits)
+                                           Addr:$src)))),
+                  (!cast<Instruction>("FCVTU"#T.Letter#"_ea_reg_"#Narrow)
+                      Addr:$src)>;
+    }
+    def : Pat<(store (I.VT (any_fp_to_sint T.VT:$src)), I.Addr:$dst),
+              (!cast<Instruction>("FCVT"#I.Letter#"_"#T.Lower#"_reg_ea")
+                  FPR64:$src, I.Addr:$dst)>;
+    def : Pat<(store (I.VT (any_fp_to_uint T.VT:$src)), I.Addr:$dst),
+              (!cast<Instruction>("FCVTU"#I.Letter#"_"#T.Lower#"_reg_ea")
+                  FPR64:$src, I.Addr:$dst)>;
+  }
+}
+
+def : Pat<(f64 (any_fpextend f32:$src)), (FCVTD_s_reg_reg FPR64:$src)>;
+def : Pat<(f64 (any_fpextend (f32 (load addr_4:$src)))),
+          (FCVTD_s_ea_reg addr_4:$src)>;
+def : Pat<(f32 (any_fpround f64:$src)), (FCVTS_d_reg_reg FPR64:$src)>;
+def : Pat<(f32 (any_fpround (f64 (load addr_8:$src)))),
+          (FCVTS_d_ea_reg addr_8:$src)>;
+def : Pat<(store (f64 (any_fpextend f32:$src)), addr_8:$dst),
+          (FCVTD_s_reg_ea FPR64:$src, addr_8:$dst)>;
+def : Pat<(store (f32 (any_fpround f64:$src)), addr_4:$dst),
+          (FCVTS_d_reg_ea FPR64:$src, addr_4:$dst)>;
+def : Pat<(f64 (fcopysign f64:$magnitude, f32:$sign)),
+          (FCOPYSIGN_regs_D (FCVTD_s_reg_reg FPR64:$sign), FPR64:$magnitude)>;
+def : Pat<(f32 (fcopysign f32:$magnitude, f64:$sign)),
+          (FCOPYSIGN_regs_S (FCVTS_d_reg_reg FPR64:$sign), FPR64:$magnitude)>;
+
+//===----------------------------------------------------------------------===//
+// Branches and returns.
+//===----------------------------------------------------------------------===//
 
 def : Pat<(br bb:$target), (JMP_rel_I16 bb:$target)>;
 def : Pat<(BedrockBRCC bb:$target, timm:$cc), (Jcc_rel_I16 timm:$cc, bb:$target)>;

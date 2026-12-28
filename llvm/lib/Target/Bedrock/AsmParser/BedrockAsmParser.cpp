@@ -45,6 +45,17 @@ public:
   struct GPRPair {
     unsigned Number;
   };
+  struct FPRPair {
+    unsigned Number;
+  };
+  /// A floating-point value that an integer without a size cannot be.
+  struct Float {
+    /// A floating constant without its sign, or an encoding.
+    std::variant<StringRef, uint64_t> Value;
+    bool IsNegative = false;
+    /// The format that the text gives, or 0.
+    unsigned Bits = 0;
+  };
   struct EA {
     MCRegister Segment;
     MCRegister Base;
@@ -63,7 +74,7 @@ public:
 private:
   /// The MCInst is the body of a repeat.
   std::variant<Token, MCRegister, Immediate, EA, Condition, Order,
-               GPRPair, const MCInst *>
+               GPRPair, FPRPair, Float, const MCInst *>
       Value;
   SMLoc Start, End;
 
@@ -87,6 +98,7 @@ public:
   }
   bool isOrder() const { return std::holds_alternative<Order>(Value); }
   bool isGPRPair() const { return std::holds_alternative<GPRPair>(Value); }
+  bool isFPRPair() const { return std::holds_alternative<FPRPair>(Value); }
 
   bool isRepeatBody() const {
     return std::holds_alternative<const MCInst *>(Value);
@@ -138,6 +150,43 @@ public:
   template <unsigned Bits> bool isPayloadUImm() const {
     std::optional<int64_t> C = getConstant();
     return C && isPayloadOf<Bits>() && isUIntN(Bits, *C);
+  }
+
+  /// The payload of Bits that gives a floating-point value to an operation on
+  /// values of Width bits.
+  std::optional<uint64_t> getFloatPayload(unsigned Bits, unsigned Width) const {
+    Float F;
+    if (std::optional<int64_t> C = getConstant()) {
+      if (getPayloadBytes())
+        return std::nullopt;
+      F.Value = uint64_t(*C);
+    } else if (const auto *Given = std::get_if<Float>(&this->Value)) {
+      F = *Given;
+    } else {
+      return std::nullopt;
+    }
+    if (F.Bits && F.Bits != Bits)
+      return std::nullopt;
+    const unsigned ValueBits = F.Bits ? F.Bits : Width;
+    uint64_t Encoding;
+    if (const auto *Text = std::get_if<StringRef>(&F.Value)) {
+      APFloat Number(BedrockMC::getFloatFormat(ValueBits));
+      Expected<APFloat::opStatus> Status =
+          Number.convertFromString(*Text, APFloat::rmNearestTiesToEven);
+      if (errorToBool(Status.takeError()))
+        return std::nullopt;
+      if (F.IsNegative)
+        Number.changeSign();
+      Encoding = Number.bitcastToAPInt().getZExtValue();
+    } else {
+      Encoding = std::get<uint64_t>(F.Value);
+      if (!isUIntN(ValueBits, Encoding))
+        return std::nullopt;
+    }
+    return BedrockMC::narrowFloat(Encoding, ValueBits, Bits);
+  }
+  template <unsigned Bits, unsigned Width> bool isFloatPayload() const {
+    return getFloatPayload(Bits, Width).has_value();
   }
 
   /// An immediate in the opcode.
@@ -194,6 +243,13 @@ public:
   }
   void addGPRPairOperands(MCInst &Inst, unsigned) const {
     Inst.addOperand(MCOperand::createImm(std::get<GPRPair>(Value).Number));
+  }
+  void addFPRPairOperands(MCInst &Inst, unsigned) const {
+    Inst.addOperand(MCOperand::createImm(std::get<FPRPair>(Value).Number));
+  }
+  template <unsigned Bits, unsigned Width>
+  void addFloatPayloadOperands(MCInst &Inst, unsigned) const {
+    Inst.addOperand(MCOperand::createImm(*getFloatPayload(Bits, Width)));
   }
   static void addEA(MCInst &Inst, const EA &E) {
     Inst.addOperand(MCOperand::createReg(E.Segment));
@@ -274,6 +330,8 @@ private:
   bool parseRepeatBody(OperandVector &Operands);
   bool parseExpression(const MCExpr *&Expr, SMLoc &End);
   bool parsePayloadSize(unsigned &Bytes, SMLoc &End);
+  bool parseFloatFormat(unsigned &Bits, SMLoc &End);
+  bool parseFloatConstant(OperandVector &Operands);
   bool parseLength(Length &Len);
   bool parseStatement(StringRef Name, SMLoc NameLoc, OperandVector &Operands,
                       Statement &S);
@@ -447,15 +505,19 @@ bool BedrockAsmParser::parseOperand(StringRef Name, OperandVector &Operands) {
     return false;
   }
 
-  if (getTok().is(AsmToken::Identifier))
-    if (std::optional<unsigned> Pair =
-            BedrockMC::parseGPRPairName(getTok().getIdentifier())) {
+  if (getTok().is(AsmToken::Identifier)) {
+    auto AddPair = [&](auto Pair) {
       End = getTok().getEndLoc();
       Lex();
-      Operands.push_back(std::make_unique<BedrockOperand>(
-          BedrockOperand::GPRPair{*Pair}, Start, End));
+      Operands.push_back(std::make_unique<BedrockOperand>(Pair, Start, End));
       return false;
-    }
+    };
+    StringRef Pair = getTok().getIdentifier();
+    if (std::optional<unsigned> Number = BedrockMC::parseGPRPairName(Pair))
+      return AddPair(BedrockOperand::GPRPair{*Number});
+    if (std::optional<unsigned> Number = BedrockMC::parseFPRPairName(Pair))
+      return AddPair(BedrockOperand::FPRPair{*Number});
+  }
 
   // The names of the control registers mean something only where there is one.
   if (getTok().is(AsmToken::Identifier) && (Name == "rdcr" || Name == "wrcr")) {
@@ -474,6 +536,11 @@ bool BedrockAsmParser::parseOperand(StringRef Name, OperandVector &Operands) {
     return false;
   }
 
+  bool HasSign = getTok().is(AsmToken::Minus) || getTok().is(AsmToken::Plus);
+  if (getTok().is(AsmToken::Real) ||
+      (HasSign && getLexer().peekTok().is(AsmToken::Real)))
+    return parseFloatConstant(Operands);
+
   switch (getTok().getKind()) {
   case AsmToken::Error:
     return Error(getLexer().getErrLoc(), getLexer().getErr());
@@ -489,7 +556,21 @@ bool BedrockAsmParser::parseOperand(StringRef Name, OperandVector &Operands) {
     return Error(Start, "expected operand");
   }
   BedrockOperand::Immediate Imm;
-  if (parseExpression(Imm.Expr, End) || parsePayloadSize(Imm.Bytes, End))
+  if (parseExpression(Imm.Expr, End))
+    return true;
+  unsigned FormatBits = 0;
+  if (parseFloatFormat(FormatBits, End))
+    return true;
+  if (FormatBits) {
+    const auto *C = dyn_cast<MCConstantExpr>(Imm.Expr);
+    if (!C)
+      return Error(Start, "expected the encoding of a floating-point value");
+    Operands.push_back(std::make_unique<BedrockOperand>(
+        BedrockOperand::Float{uint64_t(C->getValue()), false, FormatBits},
+        Start, End));
+    return false;
+  }
+  if (parsePayloadSize(Imm.Bytes, End))
     return true;
   Operands.push_back(std::make_unique<BedrockOperand>(Imm, Start, End));
   return false;
@@ -518,6 +599,44 @@ bool BedrockAsmParser::parseExpression(const MCExpr *&Expr, SMLoc &End) {
   int64_t Value;
   if (Expr->evaluateAsAbsolute(Value))
     Expr = MCConstantExpr::create(Value, Ctx);
+  return false;
+}
+
+/// ! and the format of a floating-point payload, if they are there.
+bool BedrockAsmParser::parseFloatFormat(unsigned &Bits, SMLoc &End) {
+  if (getTok().isNot(AsmToken::Exclaim))
+    return false;
+  AsmToken Format = getLexer().peekTok();
+  if (Format.isNot(AsmToken::Identifier))
+    return false;
+  Bits = StringSwitch<unsigned>(Format.getIdentifier())
+             .CaseLower("h", 16)
+             .CaseLower("s", 32)
+             .CaseLower("d", 64)
+             .Default(0);
+  if (!Bits)
+    return false;
+  Lex();
+  End = getTok().getEndLoc();
+  Lex();
+  return false;
+}
+
+/// An optional sign, a floating constant, and an optional format.
+bool BedrockAsmParser::parseFloatConstant(OperandVector &Operands) {
+  SMLoc Start = getTok().getLoc();
+  BedrockOperand::Float Value;
+  Value.IsNegative = getTok().is(AsmToken::Minus);
+  if (getTok().isNot(AsmToken::Real))
+    Lex();
+  Value.Value = getTok().getString();
+  SMLoc End = getTok().getEndLoc();
+  Lex();
+  if (parseFloatFormat(Value.Bits, End))
+    return true;
+  if (getTok().is(AsmToken::Exclaim))
+    return TokError("expected the format of a floating-point value");
+  Operands.push_back(std::make_unique<BedrockOperand>(Value, Start, End));
   return false;
 }
 

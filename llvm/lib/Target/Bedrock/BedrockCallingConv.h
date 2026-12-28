@@ -39,9 +39,10 @@ class BedrockCCState : public CCState {
 public:
   using CCState::CCState;
 
-  /// How many of the argument registers are gone, in their order. An argument
-  /// that does not fit takes all that are left.
-  unsigned UsedRegisters = 0;
+  /// How many of the argument registers of each class are gone, in their order.
+  /// An argument that does not fit takes all that are left.
+  unsigned UsedGeneralRegisters = 0;
+  unsigned UsedFloatingRegisters = 0;
 
   /// Where the second part of the current argument goes.
   std::optional<CCValAssign> SecondPart;

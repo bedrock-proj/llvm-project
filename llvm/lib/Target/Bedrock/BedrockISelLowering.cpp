@@ -33,6 +33,8 @@ BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
     : TargetLowering(TM, STI), Subtarget(STI) {
   addRegisterClass(MVT::i32, &Bedrock::GPR64RegClass);
   addRegisterClass(MVT::i64, &Bedrock::GPR64RegClass);
+  addRegisterClass(MVT::f32, &Bedrock::FPR64RegClass);
+  addRegisterClass(MVT::f64, &Bedrock::FPR64RegClass);
   computeRegisterProperties(STI.getRegisterInfo());
   setStackPointerRegisterToSaveRestore(Bedrock::SP);
   setBooleanContents(ZeroOrOneBooleanContent);
@@ -59,6 +61,51 @@ BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
   setOperationAction(ISD::SIGN_EXTEND_INREG, MVT::i1, Expand);
   setOperationAction({ISD::MULHS, ISD::MULHU}, MVT::i32, Expand);
   setOperationAction(ISD::CLMULH, MVT::i64, Legal);
+
+  for (MVT VT : {MVT::f32, MVT::f64}) {
+    setOperationAction({ISD::SETCC, ISD::SELECT_CC, ISD::BR_CC}, VT, Custom);
+    setOperationAction(ISD::SELECT, VT, Expand);
+    // No condition is less or greater, or equal or unordered.
+    setCondCodeAction({ISD::SETONE, ISD::SETUEQ}, VT, Expand);
+    setOperationAction({ISD::FMA, ISD::FREM, ISD::FCOPYSIGN, ISD::FSQRT,
+                        ISD::FFLOOR, ISD::FCEIL, ISD::FTRUNC, ISD::FROUNDEVEN,
+                        ISD::FRINT, ISD::FMINNUM, ISD::FMAXNUM,
+                        ISD::FMINIMUMNUM, ISD::FMAXIMUMNUM},
+                       VT, Legal);
+    setOperationAction({ISD::FSIN, ISD::FCOS, ISD::FSINCOS, ISD::FPOW}, VT,
+                       Expand);
+    for (MVT Narrow : {MVT::f16, MVT::bf16, MVT::f32}) {
+      setLoadExtAction(ISD::EXTLOAD, VT, Narrow, Expand);
+      setTruncStoreAction(VT, Narrow, Expand);
+    }
+    setOperationAction({ISD::FP16_TO_FP, ISD::FP_TO_FP16, ISD::BF16_TO_FP,
+                        ISD::FP_TO_BF16},
+                       VT, Expand);
+  }
+  // An operation that reads the rounding mode or that sets a flag keeps its
+  // place among the others in code that has access to them.
+  IsStrictFPEnabled = true;
+  setOperationAction({ISD::STRICT_FADD, ISD::STRICT_FSUB, ISD::STRICT_FMUL,
+                      ISD::STRICT_FDIV, ISD::STRICT_FREM, ISD::STRICT_FMA,
+                      ISD::STRICT_FSQRT, ISD::STRICT_FFLOOR, ISD::STRICT_FCEIL,
+                      ISD::STRICT_FTRUNC, ISD::STRICT_FROUNDEVEN,
+                      ISD::STRICT_FRINT, ISD::STRICT_FMINNUM,
+                      ISD::STRICT_FMAXNUM},
+                     {MVT::f32, MVT::f64}, Legal);
+  setOperationAction({ISD::STRICT_FSETCC, ISD::STRICT_FSETCCS},
+                     {MVT::f32, MVT::f64}, Custom);
+  setOperationAction({ISD::STRICT_FP_TO_SINT, ISD::STRICT_FP_TO_UINT,
+                      ISD::STRICT_SINT_TO_FP, ISD::STRICT_UINT_TO_FP},
+                     {MVT::i32, MVT::i64}, Legal);
+  setOperationAction(ISD::STRICT_FP_ROUND, MVT::f32, Legal);
+  setOperationAction(ISD::STRICT_FP_EXTEND, MVT::f64, Legal);
+
+  // Only memory takes the bits of a value to the other registers.
+  setOperationAction(ISD::BITCAST, {MVT::i32, MVT::i64, MVT::f32, MVT::f64},
+                     Expand);
+  setOperationAction({ISD::FP_TO_SINT_SAT, ISD::FP_TO_UINT_SAT},
+                     {MVT::i32, MVT::i64}, Custom);
+
   // The halves of an __int128.
   setOperationAction({ISD::ADDC, ISD::ADDE, ISD::SUBC, ISD::SUBE}, MVT::i64,
                      Custom);
@@ -123,7 +170,17 @@ bool BedrockTargetLowering::allowsMisalignedMemoryAccesses(
   // Only MMIO and atomic accesses need alignment.
   if (Fast)
     *Fast = 1;
-  return VT.isScalarInteger();
+  return VT.isScalarInteger() || VT == MVT::f32 || VT == MVT::f64;
+}
+
+bool BedrockTargetLowering::isFPImmLegal(const APFloat &Imm, EVT VT,
+                                         bool ForCodeSize) const {
+  return VT == MVT::f32 || VT == MVT::f64;
+}
+
+bool BedrockTargetLowering::isFMAFasterThanFMulAndFAdd(
+    const MachineFunction &MF, EVT VT) const {
+  return VT == MVT::f32 || VT == MVT::f64;
 }
 
 unsigned BedrockTargetLowering::getJumpTableEncoding() const {
@@ -380,11 +437,21 @@ BedrockTargetLowering::shouldExpandAtomicRMWInIR(AtomicRMWInst *RMW) const {
 // Inline assembly.
 //===----------------------------------------------------------------------===//
 
+BedrockTargetLowering::ConstraintType
+BedrockTargetLowering::getConstraintType(StringRef Constraint) const {
+  if (Constraint == "f")
+    return C_RegisterClass;
+  return TargetLowering::getConstraintType(Constraint);
+}
+
 std::pair<unsigned, const TargetRegisterClass *>
 BedrockTargetLowering::getRegForInlineAsmConstraint(
     const TargetRegisterInfo *TRI, StringRef Constraint, MVT VT) const {
   if (Constraint == "r" && (VT == MVT::Other || VT.getSizeInBits() <= 64))
     return {0U, &Bedrock::GPR64RegClass};
+  if (Constraint == "f" &&
+      (VT == MVT::Other || VT == MVT::f32 || VT == MVT::f64))
+    return {0U, &Bedrock::FPR64RegClass};
   return TargetLowering::getRegForInlineAsmConstraint(TRI, Constraint, VT);
 }
 
@@ -419,11 +486,70 @@ static BedrockMC::CondCode getCondCode(ISD::CondCode CC) {
   }
 }
 
+/// The condition after FCMP. An unordered result sets V alone, less sets C and
+/// N, and equal sets Z.
+static BedrockMC::CondCode getFloatCondCode(ISD::CondCode CC) {
+  switch (CC) {
+  case ISD::SETOEQ:
+  case ISD::SETEQ:
+    return BedrockMC::COND_EQ;
+  case ISD::SETUNE:
+  case ISD::SETNE:
+    return BedrockMC::COND_NE;
+  case ISD::SETOLT:
+  case ISD::SETLT:
+    return BedrockMC::COND_ULT;
+  case ISD::SETOLE:
+  case ISD::SETLE:
+    return BedrockMC::COND_ULE;
+  case ISD::SETOGT:
+  case ISD::SETGT:
+    return BedrockMC::COND_GT;
+  case ISD::SETOGE:
+  case ISD::SETGE:
+    return BedrockMC::COND_GE;
+  case ISD::SETULT:
+    return BedrockMC::COND_LT;
+  case ISD::SETULE:
+    return BedrockMC::COND_LE;
+  case ISD::SETUGT:
+    return BedrockMC::COND_UGT;
+  case ISD::SETUGE:
+    return BedrockMC::COND_UGE;
+  case ISD::SETUO:
+    return BedrockMC::COND_VS;
+  case ISD::SETO:
+    return BedrockMC::COND_VC;
+  default:
+    llvm_unreachable("not a floating-point condition");
+  }
+}
+
+/// The operands of FCMP in the order that it takes them, and the condition.
+static BedrockMC::CondCode orderFloatOperands(SDValue &LHS, SDValue &RHS,
+                                              ISD::CondCode CC) {
+  // An immediate or memory can only be on the right.
+  auto IsOperand = [](SDValue V) {
+    return isa<ConstantFPSDNode>(V) ||
+           (ISD::isNormalLoad(V.getNode()) && V.hasOneUse());
+  };
+  if (IsOperand(LHS) && !IsOperand(RHS)) {
+    std::swap(LHS, RHS);
+    CC = ISD::getSetCCSwappedOperands(CC);
+  }
+  return getFloatCondCode(CC);
+}
+
 /// A comparison, which gives glue, and the condition to test after it.
 static std::pair<SDValue, SDValue> getCompare(SDValue LHS, SDValue RHS,
                                               SDValue Cond, const SDLoc &DL,
                                               SelectionDAG &DAG) {
   ISD::CondCode CC = cast<CondCodeSDNode>(Cond)->get();
+  if (LHS.getValueType().isFloatingPoint()) {
+    BedrockMC::CondCode Condition = orderFloatOperands(LHS, RHS, CC);
+    return {DAG.getNode(BedrockISD::FCMP, DL, MVT::Glue, LHS, RHS),
+            DAG.getTargetConstant(Condition, DL, MVT::i32)};
+  }
   // An immediate can only be on the right.
   if (isa<ConstantSDNode>(LHS) && !isa<ConstantSDNode>(RHS)) {
     std::swap(LHS, RHS);
@@ -512,6 +638,21 @@ SDValue BedrockTargetLowering::LowerOperation(SDValue Op,
                                  Op.getOperand(2), DL, DAG);
     return DAG.getNode(BedrockISD::SETCC, DL, VT, CC, Glue);
   }
+  // FCMP is the only comparison, and a quiet NaN sets no flag in it.
+  case ISD::STRICT_FSETCC:
+  case ISD::STRICT_FSETCCS: {
+    SDValue LHS = Op.getOperand(1), RHS = Op.getOperand(2);
+    BedrockMC::CondCode Condition = orderFloatOperands(
+        LHS, RHS, cast<CondCodeSDNode>(Op.getOperand(3))->get());
+    SDValue Compare =
+        DAG.getNode(BedrockISD::STRICT_FCMP, DL,
+                    DAG.getVTList(MVT::Other, MVT::Glue), Op.getOperand(0), LHS,
+                    RHS);
+    SDValue Result = DAG.getNode(
+        BedrockISD::SETCC, DL, VT, DAG.getTargetConstant(Condition, DL, MVT::i32),
+        Compare.getValue(1));
+    return DAG.getMergeValues({Result, Compare}, DL);
+  }
   case ISD::SELECT_CC: {
     auto [Glue, CC] = getCompare(Op.getOperand(0), Op.getOperand(1),
                                  Op.getOperand(4), DL, DAG);
@@ -547,6 +688,11 @@ SDValue BedrockTargetLowering::LowerOperation(SDValue Op,
   case ISD::SUBE:
     return DAG.getNode(BedrockISD::SBB, DL, WithGlue, Op.getOperand(0),
                        Op.getOperand(1), Op.getOperand(2));
+
+  case ISD::FP_TO_SINT_SAT:
+  case ISD::FP_TO_UINT_SAT:
+    // The range of a conversion is the range of its result.
+    return cast<VTSDNode>(Op.getOperand(1))->getVT() == VT ? Op : SDValue();
 
   case ISD::FSHL:
   case ISD::FSHR:
@@ -639,7 +785,7 @@ SDValue BedrockTargetLowering::LowerFormalArguments(
     SDValue Value;
     if (VA.isRegLoc()) {
       Register Reg =
-          MF.addLiveIn(VA.getLocReg(), &Bedrock::GPR64RegClass);
+          MF.addLiveIn(VA.getLocReg(), getRegClassFor(VA.getLocVT()));
       Value = DAG.getCopyFromReg(Chain, DL, Reg, VA.getLocVT());
     } else {
       int FI = MFI.CreateFixedObject(

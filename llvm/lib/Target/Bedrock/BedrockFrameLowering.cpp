@@ -68,10 +68,18 @@ void BedrockFrameLowering::adjustSP(MachineBasicBlock &MBB,
   BuildMI(MBB, I, DL, TII.get(Opcode)).addImm(Bytes).setMIFlag(Flag);
 }
 
+static bool isFloating(MCRegister Reg) {
+  return Bedrock::FPR64RegClass.contains(Reg);
+}
+
+/// The number of a saved register in its class.
+static unsigned getNumber(MCRegister Reg) {
+  return Reg - (isFloating(Reg) ? Bedrock::F0 : Bedrock::R0);
+}
+
 /// The register that the same push saves as R, or none.
 static MCRegister getPairSecond(ArrayRef<CalleeSavedInfo> CSI, unsigned I) {
-  unsigned First = CSI[I].getReg() - Bedrock::R0;
-  if (First % 2 == 0 && I + 1 != CSI.size() &&
+  if (getNumber(CSI[I].getReg()) % 2 == 0 && I + 1 != CSI.size() &&
       CSI[I + 1].getReg() == CSI[I].getReg() + 1)
     return CSI[I + 1].getReg();
   return MCRegister();
@@ -80,13 +88,15 @@ static MCRegister getPairSecond(ArrayRef<CalleeSavedInfo> CSI, unsigned I) {
 bool BedrockFrameLowering::assignCalleeSavedSpillSlots(
     MachineFunction &MF, const TargetRegisterInfo *TRI,
     std::vector<CalleeSavedInfo> &CSI) const {
-  // The frame record comes first. A register whose pair is not saved comes
-  // last.
+  // The frame record comes first, and the floating-point registers last. Before
+  // them is a general register whose pair is not saved.
   auto Order = [&](const CalleeSavedInfo &CS) {
     MCRegister Reg = CS.getReg();
     if (Reg == FramePointer && hasFP(MF))
       return 0u;
-    unsigned Number = Reg - Bedrock::R0;
+    unsigned Number = getNumber(Reg);
+    if (isFloating(Reg))
+      return 128u + Number;
     MCRegister Other = Bedrock::R0 + (Number ^ 1);
     bool HasPair = !(Other == FramePointer && hasFP(MF)) &&
                    any_of(CSI, [&](const CalleeSavedInfo &O) {
@@ -124,8 +134,10 @@ bool BedrockFrameLowering::spillCalleeSavedRegisters(
     MBB.addLiveIn(Reg);
     if (MCRegister Second = getPairSecond(CSI, N)) {
       MBB.addLiveIn(Second);
-      BuildMI(MBB, I, DL, TII.get(Bedrock::PUSHP_pair))
-          .addImm((Reg - Bedrock::R0) / 2)
+      BuildMI(MBB, I, DL,
+              TII.get(isFloating(Reg) ? Bedrock::FPUSHP_pair
+                                      : Bedrock::PUSHP_pair))
+          .addImm(getNumber(Reg) / 2)
           .addReg(Reg, RegState::Implicit | Kill(Reg))
           .addReg(Second, RegState::Implicit | Kill(Second))
           .setMIFlag(MachineInstr::FrameSetup);
@@ -148,8 +160,10 @@ bool BedrockFrameLowering::restoreCalleeSavedRegisters(
   for (unsigned N = 0; N != CSI.size(); ++N) {
     MCRegister Reg = CSI[N].getReg();
     if (MCRegister Second = getPairSecond(CSI, N)) {
-      I = BuildMI(MBB, I, DL, TII.get(Bedrock::RESTORE_PAIR))
-              .addImm((Reg - Bedrock::R0) / 2)
+      I = BuildMI(MBB, I, DL,
+                  TII.get(isFloating(Reg) ? Bedrock::RESTORE_FPAIR
+                                          : Bedrock::RESTORE_PAIR))
+              .addImm(getNumber(Reg) / 2)
               .addReg(Reg, RegState::ImplicitDefine)
               .addReg(Second, RegState::ImplicitDefine)
               .setMIFlag(MachineInstr::FrameDestroy);
@@ -292,6 +306,14 @@ void BedrockFrameLowering::determineCalleeSaves(MachineFunction &MF,
                                                 BitVector &SavedRegs,
                                                 RegScavenger *RS) const {
   TargetFrameLowering::determineCalleeSaves(MF, SavedRegs, RS);
+  // Only a push of a pair saves floating-point registers.
+  for (unsigned Pair = 0; Pair != 8; ++Pair) {
+    MCRegister Even = Bedrock::F0 + 2 * Pair, Odd = Even + 1;
+    if (SavedRegs[Even] || SavedRegs[Odd]) {
+      SavedRegs.set(Even);
+      SavedRegs.set(Odd);
+    }
+  }
   if (hasFP(MF))
     SavedRegs.set(FramePointer);
   if (isRealigned(MF))
