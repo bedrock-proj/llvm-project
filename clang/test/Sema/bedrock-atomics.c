@@ -61,6 +61,14 @@ unsigned long integer_address(unsigned long address) {
   return __atomic_load_n((unsigned long *)address, __ATOMIC_RELAXED);
 }
 
+unsigned long void_load(volatile void *p) {
+  return __atomic_load_n((volatile unsigned long *)p, __ATOMIC_RELAXED);
+}
+
+unsigned long void_offset_load(void *p) {
+  return __atomic_load_n((unsigned long *)((char *)p + 1), __ATOMIC_RELAXED); // expected-error {{bedrock atomic access requires 8-byte alignment; expression is only 1-byte aligned}}
+}
+
 _Static_assert(__atomic_always_lock_free(1, 0), "byte atomics are native");
 _Static_assert(__atomic_always_lock_free(2, 0), "word atomics are native");
 _Static_assert(__atomic_always_lock_free(4, 0), "long atomics are native");

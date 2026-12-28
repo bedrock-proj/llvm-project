@@ -4380,7 +4380,9 @@ static CharUnits getPresumedAlignmentOfPointer(const Expr *E, Sema &S);
 static CharUnits getBedrockAtomicPointerAlignment(const Expr *E, Sema &S) {
   E = E->IgnoreParens();
   if (const auto *CE = dyn_cast<CastExpr>(E)) {
-    if (CE->getSubExpr()->getType()->isPointerType())
+    // A pointer to void says nothing about the alignment of what it points to.
+    QualType From = CE->getSubExpr()->getType();
+    if (From->isPointerType() && !From->isVoidPointerType())
       return getBedrockAtomicPointerAlignment(CE->getSubExpr(), S);
     return S.Context.getTypeAlignInChars(CE->getType()->getPointeeType());
   }
