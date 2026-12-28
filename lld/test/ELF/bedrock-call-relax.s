@@ -9,17 +9,17 @@
 # RUN: llvm-objdump --triple=bedrock -dr %t/far | FileCheck %s --check-prefix=FAR
 
 # RELAX-LABEL: <_start>:
-# RELAX-NEXT: {{.*}}cb 85 10 4c 00 {{.*}}call
+# RELAX-NEXT: {{.*}}ca 77 21 4c 00 {{.*}}call
 # RELAX-NEXT: {{.*}}R_BEDROCK_CALL16S{{.*}}target+0x3
 # RELAX-NEXT: {{.*}}R_BEDROCK_RELAX
-# RELAX-NEXT: {{.*}}cb 85 02 47 00 {{.*}}calleq
+# RELAX-NEXT: {{.*}}ca 77 12 47 00 {{.*}}calleq
 # RELAX-NEXT: {{.*}}R_BEDROCK_CALL16S{{.*}}target+0x3
 # RELAX-NEXT: {{.*}}R_BEDROCK_RELAX
-# RELAX-NEXT: {{.*}}cb 85 10 06 00 {{.*}}call
+# RELAX-NEXT: {{.*}}ca 77 21 06 00 {{.*}}call
 # RELAX-NEXT: {{.*}}R_BEDROCK_CALL16S{{.*}}local_target
-# RELAX: {{.*}}cb 85 10 0a 00 {{.*}}call
+# RELAX: {{.*}}ca 77 21 0a 00 {{.*}}call
 # RELAX-NEXT: {{.*}}R_BEDROCK_CALL16S{{.*}}adjusted_local_target
-# RELAX-NEXT: {{.*}}cb 85 10 36 00 {{.*}}call
+# RELAX-NEXT: {{.*}}ca 77 21 36 00 {{.*}}call
 # RELAX-NEXT: {{.*}}R_BEDROCK_CALL16S{{.*}}target+0x3
 # RELAX: {{.*}}b0 30 {{.*}}jmp
 # RELAX-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}target+0x1
@@ -34,9 +34,9 @@
 # RELAX-NEXT: {{.*}}b0 26 {{.*}}jmp
 # RELAX-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}target+0x1
 # RELAX-LABEL: <fixed>:
-# RELAX-NEXT: {{.*}}db 8d 10 {{.*}}len 9, call
+# RELAX-NEXT: {{.*}}da 7f 21 {{.*}}len 9, call
 # RELAX-NEXT: {{.*}}R_BEDROCK_CALL32S{{.*}}target+0x3
-# RELAX-NEXT: {{.*}}d3 8d 10 {{.*}}call{{.*}}!l
+# RELAX-NEXT: {{.*}}d2 7f 21 {{.*}}call{{.*}}!l
 # RELAX-NEXT: {{.*}}R_BEDROCK_CALL32S{{.*}}target+0x3
 # RELAX-LABEL: <short_before_relaxed_call>:
 # RELAX-NEXT: {{.*}}b0 07 {{.*}}jmp{{.*}}7
@@ -46,30 +46,30 @@
 # RELAX-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}.Lij_after_relaxed_call
 
 # NORELAX-LABEL: <_start>:
-# NORELAX-NEXT: {{.*}}d3 8d 10 {{[0-9a-f ]+}}{{.*}}call
+# NORELAX-NEXT: {{.*}}d2 7f 21 {{[0-9a-f ]+}}{{.*}}call
 # NORELAX-NEXT: {{.*}}R_BEDROCK_CALL32S{{.*}}target
 # NORELAX-NEXT: {{.*}}R_BEDROCK_RELAX
-# NORELAX-NEXT: {{.*}}d3 8d 02 {{[0-9a-f ]+}}{{.*}}calleq
+# NORELAX-NEXT: {{.*}}d2 7f 12 {{[0-9a-f ]+}}{{.*}}calleq
 # NORELAX-NEXT: {{.*}}R_BEDROCK_CALL32S{{.*}}target
 # NORELAX-NEXT: {{.*}}R_BEDROCK_RELAX
-# NORELAX-NEXT: {{.*}}cb 85 10 06 00 {{.*}}call
+# NORELAX-NEXT: {{.*}}ca 77 21 06 00 {{.*}}call
 # NORELAX-NEXT: {{.*}}R_BEDROCK_CALL16S{{.*}}local_target
-# NORELAX: {{.*}}cb 85 10 0c 00 {{.*}}call
+# NORELAX: {{.*}}ca 77 21 0c 00 {{.*}}call
 # NORELAX-NEXT: {{.*}}R_BEDROCK_CALL16S{{.*}}adjusted_local_target
-# NORELAX-NEXT: {{.*}}d3 8d 10 {{[0-9a-f ]+}}{{.*}}call
+# NORELAX-NEXT: {{.*}}d2 7f 21 {{[0-9a-f ]+}}{{.*}}call
 # NORELAX-NEXT: {{.*}}R_BEDROCK_CALL32S{{.*}}target
 # NORELAX-NEXT: {{.*}}R_BEDROCK_RELAX
-# NORELAX: {{.*}}d3 8d 11 {{[0-9a-f ]+}}{{.*}}jmp
+# NORELAX: {{.*}}d2 7f 20 {{[0-9a-f ]+}}{{.*}}jmp
 # NORELAX-NEXT: {{.*}}R_BEDROCK_BRDISP32S{{.*}}target
 # NORELAX-NEXT: {{.*}}R_BEDROCK_RELAX
-# NORELAX-NEXT: {{.*}}d3 9d 02 {{[0-9a-f ]+}}{{.*}}jeq
+# NORELAX-NEXT: {{.*}}d2 7f 02 {{[0-9a-f ]+}}{{.*}}jeq
 # NORELAX-NEXT: {{.*}}R_BEDROCK_BRDISP32S{{.*}}target
 # NORELAX-NEXT: {{.*}}R_BEDROCK_RELAX
 # NORELAX-NEXT: {{.*}}b0 03 {{.*}}jmp
 # NORELAX-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}local_jump_target
 # NORELAX: {{.*}}b0 09 {{.*}}jmp
 # NORELAX-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}adjusted_local_jump_target
-# NORELAX-NEXT: {{.*}}d3 8d 11 {{[0-9a-f ]+}}{{.*}}jmp
+# NORELAX-NEXT: {{.*}}d2 7f 20 {{[0-9a-f ]+}}{{.*}}jmp
 # NORELAX-NEXT: {{.*}}R_BEDROCK_BRDISP32S{{.*}}target
 # NORELAX-NEXT: {{.*}}R_BEDROCK_RELAX
 # NORELAX-LABEL: <short_before_relaxed_call>:
@@ -80,30 +80,30 @@
 # NORELAX-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}.Lij_after_relaxed_call
 
 # FAR-LABEL: <_start>:
-# FAR-NEXT: {{.*}}d3 8d 10 {{[0-9a-f ]+}}{{.*}}call
+# FAR-NEXT: {{.*}}d2 7f 21 {{[0-9a-f ]+}}{{.*}}call
 # FAR-NEXT: {{.*}}R_BEDROCK_CALL32S{{.*}}target
 # FAR-NEXT: {{.*}}R_BEDROCK_RELAX
-# FAR-NEXT: {{.*}}d3 8d 02 {{[0-9a-f ]+}}{{.*}}calleq
+# FAR-NEXT: {{.*}}d2 7f 12 {{[0-9a-f ]+}}{{.*}}calleq
 # FAR-NEXT: {{.*}}R_BEDROCK_CALL32S{{.*}}target
 # FAR-NEXT: {{.*}}R_BEDROCK_RELAX
-# FAR-NEXT: {{.*}}cb 85 10 06 00 {{.*}}call
+# FAR-NEXT: {{.*}}ca 77 21 06 00 {{.*}}call
 # FAR-NEXT: {{.*}}R_BEDROCK_CALL16S{{.*}}local_target
-# FAR: {{.*}}cb 85 10 0c 00 {{.*}}call
+# FAR: {{.*}}ca 77 21 0c 00 {{.*}}call
 # FAR-NEXT: {{.*}}R_BEDROCK_CALL16S{{.*}}adjusted_local_target
-# FAR-NEXT: {{.*}}d3 8d 10 {{[0-9a-f ]+}}{{.*}}call
+# FAR-NEXT: {{.*}}d2 7f 21 {{[0-9a-f ]+}}{{.*}}call
 # FAR-NEXT: {{.*}}R_BEDROCK_CALL32S{{.*}}target
 # FAR-NEXT: {{.*}}R_BEDROCK_RELAX
-# FAR: {{.*}}d3 8d 11 {{[0-9a-f ]+}}{{.*}}jmp
+# FAR: {{.*}}d2 7f 20 {{[0-9a-f ]+}}{{.*}}jmp
 # FAR-NEXT: {{.*}}R_BEDROCK_BRDISP32S{{.*}}target
 # FAR-NEXT: {{.*}}R_BEDROCK_RELAX
-# FAR-NEXT: {{.*}}d3 9d 02 {{[0-9a-f ]+}}{{.*}}jeq
+# FAR-NEXT: {{.*}}d2 7f 02 {{[0-9a-f ]+}}{{.*}}jeq
 # FAR-NEXT: {{.*}}R_BEDROCK_BRDISP32S{{.*}}target
 # FAR-NEXT: {{.*}}R_BEDROCK_RELAX
 # FAR-NEXT: {{.*}}b0 03 {{.*}}jmp
 # FAR-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}local_jump_target
 # FAR: {{.*}}b0 09 {{.*}}jmp
 # FAR-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}adjusted_local_jump_target
-# FAR-NEXT: {{.*}}d3 8d 11 {{[0-9a-f ]+}}{{.*}}jmp
+# FAR-NEXT: {{.*}}d2 7f 20 {{[0-9a-f ]+}}{{.*}}jmp
 # FAR-NEXT: {{.*}}R_BEDROCK_BRDISP32S{{.*}}target
 # FAR-NEXT: {{.*}}R_BEDROCK_RELAX
 

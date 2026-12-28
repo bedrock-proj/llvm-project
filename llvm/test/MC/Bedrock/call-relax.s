@@ -31,25 +31,25 @@ far_target:
 
 
 ; CHECK-LABEL: <near>:
-; CHECK-NEXT: {{.*}}cb 85 10 00 00 {{.*}}call{{.*}}0
+; CHECK-NEXT: {{.*}}ca 77 21 00 00 {{.*}}call{{.*}}0
 ; CHECK-NEXT: {{.*}}R_BEDROCK_CALL16S{{.*}}near_target
-; CHECK-NEXT: {{.*}}d3 8d 10 00 00 00 00 {{.*}}call{{.*}}0
+; CHECK-NEXT: {{.*}}d2 7f 21 00 00 00 00 {{.*}}call{{.*}}0
 ; CHECK-NEXT: {{.*}}R_BEDROCK_CALL32S{{.*}}external
 ; CHECK-NEXT: {{.*}}R_BEDROCK_RELAX
-; CHECK-NEXT: {{.*}}d3 8d 10 {{[0-9a-f ]+}}{{.*}}call
+; CHECK-NEXT: {{.*}}d2 7f 21 {{[0-9a-f ]+}}{{.*}}call
 ; CHECK-NEXT: {{.*}}R_BEDROCK_CALL32S{{.*}}far_target
 ; CHECK-NEXT: {{.*}}R_BEDROCK_RELAX
 ; CHECK-NEXT: {{.*}}b0 00 {{.*}}jmp{{.*}}0
 ; CHECK-NEXT: {{.*}}R_BEDROCK_BRDISP8S{{.*}}near_target
-; CHECK-NEXT: {{.*}}d3 9d 02 00 00 00 00 {{.*}}jeq{{.*}}0
+; CHECK-NEXT: {{.*}}d2 7f 02 00 00 00 00 {{.*}}jeq{{.*}}0
 ; CHECK-NEXT: {{.*}}R_BEDROCK_BRDISP32S{{.*}}external_jump
 ; CHECK-NEXT: {{.*}}R_BEDROCK_RELAX
-; CHECK-NEXT: {{.*}}d3 8d 11 {{[0-9a-f ]+}}{{.*}}jmp
+; CHECK-NEXT: {{.*}}d2 7f 20 {{[0-9a-f ]+}}{{.*}}jmp
 ; CHECK-NEXT: {{.*}}R_BEDROCK_BRDISP32S{{.*}}far_target
 ; CHECK-NEXT: {{.*}}R_BEDROCK_RELAX
 
 ; CHECK-LABEL: <near_target>:
-; CHECK-NEXT: {{.*}}04 {{.*}}ret
+; CHECK-NEXT: {{.*}}02 {{.*}}ret
 
 ; CHECK-LABEL: <far_target>:
-; CHECK-NEXT: {{.*}}04 {{.*}}ret
+; CHECK-NEXT: {{.*}}02 {{.*}}ret

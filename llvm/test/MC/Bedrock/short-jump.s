@@ -15,11 +15,11 @@ near:
   ret
 
 # CHECK-LABEL: <wider>:
-# CHECK-NEXT: cb {{.*}} jmp
+# CHECK-NEXT: ca {{.*}} jmp
 # CHECK-NEXT: R_BEDROCK_BRDISP16S .Lfar+0x3
-# CHECK-NEXT: d3 {{.*}} jeq
+# CHECK-NEXT: d2 {{.*}} jeq
 # CHECK-NEXT: R_BEDROCK_BRDISP32S .Lfar+0x3
-# CHECK-NEXT: d3 {{.*}} jmp
+# CHECK-NEXT: d2 {{.*}} jmp
 # CHECK-NEXT: R_BEDROCK_BRDISP32S other+0x3
 wider:
   jmp .Lfar
