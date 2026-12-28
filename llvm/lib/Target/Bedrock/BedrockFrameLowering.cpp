@@ -309,6 +309,35 @@ MachineBasicBlock::iterator BedrockFrameLowering::eliminateCallFramePseudoInstr(
   return MBB.erase(MI);
 }
 
+// The objects with the most uses for their size go nearest to the register that
+// addresses them, where a displacement of 8 bits reaches the most uses.
+void BedrockFrameLowering::orderFrameObjects(
+    const MachineFunction &MF, SmallVectorImpl<int> &Objects) const {
+  const MachineFrameInfo &MFI = MF.getFrameInfo();
+  DenseMap<int, uint64_t> Uses;
+  for (const MachineBasicBlock &MBB : MF)
+    for (const MachineInstr &MI : MBB)
+      if (!MI.isDebugInstr())
+        for (const MachineOperand &MO : MI.operands())
+          if (MO.isFI())
+            ++Uses[MO.getIndex()];
+
+  // Uses[A] / Size(A) < Uses[B] / Size(B), and then the smaller alignment.
+  auto Size = [&](int FI) {
+    return std::max<uint64_t>(MFI.getObjectSize(FI), 1);
+  };
+  llvm::stable_sort(Objects, [&](int A, int B) {
+    uint64_t DensityA = Uses.lookup(A) * Size(B);
+    uint64_t DensityB = Uses.lookup(B) * Size(A);
+    if (DensityA != DensityB)
+      return DensityA < DensityB;
+    return MFI.getObjectAlign(A) < MFI.getObjectAlign(B);
+  });
+  // The last object is the nearest to SP, and the first to the frame pointer.
+  if (hasFP(MF) && !isRealigned(MF))
+    std::reverse(Objects.begin(), Objects.end());
+}
+
 StackOffset
 BedrockFrameLowering::getFrameIndexReference(const MachineFunction &MF, int FI,
                                              Register &FrameReg) const {

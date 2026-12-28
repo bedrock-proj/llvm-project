@@ -72,7 +72,7 @@ define i64 @realigned_base_reserved(i64 %a, i64 %b, i64 %c, i64 %d,
 ; CHECK-NEXT:    pushp pair5
 ; CHECK-NEXT:    pushp pair6
 ; CHECK-NEXT:    push r14
-; CHECK-NEXT:    sub.q 128, sp
+; CHECK-NEXT:    sub.q 64, sp
 ; CHECK-NEXT:    mov.q sp, r14
 ; CHECK-NEXT:    and.q -64, r14
 ; CHECK-NEXT:    mov.q r14, sp
@@ -86,9 +86,9 @@ define i64 @realigned_base_reserved(i64 %a, i64 %b, i64 %c, i64 %d,
 ; CHECK-NEXT:    sub.q 8, sp
 ; CHECK-NEXT:    call clobber
 ; CHECK-NEXT:    add.q 8, sp
-; CHECK-NEXT:    mov.q r8, [r14 + 64]
+; CHECK-NEXT:    mov.q r8, [r14]
 ; CHECK-NEXT:    sub.q 8, sp
-; CHECK-NEXT:    lea.q [r14 + 64], r0
+; CHECK-NEXT:    lea.q [r14], r0
 ; CHECK-NEXT:    call use
 ; CHECK-NEXT:    add.q 8, sp
 ; CHECK-NEXT:    add.q r8, r13

@@ -66,6 +66,8 @@ public:
   StackOffset getFrameIndexReference(const MachineFunction &MF, int FI,
                                      Register &FrameReg) const override;
   bool hasReservedCallFrame(const MachineFunction &MF) const override;
+  void orderFrameObjects(const MachineFunction &MF,
+                         SmallVectorImpl<int> &Objects) const override;
   bool targetHandlesStackFrameRounding() const override { return true; }
 
 protected:
