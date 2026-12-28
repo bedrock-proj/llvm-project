@@ -98,7 +98,8 @@ class ConstantHoistingLegacyPass : public FunctionPass {
 public:
   static char ID; // Pass identification, replacement for typeid
 
-  ConstantHoistingLegacyPass() : FunctionPass(ID) {
+  explicit ConstantHoistingLegacyPass(bool HoistGEP = false)
+      : FunctionPass(ID), Impl(HoistGEP) {
     initializeConstantHoistingLegacyPassPass(*PassRegistry::getPassRegistry());
   }
 
@@ -132,8 +133,8 @@ INITIALIZE_PASS_DEPENDENCY(TargetTransformInfoWrapperPass)
 INITIALIZE_PASS_END(ConstantHoistingLegacyPass, "consthoist",
                     "Constant Hoisting", false, false)
 
-FunctionPass *llvm::createConstantHoistingPass() {
-  return new ConstantHoistingLegacyPass();
+FunctionPass *llvm::createConstantHoistingPass(bool HoistGEP) {
+  return new ConstantHoistingLegacyPass(HoistGEP);
 }
 
 /// Perform the constant hoisting optimization for the given function.
@@ -477,7 +478,7 @@ void ConstantHoistingPass::collectConstantCandidates(
   // Visit constant expressions that have constant integers.
   if (auto ConstExpr = dyn_cast<ConstantExpr>(Opnd)) {
     // Handle constant gep expressions.
-    if (ConstHoistGEP && isa<GEPOperator>(ConstExpr))
+    if ((HoistGEP || ConstHoistGEP) && isa<GEPOperator>(ConstExpr))
       collectConstantCandidates(ConstCandMap, Inst, Idx, ConstExpr);
 
     // Only visit constant cast expressions.

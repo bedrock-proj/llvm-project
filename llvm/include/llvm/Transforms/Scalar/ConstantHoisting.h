@@ -125,6 +125,8 @@ struct ConstantInfo {
 
 class ConstantHoistingPass : public PassInfoMixin<ConstantHoistingPass> {
 public:
+  explicit ConstantHoistingPass(bool HoistGEP = false) : HoistGEP(HoistGEP) {}
+
   PreservedAnalyses run(Function &F, FunctionAnalysisManager &AM);
 
   // Glue for old PM.
@@ -143,6 +145,9 @@ public:
 private:
   using ConstPtrUnionType = PointerUnion<ConstantInt *, ConstantExpr *>;
   using ConstCandMapType = DenseMap<ConstPtrUnionType, unsigned>;
+
+  /// Whether constant GEPs of global variables are candidates.
+  bool HoistGEP;
 
   const TargetTransformInfo *TTI;
   DominatorTree *DT;

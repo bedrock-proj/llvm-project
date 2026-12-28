@@ -129,8 +129,10 @@ LLVM_ABI FunctionPass *createEarlyCSEPass(bool UseMemorySSA = false);
 //===----------------------------------------------------------------------===//
 //
 // ConstantHoisting - This pass prepares a function for expensive constants.
+// With HoistGEP, it also shares the address of a global variable between the
+// places in it that a function uses.
 //
-LLVM_ABI FunctionPass *createConstantHoistingPass();
+LLVM_ABI FunctionPass *createConstantHoistingPass(bool HoistGEP = false);
 
 //===----------------------------------------------------------------------===//
 //

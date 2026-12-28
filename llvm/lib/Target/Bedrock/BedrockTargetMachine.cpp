@@ -16,6 +16,8 @@
 #include "llvm/CodeGen/TargetPassConfig.h"
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/Support/Compiler.h"
+#include "llvm/Support/MathExtras.h"
+#include "llvm/Transforms/Scalar.h"
 
 using namespace llvm;
 
@@ -92,6 +94,15 @@ public:
 
   void addIRPasses() override {
     addPass(createAtomicExpandLegacyPass());
+    if (getOptLevel() != CodeGenOptLevel::None) {
+      // An address in a register takes a displacement of 8 or 16 bits, and the
+      // address of a symbol takes 32. So the globals that a function uses
+      // together go into one, and their accesses share its address.
+      addPass(createGlobalMergePass(TM, /*MaximalOffset=*/maxIntN(16),
+                                    /*OnlyOptimizeForSize=*/false,
+                                    /*MergeExternalByDefault=*/true));
+      addPass(createConstantHoistingPass(/*HoistGEP=*/true));
+    }
     TargetPassConfig::addIRPasses();
   }
   bool addPreISel() override {
