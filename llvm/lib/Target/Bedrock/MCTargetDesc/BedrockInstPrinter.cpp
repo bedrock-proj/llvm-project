@@ -87,6 +87,9 @@ void BedrockInstPrinter::printImm(const MCInst *MI, unsigned OpNo,
   if (Payload > BedrockMC::getLeastPayloadBytes(MI->getOpcode(), MII) &&
       FitsShorter)
     printPayloadSize(Payload, O);
+  // MOV_imm8_reg takes the value without a payload.
+  else if (Name == "MOV_simm_reg_I8" && Value >= 0)
+    printPayloadSize(Payload, O);
 }
 
 template <unsigned Width>

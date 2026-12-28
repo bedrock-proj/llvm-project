@@ -1,31 +1,31 @@
 ; REQUIRES: bedrock-registered-target
 ; RUN: not llvm-mc -triple=bedrock -filetype=obj %s -o /dev/null 2>&1 \
 ; RUN:   | FileCheck %s
-; RUN: echo '[0xc3,0xb9,0x02]' \
+; RUN: echo '[0xc3,0x85,0x12]' \
 ; RUN:   | not llvm-mc -triple=bedrock -disassemble -show-encoding 2>&1 \
 ; RUN:   | FileCheck %s --check-prefix=CLRF
-; RUN: echo '[0xc1,0x19,0x1c]' \
+; RUN: echo '[0xc0,0x99,0x1c]' \
 ; RUN:   | not llvm-mc -triple=bedrock -disassemble -show-encoding 2>&1 \
 ; RUN:   | FileCheck %s --check-prefix=EA-IMM8
-; RUN: echo '[0xc1,0x19,0x1f]' \
+; RUN: echo '[0xc0,0x99,0x1f]' \
 ; RUN:   | not llvm-mc -triple=bedrock -disassemble -show-encoding 2>&1 \
 ; RUN:   | FileCheck %s --check-prefix=EA-IMM64
 ; RUN: echo '[0xc0,0x18,0x9c]' \
 ; RUN:   | not llvm-mc -triple=bedrock -disassemble -show-encoding 2>&1 \
 ; RUN:   | FileCheck %s --check-prefix=EA-IMM-DEST
-; RUN: echo '[0xc7,0x80,0x9c,0x01]' \
+; RUN: echo '[0xc5,0x04,0x9c,0x01]' \
 ; RUN:   | not llvm-mc -triple=bedrock -disassemble -show-encoding 2>&1 \
 ; RUN:   | FileCheck %s --check-prefix=EA-IMM-ALU
-; RUN: echo '[0xc7,0xd1,0x01,0x12]' \
+; RUN: echo '[0xc3,0x8c,0x12]' \
 ; RUN:   | not llvm-mc -triple=bedrock -disassemble -show-encoding 2>&1 \
 ; RUN:   | FileCheck %s --check-prefix=DJ-FALSE
-; RUN: echo '[0xcb,0xf0,0x20,0x11,0x23]' \
+; RUN: echo '[0xcb,0xd5,0xc1,0x23,0x00]' \
 ; RUN:   | not llvm-mc -triple=bedrock -disassemble -show-encoding 2>&1 \
 ; RUN:   | FileCheck %s --check-prefix=IJ-FALSE
-; RUN: echo '[0xa5,0x00]' \
+; RUN: echo '[0xb1,0x00]' \
 ; RUN:   | not llvm-mc -triple=bedrock -disassemble -show-encoding 2>&1 \
 ; RUN:   | FileCheck %s --check-prefix=SUB-ZERO
-; RUN: echo '[0xc3,0xbe,0x10]' \
+; RUN: echo '[0xc1,0x89,0x10]' \
 ; RUN:   | not llvm-mc -triple=bedrock -disassemble -show-encoding 2>&1 \
 ; RUN:   | FileCheck %s --check-prefix=REP
 

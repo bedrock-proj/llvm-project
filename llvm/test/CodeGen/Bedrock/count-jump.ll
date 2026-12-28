@@ -107,7 +107,7 @@ define void @up_to_bound(ptr %p, i32 %n) {
 ; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
-; CHECK-NEXT:    clr.l r2
+; CHECK-NEXT:    clr.q r2
 ; CHECK-NEXT:  .LBB4_1: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    mov.l r2, [r0]

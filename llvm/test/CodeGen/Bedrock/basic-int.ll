@@ -44,7 +44,7 @@ define i32 @zero_or_n(i32 %n) nounwind {
 ; CHECK-NEXT:  ; %bb.1: ; %ret
 ; CHECK-NEXT:    ret
 ; CHECK-NEXT:  .LBB3_2: ; %zero
-; CHECK-NEXT:    clr.l r0
+; CHECK-NEXT:    clr.q r0
 ; CHECK-NEXT:    ret
   %cmp = icmp slt i32 %n, 1
   br i1 %cmp, label %zero, label %ret

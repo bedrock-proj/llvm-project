@@ -51,8 +51,8 @@
 # PLT-NOT: jmp
 
 # PLT-GOLDEN: Hex dump of section '.plt':
-# PLT-GOLDEN-NEXT: {{0x[0-9a-f]+}} e39d17{{[0-9a-f][0-9a-f]}} {{[0-9a-f]+}} 00000001 01010101
-# PLT-GOLDEN-NEXT: {{0x[0-9a-f]+}} 01010101 01010101 01010101 01010101
+# PLT-GOLDEN-NEXT: {{0x[0-9a-f]+}} e14917{{[0-9a-f][0-9a-f]}} {{[0-9a-f]+}} 0000000a 0a0a0a0a
+# PLT-GOLDEN-NEXT: {{0x[0-9a-f]+}} 0a0a0a0a 0a0a0a0a 0a0a0a0a 0a0a0a0a
 
 # GOT: Hex dump of section '.got.plt':
 # GOT: {{0x[0-9a-f]+}} {{[1-9a-f][0-9a-f]*}} 00000000 00000000 00000000
@@ -66,12 +66,12 @@
 # RELAX-RELOC: Relocations [
 # RELAX-RELOC-NEXT: ]
 # RELAX-LABEL: <tls_ref>:
-# RELAX: df f4 01 3c 02 00 00 00 00 00 {{.*}}mov	0!l, r0
+# RELAX: d9 a0 20 00 00 00 00 00 00 {{.*}}mov	0!l, r0
 # RELAX-NEXT: seglea.q	[gs0:0 + r0 * 8], r0
 # RELAX: ret
 
 # RELAX64-LABEL: <tls_ref_large>:
-# RELAX64: ef f4 01 3c 03 00 00 00 00 00 00 00 00 00 {{.*}}mov	0!q, r0
+# RELAX64: e9 a0 30 00 00 00 00 00 00 00 00 00 00 {{.*}}mov	0!q, r0
 # RELAX64-NEXT: seglea.q	[gs0:0 + r0 * 8], r0
 # RELAX64: ret
 
@@ -84,15 +84,15 @@
 .globl entry
 .type entry,@function
 entry:
-  .byte 0xd3, 0xbc, 0x03, 0, 0, 0, 0
+  .byte 0xd3, 0x8d, 0x10, 0, 0, 0, 0
   .reloc entry+3, R_BEDROCK_PLT32S, function+3
-  .byte 0xd0, 0xf8, 0x16, 0, 0, 0, 0
+  .byte 0xd0, 0xd8, 0x16, 0, 0, 0, 0
   .reloc entry+10, R_BEDROCK_GOTPCREL32S, data+3
-  .byte 0xd0, 0xf8, 0x16, 0, 0, 0, 0
+  .byte 0xd0, 0xd8, 0x16, 0, 0, 0, 0
   .reloc entry+17, R_BEDROCK_TLSDESC_GOTPCREL32S, tls+3
-  .byte 0xc3, 0xb4, 0x20
+  .byte 0x9c, 0xf0
   .reloc entry+21, R_BEDROCK_TLSDESC_CALL, tls
-  .byte 0xcf, 0xc8, 0xc0, 0x3c, 0xb9, 0x20
+  .byte 0xcf, 0xc9, 0xe0, 0x3c, 0xb9, 0x20
   ret
 .type tls,@tls_object
 
@@ -124,11 +124,11 @@ indirect_pointer:
 .globl tls_ref
 .type tls_ref,@function
 tls_ref:
-  .byte 0xd0, 0xf8, 0x16, 0, 0, 0, 0
+  .byte 0xd0, 0xd8, 0x16, 0, 0, 0, 0
   .reloc tls_ref+3, R_BEDROCK_TLSDESC_GOTPCREL32S, tls+3
-  .byte 0xc3, 0xb4, 0x20
+  .byte 0x9c, 0xf0
   .reloc tls_ref+7, R_BEDROCK_TLSDESC_CALL, tls
-  .byte 0xcf, 0xc8, 0xc0, 0x3c, 0xb9, 0x20
+  .byte 0xcf, 0xc9, 0xe0, 0x3c, 0xb9, 0x20
   ret
 .type tls,@tls_object
 
@@ -144,10 +144,10 @@ tls:
 .globl tls_ref_large
 .type tls_ref_large,@function
 tls_ref_large:
-  .byte 0xe0, 0xf8, 0x17, 0, 0, 0, 0, 0, 0, 0, 0
+  .byte 0xe0, 0xd8, 0x17, 0, 0, 0, 0, 0, 0, 0, 0
   .reloc tls_ref_large+3, R_BEDROCK_TLSDESC_GOTPCREL64, tls+3
-  .byte 0xc3, 0xb4, 0x20
+  .byte 0x9c, 0xf0
   .reloc tls_ref_large+11, R_BEDROCK_TLSDESC_CALL, tls
-  .byte 0xcf, 0xc8, 0xc0, 0x3c, 0xb9, 0x20
+  .byte 0xcf, 0xc9, 0xe0, 0x3c, 0xb9, 0x20
   ret
 .type tls,@tls_object

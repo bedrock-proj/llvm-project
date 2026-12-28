@@ -32,12 +32,11 @@ define i32 @read(ptr %p, i32 %k) nounwind {
 ; CHECK-LABEL: read:
 ; CHECK:       ; %bb.0: ; %entry
 ; CHECK-NEXT:    mov.q r0, r2
-; CHECK-NEXT:    clr.l r0
+; CHECK-NEXT:    clr.q r0
 ; CHECK-NEXT:    mov 200, r3
 ; CHECK-NEXT:  .LBB1_1: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    mov.l r0, r4
-; CHECK-NEXT:    cmp.l r1, [ds:r2 + r4 * 4]
+; CHECK-NEXT:    cmp.l r1, [ds:r2 + r0 * 4]
 ; CHECK-NEXT:    jeq .LBB1_4
 ; CHECK-NEXT:  ; %bb.2: ; %latch
 ; CHECK-NEXT:    ; in Loop: Header=BB1_1 Depth=1

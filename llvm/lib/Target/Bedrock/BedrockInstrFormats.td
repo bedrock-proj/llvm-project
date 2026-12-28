@@ -64,11 +64,11 @@ class BedrockForm<string instruction, int headerBytes, dag outs, dag ins,
   // A constant or an address can be made again where it is used.
   let isReMaterializable =
       !or(!ne(!find(Form, "CLR_reg"), -1), !ne(!find(Form, "MOV_simm_reg"), -1),
-          !ne(!find(Form, "MOV_uimm_reg"), -1),
+          !ne(!find(Form, "MOV_uimm_reg"), -1), !ne(!find(Form, "MOV_imm8_reg"), -1),
           !ne(!find(Form, "LEA_ea_reg"), -1));
   let isAsCheapAsAMove =
       !or(!ne(!find(Form, "CLR_reg"), -1), !ne(!find(Form, "MOV_simm_reg"), -1),
-          !ne(!find(Form, "MOV_uimm_reg"), -1));
+          !ne(!find(Form, "MOV_uimm_reg"), -1), !ne(!find(Form, "MOV_imm8_reg"), -1));
 }
 
 // An instruction that only code generation has.

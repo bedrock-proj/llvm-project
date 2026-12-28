@@ -93,16 +93,22 @@ foreach Bits = [8, 16, 32] in
     let DecoderMethod = "decodePayload";
   }
 
-// An unsigned immediate in the opcode.
-class FieldImm<int width, int least, string suffix> : Operand<i64> {
+// An unsigned immediate in the opcode. The matcher tries it before the classes
+// Supers, whose payloads make the instruction longer.
+class FieldImm<int width, int least, string suffix,
+               list<AsmOperandClass> supers = []> : Operand<i64> {
   let ParserMatchClass =
-      ImmAsmOperand<"UImm"#width#suffix, "isUImm<"#width#", "#least#">">;
+      ImmAsmOperand<"UImm"#width#suffix, "isUImm<"#width#", "#least#">",
+                    supers>;
   let PrintMethod = "printImm<64>";
   let DecoderMethod = "decodeUImm<"#least#">";
 }
 
-foreach Bits = [4, 6, 7, 8] in
+foreach Bits = [4, 6, 7] in
   def uimm#Bits : FieldImm<Bits, 0, "">;
+def uimm8 : FieldImm<8, 0, "",
+                     !foreach(Width, OperationWidths,
+                              !cast<ImmAsmOperand>("AsmImmI8W"#Width))>;
 def uimm8_nonzero : FieldImm<8, 1, "Nonzero">;
 
 // The page-table level of PTQUERY, 1 to 4.

@@ -239,7 +239,11 @@ foreach T = IntTypes in {
     let AddedComplexity = !mul(ImmPriority<Bits>.Value, 2) in
     def : Pat<(SImm<T.VT, Bits, T.Width>:$imm),
               (!cast<Instruction>("MOV_simm_reg_I"#Bits) (payload $imm))>;
-  foreach Bits = [8, 16, 32] in
+  // The shortest form of all holds an unsigned byte in the instruction itself.
+  let AddedComplexity = 9 in
+  def : Pat<(UImm<T.VT, 8, T.Width>:$imm),
+            (MOV_imm8_reg (unsigned_payload $imm))>;
+  foreach Bits = [16, 32] in
     let AddedComplexity = !sub(!mul(ImmPriority<Bits>.Value, 2), 1) in
     def : Pat<(UImm<T.VT, Bits, T.Width>:$imm),
               (!cast<Instruction>("MOV_uimm_reg_I"#Bits)
@@ -247,7 +251,7 @@ foreach T = IntTypes in {
 }
 
 let AddedComplexity = 10 in {
-def : Pat<(i32 0), (CLR_reg_l)>;
+def : Pat<(i32 0), (CLR_reg_q)>;
 def : Pat<(i64 0), (CLR_reg_q)>;
 }
 

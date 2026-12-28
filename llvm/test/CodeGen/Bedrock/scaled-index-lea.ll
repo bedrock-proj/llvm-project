@@ -88,7 +88,7 @@ define i32 @pointer_integer_mix(ptr %base, ptr %end, i32 %count,
 ; CHECK-NEXT:    add.q r0, r3
 ; CHECK-NEXT:    and.q -4, r4
 ; CHECK-NEXT:    add.q r0, r4
-; CHECK-NEXT:    clr.l r6
+; CHECK-NEXT:    clr.q r6
 ; CHECK-NEXT:    clr.q r5
 ; CHECK-NEXT:  .LBB6_2: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
@@ -102,7 +102,7 @@ define i32 @pointer_integer_mix(ptr %base, ptr %end, i32 %count,
 ; CHECK-NEXT:  ; %bb.3: ; %exit
 ; CHECK-NEXT:    ret
 ; CHECK-NEXT:  .LBB6_4:
-; CHECK-NEXT:    clr.l r0
+; CHECK-NEXT:    clr.q r0
 ; CHECK-NEXT:    ret
                                 i64 %byte_offset) minsize optsize nounwind {
 entry:

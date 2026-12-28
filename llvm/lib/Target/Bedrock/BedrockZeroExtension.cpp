@@ -98,6 +98,8 @@ static bool writesZeroExtended(const MachineInstr &MI) {
   case Bedrock::MOV_reg_reg_bw_B:
   case Bedrock::MOV_reg_reg_bw_W:
   case Bedrock::MOV_reg_reg_L:
+  case Bedrock::MOV_imm8_reg:
+  case Bedrock::CLR_reg_q:
   case Bedrock::SETcc_reg:
     return true;
   }

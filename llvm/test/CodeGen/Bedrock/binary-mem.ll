@@ -262,7 +262,7 @@ define i32 @sum_postinc_alu(ptr %p, i32 %n) nounwind {
 ; CHECK-LABEL: sum_postinc_alu:
 ; CHECK:       ; %bb.0: ; %entry
 ; CHECK-NEXT:    mov.q r0, r2
-; CHECK-NEXT:    clr.l r0
+; CHECK-NEXT:    clr.q r0
 ; CHECK-NEXT:    testjeq.l r1, r1, .LBB18_2
 ; CHECK-NEXT:  .LBB18_1: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
@@ -306,7 +306,7 @@ define i32 @scale_store_postinc(ptr %dst, ptr %src, i32 %n) nounwind {
 ; CHECK-NEXT:    mov.q r2, r0
 ; CHECK-NEXT:    ret
 ; CHECK-NEXT:  .LBB19_4:
-; CHECK-NEXT:    clr.l r2
+; CHECK-NEXT:    clr.q r2
 ; CHECK-NEXT:    mov.q r2, r0
 ; CHECK-NEXT:    ret
 entry:

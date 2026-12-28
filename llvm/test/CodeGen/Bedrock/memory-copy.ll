@@ -82,7 +82,7 @@ define i32 @copy_countdown(ptr %dst, ptr %src, i32 %n) nounwind {
 ; CHECK-NEXT:    mov.q r2, r0
 ; CHECK-NEXT:    ret
 ; CHECK-NEXT:  .LBB4_4: ; %zero
-; CHECK-NEXT:    clr.l r0
+; CHECK-NEXT:    clr.q r0
 ; CHECK-NEXT:    ret
 entry:
   %cmp = icmp sgt i32 %n, 0
@@ -115,7 +115,7 @@ define i32 @scan_postinc_across_exit(ptr %p, i32 %n) nounwind {
 ; CHECK-LABEL: scan_postinc_across_exit:
 ; CHECK:       ; %bb.0: ; %entry
 ; CHECK-NEXT:    mov.q r0, r2
-; CHECK-NEXT:    clr.l r0
+; CHECK-NEXT:    clr.q r0
 ; CHECK-NEXT:  .LBB5_1: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    cmp.l 0, [r2]

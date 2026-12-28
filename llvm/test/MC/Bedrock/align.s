@@ -6,13 +6,13 @@ nop
 .p2align 2
 ret
 
-; CHECK: 0: 01
+; CHECK: 0: 0a
 ; CHECK-SAME: nop
-; CHECK: 1: 01
+; CHECK: 1: 0a
 ; CHECK-SAME: nop
-; CHECK: 2: 01
+; CHECK: 2: 0a
 ; CHECK-SAME: nop
-; CHECK: 3: 01
+; CHECK: 3: 0a
 ; CHECK-SAME: nop
-; CHECK: 4: 02
+; CHECK: 4: 04
 ; CHECK-SAME: ret
