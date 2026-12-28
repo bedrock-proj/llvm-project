@@ -45,14 +45,18 @@ def BedrockTLSDescCall
 def BedrockCMP : SDNode<"BedrockISD::CMP", SDT_BedrockCompare, [SDNPOutGlue]>;
 def SDT_BedrockFloatCompare : SDTypeProfile<0, 2, [SDTCisFP<0>,
                                                    SDTCisSameAs<0, 1>]>;
-def BedrockPlainFCMP
-    : SDNode<"BedrockISD::FCMP", SDT_BedrockFloatCompare, [SDNPOutGlue]>;
-def BedrockStrictFCMP
+def BedrockPlainFQCMP
+    : SDNode<"BedrockISD::FQCMP", SDT_BedrockFloatCompare, [SDNPOutGlue]>;
+def BedrockStrictFQCMP
+    : SDNode<"BedrockISD::STRICT_FQCMP", SDT_BedrockFloatCompare,
+             [SDNPHasChain, SDNPOutGlue]>;
+def BedrockFQCMP : PatFrags<(ops node:$lhs, node:$rhs),
+                            [(BedrockStrictFQCMP node:$lhs, node:$rhs),
+                             (BedrockPlainFQCMP node:$lhs, node:$rhs)]>;
+// Only code that has access to the flags asks for a signaling comparison.
+def BedrockFCMP
     : SDNode<"BedrockISD::STRICT_FCMP", SDT_BedrockFloatCompare,
              [SDNPHasChain, SDNPOutGlue]>;
-def BedrockFCMP : PatFrags<(ops node:$lhs, node:$rhs),
-                           [(BedrockStrictFCMP node:$lhs, node:$rhs),
-                            (BedrockPlainFCMP node:$lhs, node:$rhs)]>;
 def BedrockSETCC
     : SDNode<"BedrockISD::SETCC",
              SDTypeProfile<1, 1, [SDTCisInt<0>, SDTCisVT<1, i32>]>,
@@ -853,17 +857,20 @@ foreach T = FloatTypes in {
             (!cast<Instruction>("FCOPYSIGN_regs_"#T.Letter)
                 FPR64:$sign, FPR64:$magnitude)>;
 
-  def : Pat<(BedrockFCMP T.VT:$lhs, T.VT:$rhs),
-            (!cast<Instruction>("FCMP_reg_reg_"#T.Letter)
+  foreach Compare = ["FCMP", "FQCMP"] in {
+  defvar Node = !cast<SDPatternOperator>("Bedrock"#Compare);
+  def : Pat<(Node T.VT:$lhs, T.VT:$rhs),
+            (!cast<Instruction>(Compare#"_reg_reg_"#T.Letter)
                 FPR64:$lhs, FPR64:$rhs)>;
-  def : Pat<(BedrockFCMP T.VT:$lhs, (T.VT (load T.Addr:$rhs))),
-            (!cast<Instruction>("FCMP_ea_reg_"#T.Letter)
+  def : Pat<(Node T.VT:$lhs, (T.VT (load T.Addr:$rhs))),
+            (!cast<Instruction>(Compare#"_ea_reg_"#T.Letter)
                 FPR64:$lhs, T.Addr:$rhs)>;
-  // FTEST compares with zero, whose sign does not matter.
+  }
+  // FTEST is a quiet comparison with zero, whose sign does not matter.
   let AddedComplexity = 10 in {
-  def : Pat<(BedrockFCMP T.VT:$src, (T.VT fpimm_any_zero)),
+  def : Pat<(BedrockFQCMP T.VT:$src, (T.VT fpimm_any_zero)),
             (!cast<Instruction>("FTEST_reg_"#T.Letter) FPR64:$src)>;
-  def : Pat<(BedrockFCMP (T.VT (load T.Addr:$src)), (T.VT fpimm_any_zero)),
+  def : Pat<(BedrockFQCMP (T.VT (load T.Addr:$src)), (T.VT fpimm_any_zero)),
             (!cast<Instruction>("FTEST_ea_"#T.Letter) T.Addr:$src)>;
   }
 
@@ -876,8 +883,10 @@ foreach T = FloatTypes in {
     def : Pat<(T.VT FImm<T.VT, Bits>:$imm),
               (!cast<Instruction>("FMOV_"#T.Lower#"_imm_reg_I"#Bits)
                   (Payload $imm))>;
-    def : Pat<(BedrockFCMP T.VT:$lhs, FImm<T.VT, Bits>:$rhs),
-              (!cast<Instruction>("FCMP_"#T.Lower#"_imm_reg_I"#Bits)
+    foreach Compare = ["FCMP", "FQCMP"] in
+    def : Pat<(!cast<SDPatternOperator>("Bedrock"#Compare)
+                   T.VT:$lhs, FImm<T.VT, Bits>:$rhs),
+              (!cast<Instruction>(Compare#"_"#T.Lower#"_imm_reg_I"#Bits)
                   FPR64:$lhs, (Payload $rhs))>;
     defvar Select = !cast<Instruction>("FMOVcc_"#T.Lower#"_imm_reg_I"#Bits);
     def : Pat<(T.VT (BedrockSELECT FImm<T.VT, Bits>:$true, T.VT:$false,

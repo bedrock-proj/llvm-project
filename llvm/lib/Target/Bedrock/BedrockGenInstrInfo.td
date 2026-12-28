@@ -14114,7 +14114,7 @@ def FCMP_d_imm_reg_I16 : BedrockForm<"FCMP", 5, (outs), (ins FPR64:$lhs, fimm_i1
   bits<4> lhs;
   bits<0> rhs;
   let Inst{39-38} = 0b11;
-  let Inst{33-6} = 0b1111110001110110101000000000;
+  let Inst{33-6} = 0b1111110001110110101000000001;
   let Inst{5-4} = 0b01;
   let Inst{3-0} = lhs{3-0};
   let Payload0 = 1;
@@ -14130,7 +14130,7 @@ def FCMP_d_imm_reg_I32 : BedrockForm<"FCMP", 5, (outs), (ins FPR64:$lhs, fimm_i3
   bits<4> lhs;
   bits<0> rhs;
   let Inst{39-38} = 0b11;
-  let Inst{33-6} = 0b1111110001110110101000000000;
+  let Inst{33-6} = 0b1111110001110110101000000001;
   let Inst{5-4} = 0b10;
   let Inst{3-0} = lhs{3-0};
   let Payload0 = 1;
@@ -14146,7 +14146,7 @@ def FCMP_d_imm_reg_I64 : BedrockForm<"FCMP", 5, (outs), (ins FPR64:$lhs, fimm_i6
   bits<4> lhs;
   bits<0> rhs;
   let Inst{39-38} = 0b11;
-  let Inst{33-6} = 0b1111110001110110101000000000;
+  let Inst{33-6} = 0b1111110001110110101000000001;
   let Inst{5-4} = 0b11;
   let Inst{3-0} = lhs{3-0};
   let Payload0 = 1;
@@ -14164,7 +14164,7 @@ def FCMP_ea_reg_S : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, mem_4:$rhs),
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111010111;
   let Inst{15} = 0b0;
-  let Inst{14-11} = 0b0000;
+  let Inst{14-11} = 0b1000;
   let Inst{10-7} = lhs{3-0};
   let Inst{6-0} = rhs{6-0};
   let EALow = 1;
@@ -14182,7 +14182,7 @@ def FCMP_ea_reg_D : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, mem_8:$rhs),
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111010111;
   let Inst{15} = 0b1;
-  let Inst{14-11} = 0b0000;
+  let Inst{14-11} = 0b1000;
   let Inst{10-7} = lhs{3-0};
   let Inst{6-0} = rhs{6-0};
   let EALow = 1;
@@ -14200,7 +14200,7 @@ def FCMP_reg_reg_S : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, FPR64:$rhs)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111011100;
   let Inst{15} = 0b0;
-  let Inst{14-8} = 0b0000001;
+  let Inst{14-8} = 0b0010001;
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = lhs{3-0};
   let Defs = [FLAGS];
@@ -14216,7 +14216,7 @@ def FCMP_reg_reg_D : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, FPR64:$rhs)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111011100;
   let Inst{15} = 0b1;
-  let Inst{14-8} = 0b0000001;
+  let Inst{14-8} = 0b0010001;
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = lhs{3-0};
   let Defs = [FLAGS];
@@ -14230,7 +14230,7 @@ def FCMP_s_imm_reg_I16 : BedrockForm<"FCMP", 5, (outs), (ins FPR64:$lhs, fimm_i1
   bits<4> lhs;
   bits<0> rhs;
   let Inst{39-38} = 0b11;
-  let Inst{33-6} = 0b1111110001110010101000000000;
+  let Inst{33-6} = 0b1111110001110010101000000001;
   let Inst{5-4} = 0b01;
   let Inst{3-0} = lhs{3-0};
   let Payload0 = 1;
@@ -14246,7 +14246,7 @@ def FCMP_s_imm_reg_I32 : BedrockForm<"FCMP", 5, (outs), (ins FPR64:$lhs, fimm_i3
   bits<4> lhs;
   bits<0> rhs;
   let Inst{39-38} = 0b11;
-  let Inst{33-6} = 0b1111110001110010101000000000;
+  let Inst{33-6} = 0b1111110001110010101000000001;
   let Inst{5-4} = 0b10;
   let Inst{3-0} = lhs{3-0};
   let Payload0 = 1;
@@ -19380,6 +19380,154 @@ def FPUSHP_pair : BedrockForm<"FPUSHP", 2, (outs), (ins FPRPairOp:$src),
   let Defs = [SP];
   let Uses = [SP];
   let mayStore = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FQCMP_d_imm_reg_I16 : BedrockForm<"FQCMP", 5, (outs), (ins FPR64:$lhs, fimm_i16_d:$rhs),
+    "fqcmp.d\t$rhs, $lhs", ""> {
+  bits<4> lhs;
+  bits<0> rhs;
+  let Inst{39-38} = 0b11;
+  let Inst{33-6} = 0b1111110001110110101000000000;
+  let Inst{5-4} = 0b01;
+  let Inst{3-0} = lhs{3-0};
+  let Payload0 = 1;
+  let Payload0Bytes = 2;
+  let Defs = [FLAGS];
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FQCMP_d_imm_reg_I32 : BedrockForm<"FQCMP", 5, (outs), (ins FPR64:$lhs, fimm_i32_d:$rhs),
+    "fqcmp.d\t$rhs, $lhs", ""> {
+  bits<4> lhs;
+  bits<0> rhs;
+  let Inst{39-38} = 0b11;
+  let Inst{33-6} = 0b1111110001110110101000000000;
+  let Inst{5-4} = 0b10;
+  let Inst{3-0} = lhs{3-0};
+  let Payload0 = 1;
+  let Payload0Bytes = 4;
+  let Defs = [FLAGS];
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FQCMP_d_imm_reg_I64 : BedrockForm<"FQCMP", 5, (outs), (ins FPR64:$lhs, fimm_i64_d:$rhs),
+    "fqcmp.d\t$rhs, $lhs", ""> {
+  bits<4> lhs;
+  bits<0> rhs;
+  let Inst{39-38} = 0b11;
+  let Inst{33-6} = 0b1111110001110110101000000000;
+  let Inst{5-4} = 0b11;
+  let Inst{3-0} = lhs{3-0};
+  let Payload0 = 1;
+  let Payload0Bytes = 8;
+  let Defs = [FLAGS];
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FQCMP_ea_reg_S : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, mem_4:$rhs),
+    "fqcmp.s\t$rhs, $lhs", ""> {
+  bits<4> lhs;
+  bits<7> rhs;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111010111;
+  let Inst{15} = 0b0;
+  let Inst{14-11} = 0b0000;
+  let Inst{10-7} = lhs{3-0};
+  let Inst{6-0} = rhs{6-0};
+  let EALow = 1;
+  let Defs = [FLAGS];
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FQCMP_ea_reg_D : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, mem_8:$rhs),
+    "fqcmp.d\t$rhs, $lhs", ""> {
+  bits<4> lhs;
+  bits<7> rhs;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111010111;
+  let Inst{15} = 0b1;
+  let Inst{14-11} = 0b0000;
+  let Inst{10-7} = lhs{3-0};
+  let Inst{6-0} = rhs{6-0};
+  let EALow = 1;
+  let Defs = [FLAGS];
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FQCMP_reg_reg_S : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, FPR64:$rhs),
+    "fqcmp.s\t$rhs, $lhs", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111011100;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b0000001;
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = lhs{3-0};
+  let Defs = [FLAGS];
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FQCMP_reg_reg_D : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, FPR64:$rhs),
+    "fqcmp.d\t$rhs, $lhs", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111011100;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b0000001;
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = lhs{3-0};
+  let Defs = [FLAGS];
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FQCMP_s_imm_reg_I16 : BedrockForm<"FQCMP", 5, (outs), (ins FPR64:$lhs, fimm_i16_s:$rhs),
+    "fqcmp.s\t$rhs, $lhs", ""> {
+  bits<4> lhs;
+  bits<0> rhs;
+  let Inst{39-38} = 0b11;
+  let Inst{33-6} = 0b1111110001110010101000000000;
+  let Inst{5-4} = 0b01;
+  let Inst{3-0} = lhs{3-0};
+  let Payload0 = 1;
+  let Payload0Bytes = 2;
+  let Defs = [FLAGS];
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FQCMP_s_imm_reg_I32 : BedrockForm<"FQCMP", 5, (outs), (ins FPR64:$lhs, fimm_i32_s:$rhs),
+    "fqcmp.s\t$rhs, $lhs", ""> {
+  bits<4> lhs;
+  bits<0> rhs;
+  let Inst{39-38} = 0b11;
+  let Inst{33-6} = 0b1111110001110010101000000000;
+  let Inst{5-4} = 0b10;
+  let Inst{3-0} = lhs{3-0};
+  let Payload0 = 1;
+  let Payload0Bytes = 4;
+  let Defs = [FLAGS];
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
   let RepeatBody = RepeatBody_REP;
 }
 

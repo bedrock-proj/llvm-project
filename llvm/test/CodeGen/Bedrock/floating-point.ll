@@ -247,7 +247,7 @@ define double @fma_operand(double %c, double %a, ptr %p) nounwind {
 define i32 @oeq(double %a, double %b) nounwind {
 ; CHECK-LABEL: oeq:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    fcmp.d f1, f0
+; CHECK-NEXT:    fqcmp.d f1, f0
 ; CHECK-NEXT:    seteq r0
 ; CHECK-NEXT:    ret
   %c = fcmp oeq double %a, %b
@@ -258,7 +258,7 @@ define i32 @oeq(double %a, double %b) nounwind {
 define i32 @olt(double %a, double %b) nounwind {
 ; CHECK-LABEL: olt:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    fcmp.d f1, f0
+; CHECK-NEXT:    fqcmp.d f1, f0
 ; CHECK-NEXT:    setult r0
 ; CHECK-NEXT:    ret
   %c = fcmp olt double %a, %b
@@ -269,7 +269,7 @@ define i32 @olt(double %a, double %b) nounwind {
 define i32 @ole(double %a, double %b) nounwind {
 ; CHECK-LABEL: ole:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    fcmp.d f1, f0
+; CHECK-NEXT:    fqcmp.d f1, f0
 ; CHECK-NEXT:    setule r0
 ; CHECK-NEXT:    ret
   %c = fcmp ole double %a, %b
@@ -280,7 +280,7 @@ define i32 @ole(double %a, double %b) nounwind {
 define i32 @ogt(double %a, double %b) nounwind {
 ; CHECK-LABEL: ogt:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    fcmp.d f1, f0
+; CHECK-NEXT:    fqcmp.d f1, f0
 ; CHECK-NEXT:    setgt r0
 ; CHECK-NEXT:    ret
   %c = fcmp ogt double %a, %b
@@ -291,7 +291,7 @@ define i32 @ogt(double %a, double %b) nounwind {
 define i32 @oge(double %a, double %b) nounwind {
 ; CHECK-LABEL: oge:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    fcmp.d f1, f0
+; CHECK-NEXT:    fqcmp.d f1, f0
 ; CHECK-NEXT:    setge r0
 ; CHECK-NEXT:    ret
   %c = fcmp oge double %a, %b
@@ -302,7 +302,7 @@ define i32 @oge(double %a, double %b) nounwind {
 define i32 @one(double %a, double %b) nounwind {
 ; CHECK-LABEL: one:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    fcmp.d f1, f0
+; CHECK-NEXT:    fqcmp.d f1, f0
 ; CHECK-NEXT:    setne r1
 ; CHECK-NEXT:    setvc r0
 ; CHECK-NEXT:    and.l r1, r0
@@ -315,7 +315,7 @@ define i32 @one(double %a, double %b) nounwind {
 define i32 @ord(double %a, double %b) nounwind {
 ; CHECK-LABEL: ord:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    fcmp.d f1, f0
+; CHECK-NEXT:    fqcmp.d f1, f0
 ; CHECK-NEXT:    setvc r0
 ; CHECK-NEXT:    ret
   %c = fcmp ord double %a, %b
@@ -326,7 +326,7 @@ define i32 @ord(double %a, double %b) nounwind {
 define i32 @ueq(double %a, double %b) nounwind {
 ; CHECK-LABEL: ueq:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    fcmp.d f1, f0
+; CHECK-NEXT:    fqcmp.d f1, f0
 ; CHECK-NEXT:    seteq r1
 ; CHECK-NEXT:    setvs r0
 ; CHECK-NEXT:    or.l r1, r0
@@ -339,7 +339,7 @@ define i32 @ueq(double %a, double %b) nounwind {
 define i32 @ult(double %a, double %b) nounwind {
 ; CHECK-LABEL: ult:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    fcmp.d f1, f0
+; CHECK-NEXT:    fqcmp.d f1, f0
 ; CHECK-NEXT:    setlt r0
 ; CHECK-NEXT:    ret
   %c = fcmp ult double %a, %b
@@ -350,7 +350,7 @@ define i32 @ult(double %a, double %b) nounwind {
 define i32 @ule(double %a, double %b) nounwind {
 ; CHECK-LABEL: ule:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    fcmp.d f1, f0
+; CHECK-NEXT:    fqcmp.d f1, f0
 ; CHECK-NEXT:    setle r0
 ; CHECK-NEXT:    ret
   %c = fcmp ule double %a, %b
@@ -361,7 +361,7 @@ define i32 @ule(double %a, double %b) nounwind {
 define i32 @ugt(double %a, double %b) nounwind {
 ; CHECK-LABEL: ugt:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    fcmp.d f1, f0
+; CHECK-NEXT:    fqcmp.d f1, f0
 ; CHECK-NEXT:    setugt r0
 ; CHECK-NEXT:    ret
   %c = fcmp ugt double %a, %b
@@ -372,7 +372,7 @@ define i32 @ugt(double %a, double %b) nounwind {
 define i32 @uge(double %a, double %b) nounwind {
 ; CHECK-LABEL: uge:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    fcmp.d f1, f0
+; CHECK-NEXT:    fqcmp.d f1, f0
 ; CHECK-NEXT:    setuge r0
 ; CHECK-NEXT:    ret
   %c = fcmp uge double %a, %b
@@ -383,7 +383,7 @@ define i32 @uge(double %a, double %b) nounwind {
 define i32 @une(double %a, double %b) nounwind {
 ; CHECK-LABEL: une:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    fcmp.d f1, f0
+; CHECK-NEXT:    fqcmp.d f1, f0
 ; CHECK-NEXT:    setne r0
 ; CHECK-NEXT:    ret
   %c = fcmp une double %a, %b
@@ -394,7 +394,7 @@ define i32 @une(double %a, double %b) nounwind {
 define i32 @uno(double %a, double %b) nounwind {
 ; CHECK-LABEL: uno:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    fcmp.d f1, f0
+; CHECK-NEXT:    fqcmp.d f1, f0
 ; CHECK-NEXT:    setvs r0
 ; CHECK-NEXT:    ret
   %c = fcmp uno double %a, %b
@@ -405,7 +405,7 @@ define i32 @uno(double %a, double %b) nounwind {
 define double @select(double %a, double %b, double %x) nounwind {
 ; CHECK-LABEL: select:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    fcmp.d f1, f0
+; CHECK-NEXT:    fqcmp.d f1, f0
 ; CHECK-NEXT:    fmovuge.d 0x1p0, f2
 ; CHECK-NEXT:    fmov.d f2, f0
 ; CHECK-NEXT:    ret
@@ -428,7 +428,7 @@ define i32 @compare_zero(double %a) nounwind {
 define i32 @compare_memory(float %a, ptr %p) nounwind {
 ; CHECK-LABEL: compare_memory:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    fcmp.s [r0], f0
+; CHECK-NEXT:    fqcmp.s [r0], f0
 ; CHECK-NEXT:    setgt r0
 ; CHECK-NEXT:    ret
   %m = load float, ptr %p
@@ -544,6 +544,27 @@ define void @preserved() {
 ; CHECK-NEXT:    ret
   call void asm sideeffect "", "~{f9},~{f12}"()
   ret void
+}
+
+; The value stays a float.
+define float @assembly_single(float %a, ptr %p) nounwind {
+; CHECK-LABEL: assembly_single:
+; CHECK:       ; %bb.0:
+; CHECK-NEXT:    fpushp fpair4
+; CHECK-NEXT:    fmov.s [r0], f9
+; CHECK-NEXT:    ;APP
+; CHECK-NEXT:    fadd.s f0, f9
+; CHECK-NEXT:    ;NO_APP
+; CHECK-NEXT:    ;APP
+; CHECK-NEXT:    fsqrt.s f9, f8
+; CHECK-NEXT:    ;NO_APP
+; CHECK-NEXT:    fmov.d f8, f0
+; CHECK-NEXT:    fpopp fpair4
+; CHECK-NEXT:    ret
+  %m = load float, ptr %p
+  %1 = call float asm "fadd.s $1, $0", "=f,f,0"(float %a, float %m)
+  %2 = call float asm "fsqrt.s $1, $0", "={f8},{f9}"(float %1)
+  ret float %2
 }
 
 define double @assembly(double %a) nounwind {

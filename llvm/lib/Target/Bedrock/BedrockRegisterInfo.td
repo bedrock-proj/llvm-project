@@ -50,6 +50,11 @@ def TailGPR64 : RegisterClass<"Bedrock", [i64, i32], 64,
   let Size = 64;
 }
 
+// The registers of FPR64 for a float operand of inline assembly, which would
+// become a double in a class whose first type is f64.
+def FPR32 : RegisterClass<"Bedrock", [f32], 64, (sequence "F%u", 0, 15)> {
+  let Size = 64;
+}
 // A value of fewer bits is in the low bits, and a spill keeps the whole register.
 def FPR64 : RegisterClass<"Bedrock", [f64, f32], 64, (sequence "F%u", 0, 15)> {
   let Size = 64;

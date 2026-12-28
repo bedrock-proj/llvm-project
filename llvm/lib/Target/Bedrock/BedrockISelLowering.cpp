@@ -449,8 +449,9 @@ BedrockTargetLowering::getRegForInlineAsmConstraint(
     const TargetRegisterInfo *TRI, StringRef Constraint, MVT VT) const {
   if (Constraint == "r" && (VT == MVT::Other || VT.getSizeInBits() <= 64))
     return {0U, &Bedrock::GPR64RegClass};
-  if (Constraint == "f" &&
-      (VT == MVT::Other || VT == MVT::f32 || VT == MVT::f64))
+  if (Constraint == "f" && VT == MVT::f32)
+    return {0U, &Bedrock::FPR32RegClass};
+  if (Constraint == "f" && (VT == MVT::Other || VT == MVT::f64))
     return {0U, &Bedrock::FPR64RegClass};
   return TargetLowering::getRegForInlineAsmConstraint(TRI, Constraint, VT);
 }
@@ -486,7 +487,7 @@ static BedrockMC::CondCode getCondCode(ISD::CondCode CC) {
   }
 }
 
-/// The condition after FCMP. An unordered result sets V alone, less sets C and
+/// The condition after FCMP or FQCMP. An unordered result sets V alone, less sets C and
 /// N, and equal sets Z.
 static BedrockMC::CondCode getFloatCondCode(ISD::CondCode CC) {
   switch (CC) {
@@ -525,7 +526,7 @@ static BedrockMC::CondCode getFloatCondCode(ISD::CondCode CC) {
   }
 }
 
-/// The operands of FCMP in the order that it takes them, and the condition.
+/// The operands of FCMP or FQCMP in the order that it takes them, and the condition.
 static BedrockMC::CondCode orderFloatOperands(SDValue &LHS, SDValue &RHS,
                                               ISD::CondCode CC) {
   // An immediate or memory can only be on the right.
@@ -547,7 +548,7 @@ static std::pair<SDValue, SDValue> getCompare(SDValue LHS, SDValue RHS,
   ISD::CondCode CC = cast<CondCodeSDNode>(Cond)->get();
   if (LHS.getValueType().isFloatingPoint()) {
     BedrockMC::CondCode Condition = orderFloatOperands(LHS, RHS, CC);
-    return {DAG.getNode(BedrockISD::FCMP, DL, MVT::Glue, LHS, RHS),
+    return {DAG.getNode(BedrockISD::FQCMP, DL, MVT::Glue, LHS, RHS),
             DAG.getTargetConstant(Condition, DL, MVT::i32)};
   }
   // An immediate can only be on the right.
@@ -638,14 +639,17 @@ SDValue BedrockTargetLowering::LowerOperation(SDValue Op,
                                  Op.getOperand(2), DL, DAG);
     return DAG.getNode(BedrockISD::SETCC, DL, VT, CC, Glue);
   }
-  // FCMP is the only comparison, and a quiet NaN sets no flag in it.
+  // A quiet NaN sets NV in FCMP, and not in FQCMP.
   case ISD::STRICT_FSETCC:
   case ISD::STRICT_FSETCCS: {
     SDValue LHS = Op.getOperand(1), RHS = Op.getOperand(2);
     BedrockMC::CondCode Condition = orderFloatOperands(
         LHS, RHS, cast<CondCodeSDNode>(Op.getOperand(3))->get());
     SDValue Compare =
-        DAG.getNode(BedrockISD::STRICT_FCMP, DL,
+        DAG.getNode(Op.getOpcode() == ISD::STRICT_FSETCCS
+                        ? BedrockISD::STRICT_FCMP
+                        : BedrockISD::STRICT_FQCMP,
+                    DL,
                     DAG.getVTList(MVT::Other, MVT::Glue), Op.getOperand(0), LHS,
                     RHS);
     SDValue Result = DAG.getNode(

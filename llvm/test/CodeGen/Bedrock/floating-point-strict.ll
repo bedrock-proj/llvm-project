@@ -35,7 +35,7 @@ define double @order(double %a, double %b) nounwind strictfp {
 define i32 @quiet(double %a, ptr %p) nounwind strictfp {
 ; CHECK-LABEL: quiet:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    fcmp.d [r0], f0
+; CHECK-NEXT:    fqcmp.d [r0], f0
 ; CHECK-NEXT:    setgt r0
 ; CHECK-NEXT:    ret
   %m = load double, ptr %p
@@ -53,6 +53,41 @@ define i32 @two_conditions(float %a, float %b) nounwind strictfp {
 ; CHECK-NEXT:    and.l r1, r0
 ; CHECK-NEXT:    ret
   %c = call i1 @llvm.experimental.constrained.fcmps.f32(float %a, float %b, metadata !"one", metadata !"fpexcept.strict") strictfp
+  %z = zext i1 %c to i32
+  ret i32 %z
+}
+
+; FTEST is quiet.
+define i32 @signaling_zero(double %a) nounwind strictfp {
+; CHECK-LABEL: signaling_zero:
+; CHECK:       ; %bb.0:
+; CHECK-NEXT:    fcmp.d 0x0p0, f0
+; CHECK-NEXT:    setult r0
+; CHECK-NEXT:    ret
+  %c = call i1 @llvm.experimental.constrained.fcmps.f64(double %a, double 0.0, metadata !"olt", metadata !"fpexcept.strict") strictfp
+  %z = zext i1 %c to i32
+  ret i32 %z
+}
+
+define i32 @quiet_zero(double %a) nounwind strictfp {
+; CHECK-LABEL: quiet_zero:
+; CHECK:       ; %bb.0:
+; CHECK-NEXT:    ftest.d f0
+; CHECK-NEXT:    seteq r0
+; CHECK-NEXT:    ret
+  %c = call i1 @llvm.experimental.constrained.fcmp.f64(double %a, double 0.0, metadata !"oeq", metadata !"fpexcept.strict") strictfp
+  %z = zext i1 %c to i32
+  ret i32 %z
+}
+
+define i32 @signaling_memory(float %a, ptr %p) nounwind strictfp {
+; CHECK-LABEL: signaling_memory:
+; CHECK:       ; %bb.0:
+; CHECK-NEXT:    fcmp.s [r0], f0
+; CHECK-NEXT:    setge r0
+; CHECK-NEXT:    ret
+  %m = load float, ptr %p
+  %c = call i1 @llvm.experimental.constrained.fcmps.f32(float %a, float %m, metadata !"oge", metadata !"fpexcept.strict") strictfp
   %z = zext i1 %c to i32
   ret i32 %z
 }
