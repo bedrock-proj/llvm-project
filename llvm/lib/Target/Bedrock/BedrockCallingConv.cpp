@@ -32,17 +32,20 @@ static constexpr MCPhysReg FloatingRegisters[] = {
 #undef VECTOR
 #undef PREDICATE
 
-/// A complex value: a structure of two equal floating-point types, or two values
-/// that the front end marks with inreg.
-static bool isComplex(Type *Ty, ISD::ArgFlagsTy Flags) {
+/// The registers that a floating-point argument takes: one for a scalar, two for
+/// a complex value, and one for each value of a structure of one to four
+/// values. A complex value is a structure of two equal types, or two values that
+/// the front end marks with inreg. The front end gives the structure as an array.
+static unsigned getFloatParts(Type *Ty, ISD::ArgFlagsTy Flags) {
   if (Flags.isInReg())
-    return true;
+    return 2;
+  if (auto *Array = dyn_cast_or_null<ArrayType>(Ty))
+    return Array->getNumElements() <= 4 ? Array->getNumElements() : 1;
   auto *Struct = dyn_cast_or_null<StructType>(Ty);
-  if (!Struct || Struct->getNumElements() != 2)
-    return false;
-  Type *Part = Struct->getElementType(0);
-  return Part == Struct->getElementType(1) &&
-         (Part->isFloatTy() || Part->isDoubleTy());
+  return Struct && Struct->getNumElements() == 2 &&
+                 Struct->getElementType(0) == Struct->getElementType(1)
+             ? 2
+             : 1;
 }
 
 bool llvm::CC_Bedrock(unsigned ValNo, MVT ValVT, MVT LocVT,
@@ -63,12 +66,11 @@ bool llvm::CC_Bedrock(unsigned ValNo, MVT ValVT, MVT LocVT,
     return CCValAssign::getMem(ValNo, ValVT, Offset, ValVT, CCValAssign::Full);
   };
 
-  if (S.SecondPart) {
-    CCValAssign Second = *S.SecondPart;
-    S.SecondPart.reset();
-    assert(Second.getValNo() == ValNo && Second.getValVT() == ValVT &&
+  if (!S.RemainingParts.empty()) {
+    CCValAssign Part = S.RemainingParts.pop_back_val();
+    assert(Part.getValNo() == ValNo && Part.getValVT() == ValVT &&
            "the parts of an argument differ");
-    S.addLoc(Second);
+    S.addLoc(Part);
     return false;
   }
   if (ValVT != MVT::i32 && ValVT != MVT::i64 && ValVT != MVT::f32 &&
@@ -80,7 +82,7 @@ bool llvm::CC_Bedrock(unsigned ValNo, MVT ValVT, MVT LocVT,
       IsFloat ? ArrayRef(FloatingRegisters) : ArrayRef(GeneralRegisters);
   unsigned &Used = IsFloat ? S.UsedFloatingRegisters : S.UsedGeneralRegisters;
   bool IsInt128 = OrigTy && OrigTy->isIntegerTy(128);
-  unsigned Parts = IsInt128 || isComplex(OrigTy, Flags) ? 2 : 1;
+  unsigned Parts = IsFloat ? getFloatParts(OrigTy, Flags) : IsInt128 ? 2 : 1;
 
   // An unnamed argument is always on the stack, and leaves the registers to
   // others.
@@ -92,17 +94,19 @@ bool llvm::CC_Bedrock(unsigned ValNo, MVT ValVT, MVT LocVT,
       for (unsigned I = 0; I != Parts; ++I)
         S.AllocateReg(Registers[First + I]);
       S.addLoc(InRegister(ValNo, Registers[First]));
-      if (Parts == 2)
-        S.SecondPart = InRegister(ValNo + 1, Registers[First + 1]);
+      for (unsigned I = Parts - 1; I != 0; --I)
+        S.RemainingParts.push_back(InRegister(ValNo + I, Registers[First + I]));
       return false;
     }
     Used = Registers.size();
   }
 
-  int64_t Offset = S.AllocateStack(BedrockCABI::ArgumentSlot,
-                                   Align(BedrockCABI::ArgumentSlot));
+  unsigned Bytes = ValVT.getStoreSize();
+  int64_t Offset =
+      S.AllocateStack(alignTo(Parts * Bytes, BedrockCABI::ArgumentSlot),
+                      Align(BedrockCABI::ArgumentSlot));
   S.addLoc(OnStack(ValNo, Offset));
-  if (Parts == 2)
-    S.SecondPart = OnStack(ValNo + 1, Offset + ValVT.getStoreSize());
+  for (unsigned I = Parts - 1; I != 0; --I)
+    S.RemainingParts.push_back(OnStack(ValNo + I, Offset + I * Bytes));
   return false;
 }

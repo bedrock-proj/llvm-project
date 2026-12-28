@@ -67,3 +67,15 @@ extern void consume_variadic(int tag, ...);
 void pass_variadic_complex(double _Complex value) {
   consume_variadic(0, value);
 }
+
+// ASM-LABEL: read_variadic_complex:
+// ASM: fmov.d [sp + {{[0-9]+}}], f0
+// ASM-NOT: [r
+// ASM: ret
+double read_variadic_complex(int tag, ...) {
+  __builtin_va_list ap;
+  __builtin_va_start(ap, tag);
+  double _Complex value = __builtin_va_arg(ap, double _Complex);
+  __builtin_va_end(ap);
+  return __real__ value;
+}

@@ -11,7 +11,6 @@
 
 #include "MCTargetDesc/BedrockMCTargetDesc.h"
 #include "llvm/CodeGen/CallingConvLower.h"
-#include <optional>
 
 namespace llvm {
 
@@ -44,8 +43,8 @@ public:
   unsigned UsedGeneralRegisters = 0;
   unsigned UsedFloatingRegisters = 0;
 
-  /// Where the second part of the current argument goes.
-  std::optional<CCValAssign> SecondPart;
+  /// Where the parts of the current argument that are left go, last part first.
+  SmallVector<CCValAssign, 3> RemainingParts;
 };
 
 /// A CCAssignFn. State is a BedrockCCState.

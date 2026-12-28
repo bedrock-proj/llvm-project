@@ -25,31 +25,76 @@ namespace BedrockCABI {
   static constexpr unsigned ArgumentSlot = ARGUMENT_SLOT;
 #include "llvm/TargetParser/BedrockGenCABI.inc"
 #undef BEDROCK_C_CALLING_CONVENTION
+
+#define GENERAL 0
+#define FLOATING 1
+#define VECTOR 0
+#define PREDICATE 0
+static constexpr unsigned FloatArguments = 0
+#define BEDROCK_C_ARGUMENT_REGISTER(CLASS, INDEX, REG) +CLASS
+#include "llvm/TargetParser/BedrockGenCABI.inc"
+#undef BEDROCK_C_ARGUMENT_REGISTER
+    ;
+static constexpr unsigned FloatResults = 0
+#define BEDROCK_C_RESULT_REGISTER(CLASS, INDEX, REG) +CLASS
+#include "llvm/TargetParser/BedrockGenCABI.inc"
+#undef BEDROCK_C_RESULT_REGISTER
+    ;
+#undef GENERAL
+#undef FLOATING
+#undef VECTOR
+#undef PREDICATE
 } // namespace BedrockCABI
 
 class BedrockABIInfo : public DefaultABIInfo {
   static constexpr unsigned StackSlotSize = BedrockCABI::ArgumentSlot;
   static constexpr unsigned MaxAggregateAlign = BedrockCABI::EntryAlignment;
+  static constexpr unsigned NumFloatArguments = BedrockCABI::FloatArguments;
+  /// The most values of a structure that passes in floating-point registers.
+  static constexpr unsigned MaxFloatAggregate = BedrockCABI::FloatResults;
 
 public:
   BedrockABIInfo(CodeGenTypes &CGT) : DefaultABIInfo(CGT) {}
 
-  ABIArgInfo classifyArgumentType(QualType Ty) const;
+  /// FloatsLeft is the number of floating-point argument registers that the
+  /// arguments so far have left.
+  ABIArgInfo classifyArgumentType(QualType Ty, unsigned &FloatsLeft) const;
   ABIArgInfo classifyReturnType(QualType RetTy) const;
 
   void computeInfo(CGFunctionInfo &FI) const override {
     if (!getCXXABI().classifyReturnType(FI))
       FI.getReturnInfo() = classifyReturnType(FI.getReturnType());
-    for (auto &Arg : FI.arguments())
-      Arg.info = classifyArgumentType(Arg.type);
+    unsigned FloatsLeft = NumFloatArguments;
+    for (auto [I, Arg] : llvm::enumerate(FI.arguments())) {
+      // An unnamed argument takes no register.
+      unsigned None = 0;
+      bool IsNamed = I < FI.getNumRequiredArgs();
+      Arg.info = classifyArgumentType(Arg.type, IsNamed ? FloatsLeft : None);
+    }
+  }
+
+  bool isHomogeneousAggregateBaseType(QualType Ty) const override {
+    const auto *BT = Ty->getAs<BuiltinType>();
+    return BT && (BT->getKind() == BuiltinType::Float ||
+                  BT->getKind() == BuiltinType::Double ||
+                  BT->getKind() == BuiltinType::LongDouble);
+  }
+  bool isHomogeneousAggregateSmallEnough(const Type *Base,
+                                         uint64_t Members) const override {
+    return Members <= MaxFloatAggregate;
   }
 
   RValue EmitVAArg(CodeGenFunction &CGF, Address VAListAddr, QualType Ty,
                    AggValueSlot Slot) const override;
 
 private:
-  ABIArgInfo getByValAggregate(QualType Ty) const;
+  ABIArgInfo getByValAggregate(QualType Ty,
+                               llvm::Type *Padding = nullptr) const;
   llvm::Type *getSmallAggregateCoerceType(QualType Ty) const;
+  /// The number of values of a structure that passes in floating-point
+  /// registers, with their type in Base, or 0 for any other type.
+  unsigned getFloatAggregate(QualType Ty, const Type *&Base) const;
+  llvm::Type *getFloatAggregateType(const Type *Base, unsigned Members) const;
 };
 
 class BedrockTargetCodeGenInfo : public TargetCodeGenInfo {
@@ -287,12 +332,14 @@ void BedrockTargetCodeGenInfo::checkFunctionCallABI(CodeGenModule &CGM,
   diagnoseNonBaselineTypes(CGM, CallLoc, Types);
 }
 
-ABIArgInfo BedrockABIInfo::getByValAggregate(QualType Ty) const {
+ABIArgInfo BedrockABIInfo::getByValAggregate(QualType Ty,
+                                             llvm::Type *Padding) const {
   unsigned TypeAlign = getContext().getTypeAlign(Ty) / 8;
   return ABIArgInfo::getIndirect(CharUnits::fromQuantity(MaxAggregateAlign),
                                  getDataLayout().getAllocaAddrSpace(),
                                  /*ByVal=*/true,
-                                 /*Realign=*/TypeAlign > MaxAggregateAlign);
+                                 /*Realign=*/TypeAlign > MaxAggregateAlign,
+                                 Padding);
 }
 
 llvm::Type *BedrockABIInfo::getSmallAggregateCoerceType(QualType Ty) const {
@@ -304,7 +351,43 @@ llvm::Type *BedrockABIInfo::getSmallAggregateCoerceType(QualType Ty) const {
   return llvm::ArrayType::get(RegTy, 2);
 }
 
-ABIArgInfo BedrockABIInfo::classifyArgumentType(QualType Ty) const {
+static bool containsUnion(ASTContext &Context, QualType Ty) {
+  const auto *RD = Context.getBaseElementType(Ty)->getAsRecordDecl();
+  if (!RD)
+    return false;
+  if (const auto *CXXRD = dyn_cast<CXXRecordDecl>(RD);
+      CXXRD && llvm::any_of(CXXRD->bases(), [&](const CXXBaseSpecifier &Base) {
+        return containsUnion(Context, Base.getType());
+      }))
+    return true;
+  return RD->isUnion() || llvm::any_of(RD->fields(), [&](const FieldDecl *F) {
+           return containsUnion(Context, F->getType());
+         });
+}
+
+unsigned BedrockABIInfo::getFloatAggregate(QualType Ty,
+                                           const Type *&Base) const {
+  uint64_t Members = 0;
+  if (!Ty->isRecordType() || !isHomogeneousAggregate(Ty, Base, Members) ||
+      containsUnion(getContext(), Ty))
+    return 0;
+  return Members;
+}
+
+llvm::Type *BedrockABIInfo::getFloatAggregateType(const Type *Base,
+                                                  unsigned Members) const {
+  return llvm::ArrayType::get(CGT.ConvertType(QualType(Base, 0)), Members);
+}
+
+ABIArgInfo BedrockABIInfo::classifyArgumentType(QualType Ty,
+                                                unsigned &FloatsLeft) const {
+  // An argument that does not fit takes all the registers that are left.
+  auto TakeFloats = [&](unsigned Count) {
+    bool Fits = Count <= FloatsLeft;
+    FloatsLeft = Fits ? FloatsLeft - Count : 0;
+    return Fits;
+  };
+
   // Complex scalars use two consecutive argument registers. Keeping the ABI
   // form direct lets Clang expose the real and imaginary components
   // independently to the backend rather than treating the value as an
@@ -313,6 +396,7 @@ ABIArgInfo BedrockABIInfo::classifyArgumentType(QualType Ty) const {
     ABIArgInfo Info = ABIArgInfo::getDirect(CGT.ConvertType(Ty), /*Offset=*/0,
                                             /*Padding=*/nullptr,
                                             /*CanBeFlattened=*/false);
+    TakeFloats(2);
     // Preserve the pair grouping through IR argument legalization.
     Info.setInReg(true);
     return Info;
@@ -331,7 +415,16 @@ ABIArgInfo BedrockABIInfo::classifyArgumentType(QualType Ty) const {
   if (isAggregateTypeForABI(Ty)) {
     if (isEmptyRecord(getContext(), Ty, /*AllowArrays=*/true))
       return ABIArgInfo::getIgnore();
-    return getByValAggregate(Ty);
+    const Type *Base = nullptr;
+    unsigned Members = getFloatAggregate(Ty, Base);
+    if (!Members)
+      return getByValAggregate(Ty);
+    unsigned Unused = FloatsLeft;
+    if (TakeFloats(Members))
+      return ABIArgInfo::getDirect(getFloatAggregateType(Base, Members));
+    // An argument without a value takes the registers that stay unused.
+    return getByValAggregate(
+        Ty, Unused ? getFloatAggregateType(Base, Unused) : nullptr);
   }
 
   if (const auto *ED = Ty->getAsEnumDecl())
@@ -345,6 +438,8 @@ ABIArgInfo BedrockABIInfo::classifyArgumentType(QualType Ty) const {
   if (Ty->isIntegralOrEnumerationType() && getContext().getTypeSize(Ty) <= 32)
     return ABIArgInfo::getExtend(Ty);
 
+  if (isHomogeneousAggregateBaseType(Ty))
+    TakeFloats(1);
   return ABIArgInfo::getDirect();
 }
 
@@ -360,6 +455,10 @@ ABIArgInfo BedrockABIInfo::classifyReturnType(QualType RetTy) const {
   if (isAggregateTypeForABI(RetTy)) {
     if (isEmptyRecord(getContext(), RetTy, /*AllowArrays=*/true))
       return ABIArgInfo::getIgnore();
+
+    const Type *Base = nullptr;
+    if (unsigned Members = getFloatAggregate(RetTy, Base))
+      return ABIArgInfo::getDirect(getFloatAggregateType(Base, Members));
 
     if (getContext().getTypeSize(RetTy) <= 128)
       return ABIArgInfo::getDirect(getSmallAggregateCoerceType(RetTy));
@@ -386,7 +485,8 @@ RValue BedrockABIInfo::EmitVAArg(CodeGenFunction &CGF, Address VAListAddr,
     return Slot.asRValue();
 
   TypeInfoChars TInfo = getContext().getTypeInfoInChars(Ty);
-  bool IsIndirect = isAggregateTypeForABI(Ty);
+  // The slot of a complex value holds the value.
+  bool IsIndirect = isAggregateTypeForABI(Ty) && !Ty->isAnyComplexType();
   return emitVoidPtrVAArg(CGF, VAListAddr, Ty, IsIndirect, TInfo,
                           CharUnits::fromQuantity(StackSlotSize),
                           /*AllowHigherAlign=*/true, Slot);

@@ -9,7 +9,7 @@
 def RetCC_Bedrock : CallingConv<[
   CCIfType<[i1, i8, i16], CCPromoteToType<i32>>,
   CCIfType<[i1, i8, i16, i32, i64], CCAssignToReg<[R0, R1]>>,
-  CCIfType<[f32, f64], CCAssignToReg<[F0, F1]>>
+  CCIfType<[f32, f64], CCAssignToReg<[F0, F1, F2, F3]>>
 ]>;
 
 def CSR_Bedrock_Save : CalleeSavedRegs<
