@@ -32,6 +32,7 @@ define signext i32 @add_i32(i32 signext %a, i32 signext %b) nounwind {
 ; CHECK-LABEL: add_i32:
 ; CHECK:       ; %bb.0:
 ; CHECK-NEXT:    add.l r1, r0
+; CHECK-NEXT:    extsq.l r0, r0
 ; CHECK-NEXT:    ret
   %r = add nsw i32 %a, %b
   ret i32 %r

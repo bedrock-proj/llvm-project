@@ -476,6 +476,11 @@ ABIArgInfo BedrockABIInfo::classifyReturnType(QualType RetTy) const {
       return getNaturalAlignIndirect(
           RetTy, getDataLayout().getAllocaAddrSpace(), /*ByVal=*/false);
 
+  // A result has the same extension as an argument.
+  if (RetTy->isIntegralOrEnumerationType() &&
+      getContext().getTypeSize(RetTy) <= 32)
+    return ABIArgInfo::getExtend(RetTy);
+
   return ABIArgInfo::getDirect();
 }
 

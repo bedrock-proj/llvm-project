@@ -120,3 +120,15 @@ void indirect_function(void)
 // FLOAT register class.
 // CHECK-LABEL: define{{.*}} double @return_long_double(double noundef %value)
 long double return_long_double(long double value) { return value; }
+
+// A result of fewer than 64 bits has the same extension as an argument.
+// CHECK-LABEL: define{{.*}} signext i32 @return_int(
+int return_int(int value) { return value; }
+// CHECK-LABEL: define{{.*}} zeroext i32 @return_unsigned(
+unsigned return_unsigned(unsigned value) { return value; }
+// CHECK-LABEL: define{{.*}} signext i16 @return_short(
+short return_short(short value) { return value; }
+// CHECK-LABEL: define{{.*}} zeroext i8 @return_uchar(
+unsigned char return_uchar(unsigned char value) { return value; }
+// CHECK-LABEL: define{{.*}} zeroext i1 @return_bool(
+_Bool return_bool(_Bool value) { return value; }

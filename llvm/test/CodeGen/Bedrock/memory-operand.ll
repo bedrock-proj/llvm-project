@@ -117,7 +117,8 @@ define i1 @signed_order_of_zext(ptr %p, ptr %q) nounwind {
 ; CHECK-NEXT:    mov.b [r0], r0
 ; CHECK-NEXT:    mov.b [r1], r1
 ; CHECK-NEXT:    sub.l r1, r0
-; CHECK-NEXT:    shr.l 31, r0
+; CHECK-NEXT:    test.l r0, r0
+; CHECK-NEXT:    setlt r0
 ; CHECK-NEXT:    ret
   %a = load i8, ptr %p
   %b = load i8, ptr %q

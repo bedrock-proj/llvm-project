@@ -408,8 +408,8 @@ define {i32, i32} @udivrem_i32(i32 %dividend, i32 %divisor) nounwind {
 ; CHECK-LABEL: udivrem_i32:
 ; CHECK:       ; %bb.0:
 ; CHECK-NEXT:    mov.q r0, r2
-; CHECK-NEXT:    divu.l r1, r0
 ; CHECK-NEXT:    modu.l r1, r2
+; CHECK-NEXT:    divu.l r1, r0
 ; CHECK-NEXT:    mov.q r2, r1
 ; CHECK-NEXT:    ret
   %quotient = udiv i32 %dividend, %divisor
