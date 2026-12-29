@@ -145,11 +145,11 @@ define i128 @compiler_rt_i128_cc(i64 %lhs64, i64 %rhs64) {
 ; MIR-LABEL: name: legal_tail_call
 ; MIR: TAIL_rel @variadic_sink
 ; MIR-LABEL: name: stack_argument_rejects_tail
-; MIR: CALL_rel_I16 @nine
+; MIR: CALL_rel19 @nine
 ; MIR-LABEL: name: compiler_rt_i128_cc
 ; MIR-DAG: $r0 = COPY
 ; MIR-DAG: $r1 = COPY
 ; MIR-DAG: $r2 = COPY
 ; MIR-DAG: $r3 = COPY
-; MIR: CALL_rel_I16 &__divti3
+; MIR: CALL_rel19 &__divti3
 ; MIR-SAME: implicit $r3, implicit $r2, implicit $r1, implicit $r0

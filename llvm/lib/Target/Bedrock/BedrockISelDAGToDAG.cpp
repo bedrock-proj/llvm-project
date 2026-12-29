@@ -362,7 +362,7 @@ void BedrockDAGToDAGISel::selectCall(SDNode *N) {
                   Callee.getOpcode() == ISD::TargetExternalSymbol;
   unsigned Opcode =
       IsTail ? (IsSymbol ? Bedrock::TAIL_rel : Bedrock::TAIL_reg)
-             : (IsSymbol ? Bedrock::CALL_rel_I16 : Bedrock::CALL_reg);
+             : (IsSymbol ? Bedrock::CALL_rel19 : Bedrock::CALL_reg);
   // The chain goes after the operands, and the glue after the chain.
   SmallVector<SDValue, 16> Ops;
   SDValue Glue;

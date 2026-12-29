@@ -5629,30 +5629,25 @@ def CALL_reg : BedrockForm<"CALL", 1, (outs), (ins GPR64:$target),
   let isCall = 1;
 }
 
-def CALL_rel_I16 : BedrockForm<"CALL", 3, (outs), (ins rel_i16:$target),
+def CALL_rel : BedrockForm<"CALL", 3, (outs), (ins rel_i32:$target),
     "call\t$target", ""> {
   bits<0> target;
   let Inst{23-22} = 0b11;
-  let Inst{17-12} = 0b100111;
-  let Inst{11} = 0b0;
-  let Inst{10-0} = 0b11100100001;
+  let Inst{17-0} = 0b100111111100100001;
   let Payload0 = 0;
-  let Payload0Bytes = 2;
+  let Payload0Bytes = 4;
   let Defs = [SP];
   let Uses = [SP];
   let mayStore = 1;
   let isCall = 1;
 }
 
-def CALL_rel_I32 : BedrockForm<"CALL", 3, (outs), (ins rel_i32:$target),
+def CALL_rel19 : BedrockForm<"CALL", 4, (outs), (ins rel_f19:$target),
     "call\t$target", ""> {
-  bits<0> target;
-  let Inst{23-22} = 0b11;
-  let Inst{17-12} = 0b100111;
-  let Inst{11} = 0b1;
-  let Inst{10-0} = 0b11100100001;
-  let Payload0 = 0;
-  let Payload0Bytes = 4;
+  bits<19> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-19} = 0b1111100;
+  let Inst{18-0} = target{18-0};
   let Defs = [SP];
   let Uses = [SP];
   let mayStore = 1;

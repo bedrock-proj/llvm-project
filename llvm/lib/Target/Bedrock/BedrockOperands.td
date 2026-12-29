@@ -156,7 +156,8 @@ def selector16 : Operand<i64> {
 def AsmRelI32 : ImmAsmOperand<"RelI32", "isRel<32>">;
 def AsmRelI16 : ImmAsmOperand<"RelI16", "isRel<16>", [AsmRelI32]>;
 def AsmRelI8 : ImmAsmOperand<"RelI8", "isRel<8>", [AsmRelI16]>;
-def AsmRelF8 : ImmAsmOperand<"RelF8", "isRelField", [AsmRelI16]>;
+def AsmRelF19 : ImmAsmOperand<"RelF19", "isRelField<19>", [AsmRelI32]>;
+def AsmRelF8 : ImmAsmOperand<"RelF8", "isRelField<8>", [AsmRelI16]>;
 
 class RelOperand<ImmAsmOperand asm> : Operand<OtherVT> {
   let OperandType = "OPERAND_PCREL";
@@ -170,7 +171,10 @@ def rel_i16 : RelOperand<AsmRelI16>;
 def rel_i32 : RelOperand<AsmRelI32>;
 // The target is in the opcode.
 def rel_f8 : RelOperand<AsmRelF8> {
-  let DecoderMethod = "decodeRelField";
+  let DecoderMethod = "decodeRelField<8>";
+}
+def rel_f19 : RelOperand<AsmRelF19> {
+  let DecoderMethod = "decodeRelField<19>";
 }
 
 //===----------------------------------------------------------------------===//

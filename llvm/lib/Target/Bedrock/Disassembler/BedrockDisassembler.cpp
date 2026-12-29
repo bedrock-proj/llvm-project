@@ -81,9 +81,10 @@ static DecodeStatus decodePageLevel(MCInst &MI, uint64_t Value, uint64_t,
                                   : MCDisassembler::Fail;
 }
 
+template <unsigned Bits>
 static DecodeStatus decodeRelField(MCInst &MI, uint64_t Value, uint64_t,
                                    const MCDisassembler *) {
-  MI.addOperand(MCOperand::createImm(SignExtend64<8>(Value)));
+  MI.addOperand(MCOperand::createImm(SignExtend64<Bits>(Value)));
   return MCDisassembler::Success;
 }
 

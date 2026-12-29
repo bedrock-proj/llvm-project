@@ -21,12 +21,12 @@
 # RELOC-NEXT:   0xF R_BEDROCK_SUB_ULEB128 _start 0x0
 # RELOC-NEXT: }
 
-## Two calls of 7 bytes become 5, and the padding becomes 2.
+## Two calls of 7 bytes become 4, and the padding becomes 0.
 # RELAX:      section '.data':
-# RELAX-NEXT: 0c0c000c 0000000d 00000000 0000000c
+# RELAX-NEXT: 08080008 00000009 00000000 00000008
 # RELAX-NEXT: 02
 # RELAX:      section '.debug_other':
-# RELAX-NEXT: 0c000000 0c
+# RELAX-NEXT: 08000000 08
 
 # NORELAX:      section '.data':
 # NORELAX-NEXT: 10100010 00000011 00000000 00000010
@@ -34,14 +34,14 @@
 # NORELAX:      section '.debug_other':
 # NORELAX-NEXT: 10000000 10
 
-# DWARF:      FDE {{.*}} pc=00020000...0002000d
+# DWARF:      FDE {{.*}} pc=00020000...00020009
 # DWARF:      DW_CFA_def_cfa: SP +8
-# DWARF:      DW_CFA_advance_loc: 5 to 0x20005
-# DWARF:      DW_CFA_advance_loc: 7 to 0x2000c
+# DWARF:      DW_CFA_advance_loc: 4 to 0x20004
+# DWARF:      DW_CFA_advance_loc: 4 to 0x20008
 # DWARF:      0x0000000000020000 1 {{.*}}
-# DWARF-NEXT: 0x0000000000020005 2 {{.*}}
-# DWARF-NEXT: 0x000000000002000c 3 {{.*}}
-# DWARF-NEXT: 0x000000000002000d 3 {{.*}} end_sequence
+# DWARF-NEXT: 0x0000000000020004 2 {{.*}}
+# DWARF-NEXT: 0x0000000000020008 3 {{.*}}
+# DWARF-NEXT: 0x0000000000020009 3 {{.*}} end_sequence
 
 .text
 .file 1 "a.c"

@@ -48,8 +48,17 @@ movf 0, r1
 movf.q r1, [r2]
 // CHECK-INST: movf.q	r1, [r2]                        ; encoding: [0xcb,0xf0,0x38,0x08,0x82]
 
+call -262144
+// CHECK-INST: call	-262144                         ; encoding: [0xc7,0xe4,0x00,0x00]
+
+call 262144
+// CHECK-INST: call	262144                          ; encoding: [0xd2,0x7f,0x21,0x00,0x00,0x04,0x00]
+
+len 7, call 1000
+// CHECK-INST: call	1000                            ; encoding: [0xd3,0xe0,0x03,0xe8,0x00,0x00,0x00]
+
 call 1000
-// CHECK-INST: call	1000                            ; encoding: [0xca,0x77,0x21,0xe8,0x03]
+// CHECK-INST: call	1000                            ; encoding: [0xc7,0xe0,0x03,0xe8]
 
 calleq -200
 // CHECK-INST: calleq	-200                            ; encoding: [0xca,0x77,0x12,0x38,0xff]

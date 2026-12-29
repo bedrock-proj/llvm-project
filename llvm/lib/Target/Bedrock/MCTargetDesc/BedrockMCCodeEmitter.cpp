@@ -209,11 +209,18 @@ void BedrockMCCodeEmitter::encodeInstruction(const MCInst &MI,
               EA.DisplacementBytes, Out, Fixups);
   }
   bool IsRelative = !BedrockMC::getRelativeForms(MI.getOpcode()).empty();
-  // The shortest jumps hold the target in the last byte of the header.
+  // The shortest transfers hold the target in the last bits of the header. The
+  // fixup is at the byte with its first bit.
   if (IsRelative && BedrockII::getPayloadOperand(Desc, 0) == BedrockII::NoOperand &&
       MI.end()[-1].isExpr()) {
-    Out.pop_back();
-    emitField(MI.end()[-1], FieldUse::Branch, 1, Out, Fixups);
+    const bool IsCall = Desc.isCall();
+    const unsigned Offset = Out.size() - (IsCall ? 3 : 1);
+    Fixups.push_back(MCFixup::create(
+        Offset,
+        MCBinaryExpr::createAdd(MI.end()[-1].getExpr(),
+                                MCConstantExpr::create(Offset, Ctx), Ctx),
+        IsCall ? Bedrock::fixup_bedrock_call19 : Bedrock::fixup_bedrock_brdisp8,
+        /*PCRel=*/true));
   }
   for (unsigned I = 0; I != BedrockII::MaxPayloads; ++I) {
     unsigned OpNo = BedrockII::getPayloadOperand(Desc, I);

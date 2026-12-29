@@ -17,7 +17,7 @@ define void @status_state() {
 }
 
 ; CHECK-LABEL: name: call_status_state
-; CHECK: CALL_rel_I16 @callee, csr_bedrock
+; CHECK: CALL_rel19 @callee, csr_bedrock
 ; CHECK: RDSTATUS_reg
 define i64 @call_status_state() {
   call void @callee()

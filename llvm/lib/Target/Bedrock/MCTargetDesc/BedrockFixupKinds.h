@@ -27,6 +27,7 @@ namespace llvm::Bedrock {
   FIXUP(brdisp16, 16, BRDISP16S)                                               \
   FIXUP(brdisp32, 32, BRDISP32S)                                               \
   FIXUP(call16, 16, CALL16S)                                                   \
+  FIXUP(call19, 19, CALL19S)                                                   \
   FIXUP(call32, 32, CALL32S)                                                   \
   FIXUP(gotpcrel32, 32, GOTPCREL32S)                                           \
   FIXUP(gotpcrel64, 64, GOTPCREL64)                                            \

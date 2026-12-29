@@ -206,8 +206,10 @@ struct RelativeForm {
 ArrayRef<RelativeForm> getRelativeForms(unsigned Opcode);
 
 /// Give a relative instruction to a symbol the narrowest field that the
-/// specifier of the symbol allows. The assembler widens it when it has to.
-void takeNarrowestTarget(MCInst &Inst);
+/// specifier of the symbol allows. The assembler widens it when it has to. A
+/// number takes the narrowest field that holds it, but the opcode does not
+/// become shorter: the parser took the shortest that the text allows.
+void takeNarrowestTarget(MCInst &Inst, const MCInstrInfo &MCII);
 
 /// The operands of REPcc.
 enum RepeatOperand : unsigned { RepeatCond, RepeatCounter, RepeatedBody };

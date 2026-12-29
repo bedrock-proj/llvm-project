@@ -213,6 +213,13 @@ void BedrockAsmBackend::applyFixup(const MCFragment &F, const MCFixup &Fixup,
   unsigned Bits = getFixupKindInfo(Fixup.getKind()).TargetSize;
   if (IsResolved && Bits < 64 && !isIntN(Bits, Value) && !isUIntN(Bits, Value))
     getContext().reportError(Fixup.getLoc(), "the value does not fit");
+  // This field is in the opcode, where the most significant bit is first.
+  if (Fixup.getKind() == Bedrock::fixup_bedrock_call19) {
+    Data[0] |= (Value >> 16) & 7;
+    Data[1] = Value >> 8;
+    Data[2] = Value;
+    return;
+  }
   for (unsigned I = 0; I != Bits / 8; ++I)
     Data[I] = Value >> (8 * I);
 }

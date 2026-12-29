@@ -197,9 +197,9 @@ BedrockMC::getRelativeForms(unsigned Opcode) {
   case Bedrock::Jcc_rel_I32:
     FORMS({Bedrock::Jcc_rel_b, 8}, {Bedrock::Jcc_rel_I16, 16},
           {Bedrock::Jcc_rel_I32, 32})
-  case Bedrock::CALL_rel_I16:
-  case Bedrock::CALL_rel_I32:
-    FORMS({Bedrock::CALL_rel_I16, 16}, {Bedrock::CALL_rel_I32, 32})
+  case Bedrock::CALL_rel19:
+  case Bedrock::CALL_rel:
+    FORMS({Bedrock::CALL_rel19, 19}, {Bedrock::CALL_rel, 32})
   case Bedrock::CALLcc_rel_I16:
   case Bedrock::CALLcc_rel_I32:
     FORMS({Bedrock::CALLcc_rel_I16, 16}, {Bedrock::CALLcc_rel_I32, 32})
@@ -237,12 +237,21 @@ BedrockMC::getRelativeForms(unsigned Opcode) {
 #undef FORMS
 }
 
-void BedrockMC::takeNarrowestTarget(MCInst &Inst) {
+void BedrockMC::takeNarrowestTarget(MCInst &Inst, const MCInstrInfo &MCII) {
   ArrayRef<RelativeForm> Forms = getRelativeForms(Inst.getOpcode());
-  if (Forms.empty() || !Inst.end()[-1].isExpr())
+  if (Forms.empty())
     return;
+  const MCOperand &Target = Inst.end()[-1];
+  if (Target.isImm()) {
+    const unsigned OpcodeBytes = MCII.get(Inst.getOpcode()).getSize();
+    for (const RelativeForm &Form : Forms)
+      if (isIntN(Form.Bits, Target.getImm()) &&
+          MCII.get(Form.Opcode).getSize() >= OpcodeBytes)
+        return Inst.setOpcode(Form.Opcode);
+    return;
+  }
   unsigned Bits =
-      8 * BedrockII::getSpecifierBytes(getSpecifier(Inst.end()[-1].getExpr()));
+      8 * BedrockII::getSpecifierBytes(getSpecifier(Target.getExpr()));
   for (const RelativeForm &Form : reverse(Forms))
     if (Form.Bits >= Bits)
       Inst.setOpcode(Form.Opcode);

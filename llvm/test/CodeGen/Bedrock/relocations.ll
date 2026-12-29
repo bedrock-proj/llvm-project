@@ -15,7 +15,7 @@ define i64 @obj_smoke(i64 %x) {
 ; DISASM-LABEL: <obj_smoke>:
 ; DISASM: add.q [0], r0
 ; DISASM: R_BEDROCK_ABS32S g
-; DISASM: call 0!l
+; DISASM: call 0
 ; DISASM: R_BEDROCK_CALL32S callee
 ; DISASM: ret
   %v = load i64, ptr @g, align 8

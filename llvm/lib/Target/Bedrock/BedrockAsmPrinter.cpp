@@ -201,7 +201,8 @@ void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
     break;
   }
 
-  BedrockMC::takeNarrowestTarget(Inst);
+  BedrockMC::takeNarrowestTarget(
+      Inst, *MF->getSubtarget().getInstrInfo());
   EmitToStreamer(*OutStreamer, Inst);
 }
 

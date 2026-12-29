@@ -245,7 +245,8 @@ enum OutlinedFrame : unsigned {
 static constexpr int64_t ReturnAddressBytes = 8;
 
 /// The bytes of a transfer to an outlined function, which is near, and of RET.
-static constexpr unsigned TransferBytes = 5;
+static constexpr unsigned CallBytes = 4;
+static constexpr unsigned JumpBytes = 5;
 static constexpr unsigned ReturnBytes = 1;
 
 bool BedrockInstrInfo::shouldOutlineFromFunctionByDefault(
@@ -297,7 +298,7 @@ static bool canMoveStack(const MachineInstr &MI) {
 }
 
 static bool isDirectCall(const MachineInstr &MI) {
-  return MI.getOpcode() == Bedrock::CALL_rel_I16;
+  return MI.getOpcode() == Bedrock::CALL_rel19;
 }
 
 outliner::InstrType
@@ -332,7 +333,7 @@ static unsigned getEncodedBytes(const MachineInstr &MI, MachineFunction &MF,
   case Bedrock::TAIL_reg:
     return 2;
   case Bedrock::TAIL_rel:
-    return TransferBytes;
+    return JumpBytes;
   }
   if (MI.isPseudo())
     return 4;
@@ -384,10 +385,13 @@ BedrockInstrInfo::getOutliningCandidateInfo(
         MI, *First.getMF(), Frame == OutlinedTail ? 0 : ReturnAddressBytes);
   }
   for (outliner::Candidate &C : RepeatedSequenceLocs)
-    C.setCallInfo(Frame, TransferBytes);
+    C.setCallInfo(Frame, Frame == OutlinedTail ? JumpBytes : CallBytes);
   return std::make_unique<outliner::OutlinedFunction>(
       RepeatedSequenceLocs, SequenceBytes,
-      OutlinedBytes - SequenceBytes + (Frame == OutlinedCall ? ReturnBytes : 0),
+      OutlinedBytes - SequenceBytes +
+          (Frame == OutlinedCall    ? ReturnBytes
+           : Frame == OutlinedThunk ? JumpBytes - CallBytes
+                                    : 0),
       Frame);
 }
 
@@ -429,7 +433,7 @@ MachineBasicBlock::iterator BedrockInstrInfo::insertOutlinedCall(
     MachineFunction &MF, outliner::Candidate &C) const {
   unsigned Opcode = C.CallConstructionID == OutlinedTail
                         ? Bedrock::TAIL_rel
-                        : Bedrock::CALL_rel_I16;
+                        : Bedrock::CALL_rel19;
   It = BuildMI(MBB, It, DebugLoc(), get(Opcode))
            .addGlobalAddress(M.getNamedValue(MF.getName()));
   return It;

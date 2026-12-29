@@ -403,50 +403,67 @@ struct Transfer {
   uint64_t cond;
 };
 
-static unsigned getFieldBytes(RelType type) {
+static unsigned getFieldBits(RelType type) {
   switch (type) {
   case R_BEDROCK_BRDISP8S:
-    return 1;
+    return 8;
   case R_BEDROCK_BRDISP16S:
   case R_BEDROCK_CALL16S:
   case R_BEDROCK_PLT16S:
-    return 2;
+    return 16;
+  case R_BEDROCK_CALL19S:
+  case R_BEDROCK_PLT19S:
+    return 19;
   case R_BEDROCK_BRDISP32S:
   case R_BEDROCK_CALL32S:
   case R_BEDROCK_PLT32S:
-    return 4;
+    return 32;
   default:
     return 0;
   }
 }
 
-// The relocations of narrower fields, from the narrowest.
-static ArrayRef<uint32_t> getNarrowerTypes(RelType type) {
+// The bytes from the place of the relocation to the end of the field.
+static unsigned getFieldBytes(RelType type) {
+  return divideCeil(getFieldBits(type), 8);
+}
+
+// If the target is in the header. The field then ends with the instruction.
+static bool isInHeader(unsigned fieldBits) {
+  return fieldBits == 8 || fieldBits == 19;
+}
+
+// The relocations of the narrower fields that the transfer has, from the
+// narrowest.
+static ArrayRef<uint32_t> getNarrowerTypes(RelType type,
+                                           const Transfer &transfer) {
   static const uint32_t branch[] = {R_BEDROCK_BRDISP8S, R_BEDROCK_BRDISP16S};
-  static const uint32_t call[] = {R_BEDROCK_CALL16S};
-  static const uint32_t plt[] = {R_BEDROCK_PLT16S};
+  static const uint32_t call[] = {R_BEDROCK_CALL19S};
+  static const uint32_t callIf[] = {R_BEDROCK_CALL16S};
+  static const uint32_t plt[] = {R_BEDROCK_PLT19S};
+  static const uint32_t pltIf[] = {R_BEDROCK_PLT16S};
   switch (type) {
   case R_BEDROCK_BRDISP16S:
     return ArrayRef(branch).take_front(1);
   case R_BEDROCK_BRDISP32S:
     return branch;
   case R_BEDROCK_CALL32S:
-    return call;
+    return transfer.shortForm ? call : callIf;
   case R_BEDROCK_PLT32S:
-    return plt;
+    return transfer.shortForm ? plt : pltIf;
   default:
     return {};
   }
 }
 
 static SmallVector<uint8_t, 17> encodeTransfer(const Transfer &transfer,
-                                               unsigned fieldBytes) {
-  if (fieldBytes == 1)
+                                               RelType type) {
+  if (isInHeader(getFieldBits(type)))
     return BedrockISA::encodeForm(*transfer.shortForm,
                                   {{'c', transfer.cond}, {'i', 0}});
-  SmallVector<uint8_t, 4> field(fieldBytes, 0);
+  SmallVector<uint8_t, 4> field(getFieldBytes(type), 0);
   return BedrockISA::encodeForm(
-      transfer.form, {{'c', transfer.cond}, {'z', fieldBytes == 4}}, field);
+      transfer.form, {{'c', transfer.cond}, {'z', field.size() == 4}}, field);
 }
 
 // The transfer that has its target field at an offset. A length that LEN gives
@@ -456,7 +473,7 @@ static std::optional<Transfer> getTransfer(ArrayRef<uint8_t> content,
   using BedrockISA::Form;
   static const Transfer branches[] = {{Form::JMP_rel, Form::JMP_rel_b, 0},
                                       {Form::Jcc_rel, Form::Jcc_rel_b, 0}};
-  static const Transfer calls[] = {{Form::CALL_rel, std::nullopt, 0},
+  static const Transfer calls[] = {{Form::CALL_rel, Form::CALL_rel19, 0},
                                    {Form::CALLcc_rel, std::nullopt, 0}};
   const unsigned fieldBytes = getFieldBytes(rel.type);
   const bool isBranch =
@@ -472,7 +489,7 @@ static std::optional<Transfer> getTransfer(ArrayRef<uint8_t> content,
     transfer.cond = BedrockISA::extractField(
         BedrockISA::getPattern(transfer.form), *bits, 'c');
     if (inst.take_front(opcodeBytes) ==
-        ArrayRef(encodeTransfer(transfer, fieldBytes)).take_front(opcodeBytes))
+        ArrayRef(encodeTransfer(transfer, rel.type)).take_front(opcodeBytes))
       return transfer;
   }
   return std::nullopt;
@@ -514,21 +531,19 @@ static bool relaxBedrockSection(Ctx &ctx, int pass, InputSection &sec) {
     if (rel.type == R_BEDROCK_ALIGN) {
       remove = getExcessPadding(ctx, sec, rel, fieldVA);
     } else if (ctx.arg.relax && isMarked(relocs, index)) {
-      ArrayRef<uint32_t> types = getNarrowerTypes(rel.type);
       std::optional<Transfer> transfer;
-      if (!types.empty())
+      if (getFieldBits(rel.type) > 8)
         transfer = getTransfer(sec.content(), rel);
       if (transfer) {
         const int64_t distance =
             static_cast<int64_t>(sec.getRelocTargetVA(ctx, rel, fieldVA));
         const size_t size =
-            encodeTransfer(*transfer, getFieldBytes(rel.type)).size();
-        for (uint32_t type : types) {
-          const unsigned bytes = getFieldBytes(type);
-          const uint64_t saved = size - encodeTransfer(*transfer, bytes).size();
+            encodeTransfer(*transfer, rel.type).size();
+        for (uint32_t type : getNarrowerTypes(rel.type, *transfer)) {
+          const uint64_t saved = size - encodeTransfer(*transfer, type).size();
           // After some passes an instruction only becomes longer, so that the
           // passes end.
-          if (!isIntN(8 * bytes, distance) ||
+          if (!isIntN(getFieldBits(type), distance) ||
               (pass >= 4 && saved > previousRemove))
             continue;
           remove = saved;
@@ -615,7 +630,7 @@ void Bedrock::finalizeRelax(int passes) const {
               BedrockISA::getOpcodeBytes(transfer.form);
           copyTo(rel.offset - opcodeBytes);
           SmallVector<uint8_t, 17> inst =
-              encodeTransfer(transfer, getFieldBytes(newType));
+              encodeTransfer(transfer, newType);
           out = llvm::copy(inst, out);
           oldOffset = rel.offset + getFieldBytes(rel.type);
           // The field moves with the opcode, and so does its addend.
@@ -835,6 +850,14 @@ void Bedrock::relocate(uint8_t *loc, const Relocation &rel,
   case R_BEDROCK_PLT16S:
     checkInt(ctx, loc, val, 16, rel);
     write16le(loc, val);
+    break;
+  case R_BEDROCK_CALL19S:
+  case R_BEDROCK_PLT19S:
+    // The field is in the opcode, where the most significant bit is first.
+    checkInt(ctx, loc, val, 19, rel);
+    loc[0] = (loc[0] & 0xf8) | ((val >> 16) & 7);
+    loc[1] = val >> 8;
+    loc[2] = val;
     break;
   case R_BEDROCK_BRDISP32S:
   case R_BEDROCK_CALL32S:

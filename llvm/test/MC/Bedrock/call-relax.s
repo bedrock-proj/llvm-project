@@ -23,7 +23,7 @@ near_target:
   ret
 
 
-  .space 32768
+  .space 262144
 
 far_target:
 
@@ -31,8 +31,8 @@ far_target:
 
 
 ; CHECK-LABEL: <near>:
-; CHECK-NEXT: {{.*}}ca 77 21 00 00 {{.*}}call{{.*}}0
-; CHECK-NEXT: {{.*}}R_BEDROCK_CALL16S{{.*}}near_target
+; CHECK-NEXT: {{.*}}c7 e0 00 00 {{.*}}call{{.*}}0
+; CHECK-NEXT: {{.*}}R_BEDROCK_CALL19S{{.*}}near_target+0x1
 ; CHECK-NEXT: {{.*}}d2 7f 21 00 00 00 00 {{.*}}call{{.*}}0
 ; CHECK-NEXT: {{.*}}R_BEDROCK_CALL32S{{.*}}external
 ; CHECK-NEXT: {{.*}}R_BEDROCK_RELAX

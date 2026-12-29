@@ -208,9 +208,9 @@ public:
   }
   /// A target in the opcode is never a symbol, which leaves the linker the
   /// length that it can take away.
-  bool isRelField() const {
+  template <unsigned Bits> bool isRelField() const {
     std::optional<int64_t> C = getConstant();
-    return C && !getPayloadBytes() && isInt<8>(*C);
+    return C && !getPayloadBytes() && isInt<Bits>(*C);
   }
 
   template <unsigned Mask> bool isCond() const {
@@ -824,7 +824,7 @@ bool BedrockAsmParser::matchStatement(SMLoc Loc, OperandVector &Operands,
         static_cast<BedrockOperand &>(*Operands.back()).getPayloadBytes())
       Inst.setFlags(BedrockII::ExactTarget);
     else
-      BedrockMC::takeNarrowestTarget(Inst);
+      BedrockMC::takeNarrowestTarget(Inst, MII);
     if (S.Len && applyLength(Inst, *S.Len))
       return true;
     Inst.setLoc(Loc);

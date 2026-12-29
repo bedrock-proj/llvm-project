@@ -13,8 +13,8 @@ jmp local_target
 // ASM-NEXT: ; fixup A - offset: 1, value: local_target+1, kind: fixup_bedrock_brdisp8
 
 call local_target
-// ASM: call	local_target                               ; encoding: [0xca,0x77,0x21,A,A]
-// ASM-NEXT: ; fixup A - offset: 3, value: local_target+3, kind: fixup_bedrock_call16
+// ASM: call	local_target                               ; encoding: [0xc7,0xe0'A',A,0b00000AAA]
+// ASM-NEXT: ; fixup A - offset: 1, value: local_target+1, kind: fixup_bedrock_call19
 
 jeq ext_target
 // ASM: jeq	ext_target                               ; encoding: [0xb2,A]
@@ -61,21 +61,21 @@ mov.q [pc + local_target], r0
 
 ; RELOC: Relocation section '.rela.text'
 ; RELOC-DAG: 0000000000000001  {{[0-9a-f]+}}00000011 R_BEDROCK_BRDISP8S {{.*}} local_target + 1
-; RELOC-DAG: 0000000000000005  {{[0-9a-f]+}}00000014 R_BEDROCK_CALL16S {{.*}} local_target + 3
-; RELOC-DAG: 000000000000000a  {{[0-9a-f]+}}00000013 R_BEDROCK_BRDISP32S {{.*}} ext_target + 3
-; RELOC-DAG: 0000000000000011  {{[0-9a-f]+}}00000015 R_BEDROCK_CALL32S {{.*}} ext_target + 3
-; RELOC-DAG: 0000000000000018  {{[0-9a-f]+}}00000003 R_BEDROCK_ABS32S {{.*}} ext_data + 0
-; RELOC-DAG: 000000000000001f  {{[0-9a-f]+}}0000000f R_BEDROCK_PCREL32S {{.*}} ext_target + 3
-; RELOC-DAG: 0000000000000026  {{[0-9a-f]+}}00000007 R_BEDROCK_IMM32S {{.*}} ext_data + 0
-; RELOC-DAG: 000000000000002e  {{[0-9a-f]+}}0000000b R_BEDROCK_DISP32S {{.*}} ext_data + 0
+; RELOC-DAG: 0000000000000003  {{[0-9a-f]+}}00000045 R_BEDROCK_CALL19S {{.*}} local_target + 1
+; RELOC-DAG: 0000000000000009  {{[0-9a-f]+}}00000013 R_BEDROCK_BRDISP32S {{.*}} ext_target + 3
+; RELOC-DAG: 0000000000000010  {{[0-9a-f]+}}00000015 R_BEDROCK_CALL32S {{.*}} ext_target + 3
+; RELOC-DAG: 0000000000000017  {{[0-9a-f]+}}00000003 R_BEDROCK_ABS32S {{.*}} ext_data + 0
+; RELOC-DAG: 000000000000001e  {{[0-9a-f]+}}0000000f R_BEDROCK_PCREL32S {{.*}} ext_target + 3
+; RELOC-DAG: 0000000000000025  {{[0-9a-f]+}}00000007 R_BEDROCK_IMM32S {{.*}} ext_data + 0
+; RELOC-DAG: 000000000000002d  {{[0-9a-f]+}}0000000b R_BEDROCK_DISP32S {{.*}} ext_data + 0
 
 ; DISASM: 0: b0 00 jmp	0
-; DISASM: 2: ca 77 21 00 00 call	0
-; DISASM: 7: d2 7f 02 00 00 00 00 jeq	0!l
-; DISASM: e: d2 7f 13 00 00 00 00 callne	0!l
-; DISASM: 15: d0 38 9a 00 00 00 00 mov.q	[0], r1
-; DISASM: 1c: d0 39 16 00 00 00 00 mov.q	[pc + 0!l], r2
-; DISASM: 23: d3 84 23 00 00 00 00 mov	0!l, r3
-; DISASM: 2a: d4 3a b2 04 00 00 00 00      mov.q	[ds:r4 + 0!l], r5
-; DISASM: 32: 02           	ret
-; DISASM: 33: d0 38 16 00 00 00 00 mov.q	[pc + 0!l], r0
+; DISASM: 2: c7 e0 00 00 call	0
+; DISASM: 6: d2 7f 02 00 00 00 00 jeq	0!l
+; DISASM: d: d2 7f 13 00 00 00 00 callne	0!l
+; DISASM: 14: d0 38 9a 00 00 00 00 mov.q	[0], r1
+; DISASM: 1b: d0 39 16 00 00 00 00 mov.q	[pc + 0!l], r2
+; DISASM: 22: d3 84 23 00 00 00 00 mov	0!l, r3
+; DISASM: 29: d4 3a b2 04 00 00 00 00      mov.q	[ds:r4 + 0!l], r5
+; DISASM: 31: 02           	ret
+; DISASM: 32: d0 38 16 00 00 00 00 mov.q	[pc + 0!l], r0
