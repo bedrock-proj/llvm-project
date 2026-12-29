@@ -135,7 +135,7 @@ define i64 @exchange(ptr %p, i64 %value) {
 ; ASM-LABEL: exchange:
 ; ASM: [[LOOP:.LBB[0-9_]+]]:
 ; ASM: cmpxchg.q/seqcst
-; ASM: jne	[[LOOP]]
+; ASM: cmpjne.l	1, {{r[0-9]+}}, [[LOOP]]
   %old = atomicrmw xchg ptr %p, i64 %value seq_cst, align 8
   ret i64 %old
 }

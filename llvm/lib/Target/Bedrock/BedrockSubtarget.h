@@ -13,6 +13,7 @@
 #include "BedrockISelLowering.h"
 #include "BedrockInstrInfo.h"
 #include "BedrockSelectionDAGInfo.h"
+#include "llvm/CodeGen/MachineScheduler.h"
 #include "llvm/CodeGen/TargetSubtargetInfo.h"
 
 #define GET_SUBTARGETINFO_HEADER
@@ -45,6 +46,15 @@ public:
   }
   const BedrockSelectionDAGInfo *getSelectionDAGInfo() const override {
     return &TSInfo;
+  }
+
+  // The scheduler tracks how many registers are live, and the order of the
+  // source can keep more values than there are registers.
+  bool enableMachineScheduler() const override { return true; }
+  void overrideSchedPolicy(MachineSchedPolicy &Policy,
+                           const SchedRegion &Region) const override {
+    Policy.ShouldTrackPressure = true;
+    Policy.DisableLatencyHeuristic = true;
   }
 };
 

@@ -31,15 +31,16 @@ define i32 @near_fp(i32 %v, i64 %n) nounwind {
 ; CHECK-NEXT:    push r15
 ; CHECK-NEXT:    mov.q sp, r15
 ; CHECK-NEXT:    sub.q 408, sp
-; CHECK-NEXT:    lea.q [r1 + 7], r2
-; CHECK-NEXT:    and.q -8, r2
-; CHECK-NEXT:    mov.q sp, r1
-; CHECK-NEXT:    sub.q r2, r1
-; CHECK-NEXT:    and.q -16, r1
-; CHECK-NEXT:    mov.q r1, sp
+; CHECK-NEXT:    mov.q sp, r2
+; CHECK-NEXT:    lea.q [r1 + 7], r1
+; CHECK-NEXT:    and.q -8, r1
+; CHECK-NEXT:    sub.q r1, r2
+; CHECK-NEXT:    and.q -16, r2
+; CHECK-NEXT:    mov.q r2, sp
 ; CHECK-NEXT:    mov.l r0, [r15 - 4]
 ; CHECK-NEXT:    sub.q 8, sp
 ; CHECK-NEXT:    lea.q [r15 - 404], r0
+; CHECK-NEXT:    mov.q r2, r1
 ; CHECK-NEXT:    call use
 ; CHECK-NEXT:    add.q 8, sp
 ; CHECK-NEXT:    mov.l [r15 - 4], r0

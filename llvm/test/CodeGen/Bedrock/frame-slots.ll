@@ -78,8 +78,8 @@ define i64 @incoming(i64 %a, i64 %b, i64 %c, i64 %d, i64 %e, i64 %f, i64 %g,
 ; O2-NEXT:    sub.q 16, sp
 ; O2-NEXT:    mov.q r2, r8
 ; O2-NEXT:    mov.q r1, r9
-; O2-NEXT:    mov.q r0, [sp + 8]
 ; O2-NEXT:    mov.q [sp + 56], r10
+; O2-NEXT:    mov.q r0, [sp + 8]
 ; O2-NEXT:    lea.q [sp + 8], r0
 ; O2-NEXT:    call use
 ; O2-NEXT:    mov.q r9, r0

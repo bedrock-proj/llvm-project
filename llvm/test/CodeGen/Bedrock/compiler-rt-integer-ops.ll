@@ -170,9 +170,9 @@ define i64 @mulhsu_i64(i64 %lhs, i64 %rhs) nounwind {
 ; CHECK-LABEL: mulhsu_i64:
 ; CHECK:       ; %bb.0:
 ; CHECK-NEXT:    mov.q r0, r2
-; CHECK-NEXT:    mulhu.q r1, r2
-; CHECK-NEXT:    sar.q 63, r0
-; CHECK-NEXT:    mul.q r1, r0
+; CHECK-NEXT:    sar.q 63, r2
+; CHECK-NEXT:    mulhu.q r1, r0
+; CHECK-NEXT:    mul.q r1, r2
 ; CHECK-NEXT:    add.q r2, r0
 ; CHECK-NEXT:    ret
   %lhs.wide = sext i64 %lhs to i128
@@ -408,8 +408,8 @@ define {i32, i32} @udivrem_i32(i32 %dividend, i32 %divisor) nounwind {
 ; CHECK-LABEL: udivrem_i32:
 ; CHECK:       ; %bb.0:
 ; CHECK-NEXT:    mov.q r0, r2
-; CHECK-NEXT:    modu.l r1, r2
 ; CHECK-NEXT:    divu.l r1, r0
+; CHECK-NEXT:    modu.l r1, r2
 ; CHECK-NEXT:    mov.q r2, r1
 ; CHECK-NEXT:    ret
   %quotient = udiv i32 %dividend, %divisor
@@ -494,10 +494,10 @@ define i64 @integer_bit_operations(i64 %value) nounwind {
 ; CHECK:       ; %bb.0:
 ; CHECK-NEXT:    clz.q r0, r1
 ; CHECK-NEXT:    ctz.q r0, r2
-; CHECK-NEXT:    add.q r1, r2
-; CHECK-NEXT:    popcnt.q r0, r1
+; CHECK-NEXT:    popcnt.q r0, r3
 ; CHECK-NEXT:    revbyte.q r0
-; CHECK-NEXT:    add.q r1, r0
+; CHECK-NEXT:    add.q r1, r2
+; CHECK-NEXT:    add.q r3, r0
 ; CHECK-NEXT:    add.q r2, r0
 ; CHECK-NEXT:    ret
   %leading = call i64 @llvm.ctlz.i64(i64 %value, i1 false)

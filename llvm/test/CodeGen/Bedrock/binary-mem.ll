@@ -140,9 +140,9 @@ define i32 @add_mem_source_store_across_load(ptr %ip, ptr %lp, i32 %n) nounwind 
 ; CHECK-NEXT:    extsq.l [r0 + 4], r3
 ; CHECK-NEXT:    extsq.l r2, r4
 ; CHECK-NEXT:    add.q r3, r4
+; CHECK-NEXT:    add.q [r1 + 16], r4
 ; CHECK-NEXT:    add.l r2, r3
 ; CHECK-NEXT:    add.l [r0 + 28], r3
-; CHECK-NEXT:    add.q [r1 + 16], r4
 ; CHECK-NEXT:    add.q r4, [r1 + 40]
 ; CHECK-NEXT:    mov.l r3, [r0 + 28]
 ; CHECK-NEXT:    add.l [r0], r3
@@ -335,9 +335,9 @@ done:
 define i32 @load_postinc_keep_base(ptr %p, ptr %slot) nounwind {
 ; CHECK-LABEL: load_postinc_keep_base:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.l [r0++], r2
-; CHECK-NEXT:    mov.q r0, [r1]
-; CHECK-NEXT:    mov.q r2, r0
+; CHECK-NEXT:    lea.q [r0 + 4], r2
+; CHECK-NEXT:    mov.l [r0], r0
+; CHECK-NEXT:    mov.q r2, [r1]
 ; CHECK-NEXT:    ret
   %v = load i32, ptr %p, align 4
   %next = getelementptr i32, ptr %p, i64 1

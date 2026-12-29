@@ -54,6 +54,10 @@ public:
                     B.NumBaseAdds, B.ScaleCost, B.ImmCost, B.SetupCost);
   }
 
+  // A new step in the loop can save one instruction after it. Such a solution
+  // costs a register and work in each iteration.
+  bool shouldDropLSRSolutionIfLessProfitable() const override { return true; }
+
   bool isHardwareLoopProfitable(Loop *L, ScalarEvolution &SE,
                                 AssumptionCache &AC, TargetLibraryInfo *LibInfo,
                                 HardwareLoopInfo &Info) const override;

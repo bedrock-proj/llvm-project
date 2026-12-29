@@ -8,7 +8,13 @@
 
 include "llvm/Target/Target.td"
 
-def : Processor<"generic", NoItineraries, []>;
+// The ISA has no timing. Without a model, a result would come one cycle after
+// its instruction, and the scheduler would fill the cycle.
+def BedrockModel : SchedMachineModel {
+  let MicroOpBufferSize = 1;
+  let CompleteModel = 0;
+}
+def : ProcessorModel<"generic", BedrockModel, []>;
 
 include "BedrockRegisterInfo.td"
 include "BedrockCallingConv.td"

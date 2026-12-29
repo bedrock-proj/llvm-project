@@ -69,10 +69,10 @@ define void @dynamic(i64 %n) uwtable {
 ; ASM-LABEL: dynamic:
 ; ASM: .cfi_def_cfa_register r15
 ; ASM: and.q -32, r14
-; ASM: mov.q sp, r0
-; ASM-NEXT: sub.q r1, r0
-; ASM-NEXT: and.q -32, r0
-; ASM-NEXT: mov.q r0, sp
+; ASM: mov.q sp, r1
+; ASM: sub.q r0, r1
+; ASM-NEXT: and.q -32, r1
+; ASM-NEXT: mov.q r1, sp
 ; ASM: mov.q r15, sp
 ; ASM-NEXT: sub.q 8, sp
 ; ASM-NEXT: .cfi_def_cfa sp, 24

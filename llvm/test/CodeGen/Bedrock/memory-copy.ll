@@ -72,12 +72,12 @@ define i32 @copy_countdown(ptr %dst, ptr %src, i32 %n) nounwind {
 ; CHECK:       ; %bb.0: ; %entry
 ; CHECK-NEXT:    cmpjlt.l 1, r2, .LBB4_4
 ; CHECK-NEXT:  ; %bb.1: ; %pre
-; CHECK-NEXT:    clr.q r3
-; CHECK-NEXT:    mov.l r2, r4
+; CHECK-NEXT:    mov.l r2, r3
+; CHECK-NEXT:    clr.q r4
 ; CHECK-NEXT:  .LBB4_2: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    mov.q [ds:r1 + r3 * 8], [ds:r0 + r3 * 8]
-; CHECK-NEXT:    ijne.q r3, r4, .LBB4_2
+; CHECK-NEXT:    mov.q [ds:r1 + r4 * 8], [ds:r0 + r4 * 8]
+; CHECK-NEXT:    ijne.q r4, r3, .LBB4_2
 ; CHECK-NEXT:  ; %bb.3: ; %done
 ; CHECK-NEXT:    mov.q r2, r0
 ; CHECK-NEXT:    ret

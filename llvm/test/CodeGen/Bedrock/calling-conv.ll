@@ -78,10 +78,10 @@ define i64 @call_pair_exhaustion() nounwind {
 define void @sret_reserves_r0(ptr sret(%BigResult) %out, i64 %tag,
 ; CHECK-LABEL: sret_reserves_r0:
 ; CHECK:       ; %bb.0:
+; CHECK-NEXT:    mov.q r1, [r0]
 ; CHECK-NEXT:    mov.q r3, [r0 + 24]
 ; CHECK-NEXT:    mov.q r2, [r0 + 16]
 ; CHECK-NEXT:    fmov.d f0, [r0 + 32]
-; CHECK-NEXT:    mov.q r1, [r0]
 ; CHECK-NEXT:    ret
                               i128 %wide, double %factor) nounwind {
   %tag.addr = getelementptr inbounds %BigResult, ptr %out, i64 0, i32 0

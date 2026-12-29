@@ -82,12 +82,12 @@ define i32 @pointer_integer_mix(ptr %base, ptr %end, i32 %count,
 ; CHECK-NEXT:    sar.q 63, r4
 ; CHECK-NEXT:    shr.q 62, r4
 ; CHECK-NEXT:    add.q r3, r4
+; CHECK-NEXT:    and.q -4, r4
+; CHECK-NEXT:    add.q r0, r4
 ; CHECK-NEXT:    mov.l r2, r2
 ; CHECK-NEXT:    mov.q r2, r3
 ; CHECK-NEXT:    shl.q 2, r3
 ; CHECK-NEXT:    add.q r0, r3
-; CHECK-NEXT:    and.q -4, r4
-; CHECK-NEXT:    add.q r0, r4
 ; CHECK-NEXT:    clr.q r6
 ; CHECK-NEXT:    clr.q r5
 ; CHECK-NEXT:  .LBB6_2: ; %loop

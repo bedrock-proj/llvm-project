@@ -7,10 +7,9 @@
 define i64 @backward(ptr %p, i64 %n) nounwind {
 ; CHECK-LABEL: backward:
 ; CHECK:       ; %bb.0: ; %entry
-; CHECK-NEXT:    mov.q r0, r2
-; CHECK-NEXT:    clr.q r0
-; CHECK-NEXT:    lea.q [r2 - 8], r2
 ; CHECK-NEXT:    lea.q [ds:0 + r1 * 8], r1
+; CHECK-NEXT:    lea.q [r0 - 8], r2
+; CHECK-NEXT:    clr.q r0
 ; CHECK-NEXT:  .LBB0_1: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    mov.q r2, r3
@@ -45,10 +44,13 @@ define ptr @store_then_step(ptr %p, i32 %v) nounwind {
   ret ptr %next
 }
 
+; The step is not in the place of the base, so the store cannot do it.
 define ptr @step_then_store(ptr %p, i32 %v) nounwind {
 ; CHECK-LABEL: step_then_store:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    mov.l r1, [--r0]
+; CHECK-NEXT:    lea.q [r0 - 4], r2
+; CHECK-NEXT:    mov.l r1, [r0 - 4]
+; CHECK-NEXT:    mov.q r2, r0
 ; CHECK-NEXT:    ret
   %next = getelementptr i32, ptr %p, i64 -1
   store i32 %v, ptr %next
@@ -89,4 +91,28 @@ define ptr @displacement(ptr %p, i32 %v) nounwind {
   store i32 %v, ptr %field
   %next = getelementptr i32, ptr %p, i64 1
   ret ptr %next
+}
+
+define void @fill_down(ptr %p, i32 %n, i32 %v) nounwind {
+; CHECK-LABEL: fill_down:
+; CHECK:       ; %bb.0: ; %entry
+; CHECK-NEXT:    lea.q [r0 - 4], r0
+; CHECK-NEXT:  .LBB{{[0-9]+}}_1: ; %loop
+; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
+; CHECK-NEXT:    mov.l r2, [--r0 + 4]
+; CHECK-NEXT:    djne.l r1, .LBB{{[0-9]+}}_1
+; CHECK-NEXT:  ; %bb.2: ; %exit
+; CHECK-NEXT:    ret
+entry:
+  br label %loop
+loop:
+  %cur = phi ptr [ %p, %entry ], [ %next, %loop ]
+  %left = phi i32 [ %n, %entry ], [ %dec, %loop ]
+  %next = getelementptr i8, ptr %cur, i64 -4
+  store i32 %v, ptr %next
+  %dec = add i32 %left, -1
+  %more = icmp ne i32 %dec, 0
+  br i1 %more, label %loop, label %exit
+exit:
+  ret void
 }

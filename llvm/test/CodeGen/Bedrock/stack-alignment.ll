@@ -17,13 +17,14 @@ define void @dynamic_aligned_alloca(i64 %size) nounwind {
 ; CHECK-NEXT:    push r15
 ; CHECK-NEXT:    mov.q sp, r15
 ; CHECK-NEXT:    sub.q 8, sp
-; CHECK-NEXT:    lea.q [r0 + 7], r1
-; CHECK-NEXT:    and.q -8, r1
-; CHECK-NEXT:    mov.q sp, r0
-; CHECK-NEXT:    sub.q r1, r0
-; CHECK-NEXT:    and.q -16, r0
-; CHECK-NEXT:    mov.q r0, sp
+; CHECK-NEXT:    mov.q sp, r1
+; CHECK-NEXT:    lea.q [r0 + 7], r0
+; CHECK-NEXT:    and.q -8, r0
+; CHECK-NEXT:    sub.q r0, r1
+; CHECK-NEXT:    and.q -16, r1
+; CHECK-NEXT:    mov.q r1, sp
 ; CHECK-NEXT:    sub.q 8, sp
+; CHECK-NEXT:    mov.q r1, r0
 ; CHECK-NEXT:    call use
 ; CHECK-NEXT:    add.q 8, sp
 ; CHECK-NEXT:    mov.q r15, sp
@@ -43,13 +44,14 @@ define void @dynamic_call_alignment(i64 %size) nounwind {
 ; CHECK-NEXT:    push r15
 ; CHECK-NEXT:    mov.q sp, r15
 ; CHECK-NEXT:    sub.q 8, sp
-; CHECK-NEXT:    lea.q [r0 + 7], r1
-; CHECK-NEXT:    and.q -8, r1
-; CHECK-NEXT:    mov.q sp, r0
-; CHECK-NEXT:    sub.q r1, r0
-; CHECK-NEXT:    and.q -16, r0
-; CHECK-NEXT:    mov.q r0, sp
+; CHECK-NEXT:    mov.q sp, r1
+; CHECK-NEXT:    lea.q [r0 + 7], r0
+; CHECK-NEXT:    and.q -8, r0
+; CHECK-NEXT:    sub.q r0, r1
+; CHECK-NEXT:    and.q -16, r1
+; CHECK-NEXT:    mov.q r1, sp
 ; CHECK-NEXT:    sub.q 8, sp
+; CHECK-NEXT:    mov.q r1, r0
 ; CHECK-NEXT:    call use
 ; CHECK-NEXT:    add.q 8, sp
 ; CHECK-NEXT:    mov.q r15, sp

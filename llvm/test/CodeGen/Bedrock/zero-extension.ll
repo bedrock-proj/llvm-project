@@ -279,16 +279,16 @@ define i64 @of_loop(ptr %p, i32 %n) {
 ; CHECK-NEXT:  ; %bb.0: ; %entry
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
-; CHECK-NEXT:    mov.q r0, r2
-; CHECK-NEXT:    clr.q r0
+; CHECK-NEXT:    clr.q r2
 ; CHECK-NEXT:    clr.q r3
 ; CHECK-NEXT:  .LBB11_1: ; %loop
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    extsq.l r3, r4
-; CHECK-NEXT:    mov.b [ds:r2 + r4 * 1], r4
-; CHECK-NEXT:    xor.l r4, r0
+; CHECK-NEXT:    mov.b [ds:r0 + r4 * 1], r4
+; CHECK-NEXT:    xor.l r4, r2
 ; CHECK-NEXT:    ijne.l r3, r1, .LBB11_1
 ; CHECK-NEXT:  ; %bb.2: ; %exit
+; CHECK-NEXT:    mov.q r2, r0
 ; CHECK-NEXT:    ret
 entry:
   br label %loop

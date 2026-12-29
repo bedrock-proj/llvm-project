@@ -155,15 +155,15 @@ define double @from_u64_d(i64 %a) nounwind {
 define void @unary(ptr %p, double %a) nounwind {
 ; CHECK-LABEL: unary:
 ; CHECK:       ; %bb.0:
-; CHECK-NEXT:    fabs.d f0, [r0 + 56]
-; CHECK-NEXT:    fint.d f0, [r0 + 48]
-; CHECK-NEXT:    fround.d f0, [r0 + 40]
-; CHECK-NEXT:    ftrunc.d f0, [r0 + 32]
-; CHECK-NEXT:    fceil.d f0, [r0 + 24]
-; CHECK-NEXT:    ffloor.d f0, [r0 + 16]
 ; CHECK-NEXT:    fmov.d [r0], f1
-; CHECK-NEXT:    fneg.d f0, [r0]
 ; CHECK-NEXT:    fsqrt.d f1, [r0 + 8]
+; CHECK-NEXT:    ffloor.d f0, [r0 + 16]
+; CHECK-NEXT:    fceil.d f0, [r0 + 24]
+; CHECK-NEXT:    ftrunc.d f0, [r0 + 32]
+; CHECK-NEXT:    fround.d f0, [r0 + 40]
+; CHECK-NEXT:    fint.d f0, [r0 + 48]
+; CHECK-NEXT:    fabs.d f0, [r0 + 56]
+; CHECK-NEXT:    fneg.d f0, [r0]
 ; CHECK-NEXT:    ret
   %x = load double, ptr %p
   %v1 = call double @llvm.sqrt.f64(double %x)
