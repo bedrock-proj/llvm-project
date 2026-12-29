@@ -194,6 +194,12 @@ uint64_t BedrockFrameLowering::getFrameBytes(const MachineFunction &MF) const {
   return alignTo(Bytes + SlotBytes, FrameAlignment) - SlotBytes;
 }
 
+// The assembler has no initial state for it.
+void BedrockFrameLowering::emitEntryCFI(CFIInstBuilder &CFI) {
+  CFI.buildDefCFA(Bedrock::SP, ReturnAddressBytes);
+  CFI.buildOffset(Bedrock::PC, -int64_t(ReturnAddressBytes));
+}
+
 void BedrockFrameLowering::emitPrologue(MachineFunction &MF,
                                         MachineBasicBlock &MBB) const {
   constexpr MachineInstr::MIFlag Flag = MachineInstr::FrameSetup;
@@ -208,12 +214,8 @@ void BedrockFrameLowering::emitPrologue(MachineFunction &MF,
   MFI.setStackSize(FrameBytes);
 
   CFIInstBuilder CFI(MBB, I, Flag);
-  if (HasMoves) {
-    // At the entry, the return address is at SP. The assembler has no initial
-    // state for it.
-    CFI.buildDefCFA(Bedrock::SP, ReturnAddressBytes);
-    CFI.buildOffset(Bedrock::PC, -int64_t(ReturnAddressBytes));
-  }
+  if (HasMoves)
+    emitEntryCFI(CFI);
 
   // The pushes are already there.
   ArrayRef<CalleeSavedInfo> CSI = MFI.getCalleeSavedInfo();

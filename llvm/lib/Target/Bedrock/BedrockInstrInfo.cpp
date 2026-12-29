@@ -8,10 +8,14 @@
 
 #include "BedrockInstrInfo.h"
 #include "Bedrock.h"
+#include "BedrockFrameLowering.h"
 #include "BedrockSubtarget.h"
+#include "llvm/CodeGen/CFIInstBuilder.h"
 #include "llvm/CodeGen/MachineFrameInfo.h"
 #include "llvm/CodeGen/MachineInstrBuilder.h"
 #include "llvm/CodeGen/MachineMemOperand.h"
+#include "llvm/IR/Module.h"
+#include "llvm/MC/MCExpr.h"
 #include "llvm/Target/TargetMachine.h"
 
 using namespace llvm;
@@ -223,4 +227,210 @@ bool BedrockInstrInfo::reverseBranchCondition(
   // A condition and its opposite differ in the lowest bit.
   Cond[0].setImm(Cond[0].getImm() ^ 1);
   return false;
+}
+
+namespace {
+/// How the sequence is reached, and how it returns.
+enum OutlinedFrame : unsigned {
+  /// It ends with a return. A jump goes to it, and SP does not change.
+  OutlinedTail,
+  /// It ends with a call, which becomes a jump. The callee has the same stack
+  /// as before, and returns to the place that the sequence was in.
+  OutlinedThunk,
+  /// A call goes to it, and a return is added.
+  OutlinedCall,
+};
+} // namespace
+
+static constexpr int64_t ReturnAddressBytes = 8;
+
+/// The bytes of a transfer to an outlined function, which is near, and of RET.
+static constexpr unsigned TransferBytes = 5;
+static constexpr unsigned ReturnBytes = 1;
+
+bool BedrockInstrInfo::shouldOutlineFromFunctionByDefault(
+    MachineFunction &MF) const {
+  return MF.getFunction().hasMinSize();
+}
+
+bool BedrockInstrInfo::isFunctionSafeToOutlineFrom(
+    MachineFunction &MF, bool OutlineFromLinkOnceODRs) const {
+  const Function &F = MF.getFunction();
+  // The linker can drop a copy of the first. The code of the second has to stay
+  // in its section, and the third has only its own instructions.
+  return (OutlineFromLinkOnceODRs || !F.hasLinkOnceODRLinkage()) &&
+         !F.hasSection() && !F.hasFnAttribute(Attribute::Naked);
+}
+
+/// The displacement of an EA from SP that can become 8 larger, if the EA at
+/// operand OpNo is one.
+static const MachineOperand *getStackDisplacement(const MachineInstr &MI,
+                                                  unsigned OpNo) {
+  const MachineOperand &Base = MI.getOperand(OpNo + BedrockII::EABase);
+  const MachineOperand &Disp = MI.getOperand(OpNo + BedrockII::EADisplacement);
+  unsigned Mode = MI.getOperand(OpNo + BedrockII::EAMode).getImm();
+  if (!Base.isReg() || Base.getReg() != Bedrock::SP || !Disp.isImm() ||
+      BedrockII::getEAUpdate(Mode) != BedrockISA::EAUpdate::None ||
+      BedrockII::getEADisplacementBytes(Mode) != 0)
+    return nullptr;
+  return &Disp;
+}
+
+/// If the instruction does the same when SP is lower by the return address and
+/// its displacements from SP are higher by as much.
+static bool canMoveStack(const MachineInstr &MI) {
+  const MCInstrDesc &Desc = MI.getDesc();
+  if (MI.isPseudo() && MI.isCall())
+    return false;
+  SmallVector<unsigned, 2> Bases;
+  for (unsigned High : {0, 1}) {
+    unsigned OpNo = BedrockII::getEAOperand(Desc, High);
+    if (!MI.isPseudo() && OpNo != BedrockII::NoOperand &&
+        getStackDisplacement(MI, OpNo))
+      Bases.push_back(OpNo + BedrockII::EABase);
+  }
+  for (const MachineOperand &MO : MI.operands())
+    if (MO.isReg() && MO.getReg() == Bedrock::SP &&
+        !is_contained(Bases, MO.getOperandNo()))
+      return false;
+  return true;
+}
+
+static bool isDirectCall(const MachineInstr &MI) {
+  return MI.getOpcode() == Bedrock::CALL_rel_I16;
+}
+
+outliner::InstrType
+BedrockInstrInfo::getOutliningTypeImpl(const MachineModuleInfo &MMI,
+                                       MachineBasicBlock::iterator &MIT,
+                                       unsigned Flags) const {
+  const MachineInstr &MI = *MIT;
+  // The offsets of the frame are not the same in two functions.
+  if (MI.isCFIInstruction())
+    return outliner::InstrType::Illegal;
+  if (MI.isTerminator())
+    return MI.isReturn() ? outliner::InstrType::Legal
+                         : outliner::InstrType::Illegal;
+  // The sequence can go up to the return.
+  if (MI.getParent()->back().isReturn())
+    return outliner::InstrType::Legal;
+  if (isDirectCall(MI))
+    return outliner::InstrType::LegalTerminator;
+  return !MI.isCall() && canMoveStack(MI) ? outliner::InstrType::Legal
+                                          : outliner::InstrType::Illegal;
+}
+
+/// About the bytes that the assembler makes of the instruction, when its
+/// displacements from SP are larger by StackOffset.
+static unsigned getEncodedBytes(const MachineInstr &MI, MachineFunction &MF,
+                                int64_t StackOffset) {
+  if (MI.isMetaInstruction())
+    return 0;
+  switch (MI.getOpcode()) {
+  case Bedrock::RESTORE_PAIR:
+  case Bedrock::RESTORE_FPAIR:
+  case Bedrock::TAIL_reg:
+    return 2;
+  case Bedrock::TAIL_rel:
+    return TransferBytes;
+  }
+  if (MI.isPseudo())
+    return 4;
+  const TargetSubtargetInfo &STI = MF.getSubtarget();
+  MCInst Inst;
+  Inst.setOpcode(MI.getOpcode());
+  for (const MachineOperand &MO : MI.explicit_operands()) {
+    if (MO.isReg())
+      Inst.addOperand(MCOperand::createReg(MO.getReg()));
+    else if (MO.isImm())
+      Inst.addOperand(MCOperand::createImm(MO.getImm()));
+    else
+      Inst.addOperand(
+          MCOperand::createExpr(MCConstantExpr::create(0, MF.getContext())));
+  }
+  for (unsigned High : {0, 1}) {
+    unsigned OpNo = BedrockII::getEAOperand(MI.getDesc(), High);
+    if (OpNo == BedrockII::NoOperand)
+      continue;
+    if (const MachineOperand *Disp = getStackDisplacement(MI, OpNo))
+      Inst.getOperand(OpNo + BedrockII::EADisplacement)
+          .setImm(Disp->getImm() + StackOffset);
+  }
+  return BedrockMC::getRequiredBytes(Inst, *STI.getInstrInfo(),
+                                     *STI.getRegisterInfo());
+}
+
+std::optional<std::unique_ptr<outliner::OutlinedFunction>>
+BedrockInstrInfo::getOutliningCandidateInfo(
+    const MachineModuleInfo &MMI,
+    std::vector<outliner::Candidate> &RepeatedSequenceLocs,
+    unsigned MinRepeats) const {
+  // All of them are the same instructions.
+  outliner::Candidate &First = RepeatedSequenceLocs.front();
+  const MachineInstr &Last = First.back();
+  OutlinedFrame Frame = Last.isReturn()      ? OutlinedTail
+                        : isDirectCall(Last) ? OutlinedThunk
+                                             : OutlinedCall;
+  if (Frame != OutlinedTail)
+    for (const MachineInstr &MI : First)
+      if (!(&MI == &Last && Frame == OutlinedThunk) &&
+          !MI.isMetaInstruction() && (MI.isCall() || !canMoveStack(MI)))
+        return std::nullopt;
+
+  unsigned SequenceBytes = 0, OutlinedBytes = 0;
+  for (const MachineInstr &MI : First) {
+    SequenceBytes += getEncodedBytes(MI, *First.getMF(), 0);
+    OutlinedBytes += getEncodedBytes(
+        MI, *First.getMF(), Frame == OutlinedTail ? 0 : ReturnAddressBytes);
+  }
+  for (outliner::Candidate &C : RepeatedSequenceLocs)
+    C.setCallInfo(Frame, TransferBytes);
+  return std::make_unique<outliner::OutlinedFunction>(
+      RepeatedSequenceLocs, SequenceBytes,
+      OutlinedBytes - SequenceBytes + (Frame == OutlinedCall ? ReturnBytes : 0),
+      Frame);
+}
+
+void BedrockInstrInfo::buildOutlinedFrame(
+    MachineBasicBlock &MBB, MachineFunction &MF,
+    const outliner::OutlinedFunction &OF) const {
+  if (OF.FrameConstructionID != OutlinedTail)
+    for (MachineInstr &MI : MBB)
+      for (unsigned High : {0, 1}) {
+        unsigned OpNo = BedrockII::getEAOperand(MI.getDesc(), High);
+        if (MI.isPseudo() || OpNo == BedrockII::NoOperand)
+          continue;
+        if (const MachineOperand *Disp = getStackDisplacement(MI, OpNo))
+          MI.getOperand(Disp->getOperandNo())
+              .setImm(Disp->getImm() + ReturnAddressBytes);
+      }
+
+  if (OF.FrameConstructionID == OutlinedThunk) {
+    MachineInstr &Call = MBB.back();
+    MachineInstrBuilder Tail =
+        BuildMI(MBB, Call, DebugLoc(), get(Bedrock::TAIL_rel));
+    // The target, the arguments and the registers that the callee keeps.
+    for (const MachineOperand &MO : Call.operands())
+      if (!MO.isReg() || (MO.isUse() && MO.getReg() != Bedrock::SP))
+        Tail.add(MO);
+    Call.eraseFromParent();
+  } else if (OF.FrameConstructionID == OutlinedCall) {
+    BuildMI(MBB, MBB.end(), DebugLoc(), get(Bedrock::RET_ret));
+  }
+
+  if (MF.needsFrameMoves()) {
+    CFIInstBuilder CFI(MBB, MBB.begin(), MachineInstr::FrameSetup);
+    BedrockFrameLowering::emitEntryCFI(CFI);
+  }
+}
+
+MachineBasicBlock::iterator BedrockInstrInfo::insertOutlinedCall(
+    Module &M, MachineBasicBlock &MBB, MachineBasicBlock::iterator &It,
+    MachineFunction &MF, outliner::Candidate &C) const {
+  unsigned Opcode = C.CallConstructionID == OutlinedTail
+                        ? Bedrock::TAIL_rel
+                        : Bedrock::CALL_rel_I16;
+  It = BuildMI(MBB, It, DebugLoc(), get(Opcode))
+           .addGlobalAddress(M.getNamedValue(MF.getName()));
+  return It;
 }

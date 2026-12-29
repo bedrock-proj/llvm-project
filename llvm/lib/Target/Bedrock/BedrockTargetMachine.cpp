@@ -53,6 +53,8 @@ BedrockTargetMachine::BedrockTargetMachine(const Target &T, const Triple &TT,
                                CM.value_or(CodeModel::Small), OL),
       TLOF(std::make_unique<BedrockTargetObjectFile>()) {
   initAsmInfo();
+  setMachineOutliner(true);
+  setSupportsDefaultOutlining(true);
 }
 
 const BedrockSubtarget *

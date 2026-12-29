@@ -15,6 +15,7 @@
 namespace llvm {
 
 class BedrockSubtarget;
+class CFIInstBuilder;
 
 /// The frame of a function, from high to low addresses:
 ///
@@ -41,6 +42,10 @@ public:
 
   /// If a local object needs more alignment than SP has.
   bool isRealigned(const MachineFunction &MF) const;
+
+  /// The call frame information of a function at its entry, where the return
+  /// address is at SP.
+  static void emitEntryCFI(CFIInstBuilder &CFI);
 
   void emitPrologue(MachineFunction &MF, MachineBasicBlock &MBB) const override;
   void emitEpilogue(MachineFunction &MF, MachineBasicBlock &MBB) const override;
