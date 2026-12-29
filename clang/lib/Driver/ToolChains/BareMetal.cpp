@@ -167,6 +167,11 @@ static bool detectGCCToolchainAdjacent(const Driver &D) {
 //
 // To use the `clang-runtimes` path, ensure that `../<target-triple>/lib/crt0.o`
 // does not exist relative to the driver.
+// The math functions of the C libraries of this target do not set errno.
+bool BareMetal::IsMathErrnoDefault() const {
+  return !isBedrockBareMetal(getTriple());
+}
+
 std::string BareMetal::computeSysRoot() const {
   // Use Baremetal::sysroot if it has already been set.
   if (!SysRoot.empty())
