@@ -31114,78 +31114,34 @@ def TCANCEL_tcancel : BedrockForm<"TCANCEL", 2, (outs), (ins),
   let hasSideEffects = 1;
 }
 
-def TESTJcc_regs_B_I8 : BedrockForm<"TESTJcc", 3, (outs), (ins cc_fffc:$cc, GPR64:$rhs, GPR64:$lhs, rel_i8:$target),
-    "testj${cc}.b\t$rhs, $lhs, $target", ""> {
-  bits<4> cc;
+def TESTJcc_reg_L : BedrockForm<"TESTJcc", 3, (outs), (ins cc_eq_ne:$cc, GPR64:$rhs, rel_f8:$target),
+    "testj${cc}.l\t$rhs, $rhs, $target", ""> {
+  bits<1> cc;
   bits<4> rhs;
-  bits<4> lhs;
-  bits<0> target;
+  bits<8> target;
   let Inst{23-22} = 0b11;
   let Inst{17-15} = 0b110;
-  let Inst{14} = 0b0;
-  let Inst{13-12} = 0b00;
-  let Inst{11-8} = cc{3-0};
-  let Inst{7-4} = rhs{3-0};
-  let Inst{3-0} = lhs{3-0};
-  let Payload0 = 3;
-  let Payload0Bytes = 1;
+  let Inst{14} = cc{0};
+  let Inst{13} = 0b0;
+  let Inst{12} = 0b0;
+  let Inst{11-8} = rhs{3-0};
+  let Inst{7-0} = target{7-0};
   let isBranch = 1;
   let isTerminator = 1;
 }
 
-def TESTJcc_regs_B_I16 : BedrockForm<"TESTJcc", 3, (outs), (ins cc_fffc:$cc, GPR64:$rhs, GPR64:$lhs, rel_i16:$target),
-    "testj${cc}.b\t$rhs, $lhs, $target", ""> {
-  bits<4> cc;
+def TESTJcc_reg_Q : BedrockForm<"TESTJcc", 3, (outs), (ins cc_eq_ne:$cc, GPR64:$rhs, rel_f8:$target),
+    "testj${cc}.q\t$rhs, $rhs, $target", ""> {
+  bits<1> cc;
   bits<4> rhs;
-  bits<4> lhs;
-  bits<0> target;
+  bits<8> target;
   let Inst{23-22} = 0b11;
   let Inst{17-15} = 0b110;
-  let Inst{14} = 0b1;
-  let Inst{13-12} = 0b00;
-  let Inst{11-8} = cc{3-0};
-  let Inst{7-4} = rhs{3-0};
-  let Inst{3-0} = lhs{3-0};
-  let Payload0 = 3;
-  let Payload0Bytes = 2;
-  let isBranch = 1;
-  let isTerminator = 1;
-}
-
-def TESTJcc_regs_W_I8 : BedrockForm<"TESTJcc", 3, (outs), (ins cc_fffc:$cc, GPR64:$rhs, GPR64:$lhs, rel_i8:$target),
-    "testj${cc}.w\t$rhs, $lhs, $target", ""> {
-  bits<4> cc;
-  bits<4> rhs;
-  bits<4> lhs;
-  bits<0> target;
-  let Inst{23-22} = 0b11;
-  let Inst{17-15} = 0b110;
-  let Inst{14} = 0b0;
-  let Inst{13-12} = 0b01;
-  let Inst{11-8} = cc{3-0};
-  let Inst{7-4} = rhs{3-0};
-  let Inst{3-0} = lhs{3-0};
-  let Payload0 = 3;
-  let Payload0Bytes = 1;
-  let isBranch = 1;
-  let isTerminator = 1;
-}
-
-def TESTJcc_regs_W_I16 : BedrockForm<"TESTJcc", 3, (outs), (ins cc_fffc:$cc, GPR64:$rhs, GPR64:$lhs, rel_i16:$target),
-    "testj${cc}.w\t$rhs, $lhs, $target", ""> {
-  bits<4> cc;
-  bits<4> rhs;
-  bits<4> lhs;
-  bits<0> target;
-  let Inst{23-22} = 0b11;
-  let Inst{17-15} = 0b110;
-  let Inst{14} = 0b1;
-  let Inst{13-12} = 0b01;
-  let Inst{11-8} = cc{3-0};
-  let Inst{7-4} = rhs{3-0};
-  let Inst{3-0} = lhs{3-0};
-  let Payload0 = 3;
-  let Payload0Bytes = 2;
+  let Inst{14} = cc{0};
+  let Inst{13} = 0b0;
+  let Inst{12} = 0b1;
+  let Inst{11-8} = rhs{3-0};
+  let Inst{7-0} = target{7-0};
   let isBranch = 1;
   let isTerminator = 1;
 }
@@ -31199,7 +31155,8 @@ def TESTJcc_regs_L_I8 : BedrockForm<"TESTJcc", 3, (outs), (ins cc_fffc:$cc, GPR6
   let Inst{23-22} = 0b11;
   let Inst{17-15} = 0b110;
   let Inst{14} = 0b0;
-  let Inst{13-12} = 0b10;
+  let Inst{13} = 0b1;
+  let Inst{12} = 0b0;
   let Inst{11-8} = cc{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = lhs{3-0};
@@ -31218,7 +31175,8 @@ def TESTJcc_regs_L_I16 : BedrockForm<"TESTJcc", 3, (outs), (ins cc_fffc:$cc, GPR
   let Inst{23-22} = 0b11;
   let Inst{17-15} = 0b110;
   let Inst{14} = 0b1;
-  let Inst{13-12} = 0b10;
+  let Inst{13} = 0b1;
+  let Inst{12} = 0b0;
   let Inst{11-8} = cc{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = lhs{3-0};
@@ -31237,7 +31195,8 @@ def TESTJcc_regs_Q_I8 : BedrockForm<"TESTJcc", 3, (outs), (ins cc_fffc:$cc, GPR6
   let Inst{23-22} = 0b11;
   let Inst{17-15} = 0b110;
   let Inst{14} = 0b0;
-  let Inst{13-12} = 0b11;
+  let Inst{13} = 0b1;
+  let Inst{12} = 0b1;
   let Inst{11-8} = cc{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = lhs{3-0};
@@ -31256,7 +31215,88 @@ def TESTJcc_regs_Q_I16 : BedrockForm<"TESTJcc", 3, (outs), (ins cc_fffc:$cc, GPR
   let Inst{23-22} = 0b11;
   let Inst{17-15} = 0b110;
   let Inst{14} = 0b1;
-  let Inst{13-12} = 0b11;
+  let Inst{13} = 0b1;
+  let Inst{12} = 0b1;
+  let Inst{11-8} = cc{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = lhs{3-0};
+  let Payload0 = 3;
+  let Payload0Bytes = 2;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def TESTJcc_regs_bw_B_I8 : BedrockForm<"TESTJcc", 4, (outs), (ins cc_fffc:$cc, GPR64:$rhs, GPR64:$lhs, rel_i8:$target),
+    "testj${cc}.b\t$rhs, $lhs, $target", ""> {
+  bits<4> cc;
+  bits<4> rhs;
+  bits<4> lhs;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-15} = 0b11110101010;
+  let Inst{14} = 0b0;
+  let Inst{13} = 0b1;
+  let Inst{12} = 0b0;
+  let Inst{11-8} = cc{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = lhs{3-0};
+  let Payload0 = 3;
+  let Payload0Bytes = 1;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def TESTJcc_regs_bw_B_I16 : BedrockForm<"TESTJcc", 4, (outs), (ins cc_fffc:$cc, GPR64:$rhs, GPR64:$lhs, rel_i16:$target),
+    "testj${cc}.b\t$rhs, $lhs, $target", ""> {
+  bits<4> cc;
+  bits<4> rhs;
+  bits<4> lhs;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-15} = 0b11110101010;
+  let Inst{14} = 0b0;
+  let Inst{13} = 0b1;
+  let Inst{12} = 0b1;
+  let Inst{11-8} = cc{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = lhs{3-0};
+  let Payload0 = 3;
+  let Payload0Bytes = 2;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def TESTJcc_regs_bw_W_I8 : BedrockForm<"TESTJcc", 4, (outs), (ins cc_fffc:$cc, GPR64:$rhs, GPR64:$lhs, rel_i8:$target),
+    "testj${cc}.w\t$rhs, $lhs, $target", ""> {
+  bits<4> cc;
+  bits<4> rhs;
+  bits<4> lhs;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-15} = 0b11110101010;
+  let Inst{14} = 0b1;
+  let Inst{13} = 0b1;
+  let Inst{12} = 0b0;
+  let Inst{11-8} = cc{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = lhs{3-0};
+  let Payload0 = 3;
+  let Payload0Bytes = 1;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def TESTJcc_regs_bw_W_I16 : BedrockForm<"TESTJcc", 4, (outs), (ins cc_fffc:$cc, GPR64:$rhs, GPR64:$lhs, rel_i16:$target),
+    "testj${cc}.w\t$rhs, $lhs, $target", ""> {
+  bits<4> cc;
+  bits<4> rhs;
+  bits<4> lhs;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-15} = 0b11110101010;
+  let Inst{14} = 0b1;
+  let Inst{13} = 0b1;
+  let Inst{12} = 0b1;
   let Inst{11-8} = cc{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = lhs{3-0};

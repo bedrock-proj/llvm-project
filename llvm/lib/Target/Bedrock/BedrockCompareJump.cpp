@@ -139,9 +139,9 @@ static bool joinLowTest(MachineInstr &Test, MachineInstr &Jump,
     return false;
   unsigned Opcode;
   if (Test.getOperand(0).getImm() == 0xff)
-    Opcode = Bedrock::TESTJcc_regs_B_I8;
+    Opcode = Bedrock::TESTJcc_regs_bw_B_I8;
   else if (Test.getOperand(0).getImm() == 0xffff)
-    Opcode = Bedrock::TESTJcc_regs_W_I8;
+    Opcode = Bedrock::TESTJcc_regs_bw_W_I8;
   else
     return false;
   Register Reg = Test.getOperand(1).getReg();

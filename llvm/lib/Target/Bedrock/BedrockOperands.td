@@ -197,6 +197,11 @@ class CondOperand<string mask> : Operand<i32> {
 foreach Mask = ["ffff", "fffc", "fffd"] in
   def cc_#Mask : CondOperand<Mask>;
 
+// EQ or NE, which one bit selects.
+def cc_eq_ne : CondOperand<"000c"> {
+  let DecoderMethod = "decodeEqualCond";
+}
+
 def OrderAsmOperand : AsmOperandClass {
   let Name = "Order";
 }

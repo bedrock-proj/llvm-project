@@ -108,6 +108,25 @@ cmpjlt.b r1, r2, 100
 testjeq.q r3, r4, -5
 // CHECK-INST: testjeq.q	r3, r4, -5              ; encoding: [0xc7,0x32,0x34,0xfb]
 
+// A test if one register is zero has its target in the opcode when it is near.
+testjeq.q r1, r1, 127
+// CHECK-INST: testjeq.q	r1, r1, 127{{ *}}; encoding: [0xc3,0x11,0x7f]
+
+testjne.l r15, r15, -128
+// CHECK-INST: testjne.l	r15, r15, -128{{ *}}; encoding: [0xc3,0x4f,0x80]
+
+testjeq.q r1, r1, 128
+// CHECK-INST: testjeq.q	r1, r1, 128{{ *}}; encoding: [0xcb,0x72,0x11,0x80,0x00]
+
+testjmi.q r1, r1, 5
+// CHECK-INST: testjmi.q	r1, r1, 5{{ *}}; encoding: [0xc7,0x36,0x11,0x05]
+
+testjeq.b r1, r1, 5
+// CHECK-INST: testjeq.b	r1, r1, 5{{ *}}; encoding: [0xcb,0xd5,0x22,0x11,0x05]
+
+testjne.w r2, r3, -300
+// CHECK-INST: testjne.w	r2, r3, -300{{ *}}; encoding: [0xcf,0xd5,0x73,0x23,0xd4,0xfe]
+
 lcall r1, [r2]
 // CHECK-INST: lcall	r1, [r2]                        ; encoding: [0xc7,0xc6,0x00,0x82]
 

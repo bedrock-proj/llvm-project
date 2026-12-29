@@ -28,3 +28,20 @@ wider:
   .zero 200
 .Lfar:
   ret
+
+# A test if one register is zero names the register twice in every form.
+# CHECK-LABEL: <zero_test>:
+# CHECK-NEXT: c3 13 {{.*}} testjeq.q r3, r3
+# CHECK-NEXT: R_BEDROCK_BRDISP8S .Lnear_zero+0x2
+# CHECK-NEXT: cb 63 44 {{.*}} testjne.l r4, r4
+# CHECK-NEXT: R_BEDROCK_BRDISP16S .Lfar_zero+0x3
+# CHECK-NEXT: c7 32 33 {{.*}} testjeq.q r3, r3
+# CHECK-NEXT: R_BEDROCK_BRDISP8S .Lnear_zero+0x3
+zero_test:
+  testjeq.q r3, r3, .Lnear_zero
+  testjne.l r4, r4, .Lfar_zero
+  testjeq.q r3, r3, .Lnear_zero!b
+.Lnear_zero:
+  .zero 200
+.Lfar_zero:
+  ret

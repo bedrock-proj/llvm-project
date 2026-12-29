@@ -256,7 +256,7 @@ bool BedrockAsmBackend::fixupNeedsRelaxationAdvanced(const MCFragment &F,
 
 void BedrockAsmBackend::relaxInstruction(MCInst &Inst,
                                          const MCSubtargetInfo &STI) const {
-  Inst.setOpcode(getWiderForm(Inst.getOpcode())->Opcode);
+  BedrockMC::setRelativeForm(Inst, getWiderForm(Inst.getOpcode())->Opcode);
 }
 
 /// In a section that the linker shortens, the linker also makes the alignments.

@@ -212,6 +212,10 @@ struct RelativeForm {
 /// instruction has no relative target. The target is the last operand.
 ArrayRef<RelativeForm> getRelativeForms(unsigned Opcode);
 
+/// Gives the instruction the opcode of another of its relative forms, which is
+/// not a narrower one.
+void setRelativeForm(MCInst &Inst, unsigned Opcode);
+
 /// Give a relative instruction to a symbol the narrowest field that the
 /// specifier of the symbol allows. The assembler widens it when it has to. A
 /// number takes the narrowest field that holds it, but the opcode does not

@@ -227,17 +227,54 @@ BedrockMC::getRelativeForms(unsigned Opcode) {
     SHORT_IMMEDIATE_JUMPS(CMPJcc_imm_reg_W)
     SHORT_IMMEDIATE_JUMPS(CMPJcc_imm_reg_L)
     SHORT_IMMEDIATE_JUMPS(CMPJcc_imm_reg_Q)
-    SHORT_JUMP(TESTJcc_regs_B)
-    SHORT_JUMP(TESTJcc_regs_W)
+    SHORT_JUMP(TESTJcc_regs_bw_B)
+    SHORT_JUMP(TESTJcc_regs_bw_W)
     SHORT_JUMP(TESTJcc_regs_L)
     SHORT_JUMP(TESTJcc_regs_Q)
+  case Bedrock::TESTJcc_reg_L:
+    FORMS({Bedrock::TESTJcc_reg_L, 8}, {Bedrock::TESTJcc_regs_L_I16, 16})
+  case Bedrock::TESTJcc_reg_Q:
+    FORMS({Bedrock::TESTJcc_reg_Q, 8}, {Bedrock::TESTJcc_regs_Q_I16, 16})
   }
 #undef SHORT_IMMEDIATE_JUMPS
 #undef SHORT_JUMP
 #undef FORMS
 }
 
+void BedrockMC::setRelativeForm(MCInst &Inst, unsigned Opcode) {
+  // The shortest TESTJcc names its register once, before the target.
+  const unsigned From = Inst.getOpcode();
+  if (From != Opcode &&
+      (From == Bedrock::TESTJcc_reg_L || From == Bedrock::TESTJcc_reg_Q))
+    Inst.insert(std::prev(Inst.end()), MCOperand(Inst.end()[-2]));
+  Inst.setOpcode(Opcode);
+}
+
+/// Names the register of a TESTJcc once if the shortest form can encode it.
+static void nameRegisterOnce(MCInst &Inst) {
+  unsigned Opcode;
+  switch (Inst.getOpcode()) {
+  default:
+    return;
+  case Bedrock::TESTJcc_regs_L_I8:
+  case Bedrock::TESTJcc_regs_L_I16:
+    Opcode = Bedrock::TESTJcc_reg_L;
+    break;
+  case Bedrock::TESTJcc_regs_Q_I8:
+  case Bedrock::TESTJcc_regs_Q_I16:
+    Opcode = Bedrock::TESTJcc_reg_Q;
+    break;
+  }
+  const int64_t Cond = Inst.getOperand(0).getImm();
+  if ((Cond != BedrockMC::COND_EQ && Cond != BedrockMC::COND_NE) ||
+      Inst.getOperand(1).getReg() != Inst.getOperand(2).getReg())
+    return;
+  Inst.erase(std::prev(Inst.end(), 2));
+  Inst.setOpcode(Opcode);
+}
+
 void BedrockMC::takeNarrowestTarget(MCInst &Inst, const MCInstrInfo &MCII) {
+  nameRegisterOnce(Inst);
   ArrayRef<RelativeForm> Forms = getRelativeForms(Inst.getOpcode());
   if (Forms.empty())
     return;
@@ -247,14 +284,14 @@ void BedrockMC::takeNarrowestTarget(MCInst &Inst, const MCInstrInfo &MCII) {
     for (const RelativeForm &Form : Forms)
       if (isIntN(Form.Bits, Target.getImm()) &&
           MCII.get(Form.Opcode).getSize() >= OpcodeBytes)
-        return Inst.setOpcode(Form.Opcode);
+        return setRelativeForm(Inst, Form.Opcode);
     return;
   }
   unsigned Bits =
       8 * BedrockII::getSpecifierBytes(getSpecifier(Target.getExpr()));
-  for (const RelativeForm &Form : reverse(Forms))
+  for (const RelativeForm &Form : Forms)
     if (Form.Bits >= Bits)
-      Inst.setOpcode(Form.Opcode);
+      return setRelativeForm(Inst, Form.Opcode);
 }
 
 bool BedrockMC::isRepeatBody(const MCInst &Body, unsigned Cond,

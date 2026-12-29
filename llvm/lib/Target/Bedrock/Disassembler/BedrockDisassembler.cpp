@@ -95,6 +95,13 @@ static DecodeStatus decodeCond(MCInst &MI, uint64_t Value, uint64_t,
   return (Mask >> Value) & 1 ? MCDisassembler::Success : MCDisassembler::Fail;
 }
 
+static DecodeStatus decodeEqualCond(MCInst &MI, uint64_t Value, uint64_t,
+                                    const MCDisassembler *) {
+  MI.addOperand(
+      MCOperand::createImm(Value ? BedrockMC::COND_NE : BedrockMC::COND_EQ));
+  return MCDisassembler::Success;
+}
+
 static DecodeStatus decodeOrder(MCInst &MI, uint64_t Value, uint64_t,
                                 const MCDisassembler *) {
   MI.addOperand(MCOperand::createImm(Value));
