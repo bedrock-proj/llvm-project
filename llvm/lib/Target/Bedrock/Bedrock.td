@@ -25,8 +25,6 @@ def BedrockAsmWriter : AsmWriter {
 
 def BedrockAsmParser : AsmParser {
   let ShouldEmitMatchRegisterName = 1;
-  // An instruction can have a shorter form of the same operation.
-  let PreferSmallerInstructions = 1;
 }
 
 def Bedrock : Target {

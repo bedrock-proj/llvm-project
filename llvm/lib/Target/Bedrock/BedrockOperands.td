@@ -134,7 +134,7 @@ foreach Bits = [4, 6, 7] in
 def uimm8 : FieldImm<8, 0, "",
                      !foreach(Width, OperationWidths,
                               !cast<ImmAsmOperand>("AsmImmI8W"#Width))>;
-def uimm8_nonzero : FieldImm<8, 1, "Nonzero">;
+def uimm8_nonzero : FieldImm<8, 1, "Nonzero", [AsmUImmI8]>;
 
 // The page-table level of PTQUERY, 1 to 4.
 def page_level : Operand<i64> {

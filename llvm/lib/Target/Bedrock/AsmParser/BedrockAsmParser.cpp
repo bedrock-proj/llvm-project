@@ -316,7 +316,7 @@ public:
   unsigned validateTargetOperandClass(MCParsedAsmOperand &Op,
                                       unsigned Class) override;
   unsigned checkTargetMatchPredicate(MCInst &Inst) override {
-    return NeedsExtendedForm && MII.get(Inst.getOpcode()).getSize() < 3
+    return NeedsExtendedForm && !BedrockII::isExtended(MII.get(Inst.getOpcode()))
                ? unsigned(Match_NoExtendedForm)
                : unsigned(Match_Success);
   }

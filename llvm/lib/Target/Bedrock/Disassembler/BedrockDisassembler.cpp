@@ -240,6 +240,8 @@ DecodeStatus BedrockDisassembler::getInstruction(MCInst &MI, uint64_t &Size,
   const ArrayRef<uint8_t> Next = Bytes.drop_front(Length);
   Bytes = Bytes.take_front(Length);
 
+  // The first bits of a header tell the forms of a table from the others, so the
+  // table of 2 bytes has both the short forms and the shortest extended ones.
   static constexpr std::pair<unsigned, const uint8_t *> Tables[] = {
       {1, DecoderTableHeader18},  {2, DecoderTableHeader216},
       {3, DecoderTableHeader324}, {4, DecoderTableHeader432},
@@ -247,9 +249,8 @@ DecodeStatus BedrockDisassembler::getInstruction(MCInst &MI, uint64_t &Size,
   };
   bool IsDecoded = false;
   for (auto [HeaderBytes, Table] : Tables) {
-    if (std::min(HeaderBytes, 3u) != std::min(Length, 3u) ||
-        HeaderBytes > Length)
-      continue;
+    if (HeaderBytes > Length)
+      break;
     uint64_t Header = 0;
     for (uint8_t Byte : Bytes.take_front(HeaderBytes))
       Header = Header << 8 | Byte;

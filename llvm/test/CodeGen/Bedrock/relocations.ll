@@ -51,7 +51,7 @@ define i64 @cmp_symbol_ptr(ptr %p) {
 ; RELOC: R_BEDROCK_ABS32S
 ; RELOC-SAME: g + 0
 ; RELOC: R_BEDROCK_CALL32S
-; RELOC-SAME: callee + 3
+; RELOC-SAME: callee + 2
 ; RELOC: R_BEDROCK_IMM32S
 ; RELOC-SAME: ptrsrc + 0
 ; RELOC: R_BEDROCK_ABS32S

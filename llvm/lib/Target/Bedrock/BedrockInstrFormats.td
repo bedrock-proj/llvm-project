@@ -47,6 +47,10 @@ class BedrockForm<string instruction, int headerBytes, dag outs, dag ins,
   bits<4> Payload1 = 15;
   bits<4> Payload1Bytes = 0;
 
+  // If the header holds the length. A shorter opcode has no payload, and an
+  // extended opcode of 2 bytes always has one.
+  bit IsExtended = !or(!gt(headerBytes, 2), !ne(Payload0Bytes, 0));
+
   // The repeats that the instruction can be the body of.
   bits<2> RepeatBody = RepeatBody_none;
 
@@ -76,6 +80,7 @@ class BedrockForm<string instruction, int headerBytes, dag outs, dag ins,
   let TSFlags{23-20} = Payload1Bytes;
   let TSFlags{25-24} = RepeatBody;
   let TSFlags{27-26} = ResultSize;
+  let TSFlags{28} = IsExtended;
 
   string Form = NAME;
   let isCommutable =

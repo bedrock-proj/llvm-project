@@ -3,8 +3,8 @@
 
 ; The only instruction of a section takes its longest form at once.
 ; CHECK-LABEL: <tail>:
-; CHECK-NEXT: d2 7f 20 00 00 00 00 {{.*}}jmp
-; CHECK-NEXT: R_BEDROCK_BRDISP32S{{.*}}far+0x3
+; CHECK-NEXT: cc 10 00 00 00 00 {{.*}}jmp
+; CHECK-NEXT: R_BEDROCK_BRDISP32S{{.*}}far+0x2
 define i32 @tail(i32 %a) nounwind {
   %r = tail call i32 @far(i32 %a)
   ret i32 %r

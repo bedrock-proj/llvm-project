@@ -21,23 +21,23 @@ jeq ext_target
 // ASM-NEXT: ; fixup A - offset: 1, value: ext_target+1, kind: fixup_bedrock_brdisp8
 
 callne ext_target
-// ASM: callne	ext_target                               ; encoding: [0xca,0x77,0x13,A,A]
-// ASM-NEXT: ; fixup A - offset: 3, value: ext_target+3, kind: fixup_bedrock_call16
+// ASM: callne	ext_target                               ; encoding: [0xc4,0x23,A,A]
+// ASM-NEXT: ; fixup A - offset: 2, value: ext_target+2, kind: fixup_bedrock_call16
 
 mov.q [ext_data], r1
-// ASM: mov.q	[ext_data], r1                         ; encoding: [0xd0,0x38,0x9a,A,A,A,A]
+// ASM: mov.q	[ext_data], r1                         ; encoding: [0xd0,0xb8,0x9a,A,A,A,A]
 // ASM-NEXT: ; fixup A - offset: 3, value: ext_data, kind: FK_Data_4
 
 mov.q [pc + ext_target], r2
-// ASM: mov.q	[pc + ext_target], r2                    ; encoding: [0xd0,0x39,0x16,A,A,A,A]
+// ASM: mov.q	[pc + ext_target], r2                    ; encoding: [0xd0,0xb9,0x16,A,A,A,A]
 // ASM-NEXT: ; fixup A - offset: 3, value: ext_target+3, kind: fixup_bedrock_pcrel32
 
 mov ext_data, r3
-// ASM: mov	ext_data, r3                           ; encoding: [0xd3,0x84,0x23,A,A,A,A]
-// ASM-NEXT: ; fixup A - offset: 3, value: ext_data, kind: fixup_bedrock_imm32
+// ASM: mov	ext_data, r3                           ; encoding: [0xcc,0x63,A,A,A,A]
+// ASM-NEXT: ; fixup A - offset: 2, value: ext_data, kind: fixup_bedrock_imm32
 
 mov.q [ds:r4 + ext_data], r5
-// ASM: mov.q	[ds:r4 + ext_data], r5                 ; encoding: [0xd4,0x3a,0xb2,0x04,A,A,A,A]
+// ASM: mov.q	[ds:r4 + ext_data], r5                 ; encoding: [0xd4,0xba,0xb2,0x04,A,A,A,A]
 // ASM-NEXT: ; fixup A - offset: 4, value: ext_data, kind: fixup_bedrock_disp32
 
 local_target:
@@ -46,7 +46,7 @@ ret
 // ASM: ret                                     ; encoding: [0x02]
 
 mov.q [pc + local_target], r0
-// ASM: mov.q	[pc + local_target], r0                    ; encoding: [0xd0,0x38,0x16,A,A,A,A]
+// ASM: mov.q	[pc + local_target], r0                    ; encoding: [0xd0,0xb8,0x16,A,A,A,A]
 // ASM-NEXT: ; fixup A - offset: 3, value: local_target+3, kind: fixup_bedrock_pcrel32
 
 ; HEADER: OS/ABI:                            UNIX - System V
@@ -62,20 +62,20 @@ mov.q [pc + local_target], r0
 ; RELOC: Relocation section '.rela.text'
 ; RELOC-DAG: 0000000000000001  {{[0-9a-f]+}}00000011 R_BEDROCK_BRDISP8S {{.*}} local_target + 1
 ; RELOC-DAG: 0000000000000003  {{[0-9a-f]+}}00000045 R_BEDROCK_CALL19S {{.*}} local_target + 1
-; RELOC-DAG: 0000000000000009  {{[0-9a-f]+}}00000013 R_BEDROCK_BRDISP32S {{.*}} ext_target + 3
-; RELOC-DAG: 0000000000000010  {{[0-9a-f]+}}00000015 R_BEDROCK_CALL32S {{.*}} ext_target + 3
-; RELOC-DAG: 0000000000000017  {{[0-9a-f]+}}00000003 R_BEDROCK_ABS32S {{.*}} ext_data + 0
-; RELOC-DAG: 000000000000001e  {{[0-9a-f]+}}0000000f R_BEDROCK_PCREL32S {{.*}} ext_target + 3
-; RELOC-DAG: 0000000000000025  {{[0-9a-f]+}}00000007 R_BEDROCK_IMM32S {{.*}} ext_data + 0
-; RELOC-DAG: 000000000000002d  {{[0-9a-f]+}}0000000b R_BEDROCK_DISP32S {{.*}} ext_data + 0
+; RELOC-DAG: 0000000000000008  {{[0-9a-f]+}}00000013 R_BEDROCK_BRDISP32S {{.*}} ext_target + 2
+; RELOC-DAG: 000000000000000e  {{[0-9a-f]+}}00000015 R_BEDROCK_CALL32S {{.*}} ext_target + 2
+; RELOC-DAG: 0000000000000015  {{[0-9a-f]+}}00000003 R_BEDROCK_ABS32S {{.*}} ext_data + 0
+; RELOC-DAG: 000000000000001c  {{[0-9a-f]+}}0000000f R_BEDROCK_PCREL32S {{.*}} ext_target + 3
+; RELOC-DAG: 0000000000000022  {{[0-9a-f]+}}00000007 R_BEDROCK_IMM32S {{.*}} ext_data + 0
+; RELOC-DAG: 000000000000002a  {{[0-9a-f]+}}0000000b R_BEDROCK_DISP32S {{.*}} ext_data + 0
 
 ; DISASM: 0: b0 00 jmp	0
 ; DISASM: 2: c7 e0 00 00 call	0
-; DISASM: 6: d2 7f 02 00 00 00 00 jeq	0!l
-; DISASM: d: d2 7f 13 00 00 00 00 callne	0!l
-; DISASM: 14: d0 38 9a 00 00 00 00 mov.q	[0], r1
-; DISASM: 1b: d0 39 16 00 00 00 00 mov.q	[pc + 0!l], r2
-; DISASM: 22: d3 84 23 00 00 00 00 mov	0!l, r3
-; DISASM: 29: d4 3a b2 04 00 00 00 00      mov.q	[ds:r4 + 0!l], r5
-; DISASM: 31: 02           	ret
-; DISASM: 32: d0 38 16 00 00 00 00 mov.q	[pc + 0!l], r0
+; DISASM: 6: cc 12 00 00 00 00 jeq	0!l
+; DISASM: c: cc 33 00 00 00 00 callne	0!l
+; DISASM: 12: d0 b8 9a 00 00 00 00 mov.q	[0], r1
+; DISASM: 19: d0 b9 16 00 00 00 00 mov.q	[pc + 0!l], r2
+; DISASM: 20: cc 63 00 00 00 00 mov	0!l, r3
+; DISASM: 26: d4 ba b2 04 00 00 00 00      mov.q	[ds:r4 + 0!l], r5
+; DISASM: 2e: 02           	ret
+; DISASM: 2f: d0 b8 16 00 00 00 00 mov.q	[pc + 0!l], r0

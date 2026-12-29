@@ -103,6 +103,12 @@ inline RepeatBody getRepeatBody(const MCInstrDesc &Desc) {
   return static_cast<RepeatBody>((Desc.TSFlags >> 24) & 3);
 }
 
+/// If the header of the instruction holds its length, so that a payload or
+/// padding can follow it.
+inline bool isExtended(const MCInstrDesc &Desc) {
+  return (Desc.TSFlags >> 28) & 1;
+}
+
 /// The number of low bits that can be nonzero in a register that the
 /// instruction writes, as its size gives it.
 inline unsigned getResultBits(const MCInstrDesc &Desc) {
@@ -218,8 +224,8 @@ void setRelativeForm(MCInst &Inst, unsigned Opcode);
 
 /// Give a relative instruction to a symbol the narrowest field that the
 /// specifier of the symbol allows. The assembler widens it when it has to. A
-/// number takes the narrowest field that holds it, but the opcode does not
-/// become shorter: the parser took the shortest that the text allows.
+/// number takes the narrowest field that holds it, but an extended form stays
+/// one: the parser took the shortest that the text allows.
 void takeNarrowestTarget(MCInst &Inst, const MCInstrInfo &MCII);
 
 /// The operands of REPcc.

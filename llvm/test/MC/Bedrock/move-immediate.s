@@ -11,10 +11,10 @@
 # DISASM: mov 5, r1
 mov 5, r1
 # The form that holds an unsigned byte has no payload to give a size to.
-# CHECK: mov 5!b, r1 {{.*}}encoding: [0xc7,0x84,0x01,0x05]
+# CHECK: mov 5!b, r1 {{.*}}encoding: [0xc0,0x41,0x05]
 # DISASM: mov 5!b, r1
 mov 5!b, r1
-# CHECK: mov -1, r1 {{.*}}encoding: [0xc7,0x84,0x01,0xff]
+# CHECK: mov -1, r1 {{.*}}encoding: [0xc0,0x41,0xff]
 # DISASM: mov -1, r1
 mov -1, r1
 # CHECK: mov 200, r1 {{.*}}encoding: [0xa1,0xc8]
@@ -26,7 +26,7 @@ mov 40000, r1
 # CHECK: mov 4294967295, r1 {{.*}}encoding: [0xd3,0x8c,0x21,0xff,0xff,0xff,0xff]
 # DISASM: mov 4294967295, r1
 mov 0xffffffff, r1
-# CHECK: mov 200!w, r1 {{.*}}encoding: [0xcb,0x84,0x11,0xc8,0x00]
+# CHECK: mov 200!w, r1 {{.*}}encoding: [0xc4,0x51,0xc8,0x00]
 # DISASM: mov 200!w, r1
 mov 200!w, r1
 

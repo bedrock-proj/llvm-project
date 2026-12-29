@@ -4,8 +4,8 @@
 
 ## The linker changes only the distance over the call.
 # RELOC:      Section {{.*}} .rela.text {
-# RELOC-NEXT:   0x5 R_BEDROCK_CALL32S target 0x3
-# RELOC-NEXT:   0x5 R_BEDROCK_RELAX - 0x0
+# RELOC-NEXT:   0x4 R_BEDROCK_CALL32S target 0x2
+# RELOC-NEXT:   0x4 R_BEDROCK_RELAX - 0x0
 # RELOC-NEXT: }
 # RELOC-NEXT: Section {{.*}} .rela.data {
 # RELOC-NEXT:   0x2 R_BEDROCK_SET_ULEB128 .Lafter 0x0
@@ -14,7 +14,7 @@
 # RELOC-NEXT:   0x3 R_BEDROCK_SUB8 start 0x0
 # RELOC-NEXT: }
 
-# DATA: 0x00000000 02020900
+# DATA: 0x00000000 02020800
 
 .text
 start:

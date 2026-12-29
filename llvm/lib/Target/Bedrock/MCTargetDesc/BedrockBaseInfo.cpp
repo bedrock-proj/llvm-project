@@ -280,10 +280,10 @@ void BedrockMC::takeNarrowestTarget(MCInst &Inst, const MCInstrInfo &MCII) {
     return;
   const MCOperand &Target = Inst.end()[-1];
   if (Target.isImm()) {
-    const unsigned OpcodeBytes = MCII.get(Inst.getOpcode()).getSize();
+    const bool IsExtended = BedrockII::isExtended(MCII.get(Inst.getOpcode()));
     for (const RelativeForm &Form : Forms)
       if (isIntN(Form.Bits, Target.getImm()) &&
-          MCII.get(Form.Opcode).getSize() >= OpcodeBytes)
+          (!IsExtended || BedrockII::isExtended(MCII.get(Form.Opcode))))
         return setRelativeForm(Inst, Form.Opcode);
     return;
   }

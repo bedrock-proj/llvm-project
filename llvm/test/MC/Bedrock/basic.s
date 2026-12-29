@@ -85,7 +85,7 @@ jz -2
 // CHECK-INST: jeq	-2                              ; encoding: [0xb2,0xfe]
 
 jmp 1000
-// CHECK-INST: jmp	1000                            ; encoding: [0xca,0x77,0x20,0xe8,0x03]
+// CHECK-INST: jmp	1000                            ; encoding: [0xc4,0x00,0xe8,0x03]
 
 call r3
 // CHECK-INST: call	r3                              ; encoding: [0x53]
@@ -97,34 +97,34 @@ inc.b [r1]
 // CHECK-INST: inc.b	[r1]                            ; encoding: [0xc2,0x60,0x01]
 
 mov.b r1, [r2]
-// CHECK-INST: mov.b	r1, [r2]                        ; encoding: [0xc0,0x00,0x82]
+// CHECK-INST: mov.b	r1, [r2]                        ; encoding: [0xc0,0x80,0x82]
 
 mov.q r1, [r2]
-// CHECK-INST: mov.q	r1, [r2]                        ; encoding: [0xc0,0x18,0x82]
+// CHECK-INST: mov.q	r1, [r2]                        ; encoding: [0xc0,0x98,0x82]
 
 mov.q r1, [ds:r2]
-// CHECK-INST: mov.q	r1, [ds:r2]                     ; encoding: [0xc4,0x18,0xb4,0x02]
+// CHECK-INST: mov.q	r1, [ds:r2]                     ; encoding: [0xc4,0x98,0xb4,0x02]
 
 mov.q r1, [r2++]
-// CHECK-INST: mov.q	r1, [r2++]                      ; encoding: [0xc4,0x18,0xb4,0x94]
+// CHECK-INST: mov.q	r1, [r2++]                      ; encoding: [0xc4,0x98,0xb4,0x94]
 
 mov.q r1, [--r2]
-// CHECK-INST: mov.q	r1, [--r2]                      ; encoding: [0xc4,0x18,0xb4,0x95]
+// CHECK-INST: mov.q	r1, [--r2]                      ; encoding: [0xc4,0x98,0xb4,0x95]
 
 mov.q r1, [r2 + r3 * 8]
-// CHECK-INST: mov.q	r1, [ds:r2 + r3 * 8]                ; encoding: [0xc8,0x18,0xbc,0x82,0x23]
+// CHECK-INST: mov.q	r1, [ds:r2 + r3 * 8]                ; encoding: [0xc8,0x98,0xbc,0x82,0x23]
 
 mov.q r1, [r2 + r3++ * 8 + 4]
-// CHECK-INST: mov.q	r1, [ds:r2 + r3++ * 8 + 4]          ; encoding: [0xcc,0x18,0xb8,0x80,0x23,0x04]
+// CHECK-INST: mov.q	r1, [ds:r2 + r3++ * 8 + 4]          ; encoding: [0xcc,0x98,0xb8,0x80,0x23,0x04]
 
 mov.q r1, [ds:0 + --r3 * 8 - 5]
-// CHECK-INST: mov.q	r1, [ds:0 + --r3 * 8 - 5]           ; encoding: [0xcc,0x18,0xb8,0x89,0x13,0xfb]
+// CHECK-INST: mov.q	r1, [ds:0 + --r3 * 8 - 5]           ; encoding: [0xcc,0x98,0xb8,0x89,0x13,0xfb]
 
 mov.q r1, [sp + r3 * 8]
-// CHECK-INST: mov.q	r1, [sp + r3 * 8]                   ; encoding: [0xc8,0x18,0xbc,0x8a,0x23]
+// CHECK-INST: mov.q	r1, [sp + r3 * 8]                   ; encoding: [0xc8,0x98,0xbc,0x8a,0x23]
 
 mov.q r1, [pc + r3 * 8 + 4]
-// CHECK-INST: mov.q	r1, [pc + r3 * 8 + 4]               ; encoding: [0xcc,0x18,0xb8,0x8b,0x23,0x04]
+// CHECK-INST: mov.q	r1, [pc + r3 * 8 + 4]               ; encoding: [0xcc,0x98,0xb8,0x8b,0x23,0x04]
 
 adc.q r1, [r2]
 // CHECK-INST: adc.q	r1, [r2]                        ; encoding: [0xc7,0xc0,0xc0,0x82]

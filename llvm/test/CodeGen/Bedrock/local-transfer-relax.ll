@@ -18,7 +18,7 @@ define dso_local i64 @local_call(i64 %x) noinline {
 ; CHECK-LABEL: local_call:
 ; CHECK: call local_callee
 ; OBJ-LABEL: <local_call>:
-; OBJ: d2 7f 21 00 00 00 00 {{.*}}call
+; OBJ: cc 30 00 00 00 00 {{.*}}call
 ; OBJ-NEXT: {{.*}}R_BEDROCK_CALL32S{{.*}}local_callee
   %value = call i64 @local_callee(i64 %x)
   %result = add i64 %value, 1
@@ -29,7 +29,7 @@ define dso_local i64 @local_tail(i64 %x) noinline {
 ; CHECK-LABEL: local_tail:
 ; CHECK: jmp local_callee
 ; OBJ-LABEL: <local_tail>:
-; OBJ: d2 7f 20 00 00 00 00 {{.*}}jmp
+; OBJ: cc 10 00 00 00 00 {{.*}}jmp
 ; OBJ-NEXT: {{.*}}R_BEDROCK_BRDISP32S{{.*}}local_callee
   %value = tail call i64 @local_callee(i64 %x)
   ret i64 %value
@@ -41,7 +41,7 @@ define dso_preemptable i64 @replaceable_callee(i64 %x) noinline {
 
 define dso_local i64 @replaceable_call(i64 %x) noinline {
 ; OBJ-LABEL: <replaceable_call>:
-; OBJ: d2 7f 21 00 00 00 00 {{.*}}call
+; OBJ: cc 30 00 00 00 00 {{.*}}call
 ; OBJ-NEXT: {{.*}}R_BEDROCK_CALL32S{{.*}}replaceable_callee
   %value = call i64 @replaceable_callee(i64 %x)
   %result = add i64 %value, 1
@@ -93,7 +93,7 @@ define dso_local void @padding() noinline {
 
 define dso_local i64 @far_local_call(i64 %x) noinline {
 ; OBJ-LABEL: <far_local_call>:
-; OBJ: d2 7f 21 00 00 00 00 {{.*}}call
+; OBJ: cc 30 00 00 00 00 {{.*}}call
 ; OBJ-NEXT: {{.*}}R_BEDROCK_CALL32S{{.*}}local_callee
   %value = call i64 @local_callee(i64 %x)
   %result = add i64 %value, 1

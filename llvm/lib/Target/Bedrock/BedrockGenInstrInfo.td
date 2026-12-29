@@ -553,7 +553,7 @@ def ADD_ea_reg_B : BedrockForm<"ADD", 3, (outs GPR64:$dst), (ins mem_1:$src, GPR
   bits<7> src;
   bits<4> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00011;
+  let Inst{17-13} = 0b00111;
   let Inst{12-11} = 0b00;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -567,7 +567,7 @@ def ADD_ea_reg_W : BedrockForm<"ADD", 3, (outs GPR64:$dst), (ins mem_2:$src, GPR
   bits<7> src;
   bits<4> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00011;
+  let Inst{17-13} = 0b00111;
   let Inst{12-11} = 0b01;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -581,7 +581,7 @@ def ADD_ea_reg_L : BedrockForm<"ADD", 3, (outs GPR64:$dst), (ins mem_4:$src, GPR
   bits<7> src;
   bits<4> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00011;
+  let Inst{17-13} = 0b00111;
   let Inst{12-11} = 0b10;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -595,7 +595,7 @@ def ADD_ea_reg_Q : BedrockForm<"ADD", 3, (outs GPR64:$dst), (ins mem_8:$src, GPR
   bits<7> src;
   bits<4> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00011;
+  let Inst{17-13} = 0b00111;
   let Inst{12-11} = 0b11;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -1017,7 +1017,7 @@ def ADD_reg_ea_B : BedrockForm<"ADD", 3, (outs), (ins GPR64:$src, mem_1:$dst),
   bits<4> src;
   bits<7> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00010;
+  let Inst{17-13} = 0b00110;
   let Inst{12-11} = 0b00;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
@@ -1032,7 +1032,7 @@ def ADD_reg_ea_W : BedrockForm<"ADD", 3, (outs), (ins GPR64:$src, mem_2:$dst),
   bits<4> src;
   bits<7> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00010;
+  let Inst{17-13} = 0b00110;
   let Inst{12-11} = 0b01;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
@@ -1047,7 +1047,7 @@ def ADD_reg_ea_L : BedrockForm<"ADD", 3, (outs), (ins GPR64:$src, mem_4:$dst),
   bits<4> src;
   bits<7> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00010;
+  let Inst{17-13} = 0b00110;
   let Inst{12-11} = 0b10;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
@@ -1062,7 +1062,7 @@ def ADD_reg_ea_Q : BedrockForm<"ADD", 3, (outs), (ins GPR64:$src, mem_8:$dst),
   bits<4> src;
   bits<7> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00010;
+  let Inst{17-13} = 0b00110;
   let Inst{12-11} = 0b11;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
@@ -1094,13 +1094,13 @@ def ADD_reg_reg_Q : BedrockForm<"ADD", 2, (outs GPR64:$dst), (ins GPR64:$src, GP
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def ADD_sp_imm_I16 : BedrockForm<"ADD", 3, (outs), (ins imm_i16_w64:$src),
+def ADD_sp_imm_I16 : BedrockForm<"ADD", 2, (outs), (ins imm_i16_w64:$src),
     "add.q\t$src, sp", ""> {
   bits<0> src;
-  let Inst{23-22} = 0b11;
-  let Inst{17-12} = 0b100111;
-  let Inst{11} = 0b0;
-  let Inst{10-0} = 0b11100101000;
+  let Inst{15-14} = 0b11;
+  let Inst{9-5} = 0b00001;
+  let Inst{4} = 0b0;
+  let Inst{3-0} = 0b0001;
   let Payload0 = 0;
   let Payload0Bytes = 2;
   let Defs = [SP];
@@ -1108,13 +1108,13 @@ def ADD_sp_imm_I16 : BedrockForm<"ADD", 3, (outs), (ins imm_i16_w64:$src),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def ADD_sp_imm_I32 : BedrockForm<"ADD", 3, (outs), (ins imm_i32_w64:$src),
+def ADD_sp_imm_I32 : BedrockForm<"ADD", 2, (outs), (ins imm_i32_w64:$src),
     "add.q\t$src, sp", ""> {
   bits<0> src;
-  let Inst{23-22} = 0b11;
-  let Inst{17-12} = 0b100111;
-  let Inst{11} = 0b1;
-  let Inst{10-0} = 0b11100101000;
+  let Inst{15-14} = 0b11;
+  let Inst{9-5} = 0b00001;
+  let Inst{4} = 0b1;
+  let Inst{3-0} = 0b0001;
   let Payload0 = 0;
   let Payload0Bytes = 4;
   let Defs = [SP];
@@ -1146,13 +1146,14 @@ def AFENCE_none : BedrockForm<"AFENCE", 2, (outs), (ins),
   let hasSideEffects = 1;
 }
 
-def AND_ea_reg_B : BedrockForm<"AND", 3, (outs GPR64:$dst), (ins mem_1:$src, GPR64:$dst_in),
+def AND_ea_reg_B : BedrockForm<"AND", 4, (outs GPR64:$dst), (ins mem_1:$src, GPR64:$dst_in),
     "and.b\t$src, $dst", "$dst = $dst_in"> {
   bits<7> src;
   bits<4> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01001;
-  let Inst{12-11} = 0b00;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-11} = 0b001;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
@@ -1160,13 +1161,14 @@ def AND_ea_reg_B : BedrockForm<"AND", 3, (outs GPR64:$dst), (ins mem_1:$src, GPR
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def AND_ea_reg_W : BedrockForm<"AND", 3, (outs GPR64:$dst), (ins mem_2:$src, GPR64:$dst_in),
+def AND_ea_reg_W : BedrockForm<"AND", 4, (outs GPR64:$dst), (ins mem_2:$src, GPR64:$dst_in),
     "and.w\t$src, $dst", "$dst = $dst_in"> {
   bits<7> src;
   bits<4> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01001;
-  let Inst{12-11} = 0b01;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-11} = 0b001;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
@@ -1174,13 +1176,14 @@ def AND_ea_reg_W : BedrockForm<"AND", 3, (outs GPR64:$dst), (ins mem_2:$src, GPR
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def AND_ea_reg_L : BedrockForm<"AND", 3, (outs GPR64:$dst), (ins mem_4:$src, GPR64:$dst_in),
+def AND_ea_reg_L : BedrockForm<"AND", 4, (outs GPR64:$dst), (ins mem_4:$src, GPR64:$dst_in),
     "and.l\t$src, $dst", "$dst = $dst_in"> {
   bits<7> src;
   bits<4> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01001;
-  let Inst{12-11} = 0b10;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-11} = 0b001;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
@@ -1188,13 +1191,14 @@ def AND_ea_reg_L : BedrockForm<"AND", 3, (outs GPR64:$dst), (ins mem_4:$src, GPR
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def AND_ea_reg_Q : BedrockForm<"AND", 3, (outs GPR64:$dst), (ins mem_8:$src, GPR64:$dst_in),
+def AND_ea_reg_Q : BedrockForm<"AND", 4, (outs GPR64:$dst), (ins mem_8:$src, GPR64:$dst_in),
     "and.q\t$src, $dst", "$dst = $dst_in"> {
   bits<7> src;
   bits<4> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01001;
-  let Inst{12-11} = 0b11;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-11} = 0b001;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
@@ -1610,13 +1614,14 @@ def AND_imm_reg_Q_I64 : BedrockForm<"AND", 3, (outs GPR64:$dst), (ins imm_i64_w6
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def AND_reg_ea_B : BedrockForm<"AND", 3, (outs), (ins GPR64:$src, mem_1:$dst),
+def AND_reg_ea_B : BedrockForm<"AND", 4, (outs), (ins GPR64:$src, mem_1:$dst),
     "and.b\t$src, $dst", ""> {
   bits<4> src;
   bits<7> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01000;
-  let Inst{12-11} = 0b00;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-11} = 0b000;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
@@ -1625,13 +1630,14 @@ def AND_reg_ea_B : BedrockForm<"AND", 3, (outs), (ins GPR64:$src, mem_1:$dst),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def AND_reg_ea_W : BedrockForm<"AND", 3, (outs), (ins GPR64:$src, mem_2:$dst),
+def AND_reg_ea_W : BedrockForm<"AND", 4, (outs), (ins GPR64:$src, mem_2:$dst),
     "and.w\t$src, $dst", ""> {
   bits<4> src;
   bits<7> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01000;
-  let Inst{12-11} = 0b01;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-11} = 0b000;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
@@ -1640,13 +1646,14 @@ def AND_reg_ea_W : BedrockForm<"AND", 3, (outs), (ins GPR64:$src, mem_2:$dst),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def AND_reg_ea_L : BedrockForm<"AND", 3, (outs), (ins GPR64:$src, mem_4:$dst),
+def AND_reg_ea_L : BedrockForm<"AND", 4, (outs), (ins GPR64:$src, mem_4:$dst),
     "and.l\t$src, $dst", ""> {
   bits<4> src;
   bits<7> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01000;
-  let Inst{12-11} = 0b10;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-11} = 0b000;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
@@ -1655,13 +1662,14 @@ def AND_reg_ea_L : BedrockForm<"AND", 3, (outs), (ins GPR64:$src, mem_4:$dst),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def AND_reg_ea_Q : BedrockForm<"AND", 3, (outs), (ins GPR64:$src, mem_8:$dst),
+def AND_reg_ea_Q : BedrockForm<"AND", 4, (outs), (ins GPR64:$src, mem_8:$dst),
     "and.q\t$src, $dst", ""> {
   bits<4> src;
   bits<7> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01000;
-  let Inst{12-11} = 0b11;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-11} = 0b000;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
@@ -5629,11 +5637,11 @@ def CALL_reg : BedrockForm<"CALL", 1, (outs), (ins GPR64:$target),
   let isCall = 1;
 }
 
-def CALL_rel : BedrockForm<"CALL", 3, (outs), (ins rel_i32:$target),
+def CALL_rel : BedrockForm<"CALL", 2, (outs), (ins rel_i32:$target),
     "call\t$target", ""> {
   bits<0> target;
-  let Inst{23-22} = 0b11;
-  let Inst{17-0} = 0b100111111100100001;
+  let Inst{15-14} = 0b11;
+  let Inst{9-0} = 0b0000110000;
   let Payload0 = 0;
   let Payload0Bytes = 4;
   let Defs = [SP];
@@ -5684,14 +5692,13 @@ def CALLcc_reg : BedrockForm<"CALLcc", 4, (outs), (ins cc_fffc:$cc, GPR64:$targe
   let isCall = 1;
 }
 
-def CALLcc_rel_I16 : BedrockForm<"CALLcc", 3, (outs), (ins cc_fffc:$cc, rel_i16:$target),
+def CALLcc_rel_I16 : BedrockForm<"CALLcc", 2, (outs), (ins cc_fffc:$cc, rel_i16:$target),
     "call${cc}\t$target", ""> {
   bits<4> cc;
   bits<0> target;
-  let Inst{23-22} = 0b11;
-  let Inst{17-12} = 0b100111;
-  let Inst{11} = 0b0;
-  let Inst{10-4} = 0b1110001;
+  let Inst{15-14} = 0b11;
+  let Inst{9-5} = 0b00001;
+  let Inst{4} = 0b0;
   let Inst{3-0} = cc{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
@@ -5701,14 +5708,13 @@ def CALLcc_rel_I16 : BedrockForm<"CALLcc", 3, (outs), (ins cc_fffc:$cc, rel_i16:
   let isCall = 1;
 }
 
-def CALLcc_rel_I32 : BedrockForm<"CALLcc", 3, (outs), (ins cc_fffc:$cc, rel_i32:$target),
+def CALLcc_rel_I32 : BedrockForm<"CALLcc", 2, (outs), (ins cc_fffc:$cc, rel_i32:$target),
     "call${cc}\t$target", ""> {
   bits<4> cc;
   bits<0> target;
-  let Inst{23-22} = 0b11;
-  let Inst{17-12} = 0b100111;
-  let Inst{11} = 0b1;
-  let Inst{10-4} = 0b1110001;
+  let Inst{15-14} = 0b11;
+  let Inst{9-5} = 0b00001;
+  let Inst{4} = 0b1;
   let Inst{3-0} = cc{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
@@ -7752,7 +7758,7 @@ def CMP_ea_reg_B : BedrockForm<"CMP", 3, (outs), (ins mem_1:$rhs, GPR64:$lhs),
   bits<7> rhs;
   bits<4> lhs;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00111;
+  let Inst{17-13} = 0b01011;
   let Inst{12-11} = 0b00;
   let Inst{10-7} = lhs{3-0};
   let Inst{6-0} = rhs{6-0};
@@ -7767,7 +7773,7 @@ def CMP_ea_reg_W : BedrockForm<"CMP", 3, (outs), (ins mem_2:$rhs, GPR64:$lhs),
   bits<7> rhs;
   bits<4> lhs;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00111;
+  let Inst{17-13} = 0b01011;
   let Inst{12-11} = 0b01;
   let Inst{10-7} = lhs{3-0};
   let Inst{6-0} = rhs{6-0};
@@ -7782,7 +7788,7 @@ def CMP_ea_reg_L : BedrockForm<"CMP", 3, (outs), (ins mem_4:$rhs, GPR64:$lhs),
   bits<7> rhs;
   bits<4> lhs;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00111;
+  let Inst{17-13} = 0b01011;
   let Inst{12-11} = 0b10;
   let Inst{10-7} = lhs{3-0};
   let Inst{6-0} = rhs{6-0};
@@ -7797,7 +7803,7 @@ def CMP_ea_reg_Q : BedrockForm<"CMP", 3, (outs), (ins mem_8:$rhs, GPR64:$lhs),
   bits<7> rhs;
   bits<4> lhs;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00111;
+  let Inst{17-13} = 0b01011;
   let Inst{12-11} = 0b11;
   let Inst{10-7} = lhs{3-0};
   let Inst{6-0} = rhs{6-0};
@@ -8356,7 +8362,7 @@ def CMP_reg_ea_B : BedrockForm<"CMP", 3, (outs), (ins GPR64:$rhs, mem_1:$lhs),
   bits<4> rhs;
   bits<7> lhs;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00110;
+  let Inst{17-13} = 0b01010;
   let Inst{12-11} = 0b00;
   let Inst{10-7} = rhs{3-0};
   let Inst{6-0} = lhs{6-0};
@@ -8371,7 +8377,7 @@ def CMP_reg_ea_W : BedrockForm<"CMP", 3, (outs), (ins GPR64:$rhs, mem_2:$lhs),
   bits<4> rhs;
   bits<7> lhs;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00110;
+  let Inst{17-13} = 0b01010;
   let Inst{12-11} = 0b01;
   let Inst{10-7} = rhs{3-0};
   let Inst{6-0} = lhs{6-0};
@@ -8386,7 +8392,7 @@ def CMP_reg_ea_L : BedrockForm<"CMP", 3, (outs), (ins GPR64:$rhs, mem_4:$lhs),
   bits<4> rhs;
   bits<7> lhs;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00110;
+  let Inst{17-13} = 0b01010;
   let Inst{12-11} = 0b10;
   let Inst{10-7} = rhs{3-0};
   let Inst{6-0} = lhs{6-0};
@@ -8401,7 +8407,7 @@ def CMP_reg_ea_Q : BedrockForm<"CMP", 3, (outs), (ins GPR64:$rhs, mem_8:$lhs),
   bits<4> rhs;
   bits<7> lhs;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00110;
+  let Inst{17-13} = 0b01010;
   let Inst{12-11} = 0b11;
   let Inst{10-7} = rhs{3-0};
   let Inst{6-0} = lhs{6-0};
@@ -22286,13 +22292,13 @@ def JMP_reg_Q : BedrockForm<"JMP", 2, (outs), (ins GPR64:$target),
   let isIndirectBranch = 1;
 }
 
-def JMP_rel_I16 : BedrockForm<"JMP", 3, (outs), (ins rel_i16:$target),
+def JMP_rel_I16 : BedrockForm<"JMP", 2, (outs), (ins rel_i16:$target),
     "jmp\t$target", ""> {
   bits<0> target;
-  let Inst{23-22} = 0b11;
-  let Inst{17-12} = 0b100111;
-  let Inst{11} = 0b0;
-  let Inst{10-0} = 0b11100100000;
+  let Inst{15-14} = 0b11;
+  let Inst{9-5} = 0b00000;
+  let Inst{4} = 0b0;
+  let Inst{3-0} = 0b0000;
   let Payload0 = 0;
   let Payload0Bytes = 2;
   let isBranch = 1;
@@ -22300,13 +22306,13 @@ def JMP_rel_I16 : BedrockForm<"JMP", 3, (outs), (ins rel_i16:$target),
   let isBarrier = 1;
 }
 
-def JMP_rel_I32 : BedrockForm<"JMP", 3, (outs), (ins rel_i32:$target),
+def JMP_rel_I32 : BedrockForm<"JMP", 2, (outs), (ins rel_i32:$target),
     "jmp\t$target", ""> {
   bits<0> target;
-  let Inst{23-22} = 0b11;
-  let Inst{17-12} = 0b100111;
-  let Inst{11} = 0b1;
-  let Inst{10-0} = 0b11100100000;
+  let Inst{15-14} = 0b11;
+  let Inst{9-5} = 0b00000;
+  let Inst{4} = 0b1;
+  let Inst{3-0} = 0b0000;
   let Payload0 = 0;
   let Payload0Bytes = 4;
   let isBranch = 1;
@@ -22392,14 +22398,13 @@ def Jcc_reg_Q : BedrockForm<"Jcc", 4, (outs), (ins cc_fffc:$cc, GPR64:$target),
   let isIndirectBranch = 1;
 }
 
-def Jcc_rel_I16 : BedrockForm<"Jcc", 3, (outs), (ins cc_fffc:$cc, rel_i16:$target),
+def Jcc_rel_I16 : BedrockForm<"Jcc", 2, (outs), (ins cc_fffc:$cc, rel_i16:$target),
     "j${cc}\t$target", ""> {
   bits<4> cc;
   bits<0> target;
-  let Inst{23-22} = 0b11;
-  let Inst{17-12} = 0b100111;
-  let Inst{11} = 0b0;
-  let Inst{10-4} = 0b1110000;
+  let Inst{15-14} = 0b11;
+  let Inst{9-5} = 0b00000;
+  let Inst{4} = 0b0;
   let Inst{3-0} = cc{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
@@ -22408,14 +22413,13 @@ def Jcc_rel_I16 : BedrockForm<"Jcc", 3, (outs), (ins cc_fffc:$cc, rel_i16:$targe
   let isTerminator = 1;
 }
 
-def Jcc_rel_I32 : BedrockForm<"Jcc", 3, (outs), (ins cc_fffc:$cc, rel_i32:$target),
+def Jcc_rel_I32 : BedrockForm<"Jcc", 2, (outs), (ins cc_fffc:$cc, rel_i32:$target),
     "j${cc}\t$target", ""> {
   bits<4> cc;
   bits<0> target;
-  let Inst{23-22} = 0b11;
-  let Inst{17-12} = 0b100111;
-  let Inst{11} = 0b1;
-  let Inst{10-4} = 0b1110000;
+  let Inst{15-14} = 0b11;
+  let Inst{9-5} = 0b00000;
+  let Inst{4} = 0b1;
   let Inst{3-0} = cc{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
@@ -25952,7 +25956,7 @@ def MOV_ea_reg_B : BedrockForm<"MOV", 3, (outs GPR64:$dst), (ins mem_1:$src),
   bits<7> src;
   bits<4> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00001;
+  let Inst{17-13} = 0b00101;
   let Inst{12-11} = 0b00;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -25966,7 +25970,7 @@ def MOV_ea_reg_W : BedrockForm<"MOV", 3, (outs GPR64:$dst), (ins mem_2:$src),
   bits<7> src;
   bits<4> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00001;
+  let Inst{17-13} = 0b00101;
   let Inst{12-11} = 0b01;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -25980,7 +25984,7 @@ def MOV_ea_reg_L : BedrockForm<"MOV", 3, (outs GPR64:$dst), (ins mem_4:$src),
   bits<7> src;
   bits<4> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00001;
+  let Inst{17-13} = 0b00101;
   let Inst{12-11} = 0b10;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -25994,7 +25998,7 @@ def MOV_ea_reg_Q : BedrockForm<"MOV", 3, (outs GPR64:$dst), (ins mem_8:$src),
   bits<7> src;
   bits<4> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00001;
+  let Inst{17-13} = 0b00101;
   let Inst{12-11} = 0b11;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -26027,7 +26031,7 @@ def MOV_reg_ea_B : BedrockForm<"MOV", 3, (outs), (ins GPR64:$src, mem_1:$dst),
   bits<4> src;
   bits<7> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00000;
+  let Inst{17-13} = 0b00100;
   let Inst{12-11} = 0b00;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
@@ -26041,7 +26045,7 @@ def MOV_reg_ea_W : BedrockForm<"MOV", 3, (outs), (ins GPR64:$src, mem_2:$dst),
   bits<4> src;
   bits<7> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00000;
+  let Inst{17-13} = 0b00100;
   let Inst{12-11} = 0b01;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
@@ -26055,7 +26059,7 @@ def MOV_reg_ea_L : BedrockForm<"MOV", 3, (outs), (ins GPR64:$src, mem_4:$dst),
   bits<4> src;
   bits<7> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00000;
+  let Inst{17-13} = 0b00100;
   let Inst{12-11} = 0b10;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
@@ -26069,7 +26073,7 @@ def MOV_reg_ea_Q : BedrockForm<"MOV", 3, (outs), (ins GPR64:$src, mem_8:$dst),
   bits<4> src;
   bits<7> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00000;
+  let Inst{17-13} = 0b00100;
   let Inst{12-11} = 0b11;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
@@ -26394,12 +26398,12 @@ def MOV_simm_ea_Q_I64 : BedrockForm<"MOV", 3, (outs), (ins imm_i64_w64:$src, mem
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def MOV_simm_reg_I8 : BedrockForm<"MOV", 3, (outs GPR64:$dst), (ins imm_i8_w64:$src),
+def MOV_simm_reg_I8 : BedrockForm<"MOV", 2, (outs GPR64:$dst), (ins imm_i8_w64:$src),
     "mov\t$src, $dst", ""> {
   bits<0> src;
   bits<4> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-6} = 0b111000010000;
+  let Inst{15-14} = 0b11;
+  let Inst{9-6} = 0b0001;
   let Inst{5-4} = 0b00;
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
@@ -26407,12 +26411,12 @@ def MOV_simm_reg_I8 : BedrockForm<"MOV", 3, (outs GPR64:$dst), (ins imm_i8_w64:$
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def MOV_simm_reg_I16 : BedrockForm<"MOV", 3, (outs GPR64:$dst), (ins imm_i16_w64:$src),
+def MOV_simm_reg_I16 : BedrockForm<"MOV", 2, (outs GPR64:$dst), (ins imm_i16_w64:$src),
     "mov\t$src, $dst", ""> {
   bits<0> src;
   bits<4> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-6} = 0b111000010000;
+  let Inst{15-14} = 0b11;
+  let Inst{9-6} = 0b0001;
   let Inst{5-4} = 0b01;
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
@@ -26420,12 +26424,12 @@ def MOV_simm_reg_I16 : BedrockForm<"MOV", 3, (outs GPR64:$dst), (ins imm_i16_w64
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def MOV_simm_reg_I32 : BedrockForm<"MOV", 3, (outs GPR64:$dst), (ins imm_i32_w64:$src),
+def MOV_simm_reg_I32 : BedrockForm<"MOV", 2, (outs GPR64:$dst), (ins imm_i32_w64:$src),
     "mov\t$src, $dst", ""> {
   bits<0> src;
   bits<4> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-6} = 0b111000010000;
+  let Inst{15-14} = 0b11;
+  let Inst{9-6} = 0b0001;
   let Inst{5-4} = 0b10;
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
@@ -26433,12 +26437,12 @@ def MOV_simm_reg_I32 : BedrockForm<"MOV", 3, (outs GPR64:$dst), (ins imm_i32_w64
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def MOV_simm_reg_I64 : BedrockForm<"MOV", 3, (outs GPR64:$dst), (ins imm_i64_w64:$src),
+def MOV_simm_reg_I64 : BedrockForm<"MOV", 2, (outs GPR64:$dst), (ins imm_i64_w64:$src),
     "mov\t$src, $dst", ""> {
   bits<0> src;
   bits<4> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-6} = 0b111000010000;
+  let Inst{15-14} = 0b11;
+  let Inst{9-6} = 0b0001;
   let Inst{5-4} = 0b11;
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
@@ -27607,13 +27611,14 @@ def NOT_reg_Q : BedrockForm<"NOT", 2, (outs GPR64:$dst), (ins GPR64:$dst_in),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def OR_ea_reg_B : BedrockForm<"OR", 3, (outs GPR64:$dst), (ins mem_1:$src, GPR64:$dst_in),
+def OR_ea_reg_B : BedrockForm<"OR", 4, (outs GPR64:$dst), (ins mem_1:$src, GPR64:$dst_in),
     "or.b\t$src, $dst", "$dst = $dst_in"> {
   bits<7> src;
   bits<4> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01011;
-  let Inst{12-11} = 0b00;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-11} = 0b011;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
@@ -27621,13 +27626,14 @@ def OR_ea_reg_B : BedrockForm<"OR", 3, (outs GPR64:$dst), (ins mem_1:$src, GPR64
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def OR_ea_reg_W : BedrockForm<"OR", 3, (outs GPR64:$dst), (ins mem_2:$src, GPR64:$dst_in),
+def OR_ea_reg_W : BedrockForm<"OR", 4, (outs GPR64:$dst), (ins mem_2:$src, GPR64:$dst_in),
     "or.w\t$src, $dst", "$dst = $dst_in"> {
   bits<7> src;
   bits<4> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01011;
-  let Inst{12-11} = 0b01;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-11} = 0b011;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
@@ -27635,13 +27641,14 @@ def OR_ea_reg_W : BedrockForm<"OR", 3, (outs GPR64:$dst), (ins mem_2:$src, GPR64
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def OR_ea_reg_L : BedrockForm<"OR", 3, (outs GPR64:$dst), (ins mem_4:$src, GPR64:$dst_in),
+def OR_ea_reg_L : BedrockForm<"OR", 4, (outs GPR64:$dst), (ins mem_4:$src, GPR64:$dst_in),
     "or.l\t$src, $dst", "$dst = $dst_in"> {
   bits<7> src;
   bits<4> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01011;
-  let Inst{12-11} = 0b10;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-11} = 0b011;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
@@ -27649,13 +27656,14 @@ def OR_ea_reg_L : BedrockForm<"OR", 3, (outs GPR64:$dst), (ins mem_4:$src, GPR64
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def OR_ea_reg_Q : BedrockForm<"OR", 3, (outs GPR64:$dst), (ins mem_8:$src, GPR64:$dst_in),
+def OR_ea_reg_Q : BedrockForm<"OR", 4, (outs GPR64:$dst), (ins mem_8:$src, GPR64:$dst_in),
     "or.q\t$src, $dst", "$dst = $dst_in"> {
   bits<7> src;
   bits<4> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01011;
-  let Inst{12-11} = 0b11;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-11} = 0b011;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
@@ -28071,13 +28079,14 @@ def OR_imm_reg_Q_I64 : BedrockForm<"OR", 3, (outs GPR64:$dst), (ins imm_i64_w64:
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def OR_reg_ea_B : BedrockForm<"OR", 3, (outs), (ins GPR64:$src, mem_1:$dst),
+def OR_reg_ea_B : BedrockForm<"OR", 4, (outs), (ins GPR64:$src, mem_1:$dst),
     "or.b\t$src, $dst", ""> {
   bits<4> src;
   bits<7> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01010;
-  let Inst{12-11} = 0b00;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-11} = 0b010;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
@@ -28086,13 +28095,14 @@ def OR_reg_ea_B : BedrockForm<"OR", 3, (outs), (ins GPR64:$src, mem_1:$dst),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def OR_reg_ea_W : BedrockForm<"OR", 3, (outs), (ins GPR64:$src, mem_2:$dst),
+def OR_reg_ea_W : BedrockForm<"OR", 4, (outs), (ins GPR64:$src, mem_2:$dst),
     "or.w\t$src, $dst", ""> {
   bits<4> src;
   bits<7> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01010;
-  let Inst{12-11} = 0b01;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-11} = 0b010;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
@@ -28101,13 +28111,14 @@ def OR_reg_ea_W : BedrockForm<"OR", 3, (outs), (ins GPR64:$src, mem_2:$dst),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def OR_reg_ea_L : BedrockForm<"OR", 3, (outs), (ins GPR64:$src, mem_4:$dst),
+def OR_reg_ea_L : BedrockForm<"OR", 4, (outs), (ins GPR64:$src, mem_4:$dst),
     "or.l\t$src, $dst", ""> {
   bits<4> src;
   bits<7> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01010;
-  let Inst{12-11} = 0b10;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-11} = 0b010;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
@@ -28116,13 +28127,14 @@ def OR_reg_ea_L : BedrockForm<"OR", 3, (outs), (ins GPR64:$src, mem_4:$dst),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def OR_reg_ea_Q : BedrockForm<"OR", 3, (outs), (ins GPR64:$src, mem_8:$dst),
+def OR_reg_ea_Q : BedrockForm<"OR", 4, (outs), (ins GPR64:$src, mem_8:$dst),
     "or.q\t$src, $dst", ""> {
   bits<4> src;
   bits<7> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01010;
-  let Inst{12-11} = 0b11;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-11} = 0b010;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
@@ -30474,7 +30486,7 @@ def SUB_ea_reg_B : BedrockForm<"SUB", 3, (outs GPR64:$dst), (ins mem_1:$src, GPR
   bits<7> src;
   bits<4> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00101;
+  let Inst{17-13} = 0b01001;
   let Inst{12-11} = 0b00;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -30488,7 +30500,7 @@ def SUB_ea_reg_W : BedrockForm<"SUB", 3, (outs GPR64:$dst), (ins mem_2:$src, GPR
   bits<7> src;
   bits<4> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00101;
+  let Inst{17-13} = 0b01001;
   let Inst{12-11} = 0b01;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -30502,7 +30514,7 @@ def SUB_ea_reg_L : BedrockForm<"SUB", 3, (outs GPR64:$dst), (ins mem_4:$src, GPR
   bits<7> src;
   bits<4> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00101;
+  let Inst{17-13} = 0b01001;
   let Inst{12-11} = 0b10;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -30516,7 +30528,7 @@ def SUB_ea_reg_Q : BedrockForm<"SUB", 3, (outs GPR64:$dst), (ins mem_8:$src, GPR
   bits<7> src;
   bits<4> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00101;
+  let Inst{17-13} = 0b01001;
   let Inst{12-11} = 0b11;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -30938,7 +30950,7 @@ def SUB_reg_ea_B : BedrockForm<"SUB", 3, (outs), (ins GPR64:$src, mem_1:$dst),
   bits<4> src;
   bits<7> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00100;
+  let Inst{17-13} = 0b01000;
   let Inst{12-11} = 0b00;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
@@ -30953,7 +30965,7 @@ def SUB_reg_ea_W : BedrockForm<"SUB", 3, (outs), (ins GPR64:$src, mem_2:$dst),
   bits<4> src;
   bits<7> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00100;
+  let Inst{17-13} = 0b01000;
   let Inst{12-11} = 0b01;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
@@ -30968,7 +30980,7 @@ def SUB_reg_ea_L : BedrockForm<"SUB", 3, (outs), (ins GPR64:$src, mem_4:$dst),
   bits<4> src;
   bits<7> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00100;
+  let Inst{17-13} = 0b01000;
   let Inst{12-11} = 0b10;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
@@ -30983,7 +30995,7 @@ def SUB_reg_ea_Q : BedrockForm<"SUB", 3, (outs), (ins GPR64:$src, mem_8:$dst),
   bits<4> src;
   bits<7> dst;
   let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b00100;
+  let Inst{17-13} = 0b01000;
   let Inst{12-11} = 0b11;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
@@ -31023,13 +31035,13 @@ def SUB_sp_dec8 : BedrockForm<"SUB", 1, (outs), (ins),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def SUB_sp_imm_I16 : BedrockForm<"SUB", 3, (outs), (ins imm_i16_w64:$src),
+def SUB_sp_imm_I16 : BedrockForm<"SUB", 2, (outs), (ins imm_i16_w64:$src),
     "sub.q\t$src, sp", ""> {
   bits<0> src;
-  let Inst{23-22} = 0b11;
-  let Inst{17-12} = 0b100111;
-  let Inst{11} = 0b0;
-  let Inst{10-0} = 0b11100101001;
+  let Inst{15-14} = 0b11;
+  let Inst{9-5} = 0b00000;
+  let Inst{4} = 0b0;
+  let Inst{3-0} = 0b0001;
   let Payload0 = 0;
   let Payload0Bytes = 2;
   let Defs = [SP];
@@ -31037,13 +31049,13 @@ def SUB_sp_imm_I16 : BedrockForm<"SUB", 3, (outs), (ins imm_i16_w64:$src),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def SUB_sp_imm_I32 : BedrockForm<"SUB", 3, (outs), (ins imm_i32_w64:$src),
+def SUB_sp_imm_I32 : BedrockForm<"SUB", 2, (outs), (ins imm_i32_w64:$src),
     "sub.q\t$src, sp", ""> {
   bits<0> src;
-  let Inst{23-22} = 0b11;
-  let Inst{17-12} = 0b100111;
-  let Inst{11} = 0b1;
-  let Inst{10-0} = 0b11100101001;
+  let Inst{15-14} = 0b11;
+  let Inst{9-5} = 0b00000;
+  let Inst{4} = 0b1;
+  let Inst{3-0} = 0b0001;
   let Payload0 = 0;
   let Payload0Bytes = 4;
   let Defs = [SP];
@@ -31306,13 +31318,14 @@ def TESTJcc_regs_bw_W_I16 : BedrockForm<"TESTJcc", 4, (outs), (ins cc_fffc:$cc, 
   let isTerminator = 1;
 }
 
-def TEST_ea_reg_B : BedrockForm<"TEST", 3, (outs), (ins mem_1:$rhs, GPR64:$lhs),
+def TEST_ea_reg_B : BedrockForm<"TEST", 4, (outs), (ins mem_1:$rhs, GPR64:$lhs),
     "test.b\t$rhs, $lhs", ""> {
   bits<7> rhs;
   bits<4> lhs;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01111;
-  let Inst{12-11} = 0b00;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-11} = 0b111;
   let Inst{10-7} = lhs{3-0};
   let Inst{6-0} = rhs{6-0};
   let EALow = 0;
@@ -31321,13 +31334,14 @@ def TEST_ea_reg_B : BedrockForm<"TEST", 3, (outs), (ins mem_1:$rhs, GPR64:$lhs),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def TEST_ea_reg_W : BedrockForm<"TEST", 3, (outs), (ins mem_2:$rhs, GPR64:$lhs),
+def TEST_ea_reg_W : BedrockForm<"TEST", 4, (outs), (ins mem_2:$rhs, GPR64:$lhs),
     "test.w\t$rhs, $lhs", ""> {
   bits<7> rhs;
   bits<4> lhs;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01111;
-  let Inst{12-11} = 0b01;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-11} = 0b111;
   let Inst{10-7} = lhs{3-0};
   let Inst{6-0} = rhs{6-0};
   let EALow = 0;
@@ -31336,13 +31350,14 @@ def TEST_ea_reg_W : BedrockForm<"TEST", 3, (outs), (ins mem_2:$rhs, GPR64:$lhs),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def TEST_ea_reg_L : BedrockForm<"TEST", 3, (outs), (ins mem_4:$rhs, GPR64:$lhs),
+def TEST_ea_reg_L : BedrockForm<"TEST", 4, (outs), (ins mem_4:$rhs, GPR64:$lhs),
     "test.l\t$rhs, $lhs", ""> {
   bits<7> rhs;
   bits<4> lhs;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01111;
-  let Inst{12-11} = 0b10;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-11} = 0b111;
   let Inst{10-7} = lhs{3-0};
   let Inst{6-0} = rhs{6-0};
   let EALow = 0;
@@ -31351,13 +31366,14 @@ def TEST_ea_reg_L : BedrockForm<"TEST", 3, (outs), (ins mem_4:$rhs, GPR64:$lhs),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def TEST_ea_reg_Q : BedrockForm<"TEST", 3, (outs), (ins mem_8:$rhs, GPR64:$lhs),
+def TEST_ea_reg_Q : BedrockForm<"TEST", 4, (outs), (ins mem_8:$rhs, GPR64:$lhs),
     "test.q\t$rhs, $lhs", ""> {
   bits<7> rhs;
   bits<4> lhs;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01111;
-  let Inst{12-11} = 0b11;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-11} = 0b111;
   let Inst{10-7} = lhs{3-0};
   let Inst{6-0} = rhs{6-0};
   let EALow = 0;
@@ -32184,13 +32200,14 @@ def XCHG_reg_reg_Q : BedrockForm<"XCHG", 3, (outs GPR64:$first, GPR64:$second), 
   let RepeatBody = RepeatBody_REP;
 }
 
-def XOR_ea_reg_B : BedrockForm<"XOR", 3, (outs GPR64:$dst), (ins mem_1:$src, GPR64:$dst_in),
+def XOR_ea_reg_B : BedrockForm<"XOR", 4, (outs GPR64:$dst), (ins mem_1:$src, GPR64:$dst_in),
     "xor.b\t$src, $dst", "$dst = $dst_in"> {
   bits<7> src;
   bits<4> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01101;
-  let Inst{12-11} = 0b00;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-11} = 0b101;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
@@ -32198,13 +32215,14 @@ def XOR_ea_reg_B : BedrockForm<"XOR", 3, (outs GPR64:$dst), (ins mem_1:$src, GPR
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def XOR_ea_reg_W : BedrockForm<"XOR", 3, (outs GPR64:$dst), (ins mem_2:$src, GPR64:$dst_in),
+def XOR_ea_reg_W : BedrockForm<"XOR", 4, (outs GPR64:$dst), (ins mem_2:$src, GPR64:$dst_in),
     "xor.w\t$src, $dst", "$dst = $dst_in"> {
   bits<7> src;
   bits<4> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01101;
-  let Inst{12-11} = 0b01;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-11} = 0b101;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
@@ -32212,13 +32230,14 @@ def XOR_ea_reg_W : BedrockForm<"XOR", 3, (outs GPR64:$dst), (ins mem_2:$src, GPR
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def XOR_ea_reg_L : BedrockForm<"XOR", 3, (outs GPR64:$dst), (ins mem_4:$src, GPR64:$dst_in),
+def XOR_ea_reg_L : BedrockForm<"XOR", 4, (outs GPR64:$dst), (ins mem_4:$src, GPR64:$dst_in),
     "xor.l\t$src, $dst", "$dst = $dst_in"> {
   bits<7> src;
   bits<4> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01101;
-  let Inst{12-11} = 0b10;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-11} = 0b101;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
@@ -32226,13 +32245,14 @@ def XOR_ea_reg_L : BedrockForm<"XOR", 3, (outs GPR64:$dst), (ins mem_4:$src, GPR
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def XOR_ea_reg_Q : BedrockForm<"XOR", 3, (outs GPR64:$dst), (ins mem_8:$src, GPR64:$dst_in),
+def XOR_ea_reg_Q : BedrockForm<"XOR", 4, (outs GPR64:$dst), (ins mem_8:$src, GPR64:$dst_in),
     "xor.q\t$src, $dst", "$dst = $dst_in"> {
   bits<7> src;
   bits<4> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01101;
-  let Inst{12-11} = 0b11;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-11} = 0b101;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
@@ -32648,13 +32668,14 @@ def XOR_imm_reg_Q_I64 : BedrockForm<"XOR", 3, (outs GPR64:$dst), (ins imm_i64_w6
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def XOR_reg_ea_B : BedrockForm<"XOR", 3, (outs), (ins GPR64:$src, mem_1:$dst),
+def XOR_reg_ea_B : BedrockForm<"XOR", 4, (outs), (ins GPR64:$src, mem_1:$dst),
     "xor.b\t$src, $dst", ""> {
   bits<4> src;
   bits<7> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01100;
-  let Inst{12-11} = 0b00;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-11} = 0b100;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
@@ -32663,13 +32684,14 @@ def XOR_reg_ea_B : BedrockForm<"XOR", 3, (outs), (ins GPR64:$src, mem_1:$dst),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def XOR_reg_ea_W : BedrockForm<"XOR", 3, (outs), (ins GPR64:$src, mem_2:$dst),
+def XOR_reg_ea_W : BedrockForm<"XOR", 4, (outs), (ins GPR64:$src, mem_2:$dst),
     "xor.w\t$src, $dst", ""> {
   bits<4> src;
   bits<7> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01100;
-  let Inst{12-11} = 0b01;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-11} = 0b100;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
@@ -32678,13 +32700,14 @@ def XOR_reg_ea_W : BedrockForm<"XOR", 3, (outs), (ins GPR64:$src, mem_2:$dst),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def XOR_reg_ea_L : BedrockForm<"XOR", 3, (outs), (ins GPR64:$src, mem_4:$dst),
+def XOR_reg_ea_L : BedrockForm<"XOR", 4, (outs), (ins GPR64:$src, mem_4:$dst),
     "xor.l\t$src, $dst", ""> {
   bits<4> src;
   bits<7> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01100;
-  let Inst{12-11} = 0b10;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-11} = 0b100;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
@@ -32693,13 +32716,14 @@ def XOR_reg_ea_L : BedrockForm<"XOR", 3, (outs), (ins GPR64:$src, mem_4:$dst),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def XOR_reg_ea_Q : BedrockForm<"XOR", 3, (outs), (ins GPR64:$src, mem_8:$dst),
+def XOR_reg_ea_Q : BedrockForm<"XOR", 4, (outs), (ins GPR64:$src, mem_8:$dst),
     "xor.q\t$src, $dst", ""> {
   bits<4> src;
   bits<7> dst;
-  let Inst{23-22} = 0b11;
-  let Inst{17-13} = 0b01100;
-  let Inst{12-11} = 0b11;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111000111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-11} = 0b100;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;

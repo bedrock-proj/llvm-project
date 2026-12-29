@@ -21,7 +21,7 @@
 # RELOC-NEXT:   0xF R_BEDROCK_SUB_ULEB128 _start 0x0
 # RELOC-NEXT: }
 
-## Two calls of 7 bytes become 4, and the padding becomes 0.
+## Two calls of 6 bytes become 4, and the padding becomes 0.
 # RELAX:      section '.data':
 # RELAX-NEXT: 08080008 00000009 00000000 00000008
 # RELAX-NEXT: 02
@@ -54,7 +54,7 @@ _start:
   .cfi_def_cfa_offset 16
   .loc 1 2
   call target
-  .p2align 2
+  .p2align 3
 .Lend:
   .cfi_def_cfa_offset 8
   .loc 1 3

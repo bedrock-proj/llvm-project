@@ -126,6 +126,7 @@ constexpr unsigned getOpcodeBytes(StringRef Pattern) {
   switch (Pattern.size()) {
   case 7:
     return 1;
+  case 10:
   case 14:
     return 2;
   case 18:
@@ -144,12 +145,15 @@ constexpr unsigned getOpcodeBytes(Form F) {
   return getOpcodeBytes(getPattern(F));
 }
 
+/// If the opcode of a pattern holds the length of the instruction.
+constexpr bool isExtended(StringRef Pattern) { return Pattern.size() % 8 == 2; }
+
 /// Write an opcode and its payload. The length bits come from the payload size.
 inline bool encodeOpcode(StringRef Pattern, uint64_t Bits,
                          ArrayRef<uint8_t> Payload,
                          SmallVectorImpl<uint8_t> &Bytes) {
   unsigned OpcodeBytes = getOpcodeBytes(Pattern);
-  if (OpcodeBytes <= 2) {
+  if (!isExtended(Pattern)) {
     if (!Payload.empty())
       return false;
     if (OpcodeBytes == 2)
@@ -187,7 +191,7 @@ inline std::optional<uint64_t> matchForm(Form F, ArrayRef<uint8_t> Bytes) {
   if (Bytes.size() < OpcodeBytes)
     return std::nullopt;
   unsigned Head = Bytes[0] < 0x80 ? 1 : Bytes[0] < 0xc0 ? 2 : 3;
-  if (Head != (OpcodeBytes < 3 ? OpcodeBytes : 3))
+  if (Head != (isExtended(Pattern) ? 3 : OpcodeBytes))
     return std::nullopt;
   uint64_t Bits = Bytes[0] & (Head == 1 ? 0x7f : Head == 2 ? 0x3f : 0x03);
   for (unsigned I = 1; I != OpcodeBytes; ++I)

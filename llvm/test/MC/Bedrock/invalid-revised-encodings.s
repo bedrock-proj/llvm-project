@@ -1,13 +1,13 @@
 ; REQUIRES: bedrock-registered-target
 ; RUN: not llvm-mc -triple=bedrock -filetype=obj %s -o /dev/null 2>&1 \
 ; RUN:   | FileCheck %s
-; RUN: echo '[0xc0,0x39,0x1c]' \
+; RUN: echo '[0xc0,0xb9,0x1c]' \
 ; RUN:   | not llvm-mc -triple=bedrock -disassemble -show-encoding 2>&1 \
 ; RUN:   | FileCheck %s --check-prefix=EA-IMM8
-; RUN: echo '[0xc0,0x39,0x1f]' \
+; RUN: echo '[0xc0,0xb9,0x1f]' \
 ; RUN:   | not llvm-mc -triple=bedrock -disassemble -show-encoding 2>&1 \
 ; RUN:   | FileCheck %s --check-prefix=EA-IMM64
-; RUN: echo '[0xc0,0x18,0x9c]' \
+; RUN: echo '[0xc0,0x98,0x9c]' \
 ; RUN:   | not llvm-mc -triple=bedrock -disassemble -show-encoding 2>&1 \
 ; RUN:   | FileCheck %s --check-prefix=EA-IMM-DEST
 ; RUN: echo '[0xcb,0xc6,0x14,0x1c,0x01]' \

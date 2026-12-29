@@ -2,7 +2,7 @@
 ; RUN: llc -mtriple=bedrock -O2 -filetype=obj < %s -o %t.o
 ; RUN: llvm-objdump -dr --triple=bedrock %t.o | FileCheck %s
 
-; The assembler widens each call of an external function to seven bytes. The
+; The assembler widens each call of an external function to six bytes. The
 ; branch over them must have a displacement that reaches past the wide calls.
 
 target triple = "bedrock"
@@ -19,6 +19,10 @@ entry:
   br i1 %skip, label %out, label %body
 
 body:
+  call void @external()
+  call void @external()
+  call void @external()
+  call void @external()
   call void @external()
   call void @external()
   call void @external()

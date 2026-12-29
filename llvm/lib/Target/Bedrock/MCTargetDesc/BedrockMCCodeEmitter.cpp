@@ -260,7 +260,7 @@ void BedrockMCCodeEmitter::encodeInstruction(const MCInst &MI,
     Ctx.reportError(MI.getLoc(), "the instruction is longer than 17 bytes");
     return;
   }
-  if (HeaderBytes >= 3)
+  if (BedrockII::isExtended(Desc))
     Out[0] |= (Out.size() - 3) << 2;
   CB.append(Out.begin(), Out.end());
 
