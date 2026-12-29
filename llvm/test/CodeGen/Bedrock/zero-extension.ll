@@ -92,3 +92,252 @@ define i64 @of_condition(i32 %a, i32 %b, ptr %p) {
 
 declare i32 @llvm.umax.i32(i32, i32)
 declare void @use(i32)
+
+; An operation on bits gives no bit that its operands do not have.
+define i64 @of_bytes(ptr %p, ptr %q) {
+; CHECK-LABEL: of_bytes:
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0:
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
+; CHECK-NEXT:    .cfi_offset pc, -8
+; CHECK-NEXT:    mov.b [r0], r2
+; CHECK-NEXT:    mov.b [r1], r0
+; CHECK-NEXT:    xor.l r2, r0
+; CHECK-NEXT:    ret
+  %a = load i8, ptr %p
+  %b = load i8, ptr %q
+  %x = xor i8 %a, %b
+  %w = zext i8 %x to i64
+  ret i64 %w
+}
+
+; Bit 8 of the sum can be set.
+define i64 @of_byte_sum(ptr %p, ptr %q) {
+; CHECK-LABEL: of_byte_sum:
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0:
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
+; CHECK-NEXT:    .cfi_offset pc, -8
+; CHECK-NEXT:    mov.b [r0], r0
+; CHECK-NEXT:    mov.b [r1], r1
+; CHECK-NEXT:    add.l r0, r1
+; CHECK-NEXT:    mov.b r1, r0
+; CHECK-NEXT:    ret
+  %a = load i8, ptr %p
+  %b = load i8, ptr %q
+  %x = add i8 %a, %b
+  %w = zext i8 %x to i64
+  ret i64 %w
+}
+
+; One operand is enough for a mask.
+define i64 @of_mask(ptr %p, i64 %a) {
+; CHECK-LABEL: of_mask:
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0:
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
+; CHECK-NEXT:    .cfi_offset pc, -8
+; CHECK-NEXT:    mov.w [r0], r0
+; CHECK-NEXT:    and.q r1, r0
+; CHECK-NEXT:    ret
+  %l = load i16, ptr %p
+  %w = zext i16 %l to i64
+  %m = and i64 %a, %w
+  %r = and i64 %m, 65535
+  ret i64 %r
+}
+
+; The caller extends the argument.
+define i64 @of_extended_argument(i1 %c, i32 zeroext %a) {
+; CHECK-LABEL: of_extended_argument:
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
+; CHECK-NEXT:    .cfi_offset pc, -8
+; CHECK-NEXT:    push r8
+; CHECK-NEXT:    .cfi_def_cfa_offset 16
+; CHECK-NEXT:    .cfi_offset r8, -16
+; CHECK-NEXT:    mov.q r1, r8
+; CHECK-NEXT:    test.l 1, r0
+; CHECK-NEXT:    jeq .LBB7_2
+; CHECK-NEXT:  ; %bb.1: ; %left
+; CHECK-NEXT:    mov 1, r0
+; CHECK-NEXT:    call use
+; CHECK-NEXT:  .LBB7_2: ; %join
+; CHECK-NEXT:    mov.q r8, r0
+; CHECK-NEXT:    pop r8
+; CHECK-NEXT:    .cfi_def_cfa_offset 8
+; CHECK-NEXT:    ret
+entry:
+  br i1 %c, label %left, label %join
+left:
+  call void @use(i32 1)
+  br label %join
+join:
+  %w = zext i32 %a to i64
+  ret i64 %w
+}
+
+; The callee extends the result.
+define i64 @of_extended_result(i1 %c) {
+; CHECK-LABEL: of_extended_result:
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
+; CHECK-NEXT:    .cfi_offset pc, -8
+; CHECK-NEXT:    push r8
+; CHECK-NEXT:    .cfi_def_cfa_offset 16
+; CHECK-NEXT:    .cfi_offset r8, -16
+; CHECK-NEXT:    mov.q r0, r8
+; CHECK-NEXT:    call get
+; CHECK-NEXT:    test.l 1, r8
+; CHECK-NEXT:    jeq .LBB8_2
+; CHECK-NEXT:  ; %bb.1: ; %left
+; CHECK-NEXT:    mov.q r0, r8
+; CHECK-NEXT:    mov 1, r0
+; CHECK-NEXT:    call use
+; CHECK-NEXT:    mov.q r8, r0
+; CHECK-NEXT:  .LBB8_2: ; %join
+; CHECK-NEXT:    pop r8
+; CHECK-NEXT:    .cfi_def_cfa_offset 8
+; CHECK-NEXT:    ret
+entry:
+  %a = call zeroext i16 @get()
+  br i1 %c, label %left, label %join
+left:
+  call void @use(i32 1)
+  br label %join
+join:
+  %w = zext i16 %a to i64
+  ret i64 %w
+}
+
+; This callee does not.
+define i64 @of_result(i1 %c) {
+; CHECK-LABEL: of_result:
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
+; CHECK-NEXT:    .cfi_offset pc, -8
+; CHECK-NEXT:    pushp pair4
+; CHECK-NEXT:    .cfi_def_cfa_offset 24
+; CHECK-NEXT:    .cfi_offset r8, -16
+; CHECK-NEXT:    .cfi_offset r9, -24
+; CHECK-NEXT:    sub.q 8, sp
+; CHECK-NEXT:    .cfi_def_cfa_offset 32
+; CHECK-NEXT:    mov.q r0, r9
+; CHECK-NEXT:    call get_any
+; CHECK-NEXT:    mov.q r0, r8
+; CHECK-NEXT:    test.l 1, r9
+; CHECK-NEXT:    jeq .LBB9_2
+; CHECK-NEXT:  ; %bb.1: ; %left
+; CHECK-NEXT:    mov 1, r0
+; CHECK-NEXT:    call use
+; CHECK-NEXT:  .LBB9_2: ; %join
+; CHECK-NEXT:    mov.w r8, r0
+; CHECK-NEXT:    add.q 8, sp
+; CHECK-NEXT:    .cfi_def_cfa_offset 24
+; CHECK-NEXT:    popp pair4
+; CHECK-NEXT:    .cfi_def_cfa_offset 8
+; CHECK-NEXT:    ret
+entry:
+  %a = call i16 @get_any()
+  br i1 %c, label %left, label %join
+left:
+  call void @use(i32 1)
+  br label %join
+join:
+  %w = zext i16 %a to i64
+  ret i64 %w
+}
+
+; Only one of the two values has 8 bits.
+define i64 @of_select(i32 %c, ptr %p, i32 %a) {
+; CHECK-LABEL: of_select:
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0:
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
+; CHECK-NEXT:    .cfi_offset pc, -8
+; CHECK-NEXT:    mov.b [r1], r1
+; CHECK-NEXT:    test.l r0, r0
+; CHECK-NEXT:    moveq.q r1, r2
+; CHECK-NEXT:    mov.b r2, r0
+; CHECK-NEXT:    ret
+  %l = load i8, ptr %p
+  %z = zext i8 %l to i32
+  %t = icmp eq i32 %c, 0
+  %s = select i1 %t, i32 %z, i32 %a
+  %m = and i32 %s, 255
+  %w = zext i32 %m to i64
+  ret i64 %w
+}
+
+; The value goes around the loop.
+define i64 @of_loop(ptr %p, i32 %n) {
+; CHECK-LABEL: of_loop:
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
+; CHECK-NEXT:    .cfi_offset pc, -8
+; CHECK-NEXT:    mov.q r0, r2
+; CHECK-NEXT:    clr.q r0
+; CHECK-NEXT:    clr.q r3
+; CHECK-NEXT:  .LBB11_1: ; %loop
+; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
+; CHECK-NEXT:    extsq.l r3, r4
+; CHECK-NEXT:    mov.b [ds:r2 + r4 * 1], r4
+; CHECK-NEXT:    xor.l r4, r0
+; CHECK-NEXT:    ijne.l r3, r1, .LBB11_1
+; CHECK-NEXT:  ; %bb.2: ; %exit
+; CHECK-NEXT:    ret
+entry:
+  br label %loop
+loop:
+  %i = phi i32 [ 0, %entry ], [ %j, %loop ]
+  %h = phi i32 [ 0, %entry ], [ %x, %loop ]
+  %q = getelementptr i8, ptr %p, i32 %i
+  %l = load i8, ptr %q
+  %z = zext i8 %l to i32
+  %x = xor i32 %h, %z
+  %j = add i32 %i, 1
+  %d = icmp eq i32 %j, %n
+  br i1 %d, label %exit, label %loop
+exit:
+  %m = and i32 %x, 255
+  %w = zext i32 %m to i64
+  ret i64 %w
+}
+
+declare zeroext i16 @get()
+declare i16 @get_any()
+
+; The caller extends a byte.
+define i64 @of_extended_byte(i1 %c, i8 zeroext %a) {
+; CHECK-LABEL: of_extended_byte:
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0: ; %entry
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
+; CHECK-NEXT:    .cfi_offset pc, -8
+; CHECK-NEXT:    push r8
+; CHECK-NEXT:    .cfi_def_cfa_offset 16
+; CHECK-NEXT:    .cfi_offset r8, -16
+; CHECK-NEXT:    mov.q r1, r8
+; CHECK-NEXT:    test.l 1, r0
+; CHECK-NEXT:    jeq .LBB12_2
+; CHECK-NEXT:  ; %bb.1: ; %left
+; CHECK-NEXT:    mov 1, r0
+; CHECK-NEXT:    call use
+; CHECK-NEXT:  .LBB12_2: ; %join
+; CHECK-NEXT:    mov.q r8, r0
+; CHECK-NEXT:    pop r8
+; CHECK-NEXT:    .cfi_def_cfa_offset 8
+; CHECK-NEXT:    ret
+entry:
+  br i1 %c, label %left, label %join
+left:
+  call void @use(i32 1)
+  br label %join
+join:
+  %w = zext i8 %a to i64
+  ret i64 %w
+}

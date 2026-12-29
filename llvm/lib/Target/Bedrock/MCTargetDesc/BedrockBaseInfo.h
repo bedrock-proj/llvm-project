@@ -103,6 +103,13 @@ inline RepeatBody getRepeatBody(const MCInstrDesc &Desc) {
   return static_cast<RepeatBody>((Desc.TSFlags >> 24) & 3);
 }
 
+/// The number of low bits that can be nonzero in a register that the
+/// instruction writes, as its size gives it.
+inline unsigned getResultBits(const MCInstrDesc &Desc) {
+  unsigned Size = (Desc.TSFlags >> 26) & 3;
+  return Size ? 4 << Size : 64;
+}
+
 /// What a symbol reference stands for. A machine operand has it as its target
 /// flag, and an MC expression has it as its specifier. The number in a name is
 /// the width of the field.

@@ -9,7 +9,9 @@
 #ifndef LLVM_LIB_TARGET_BEDROCK_BEDROCKMACHINEFUNCTIONINFO_H
 #define LLVM_LIB_TARGET_BEDROCK_BEDROCKMACHINEFUNCTIONINFO_H
 
+#include "llvm/ADT/DenseMap.h"
 #include "llvm/CodeGen/MachineFunction.h"
+#include "llvm/CodeGen/Register.h"
 #include <optional>
 
 namespace llvm {
@@ -21,6 +23,9 @@ public:
 
   /// The first unnamed argument of a variadic function.
   std::optional<int> VarArgsFrameIndex;
+
+  /// The arguments that the caller zero-extends, with their sizes in bits.
+  DenseMap<Register, unsigned> ZeroExtendedArguments;
 
   BedrockMachineFunctionInfo(const Function &F,
                              const TargetSubtargetInfo *STI) {}

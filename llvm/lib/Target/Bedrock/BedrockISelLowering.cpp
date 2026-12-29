@@ -804,6 +804,9 @@ SDValue BedrockTargetLowering::LowerFormalArguments(
     if (VA.isRegLoc()) {
       Register Reg =
           MF.addLiveIn(VA.getLocReg(), getRegClassFor(VA.getLocVT()));
+      if (VA.getLocInfo() == CCValAssign::ZExt)
+        Info.ZeroExtendedArguments[Reg] =
+            Ins[VA.getValNo()].ArgVT.getFixedSizeInBits();
       Value = DAG.getCopyFromReg(Chain, DL, Reg, VA.getLocVT());
     } else {
       int FI = MFI.CreateFixedObject(

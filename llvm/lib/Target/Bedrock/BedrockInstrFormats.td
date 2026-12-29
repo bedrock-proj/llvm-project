@@ -10,6 +10,11 @@ defvar RepeatBody_none = 0;
 defvar RepeatBody_REP = 1;
 defvar RepeatBody_REPcc = 2;
 
+defvar ResultSize_none = 0;
+defvar ResultSize_B = 1;
+defvar ResultSize_W = 2;
+defvar ResultSize_L = 3;
+
 // An instruction of BedrockGenInstrInfo.td. Inst holds the header, most
 // significant byte first. What follows it is not in Inst: the descriptors of the
 // EAs, the payloads of the EAs, and the payloads of the instruction.
@@ -45,6 +50,23 @@ class BedrockForm<string instruction, int headerBytes, dag outs, dag ins,
   // The repeats that the instruction can be the body of.
   bits<2> RepeatBody = RepeatBody_none;
 
+  // The size, below Q, of a result that zero-extends to its register. Some
+  // instructions extend another way, or have the size of their source.
+  bit ZeroExtendsResult =
+      !ne(!find(" ABS ADC ADD AND BFEXTS BFEXTU BFINS BIC CLMUL CLS CLZ "
+                "CMPXCHG CTS CTZ DEC DIVMODS DIVMODU DIVS DIVU EXTRACT FETCHADD "
+                "FETCHAND FETCHANDN FETCHMAXS FETCHMAXU FETCHMINS FETCHMINU "
+                "FETCHOR FETCHSUB FETCHXCHG FETCHXOR INC LEA MADD MAXS MAXU "
+                "MINS MINU MODS MODU MOV MOVACQ MOVUC MSUB MUL NEG NOT OR "
+                "PARITY POPCNT REVBIT REVBYTE ROL ROR SAR SBB SEGLEA SHL SHR "
+                "SUB XCHG XOR ", " "#instruction#" "), -1);
+  bits<2> ResultSize = !cond(
+      !not(ZeroExtendsResult): ResultSize_none,
+      !ne(!find(NAME#"_", "_B_"), -1): ResultSize_B,
+      !ne(!find(NAME#"_", "_W_"), -1): ResultSize_W,
+      !ne(!find(NAME#"_", "_L_"), -1): ResultSize_L,
+      true: ResultSize_none);
+
   // Keep these in step with BedrockII in MCTargetDesc/BedrockBaseInfo.h.
   let TSFlags{3-0} = EALow;
   let TSFlags{7-4} = EAHigh;
@@ -53,6 +75,7 @@ class BedrockForm<string instruction, int headerBytes, dag outs, dag ins,
   let TSFlags{19-16} = Payload1;
   let TSFlags{23-20} = Payload1Bytes;
   let TSFlags{25-24} = RepeatBody;
+  let TSFlags{27-26} = ResultSize;
 
   string Form = NAME;
   let isCommutable =
