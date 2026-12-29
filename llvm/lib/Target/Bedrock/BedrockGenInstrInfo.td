@@ -28570,6 +28570,7 @@ def RDFSTATUS_reg : BedrockForm<"RDFSTATUS", 4, (outs GPR64:$dst), (ins),
   let Inst{25-4} = 0b1111010011001100101000;
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
+  let hasSideEffects = 1;
 }
 
 def RDPMC_imm16_reg : BedrockForm<"RDPMC", 4, (outs GPR64:$dst), (ins uimm_i16:$counter_id),

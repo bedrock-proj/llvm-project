@@ -115,6 +115,7 @@ BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
                       ISD::GlobalTLSAddress},
                      MVT::i64, Custom);
   setOperationAction(ISD::DYNAMIC_STACKALLOC, MVT::i64, Custom);
+  setOperationAction(ISD::GET_ROUNDING, MVT::i32, Custom);
   setOperationAction({ISD::STACKSAVE, ISD::STACKRESTORE}, MVT::Other, Expand);
   setOperationAction(ISD::VASTART, MVT::Other, Custom);
   setOperationAction({ISD::VAARG, ISD::VACOPY, ISD::VAEND}, MVT::Other, Expand);
@@ -694,6 +695,22 @@ SDValue BedrockTargetLowering::LowerOperation(SDValue Op,
   case ISD::FP_TO_UINT_SAT:
     // The range of a conversion is the range of its result.
     return cast<VTSDNode>(Op.getOperand(1))->getVT() == VT ? Op : SDValue();
+
+  // FSTATUS.RM is bits 6:5. Its values 0 to 3 are to nearest, toward zero, down
+  // and up, and those of FLT_ROUNDS are toward zero, to nearest, up and down.
+  case ISD::GET_ROUNDING: {
+    SDValue Status(DAG.getMachineNode(Bedrock::RDFSTATUS_reg, DL, MVT::i64,
+                                      MVT::Other, Op.getOperand(0)),
+                   0);
+    SDValue Mode = DAG.getNode(ISD::SRL, DL, MVT::i64, Status,
+                               DAG.getConstant(5, DL, MVT::i64));
+    Mode = DAG.getNode(ISD::AND, DL, MVT::i64, Mode,
+                       DAG.getConstant(3, DL, MVT::i64));
+    Mode = DAG.getNode(ISD::XOR, DL, MVT::i64, Mode,
+                       DAG.getConstant(1, DL, MVT::i64));
+    return DAG.getMergeValues(
+        {DAG.getZExtOrTrunc(Mode, DL, VT), Status.getValue(1)}, DL);
+  }
 
   case ISD::FSHL:
   case ISD::FSHR:

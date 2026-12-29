@@ -54,6 +54,8 @@ void BedrockTargetInfo::getTargetDefines(const LangOptions &Opts,
   Builder.defineMacro("__bedrock__");
   Builder.defineMacro("__BEDROCK__");
   Builder.defineMacro("__bedrock_c_abi", "1");
+  Builder.defineMacro("__FP_FAST_FMA", "1");
+  Builder.defineMacro("__FP_FAST_FMAF", "1");
 }
 
 bool BedrockTargetInfo::validateAsmConstraint(
