@@ -5810,6 +5810,28 @@ def CALLcc_rel_I32 : BedrockForm<"CALLcc", 2, (outs), (ins cc_fffc:$cc, rel_i32:
   let isCall = 1;
 }
 
+def CFILAND_land : BedrockForm<"CFILAND", 1, (outs), (ins),
+    "cfiland", ""> {
+  let Inst{7-0} = 0b00000100;
+  let hasSideEffects = 1;
+}
+
+def CFISRESTORE_reg : BedrockForm<"CFISRESTORE", 2, (outs), (ins GPR64:$record),
+    "cfisrestore\t$record", ""> {
+  bits<4> record;
+  let Inst{15-4} = 0b100110011011;
+  let Inst{3-0} = record{3-0};
+  let hasSideEffects = 1;
+}
+
+def CFISSAVE_reg : BedrockForm<"CFISSAVE", 2, (outs), (ins GPR64:$record),
+    "cfissave\t$record", ""> {
+  bits<4> record;
+  let Inst{15-4} = 0b100110011010;
+  let Inst{3-0} = record{3-0};
+  let hasSideEffects = 1;
+}
+
 def CLMULH_ea_reg : BedrockForm<"CLMULH", 4, (outs GPR64:$dst), (ins mem_8:$src, GPR64:$dst_in),
     "clmulh.q\t$src, $dst", "$dst = $dst_in"> {
   bits<7> src;
@@ -20766,6 +20788,58 @@ def FNMSUB_s_reg_imm_reg_I32 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let RepeatBody = RepeatBody_REP;
 }
 
+def FPCALL_ea : BedrockForm<"FPCALL", 4, (outs), (ins mem_8:$target),
+    "fpcall\t$target", ""> {
+  bits<7> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-7} = 0b1111000110000110111;
+  let Inst{6-0} = target{6-0};
+  let EALow = 0;
+  let Defs = [SP];
+  let Uses = [SP];
+  let mayLoad = 1;
+  let isCall = 1;
+}
+
+def FPCALL_reg : BedrockForm<"FPCALL", 4, (outs), (ins GPR64:$target),
+    "fpcall\t$target", ""> {
+  bits<4> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-4} = 0b1111010011111100100011;
+  let Inst{3-0} = target{3-0};
+  let Defs = [SP];
+  let Uses = [SP];
+  let isCall = 1;
+}
+
+def FPCALL_rel_I16 : BedrockForm<"FPCALL", 3, (outs), (ins rel_i16:$target),
+    "fpcall\t$target", ""> {
+  bits<0> target;
+  let Inst{23-22} = 0b11;
+  let Inst{17-12} = 0b100111;
+  let Inst{11} = 0b0;
+  let Inst{10-0} = 0b11100100011;
+  let Payload0 = 0;
+  let Payload0Bytes = 2;
+  let Defs = [SP];
+  let Uses = [SP];
+  let isCall = 1;
+}
+
+def FPCALL_rel_I32 : BedrockForm<"FPCALL", 3, (outs), (ins rel_i32:$target),
+    "fpcall\t$target", ""> {
+  bits<0> target;
+  let Inst{23-22} = 0b11;
+  let Inst{17-12} = 0b100111;
+  let Inst{11} = 0b1;
+  let Inst{10-0} = 0b11100100011;
+  let Payload0 = 0;
+  let Payload0Bytes = 4;
+  let Defs = [SP];
+  let Uses = [SP];
+  let isCall = 1;
+}
+
 def FPOPP_pair : BedrockForm<"FPOPP", 2, (outs FPRPairOp:$dst), (ins),
     "fpopp\t$dst", ""> {
   bits<3> dst;
@@ -28373,6 +28447,62 @@ def PARITY_reg_reg_Q : BedrockForm<"PARITY", 4, (outs GPR64:$dst), (ins GPR64:$s
   let RepeatBody = RepeatBody_REPcc;
 }
 
+def PCALL_ea : BedrockForm<"PCALL", 4, (outs), (ins mem_8:$target),
+    "pcall\t$target", ""> {
+  bits<7> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-7} = 0b1111000110010110111;
+  let Inst{6-0} = target{6-0};
+  let EALow = 0;
+  let Defs = [SP];
+  let Uses = [SP];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let isCall = 1;
+}
+
+def PCALL_reg : BedrockForm<"PCALL", 4, (outs), (ins GPR64:$target),
+    "pcall\t$target", ""> {
+  bits<4> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-4} = 0b1111010011111100100100;
+  let Inst{3-0} = target{3-0};
+  let Defs = [SP];
+  let Uses = [SP];
+  let mayStore = 1;
+  let isCall = 1;
+}
+
+def PCALL_rel_I16 : BedrockForm<"PCALL", 3, (outs), (ins rel_i16:$target),
+    "pcall\t$target", ""> {
+  bits<0> target;
+  let Inst{23-22} = 0b11;
+  let Inst{17-12} = 0b100111;
+  let Inst{11} = 0b0;
+  let Inst{10-0} = 0b11100100100;
+  let Payload0 = 0;
+  let Payload0Bytes = 2;
+  let Defs = [SP];
+  let Uses = [SP];
+  let mayStore = 1;
+  let isCall = 1;
+}
+
+def PCALL_rel_I32 : BedrockForm<"PCALL", 3, (outs), (ins rel_i32:$target),
+    "pcall\t$target", ""> {
+  bits<0> target;
+  let Inst{23-22} = 0b11;
+  let Inst{17-12} = 0b100111;
+  let Inst{11} = 0b1;
+  let Inst{10-0} = 0b11100100100;
+  let Payload0 = 0;
+  let Payload0Bytes = 4;
+  let Defs = [SP];
+  let Uses = [SP];
+  let mayStore = 1;
+  let isCall = 1;
+}
+
 def PCOUNT_reg_reg_B : BedrockForm<"PCOUNT", 4, (outs GPR64:$dst), (ins PR:$src),
     "pcount.b\t$src, $dst", ""> {
   bits<4> src;
@@ -28573,6 +28703,36 @@ def PLAST_reg_reg_Q : BedrockForm<"PLAST", 4, (outs GPR64:$dst), (ins PR:$src),
   let Inst{3-0} = src{3-0};
 }
 
+def PLCALL_ea : BedrockForm<"PLCALL", 4, (outs), (ins GPR64:$segment, mem_8:$target),
+    "plcall\t$segment, $target", ""> {
+  bits<4> segment;
+  bits<7> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-11} = 0b111100011010000;
+  let Inst{10-7} = segment{3-0};
+  let Inst{6-0} = target{6-0};
+  let EALow = 1;
+  let Defs = [SP];
+  let Uses = [SP];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let isCall = 1;
+}
+
+def PLCALL_reg : BedrockForm<"PLCALL", 4, (outs), (ins GPR64:$segment, GPR64:$target),
+    "plcall\t$segment, $target", ""> {
+  bits<4> segment;
+  bits<4> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-8} = 0b111101001110101110;
+  let Inst{7-4} = segment{3-0};
+  let Inst{3-0} = target{3-0};
+  let Defs = [SP];
+  let Uses = [SP];
+  let mayStore = 1;
+  let isCall = 1;
+}
+
 def PLOOP_rel_B_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i8:$target),
     "ploop.b\t$remaining, $offset, $predicate, $target", "$remaining = $remaining_in, $offset = $offset_in, $predicate = $predicate_in"> {
   bits<4> remaining;
@@ -28731,6 +28891,17 @@ def PLOOP_rel_Q_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$off
   let Payload0Bytes = 2;
   let isBranch = 1;
   let isTerminator = 1;
+}
+
+def PLRET_ret : BedrockForm<"PLRET", 2, (outs), (ins),
+    "plret", ""> {
+  let Inst{15-0} = 0b1001100010001101;
+  let Defs = [SP];
+  let Uses = [SP];
+  let mayLoad = 1;
+  let isReturn = 1;
+  let isTerminator = 1;
+  let isBarrier = 1;
 }
 
 def PMOV_ea_reg : BedrockForm<"PMOV", 6, (outs PR:$dst), (ins mem_PBYTES:$src),
@@ -29061,6 +29232,17 @@ def PREFETCH_ea : BedrockForm<"PREFETCH", 4, (outs), (ins mem_1:$address),
   let EALow = 0;
   let hasSideEffects = 1;
   let RepeatBody = RepeatBody_REP;
+}
+
+def PRET_ret : BedrockForm<"PRET", 2, (outs), (ins),
+    "pret", ""> {
+  let Inst{15-0} = 0b1001100010001100;
+  let Defs = [SP];
+  let Uses = [SP];
+  let mayLoad = 1;
+  let isReturn = 1;
+  let isTerminator = 1;
+  let isBarrier = 1;
 }
 
 def PSEL_regs : BedrockForm<"PSEL", 5, (outs PR:$dst), (ins PR:$control, PR:$src, PR:$dst_in),

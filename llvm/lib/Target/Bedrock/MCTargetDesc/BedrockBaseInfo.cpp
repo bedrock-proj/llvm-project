@@ -222,6 +222,12 @@ BedrockMC::getRelativeForms(unsigned Opcode) {
   case Bedrock::FCALL_rel_I16:
   case Bedrock::FCALL_rel_I32:
     FORMS({Bedrock::FCALL_rel_I16, 16}, {Bedrock::FCALL_rel_I32, 32})
+  case Bedrock::PCALL_rel_I16:
+  case Bedrock::PCALL_rel_I32:
+    FORMS({Bedrock::PCALL_rel_I16, 16}, {Bedrock::PCALL_rel_I32, 32})
+  case Bedrock::FPCALL_rel_I16:
+  case Bedrock::FPCALL_rel_I32:
+    FORMS({Bedrock::FPCALL_rel_I16, 16}, {Bedrock::FPCALL_rel_I32, 32})
     SHORT_JUMP(DJcc_rel_B)
     SHORT_JUMP(DJcc_rel_W)
     SHORT_JUMP(DJcc_rel_L)
