@@ -72,3 +72,33 @@ body: |
   bb.2:
     RET_ret implicit-def $sp, implicit $sp
 ...
+
+# Another block follows the loop, so both ways have a jump.
+# CHECK-LABEL: name: apart
+# CHECK:         JMP_rel_I16 %bb.2
+# CHECK:       bb.1:
+# CHECK:         VCLR_reg
+# CHECK-NOT:     JMP
+# CHECK:       bb.2:
+# CHECK-NOT:     TEST
+# CHECK:         PLOOP_rel_Q_I8 {{.*}}, %bb.1
+# CHECK-NEXT:    JMP_rel_I16 %bb.4
+---
+name: apart
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $r1, $r2, $p0
+  bb.1:
+    liveins: $r1, $r2, $p0
+    renamable $r1, renamable $r2, renamable $p0 = PLOOP_NEXT killed renamable $r1, killed renamable $r2, killed renamable $p0, 3, implicit-def $flags
+    Jcc_rel_I16 2, %bb.4, implicit killed $flags
+  bb.2:
+    liveins: $r1, $r2, $p0
+    $v0 = VCLR_reg
+    JMP_rel_I16 %bb.1
+  bb.3:
+    $v1 = VCLR_reg
+  bb.4:
+    RET_ret implicit-def $sp, implicit $sp
+...

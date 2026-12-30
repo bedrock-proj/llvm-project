@@ -444,12 +444,20 @@ static void joinPLOOP(MachineInstr &MI, const TargetInstrInfo &TII,
       MI.eraseFromParent();
       return;
     }
-    // The jump leaves the loop, and the body follows it.
-    MachineBasicBlock *Body = MBB.getFallThrough(/*JumpToFallThrough=*/false);
-    if (Cond == BedrockMC::COND_EQ && Body &&
-        std::next(Jump) == MBB.instr_end() && IsNear(*Body)) {
+    // The jump leaves the loop. The body follows it, or has a jump of its own.
+    auto Next = std::next(Jump);
+    bool IsLast = Next == MBB.instr_end();
+    MachineBasicBlock *Body = nullptr;
+    if (IsLast)
+      Body = MBB.getFallThrough(/*JumpToFallThrough=*/false);
+    else if (Next->getOpcode() == Bedrock::JMP_rel_I16)
+      Body = Next->getOperand(0).getMBB();
+    if (Cond == BedrockMC::COND_EQ && Body && IsNear(*Body)) {
       Build(MBB, Jump, *Body);
-      BuildMI(MBB, Jump, DL, TII.get(Bedrock::JMP_rel_I16)).addMBB(Target);
+      if (IsLast)
+        BuildMI(MBB, Jump, DL, TII.get(Bedrock::JMP_rel_I16)).addMBB(Target);
+      else
+        Next->getOperand(0).setMBB(Target);
       Jump->eraseFromParent();
       MI.eraseFromParent();
       return;
