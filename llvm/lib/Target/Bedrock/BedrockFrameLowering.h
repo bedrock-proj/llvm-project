@@ -22,6 +22,7 @@ class CFIInstBuilder;
 ///   the stack arguments          entry SP + 16
 ///   the return address           entry SP, a multiple of 16
 ///   the saved registers          pushed, the frame pointer first
+///   the vectors and predicates   a size that VLEN gives
 ///   the local objects
 ///   the area for calls, 16n + 8  SP
 ///
@@ -35,13 +36,27 @@ public:
   /// The address of the frame record: the frame pointer of the caller, and the
   /// return address above it.
   static constexpr MCPhysReg FramePointer = Bedrock::R15;
-  /// SP at the end of the prologue, rounded down for an object that needs more than 16 bytes.
-  static constexpr MCPhysReg AlignedPointer = Bedrock::R14;
+  /// SP at the end of the prologue, rounded down for an object that needs more
+  /// than 16 bytes.
+  static constexpr MCPhysReg BasePointer = Bedrock::R14;
+
+  /// The bytes of a vector and of a packed predicate for each vscale, which is
+  /// VLEN / 128.
+  static constexpr unsigned VectorBytes = 16;
+  static constexpr unsigned PredicateBytes = 2;
 
   BedrockFrameLowering();
 
   /// If a local object needs more alignment than SP has.
   bool isRealigned(const MachineFunction &MF) const;
+
+  /// If the function addresses its local objects from BasePointer.
+  bool hasBasePointer(const MachineFunction &MF) const;
+
+  /// Add so many bytes for each vscale to a general register.
+  void addScalable(MachineBasicBlock &MBB, MachineBasicBlock::iterator I,
+                   const DebugLoc &DL, Register Reg, int64_t Amount,
+                   MachineInstr::MIFlag Flag = MachineInstr::NoFlags) const;
 
   /// The call frame information of a function at its entry, where the return
   /// address is at SP.
@@ -73,6 +88,16 @@ public:
   bool hasReservedCallFrame(const MachineFunction &MF) const override;
   void orderFrameObjects(const MachineFunction &MF,
                          SmallVectorImpl<int> &Objects) const override;
+  void processFunctionBeforeFrameFinalized(MachineFunction &MF,
+                                           RegScavenger *RS) const override;
+  bool canUseAsPrologue(const MachineBasicBlock &MBB) const override;
+  bool canUseAsEpilogue(const MachineBasicBlock &MBB) const override;
+  bool isSupportedStackID(TargetStackID::Value ID) const override {
+    return ID == TargetStackID::Default || ID == TargetStackID::ScalableVector;
+  }
+  TargetStackID::Value getStackIDForScalableVectors() const override {
+    return TargetStackID::ScalableVector;
+  }
   bool targetHandlesStackFrameRounding() const override { return true; }
 
 protected:
@@ -84,6 +109,9 @@ private:
   void adjustSP(MachineBasicBlock &MBB, MachineBasicBlock::iterator I,
                 const DebugLoc &DL, int64_t Amount,
                 MachineInstr::MIFlag Flag = MachineInstr::NoFlags) const;
+  void adjustSPScalable(MachineBasicBlock &MBB, MachineBasicBlock::iterator I,
+                        const DebugLoc &DL, int64_t Amount, MCRegister Scratch,
+                        MachineInstr::MIFlag Flag) const;
 };
 
 } // namespace llvm

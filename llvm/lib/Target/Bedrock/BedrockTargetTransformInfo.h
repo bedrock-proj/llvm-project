@@ -45,9 +45,89 @@ public:
     return BaseT::getInstructionCost(U, Operands, Cost);
   }
 
-  // The number of instructions in the loop comes first.
+  /// The registers of the vector Ty, or nothing where an operation has no
+  /// instruction for its elements.
+  std::optional<InstructionCost> getVectorRegisters(Type *Ty) const;
+
+  TypeSize getRegisterBitWidth(TTI::RegisterKind K) const override {
+    if (K == TTI::RGK_ScalableVector)
+      return TypeSize::getScalable(ST->hasVECTOR() ? 128 : 0);
+    // The length of a vector is known only when the program runs.
+    if (K == TTI::RGK_FixedWidthVector && ST->hasVECTOR())
+      return TypeSize::getFixed(0);
+    return BaseT::getRegisterBitWidth(K);
+  }
+  unsigned getNumberOfRegisters(unsigned ClassID) const override {
+    bool IsVector = ClassID == 1 && ST->hasVECTOR();
+    return IsVector ? 32 : BaseT::getNumberOfRegisters(ClassID);
+  }
+  bool supportsScalableVectors() const override { return ST->hasVECTOR(); }
+  bool enableScalableVectorization() const override { return ST->hasVECTOR(); }
+  std::optional<unsigned> getMaxVScale() const override {
+    return ST->hasVECTOR() ? std::optional(16) : std::nullopt;
+  }
+  std::optional<unsigned> getVScaleForTuning() const override {
+    return ST->hasVECTOR() ? std::optional(1) : std::nullopt;
+  }
+  bool isVScaleKnownToBeAPowerOfTwo() const override { return true; }
+  bool isElementTypeLegalForScalableVector(Type *Ty) const override;
+  bool isLegalMaskedLoad(Type *Ty, Align Alignment, unsigned AddressSpace,
+                         TTI::MaskKind MaskKind) const override {
+    // The loop vectorizer asks for the type of an element.
+    if (!Ty->isVectorTy())
+      return isElementTypeLegalForScalableVector(Ty);
+    return getVectorRegisters(Ty).has_value();
+  }
+  bool isLegalMaskedStore(Type *Ty, Align Alignment, unsigned AddressSpace,
+                          TTI::MaskKind MaskKind) const override {
+    return isLegalMaskedLoad(Ty, Alignment, AddressSpace, MaskKind);
+  }
+  bool shouldExpandReduction(const IntrinsicInst *II) const override;
+  bool isLegalToVectorizeReduction(const RecurrenceDescriptor &Reduction,
+                                   ElementCount VF) const override;
+
+  InstructionCost getArithmeticInstrCost(
+      unsigned Opcode, Type *Ty, TTI::TargetCostKind CostKind,
+      TTI::OperandValueInfo Op1Info = {TTI::OK_AnyValue, TTI::OP_None},
+      TTI::OperandValueInfo Op2Info = {TTI::OK_AnyValue, TTI::OP_None},
+      ArrayRef<const Value *> Args = {},
+      const Instruction *CxtI = nullptr) const override;
+  InstructionCost getMemoryOpCost(
+      unsigned Opcode, Type *Src, Align Alignment, unsigned AddressSpace,
+      TTI::TargetCostKind CostKind,
+      TTI::OperandValueInfo OpInfo = {TTI::OK_AnyValue, TTI::OP_None},
+      const Instruction *I = nullptr) const override;
+  InstructionCost
+  getIntrinsicInstrCost(const IntrinsicCostAttributes &ICA,
+                        TTI::TargetCostKind CostKind) const override;
+  InstructionCost
+  getMemIntrinsicInstrCost(const MemIntrinsicCostAttributes &MICA,
+                           TTI::TargetCostKind CostKind) const override;
+  InstructionCost getCastInstrCost(unsigned Opcode, Type *Dst, Type *Src,
+                                   TTI::CastContextHint CCH,
+                                   TTI::TargetCostKind CostKind,
+                                   const Instruction *I = nullptr) const override;
+  InstructionCost getShuffleCost(TTI::ShuffleKind Kind, VectorType *DstTy,
+                                 VectorType *SrcTy, ArrayRef<int> Mask,
+                                 TTI::TargetCostKind CostKind, int Index,
+                                 VectorType *SubTp,
+                                 ArrayRef<const Value *> Args = {},
+                                 const Instruction *CxtI = nullptr) const override;
+  InstructionCost
+  getArithmeticReductionCost(unsigned Opcode, VectorType *Ty,
+                             std::optional<FastMathFlags> FMF,
+                             TTI::TargetCostKind CostKind) const override;
+  InstructionCost
+  getMinMaxReductionCost(Intrinsic::ID IID, VectorType *Ty, FastMathFlags FMF,
+                         TTI::TargetCostKind CostKind) const override;
+
+  // The number of instructions in the loop comes first. A sum of two registers
+  // that both stay takes a move and an addition.
   bool isLSRCostLess(const TTI::LSRCost &A,
                      const TTI::LSRCost &B) const override {
+    if (ST->hasVECTOR() &&
+        A.Insns + A.NumBaseAdds != B.Insns + B.NumBaseAdds)
+      return A.Insns + A.NumBaseAdds < B.Insns + B.NumBaseAdds;
     return std::tie(A.Insns, A.NumRegs, A.AddRecCost, A.NumIVMuls,
                     A.NumBaseAdds, A.ScaleCost, A.ImmCost, A.SetupCost) <
            std::tie(B.Insns, B.NumRegs, B.AddRecCost, B.NumIVMuls,

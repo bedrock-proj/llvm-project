@@ -29,6 +29,10 @@ using namespace llvm;
 
 #include "BedrockGenCallingConv.inc"
 
+static constexpr MVT AllVectorTypes[] = {MVT::nxv16i8, MVT::nxv8i16,
+                                         MVT::nxv4i32, MVT::nxv2i64,
+                                         MVT::nxv4f32, MVT::nxv2f64};
+
 BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
                                              const BedrockSubtarget &STI)
     : TargetLowering(TM, STI), Subtarget(STI) {
@@ -36,6 +40,15 @@ BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
   addRegisterClass(MVT::i64, &Bedrock::GPR64RegClass);
   addRegisterClass(MVT::f32, &Bedrock::FPR64RegClass);
   addRegisterClass(MVT::f64, &Bedrock::FPR64RegClass);
+  if (STI.hasVECTOR()) {
+    for (MVT VT : {MVT::nxv16i8, MVT::nxv8i16, MVT::nxv4i32, MVT::nxv2i64})
+      addRegisterClass(VT, &Bedrock::VRRegClass);
+    for (MVT VT : {MVT::nxv16i1, MVT::nxv8i1, MVT::nxv4i1, MVT::nxv2i1})
+      addRegisterClass(VT, &Bedrock::PRRegClass);
+  }
+  if (STI.hasVECTORFP())
+    for (MVT VT : {MVT::nxv4f32, MVT::nxv2f64})
+      addRegisterClass(VT, &Bedrock::VRRegClass);
   computeRegisterProperties(STI.getRegisterInfo());
   setStackPointerRegisterToSaveRestore(Bedrock::SP);
   setBooleanContents(ZeroOrOneBooleanContent);
@@ -126,6 +139,117 @@ BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
   setOperationAction({ISD::TRAP, ISD::DEBUGTRAP}, MVT::Other, Legal);
 
   setMaxAtomicSizeInBitsSupported(64);
+  if (STI.hasVECTOR())
+    setVectorActions();
+}
+
+void BedrockTargetLowering::setVectorActions() {
+  setOperationAction(ISD::VSCALE, MVT::i64, Legal);
+  setOperationAction(ISD::VSCALE, MVT::i32, Custom);
+
+  static constexpr MVT Integers[] = {MVT::nxv16i8, MVT::nxv8i16, MVT::nxv4i32,
+                                     MVT::nxv2i64};
+  static constexpr MVT Floats[] = {MVT::nxv4f32, MVT::nxv2f64};
+  static constexpr MVT Predicates[] = {MVT::nxv16i1, MVT::nxv8i1, MVT::nxv4i1,
+                                       MVT::nxv2i1};
+  // Nothing that is not here has an instruction.
+  auto Start = [&](MVT VT) {
+    for (unsigned Op = 0; Op != ISD::BUILTIN_OP_END; ++Op)
+      if (Op != ISD::BITCAST && Op != ISD::UNDEF && Op != ISD::POISON &&
+          Op != ISD::FREEZE && Op != ISD::CopyFromReg && Op != ISD::CopyToReg)
+        setOperationAction(Op, VT, Expand);
+    setOperationAction({ISD::LOAD, ISD::STORE, ISD::VSELECT, ISD::SETCC}, VT,
+                       Legal);
+    setOperationAction({ISD::SELECT, ISD::SPLAT_VECTOR, ISD::CONCAT_VECTORS,
+                        ISD::EXTRACT_SUBVECTOR, ISD::EXTRACT_VECTOR_ELT},
+                       VT, Custom);
+  };
+
+  for (MVT VT : Predicates) {
+    Start(VT);
+    // The memory of a shorter predicate has fewer bits than the register.
+    if (VT != MVT::nxv16i1)
+      setOperationAction({ISD::LOAD, ISD::STORE}, VT, Expand);
+    setOperationAction({ISD::AND, ISD::OR, ISD::XOR}, VT, Legal);
+    setOperationAction({ISD::SETCC, ISD::TRUNCATE, ISD::GET_ACTIVE_LANE_MASK,
+                        ISD::VECREDUCE_ADD, ISD::VECREDUCE_AND,
+                        ISD::VECREDUCE_OR, ISD::VECREDUCE_XOR,
+                        ISD::VECREDUCE_SMIN, ISD::VECREDUCE_SMAX,
+                        ISD::VECREDUCE_UMIN, ISD::VECREDUCE_UMAX},
+                       VT, Custom);
+  }
+
+  for (MVT VT : Integers) {
+    Start(VT);
+    setOperationAction({ISD::ADD, ISD::SUB, ISD::MUL, ISD::MULHS, ISD::MULHU,
+                        ISD::AND, ISD::OR, ISD::XOR, ISD::SMIN, ISD::UMIN,
+                        ISD::SMAX, ISD::UMAX, ISD::SHL, ISD::SRL, ISD::SRA,
+                        ISD::ROTL, ISD::ROTR, ISD::ABS, ISD::CTPOP, ISD::CTLZ,
+                        ISD::CTTZ, ISD::INSERT_VECTOR_ELT,
+                        ISD::EXTRACT_VECTOR_ELT},
+                       VT, Legal);
+    setOperationAction({ISD::VECREDUCE_ADD, ISD::VECREDUCE_AND,
+                        ISD::VECREDUCE_OR, ISD::VECREDUCE_XOR,
+                        ISD::VECREDUCE_SMIN, ISD::VECREDUCE_SMAX,
+                        ISD::VECREDUCE_UMIN, ISD::VECREDUCE_UMAX},
+                       VT, Legal);
+    if (VT != MVT::nxv16i8)
+      setOperationAction(ISD::BSWAP, VT, Legal);
+    setOperationAction(ISD::STEP_VECTOR, VT, Legal);
+    setOperationAction({ISD::SIGN_EXTEND, ISD::ZERO_EXTEND, ISD::ANY_EXTEND},
+                       VT, Custom);
+  }
+  setTargetDAGCombine(ISD::AND);
+  // The type is that of the elements that the extension starts from.
+  setOperationAction(ISD::SIGN_EXTEND_INREG,
+                     {MVT::nxv8i8, MVT::nxv4i8, MVT::nxv4i16, MVT::nxv2i8,
+                      MVT::nxv2i16, MVT::nxv2i32},
+                     Legal);
+  // A half of a vector, whose elements the type legalizer makes wider.
+  setOperationAction({ISD::EXTRACT_SUBVECTOR, ISD::CONCAT_VECTORS},
+                     {MVT::nxv8i8, MVT::nxv4i16, MVT::nxv2i32}, Custom);
+
+  if (Subtarget.hasVECTORFP()) {
+    for (MVT VT : Floats) {
+      Start(VT);
+      setOperationAction({ISD::FADD, ISD::FSUB, ISD::FMUL, ISD::FDIV, ISD::FMA,
+                          ISD::FNEG, ISD::FABS, ISD::FSQRT, ISD::FFLOOR,
+                          ISD::FCEIL, ISD::FTRUNC, ISD::FROUNDEVEN, ISD::FRINT,
+                          ISD::FMINNUM, ISD::FMAXNUM, ISD::FMINIMUMNUM,
+                          ISD::FMAXIMUMNUM, ISD::FCOPYSIGN,
+                          ISD::INSERT_VECTOR_ELT, ISD::EXTRACT_VECTOR_ELT,
+                          ISD::VECREDUCE_FADD, ISD::VECREDUCE_FMIN,
+                          ISD::VECREDUCE_FMAX},
+                         VT, Legal);
+    }
+    for (MVT VT : {MVT::nxv4i32, MVT::nxv2i64}) {
+      setOperationAction({ISD::FP_TO_SINT, ISD::FP_TO_UINT}, VT, Legal);
+      setOperationAction({ISD::FP_TO_SINT_SAT, ISD::FP_TO_UINT_SAT}, VT,
+                         Custom);
+      setOperationAction({ISD::SINT_TO_FP, ISD::UINT_TO_FP}, VT, Legal);
+    }
+    setOperationAction({ISD::SINT_TO_FP, ISD::UINT_TO_FP}, Floats, Legal);
+  }
+
+  for (MVT VT : AllVectorTypes) {
+    setOperationAction({ISD::MLOAD, ISD::MSTORE}, VT, Custom);
+    setOperationAction({ISD::VECTOR_REVERSE, ISD::VECTOR_INTERLEAVE,
+                        ISD::VECTOR_DEINTERLEAVE},
+                       VT, Custom);
+    for (MVT Memory : MVT::scalable_vector_valuetypes()) {
+      if (Memory.getVectorElementCount() != VT.getVectorElementCount() ||
+          Memory.getScalarSizeInBits() >= VT.getScalarSizeInBits())
+        continue;
+      LegalizeAction Action =
+          VT.isInteger() && Memory.isInteger() &&
+                  Memory.getVectorElementType() != MVT::i1
+              ? Custom
+              : Expand;
+      setLoadExtAction({ISD::EXTLOAD, ISD::SEXTLOAD, ISD::ZEXTLOAD}, VT, Memory,
+                       Action);
+      setTruncStoreAction(VT, Memory, Action);
+    }
+  }
 }
 
 //===----------------------------------------------------------------------===//
@@ -135,7 +259,10 @@ BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
 EVT BedrockTargetLowering::getSetCCResultType(const DataLayout &DL,
                                               LLVMContext &Context,
                                               EVT VT) const {
-  return VT.isVector() ? VT.changeVectorElementTypeToInteger() : MVT::i32;
+  if (!VT.isVector())
+    return MVT::i32;
+  return VT.isScalableVector() ? VT.changeElementType(Context, MVT::i1)
+                               : VT.changeVectorElementTypeToInteger();
 }
 
 bool BedrockTargetLowering::isTruncateFree(Type *From, Type *To) const {
@@ -169,7 +296,8 @@ bool BedrockTargetLowering::allowsMisalignedMemoryAccesses(
   // Only MMIO and atomic accesses need alignment.
   if (Fast)
     *Fast = 1;
-  return VT.isScalarInteger() || VT == MVT::f32 || VT == MVT::f64;
+  return VT.isScalarInteger() || VT == MVT::f32 || VT == MVT::f64 ||
+         VT.isScalableVector();
 }
 
 bool BedrockTargetLowering::isFPImmLegal(const APFloat &Imm, EVT VT,
@@ -179,7 +307,7 @@ bool BedrockTargetLowering::isFPImmLegal(const APFloat &Imm, EVT VT,
 
 bool BedrockTargetLowering::isFMAFasterThanFMulAndFAdd(
     const MachineFunction &MF, EVT VT) const {
-  return VT == MVT::f32 || VT == MVT::f64;
+  return VT.getScalarType() == MVT::f32 || VT.getScalarType() == MVT::f64;
 }
 
 unsigned BedrockTargetLowering::getJumpTableEncoding() const {
@@ -605,12 +733,393 @@ SDValue BedrockTargetLowering::lowerVAStart(SDValue Op,
       MachinePointerInfo(cast<SrcValueSDNode>(Op.getOperand(2))->getValue()));
 }
 
+//===----------------------------------------------------------------------===//
+// Vectors.
+//===----------------------------------------------------------------------===//
+
+/// The type of the elements of VT in a predicate.
+static EVT getPredicateType(EVT VT, SelectionDAG &DAG) {
+  return VT.changeElementType(*DAG.getContext(), MVT::i1);
+}
+
+/// The type of a vector register with elements of so many bytes.
+static MVT getIntegerVector(unsigned Bytes) {
+  return MVT::getScalableVectorVT(MVT::getIntegerVT(8 * Bytes), 16 / Bytes);
+}
+
+/// One of ZIPLO, ZIPHI, UZIPLO and UZIPHI on elements of so many bytes.
+static SDValue getZip(unsigned Opcode, unsigned Bytes, SDValue First,
+                      SDValue Second, const SDLoc &DL, SelectionDAG &DAG) {
+  MVT VT = getIntegerVector(Bytes);
+  return DAG.getNode(Opcode, DL, VT, DAG.getBitcast(VT, First),
+                     DAG.getBitcast(VT, Second));
+}
+
+/// The predicate with the elements of Mask first, for elements of so many
+/// bytes. The others are 0.
+static SDValue packPredicate(SDValue Mask, unsigned Bytes, const SDLoc &DL,
+                             SelectionDAG &DAG) {
+  EVT VT = Mask.getValueType();
+  while (VT.getVectorMinNumElements() != 16 / Bytes) {
+    EVT Next = VT.getDoubleNumVectorElementsVT(*DAG.getContext());
+    Mask = DAG.getNode(ISD::CONCAT_VECTORS, DL, Next, Mask,
+                       DAG.getConstant(0, DL, VT));
+    VT = Next;
+  }
+  return Mask;
+}
+
+/// The memory of the elements that an access to N may use.
+static MachineMemOperand *getMemoryOfElements(const MemSDNode *N,
+                                              SelectionDAG &DAG) {
+  const MachineMemOperand *MMO = N->getMemOperand();
+  return DAG.getMachineFunction().getMachineMemOperand(
+      MMO->getPointerInfo(), MMO->getFlags(),
+      LocationSize::beforeOrAfterPointer(), MMO->getBaseAlign(),
+      MMO->getAAInfo());
+}
+
+/// A load of elements that are narrower in memory gets them at the start of a
+/// vector, and spreads them.
+SDValue BedrockTargetLowering::lowerVectorLoad(SDValue Op,
+                                               SelectionDAG &DAG) const {
+  SDLoc DL(Op);
+  auto *N = cast<MemSDNode>(Op);
+  EVT VT = Op.getValueType();
+  EVT PredicateVT = getPredicateType(VT, DAG);
+  SDValue Mask = DAG.getConstant(1, DL, PredicateVT), Rest;
+  ISD::LoadExtType Extension;
+  if (auto *Masked = dyn_cast<MaskedLoadSDNode>(N)) {
+    if (Masked->isExpandingLoad())
+      report_fatal_error("Bedrock has no expanding load");
+    Mask = Masked->getMask();
+    Rest = Masked->getPassThru();
+    Extension = Masked->getExtensionType();
+    if (Rest.isUndef() || ISD::isConstantSplatVectorAllZeros(Rest.getNode()))
+      Rest = SDValue();
+  } else {
+    Extension = cast<LoadSDNode>(N)->getExtensionType();
+  }
+  if (Extension == ISD::NON_EXTLOAD)
+    return Op;
+
+  EVT MemoryVT = N->getMemoryVT();
+  unsigned Bytes = MemoryVT.getScalarSizeInBits() / 8;
+  MVT LoadVT = getIntegerVector(Bytes);
+  SDValue Load = DAG.getMaskedLoad(
+      LoadVT, DL, N->getChain(), N->getBasePtr(), DAG.getUNDEF(MVT::i64),
+      packPredicate(Mask, Bytes, DL, DAG), DAG.getConstant(0, DL, LoadVT),
+      LoadVT, getMemoryOfElements(N, DAG), ISD::UNINDEXED, ISD::NON_EXTLOAD);
+  SDValue Chain = Load.getValue(1), Value = Load;
+  for (unsigned Step = Bytes; Step != VT.getScalarSizeInBits() / 8; Step *= 2)
+    Value = getZip(BedrockISD::ZIPLO, Step, Value,
+                   DAG.getConstant(0, DL, getIntegerVector(Step)), DL, DAG);
+  Value = DAG.getBitcast(VT, Value);
+  if (Extension == ISD::SEXTLOAD)
+    Value = DAG.getNode(ISD::SIGN_EXTEND_INREG, DL, VT, Value,
+                        DAG.getValueType(MemoryVT));
+  if (Rest)
+    Value = DAG.getNode(ISD::VSELECT, DL, VT, Mask, Value, Rest);
+  return DAG.getMergeValues({Value, Chain}, DL);
+}
+
+/// A store to narrower elements gathers them at the start of a vector.
+SDValue BedrockTargetLowering::lowerVectorStore(SDValue Op,
+                                                SelectionDAG &DAG) const {
+  SDLoc DL(Op);
+  auto *N = cast<MemSDNode>(Op);
+  SDValue Value, Mask;
+  bool IsTruncating;
+  if (auto *Masked = dyn_cast<MaskedStoreSDNode>(N)) {
+    if (Masked->isCompressingStore())
+      report_fatal_error("Bedrock has no compressing store");
+    Value = Masked->getValue();
+    Mask = Masked->getMask();
+    IsTruncating = Masked->isTruncatingStore();
+  } else {
+    Value = cast<StoreSDNode>(N)->getValue();
+    Mask = DAG.getConstant(1, DL, getPredicateType(Value.getValueType(), DAG));
+    IsTruncating = cast<StoreSDNode>(N)->isTruncatingStore();
+  }
+  if (!IsTruncating)
+    return Op;
+
+  unsigned Bytes = N->getMemoryVT().getScalarSizeInBits() / 8;
+  for (unsigned Step = Value.getScalarValueSizeInBits() / 16; Step >= Bytes;
+       Step /= 2)
+    Value = getZip(BedrockISD::UZIPLO, Step, Value, Value, DL, DAG);
+  return DAG.getMaskedStore(
+      N->getChain(), DL, Value, N->getBasePtr(), DAG.getUNDEF(MVT::i64),
+      packPredicate(Mask, Bytes, DL, DAG), Value.getValueType(),
+      getMemoryOfElements(N, DAG), ISD::UNINDEXED);
+}
+
+SDValue BedrockTargetLowering::lowerVector(SDValue Op,
+                                           SelectionDAG &DAG) const {
+  SDLoc DL(Op);
+  EVT VT = Op.getValueType();
+  bool IsPredicate = VT.getScalarType() == MVT::i1;
+  switch (Op.getOpcode()) {
+  case ISD::LOAD:
+  case ISD::MLOAD:
+    return lowerVectorLoad(Op, DAG);
+  case ISD::STORE:
+  case ISD::MSTORE:
+    return lowerVectorStore(Op, DAG);
+
+  case ISD::SPLAT_VECTOR: {
+    if (!IsPredicate || isa<ConstantSDNode>(Op.getOperand(0)))
+      return Op;
+    MVT IntVT = getIntegerVector(16 / VT.getVectorMinNumElements());
+    MVT Element = IntVT == MVT::nxv2i64 ? MVT::i64 : MVT::i32;
+    SDValue Bit = DAG.getNode(
+        ISD::AND, DL, Element,
+        DAG.getAnyExtOrTrunc(Op.getOperand(0), DL, Element),
+        DAG.getConstant(1, DL, Element));
+    return DAG.getSetCC(DL, VT, DAG.getNode(ISD::SPLAT_VECTOR, DL, IntVT, Bit),
+                        DAG.getConstant(0, DL, IntVT), ISD::SETNE);
+  }
+  // An i1 becomes all of an element.
+  case ISD::SIGN_EXTEND:
+  case ISD::ZERO_EXTEND:
+  case ISD::ANY_EXTEND:
+    if (Op.getOperand(0).getValueType().getScalarType() != MVT::i1)
+      return SDValue();
+    return DAG.getNode(
+        ISD::VSELECT, DL, VT, Op.getOperand(0),
+        DAG.getSignedConstant(Op.getOpcode() == ISD::SIGN_EXTEND ? -1 : 1, DL,
+                              VT),
+        DAG.getConstant(0, DL, VT));
+  case ISD::TRUNCATE: {
+    SDValue Value = Op.getOperand(0);
+    EVT From = Value.getValueType();
+    if (!IsPredicate || !isTypeLegal(From))
+      return SDValue();
+    return DAG.getSetCC(DL, VT,
+                        DAG.getNode(ISD::AND, DL, From, Value,
+                                    DAG.getConstant(1, DL, From)),
+                        DAG.getConstant(0, DL, From), ISD::SETNE);
+  }
+
+  case ISD::SETCC: {
+    if (Op.getOperand(0).getValueType().getScalarType() != MVT::i1)
+      return Op;
+    // Only equality is left for predicates.
+    SDValue Differ = DAG.getNode(ISD::XOR, DL, VT, Op.getOperand(0),
+                                 Op.getOperand(1));
+    switch (cast<CondCodeSDNode>(Op.getOperand(2))->get()) {
+    case ISD::SETNE:
+      return Differ;
+    case ISD::SETEQ:
+      return DAG.getNOT(DL, Differ, VT);
+    default:
+      return SDValue();
+    }
+  }
+  // The number of ones in a predicate gives each reduction of it.
+  case ISD::VECREDUCE_ADD:
+  case ISD::VECREDUCE_XOR:
+  case ISD::VECREDUCE_OR:
+  case ISD::VECREDUCE_UMAX:
+  case ISD::VECREDUCE_SMIN:
+  case ISD::VECREDUCE_AND:
+  case ISD::VECREDUCE_UMIN:
+  case ISD::VECREDUCE_SMAX: {
+    SDValue Value = Op.getOperand(0);
+    EVT From = Value.getValueType();
+    if (From.getScalarType() != MVT::i1)
+      return Op;
+    unsigned Opcode = Op.getOpcode();
+    if (Opcode == ISD::VECREDUCE_ADD || Opcode == ISD::VECREDUCE_XOR)
+      return DAG.getAnyExtOrTrunc(
+          DAG.getNode(BedrockISD::PCOUNT, DL, MVT::i64, Value), DL, VT);
+    bool IsAll = Opcode == ISD::VECREDUCE_AND ||
+                 Opcode == ISD::VECREDUCE_UMIN || Opcode == ISD::VECREDUCE_SMAX;
+    if (IsAll)
+      Value = DAG.getNOT(DL, Value, From);
+    return DAG.getAnyExtOrTrunc(
+        DAG.getSetCC(DL, MVT::i32,
+                     DAG.getNode(BedrockISD::PCOUNT, DL, MVT::i64, Value),
+                     DAG.getConstant(0, DL, MVT::i64),
+                     IsAll ? ISD::SETEQ : ISD::SETNE),
+        DL, VT);
+  }
+
+  // Element I is active when I is less than the number of elements that remain.
+  case ISD::GET_ACTIVE_LANE_MASK: {
+    MVT IntVT = getIntegerVector(16 / VT.getVectorMinNumElements());
+    MVT Element = IntVT == MVT::nxv2i64 ? MVT::i64 : MVT::i32;
+    SDValue Remain = DAG.getNode(
+        ISD::USUBSAT, DL, MVT::i64,
+        DAG.getZExtOrTrunc(Op.getOperand(1), DL, MVT::i64),
+        DAG.getZExtOrTrunc(Op.getOperand(0), DL, MVT::i64));
+    SDValue Count = DAG.getElementCount(DL, MVT::i64,
+                                        VT.getVectorElementCount());
+    Remain = DAG.getNode(ISD::UMIN, DL, MVT::i64, Remain, Count);
+    SDValue Index = DAG.getStepVector(DL, IntVT);
+    auto Splat = [&](SDValue Value) {
+      return DAG.getNode(ISD::SPLAT_VECTOR, DL, IntVT,
+                         DAG.getAnyExtOrTrunc(Value, DL, Element));
+    };
+    if (IntVT != MVT::nxv16i8)
+      return DAG.getSetCC(DL, VT, Index, Splat(Remain), ISD::SETULT);
+    // A byte does not hold 256, the most elements that there can be.
+    SDValue Some = DAG.getSetCC(DL, MVT::i32, Remain,
+                                DAG.getConstant(0, DL, MVT::i64), ISD::SETNE);
+    SDValue Last = DAG.getNode(ISD::SUB, DL, MVT::i64, Remain,
+                               DAG.getConstant(1, DL, MVT::i64));
+    return DAG.getNode(ISD::AND, DL, VT,
+                       DAG.getNode(ISD::SPLAT_VECTOR, DL, VT, Some),
+                       DAG.getSetCC(DL, VT, Index, Splat(Last), ISD::SETULE));
+  }
+  case ISD::SELECT: {
+    SDValue Control = DAG.getNode(ISD::SPLAT_VECTOR, DL,
+                                  getPredicateType(VT, DAG), Op.getOperand(0));
+    return DAG.getNode(ISD::VSELECT, DL, VT, Control, Op.getOperand(1),
+                       Op.getOperand(2));
+  }
+
+  case ISD::EXTRACT_VECTOR_ELT: {
+    EVT From = Op.getOperand(0).getValueType();
+    if (From.getScalarType() != MVT::i1)
+      return Op;
+    MVT IntVT = getIntegerVector(16 / From.getVectorMinNumElements());
+    MVT Element = IntVT == MVT::nxv2i64 ? MVT::i64 : MVT::i32;
+    SDValue Wide = DAG.getNode(ISD::ZERO_EXTEND, DL, IntVT, Op.getOperand(0));
+    return DAG.getAnyExtOrTrunc(
+        DAG.getNode(ISD::EXTRACT_VECTOR_ELT, DL, Element, Wide,
+                    Op.getOperand(1)),
+        DL, VT);
+  }
+
+  case ISD::EXTRACT_SUBVECTOR: {
+    EVT From = Op.getOperand(0).getValueType();
+    // A pattern has a half of a predicate.
+    if (IsPredicate && From.getVectorMinNumElements() ==
+                           2 * VT.getVectorMinNumElements())
+      return Op;
+    return SDValue();
+  }
+  case ISD::CONCAT_VECTORS: {
+    // The halves are concatenations too.
+    if (unsigned Count = Op.getNumOperands(); Count > 2) {
+      EVT Half = VT.getHalfNumVectorElementsVT(*DAG.getContext());
+      ArrayRef<SDUse> Parts = Op->ops();
+      SDValue Low = DAG.getNode(ISD::CONCAT_VECTORS, DL, Half,
+                                Parts.take_front(Count / 2));
+      SDValue High = DAG.getNode(ISD::CONCAT_VECTORS, DL, Half,
+                                 Parts.drop_front(Count / 2));
+      return DAG.getNode(ISD::CONCAT_VECTORS, DL, VT, Low, High);
+    }
+    if (IsPredicate)
+      return Op;
+    EVT HalfVT = Op.getOperand(0).getValueType();
+    if (!HalfVT.isInteger() || !isTypeLegal(VT))
+      return SDValue();
+    MVT WideVT = getIntegerVector(VT.getScalarSizeInBits() / 4);
+    auto Widen = [&](SDValue Half) {
+      return DAG.getNode(ISD::ANY_EXTEND, DL, WideVT, Half);
+    };
+    return getZip(BedrockISD::UZIPLO, VT.getScalarSizeInBits() / 8,
+                  Widen(Op.getOperand(0)), Widen(Op.getOperand(1)), DL, DAG);
+  }
+
+  // Element I gets element Count - 1 - I.
+  case ISD::VECTOR_REVERSE: {
+    MVT IntVT = getIntegerVector(VT.getScalarSizeInBits() / 8);
+    MVT Element = IntVT == MVT::nxv2i64 ? MVT::i64 : MVT::i32;
+    SDValue Last = DAG.getNode(
+        ISD::SUB, DL, Element,
+        DAG.getZExtOrTrunc(
+            DAG.getElementCount(DL, MVT::i64, VT.getVectorElementCount()), DL,
+            Element),
+        DAG.getConstant(1, DL, Element));
+    SDValue Index = DAG.getNode(
+        ISD::SUB, DL, IntVT, DAG.getNode(ISD::SPLAT_VECTOR, DL, IntVT, Last),
+        DAG.getStepVector(DL, IntVT));
+    return DAG.getBitcast(
+        VT, DAG.getNode(BedrockISD::PERM, DL, IntVT,
+                        DAG.getBitcast(IntVT, Op.getOperand(0)), Index));
+  }
+  case ISD::VECTOR_INTERLEAVE:
+  case ISD::VECTOR_DEINTERLEAVE: {
+    if (Op.getNumOperands() != 2)
+      return SDValue();
+    bool IsZip = Op.getOpcode() == ISD::VECTOR_INTERLEAVE;
+    auto Part = [&](unsigned Opcode) {
+      return DAG.getBitcast(VT, getZip(Opcode, VT.getScalarSizeInBits() / 8,
+                                       Op.getOperand(0), Op.getOperand(1), DL,
+                                       DAG));
+    };
+    return DAG.getMergeValues(
+        {Part(IsZip ? BedrockISD::ZIPLO : BedrockISD::UZIPLO),
+         Part(IsZip ? BedrockISD::ZIPHI : BedrockISD::UZIPHI)},
+        DL);
+  }
+  default:
+    return SDValue();
+  }
+}
+
+/// The elements of a zip with zeros already have zeros in their upper halves.
+static SDValue combineVectorAnd(SDNode *N) {
+  SDValue Value = N->getOperand(0);
+  APInt Mask;
+  if (!N->getValueType(0).isScalableVector() ||
+      !ISD::isConstantSplatVector(N->getOperand(1).getNode(), Mask))
+    return SDValue();
+  SDValue Zip = peekThroughBitcasts(Value);
+  if (Zip.getOpcode() != BedrockISD::ZIPLO &&
+      Zip.getOpcode() != BedrockISD::ZIPHI)
+    return SDValue();
+  unsigned Half = Zip.getScalarValueSizeInBits();
+  if (Value.getScalarValueSizeInBits() == 2 * Half &&
+      Mask.countr_one() >= Half &&
+      ISD::isConstantSplatVectorAllZeros(Zip.getOperand(1).getNode()))
+    return Value;
+  return SDValue();
+}
+
+SDValue BedrockTargetLowering::PerformDAGCombine(SDNode *N,
+                                                 DAGCombinerInfo &DCI) const {
+  return N->getOpcode() == ISD::AND ? combineVectorAnd(N) : SDValue();
+}
+
+void BedrockTargetLowering::ReplaceNodeResults(
+    SDNode *N, SmallVectorImpl<SDValue> &Results, SelectionDAG &DAG) const {
+  if (N->getOpcode() != ISD::EXTRACT_SUBVECTOR)
+    return;
+  // The elements of a half, each with the bits of its neighbor above it.
+  SDLoc DL(N);
+  SDValue From = N->getOperand(0);
+  EVT FromVT = From.getValueType(), VT = N->getValueType(0);
+  unsigned Count = VT.getVectorMinNumElements();
+  if (!FromVT.isScalableVector() || !isTypeLegal(FromVT) ||
+      !FromVT.isInteger() || FromVT.getVectorMinNumElements() != 2 * Count)
+    return;
+  unsigned Bytes = FromVT.getScalarSizeInBits() / 8;
+  SDValue Wide = getZip(N->getConstantOperandVal(1) == 0 ? BedrockISD::ZIPLO
+                                                         : BedrockISD::ZIPHI,
+                        Bytes, From, DAG.getConstant(0, DL, FromVT), DL, DAG);
+  Results.push_back(
+      DAG.getNode(ISD::TRUNCATE, DL, VT,
+                  DAG.getBitcast(getIntegerVector(2 * Bytes), Wide)));
+}
+
 SDValue BedrockTargetLowering::LowerOperation(SDValue Op,
                                               SelectionDAG &DAG) const {
   SDLoc DL(Op);
   EVT VT = Op.getValueType();
   SDVTList WithGlue = DAG.getVTList(MVT::i64, MVT::Glue);
+  if (VT.isScalableVector() ||
+      any_of(Op->op_values(),
+             [](SDValue V) { return V.getValueType().isScalableVector(); }))
+    return lowerVector(Op, DAG);
   switch (Op.getOpcode()) {
+  case ISD::VSCALE:
+    return DAG.getNode(ISD::TRUNCATE, DL, VT,
+                       DAG.getVScale(DL, MVT::i64,
+                                     Op.getConstantOperandAPInt(0).sext(64)));
   case ISD::GlobalAddress:
   case ISD::ExternalSymbol:
   case ISD::BlockAddress:
@@ -782,6 +1291,23 @@ static SDValue toLocation(SDValue Value, const CCValAssign &VA, const SDLoc &DL,
   }
 }
 
+/// The type of a scalable value in memory for a call.
+static EVT getScalableObjectType(EVT VT) {
+  return VT.getVectorElementType() == MVT::i1 ? EVT(MVT::nxv16i1) : VT;
+}
+
+/// The same bits of a predicate register for elements of another size.
+static SDValue changePredicateType(SDValue Value, EVT VT, const SDLoc &DL,
+                                   SelectionDAG &DAG) {
+  if (Value.getValueType() == VT)
+    return Value;
+  return SDValue(
+      DAG.getMachineNode(TargetOpcode::COPY_TO_REGCLASS, DL, VT, Value,
+                         DAG.getTargetConstant(Bedrock::PRRegClassID, DL,
+                                               MVT::i32)),
+      0);
+}
+
 static void checkCallingConv(CallingConv::ID CallConv) {
   if (CallConv != CallingConv::C && CallConv != CallingConv::Fast)
     report_fatal_error("Bedrock only has the C calling convention");
@@ -820,6 +1346,15 @@ SDValue BedrockTargetLowering::LowerFormalArguments(
                           MachinePointerInfo::getFixedStack(MF, FI));
     }
     Chains.push_back(Value.getValue(1));
+    if (VA.getLocInfo() == CCValAssign::Indirect) {
+      // The object of a shorter predicate has all the bits of the register.
+      EVT ObjectVT = getScalableObjectType(VA.getValVT());
+      Value = DAG.getLoad(ObjectVT, DL, Value.getValue(1), Value,
+                          MachinePointerInfo(), Align(16));
+      Chains.push_back(Value.getValue(1));
+      InVals.push_back(changePredicateType(Value, VA.getValVT(), DL, DAG));
+      continue;
+    }
     InVals.push_back(fromLocation(Value, VA, DL, DAG));
   }
 
@@ -850,12 +1385,18 @@ static bool usesFrameIndex(SDValue Value, SmallPtrSetImpl<SDNode *> &Visited) {
 }
 
 bool BedrockTargetLowering::isTailCall(const CallLoweringInfo &CLI,
-                                       const CCState &CCInfo) const {
+                                       const CCState &CCInfo,
+                                       ArrayRef<CCValAssign> Locations) const {
   const Function &Caller = CLI.DAG.getMachineFunction().getFunction();
   if (!CLI.IsTailCall || CLI.CallConv != Caller.getCallingConv() ||
       CCInfo.getStackSize() != 0)
     return false;
   bool HasStructReturn = false;
+  // The copy of a vector is in the frame.
+  if (any_of(Locations, [](const CCValAssign &VA) {
+        return VA.getLocInfo() == CCValAssign::Indirect;
+      }))
+    return false;
   for (const auto &[Argument, Value] : zip(CLI.Outs, CLI.OutVals)) {
     HasStructReturn |= Argument.Flags.isSRet();
     // The frame of this function is gone when the callee runs.
@@ -901,7 +1442,7 @@ BedrockTargetLowering::LowerCall(CallLoweringInfo &CLI,
   BedrockCCState CCInfo(CLI.CallConv, CLI.IsVarArg, MF, Locations,
                         *DAG.getContext());
   CCInfo.AnalyzeCallOperands(CLI.Outs, CC_Bedrock);
-  CLI.IsTailCall = isTailCall(CLI, CCInfo);
+  CLI.IsTailCall = isTailCall(CLI, CCInfo, Locations);
   if (!CLI.IsTailCall && CLI.CB && CLI.CB->isMustTailCall())
     report_fatal_error("failed to perform Bedrock tail call elimination on a "
                        "call site marked musttail");
@@ -922,6 +1463,20 @@ BedrockTargetLowering::LowerCall(CallLoweringInfo &CLI,
                           /*CI=*/nullptr, std::nullopt,
                           MachinePointerInfo::getFixedStack(MF, FI),
                           MachinePointerInfo());
+    Value = Copy;
+  }
+
+  // A vector with no register goes to memory, and its address is the argument.
+  for (auto [VA, Value] : zip_equal(Locations, CLI.OutVals)) {
+    if (VA.getLocInfo() != CCValAssign::Indirect)
+      continue;
+    EVT ObjectVT = getScalableObjectType(VA.getValVT());
+    SDValue Copy = DAG.CreateStackTemporary(TypeSize::getScalable(16),
+                                            Align(16));
+    int FI = cast<FrameIndexSDNode>(Copy)->getIndex();
+    Chain = DAG.getStore(Chain, DL,
+                         changePredicateType(Value, ObjectVT, DL, DAG), Copy,
+                         MachinePointerInfo::getFixedStack(MF, FI), Align(16));
     Value = Copy;
   }
 

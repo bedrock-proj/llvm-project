@@ -57,6 +57,19 @@ private:
     return true;
   }
 
+  /// The complex pattern of an access of a vector or of a packed predicate.
+  template <unsigned Scale>
+  bool selectVectorEA(SDValue N, SDValue &Segment, SDValue &Base,
+                      SDValue &Index, SDValue &Mode, SDValue &Displacement) {
+    SDValue Ops[5];
+    selectEA(N, Scale, Ops);
+    std::tie(Segment, Base, Index, Mode, Displacement) =
+        std::tie(Ops[0], Ops[1], Ops[2], Ops[3], Ops[4]);
+    return true;
+  }
+
+  SDValue getVScale(int64_t Multiplier, const SDLoc &DL, SDNode *Before);
+  bool trySelectAddVectors(SDNode *N);
   bool trySelectLEA(SDNode *N);
   bool trySelectAtomic(SDNode *N);
   void selectCall(SDNode *N);
@@ -152,6 +165,29 @@ bool BedrockDAGToDAGISel::addToAddress(SDValue N, Address &A, unsigned Bytes,
     break;
   }
 
+  // An index of 1 is the size of a vector or a predicate.
+  case ISD::VSCALE:
+  case ISD::MUL: {
+    int64_t Step = Bytes == BedrockII::VBYTES   ? 16
+                   : Bytes == BedrockII::PBYTES ? 2
+                                                : 0;
+    if (!Step || !CanHaveIndex)
+      break;
+    if (N.getOpcode() == ISD::MUL) {
+      if (N.getOperand(1).getOpcode() != ISD::VSCALE ||
+          N.getOperand(1).getConstantOperandVal(0) != uint64_t(Step))
+        break;
+      A.Index = N.getOperand(0);
+      return true;
+    }
+    int64_t Count = N.getConstantOperandAPInt(0).getSExtValue();
+    if (Count % Step != 0)
+      break;
+    A.Index = CurDAG->getConstant(Count / Step, SDLoc(N), MVT::i64);
+    CurDAG->RepositionNode(N->getIterator(), A.Index.getNode());
+    return true;
+  }
+
   case ISD::SHL: {
     auto *C = dyn_cast<ConstantSDNode>(N.getOperand(1));
     if (Bytes == 1 || !C || C->getZExtValue() != Log2_32(Bytes) ||
@@ -212,6 +248,64 @@ bool BedrockDAGToDAGISel::SelectInlineAsmMemoryOperand(
   SDValue Ops[5];
   selectEA(Op, 0, Ops);
   OutOps.insert(OutOps.end(), std::begin(Ops), std::end(Ops));
+  return false;
+}
+
+/// The number of elements of each size for a vscale of 1.
+static constexpr std::pair<int64_t, unsigned> AddVectorOpcodes[] = {
+    {16, Bedrock::VECADD_imm_reg_B},
+    {8, Bedrock::VECADD_imm_reg_W},
+    {4, Bedrock::VECADD_imm_reg_L},
+    {2, Bedrock::VECADD_imm_reg_Q}};
+
+/// vscale * Multiplier. A constant that it needs goes before the node Before.
+SDValue BedrockDAGToDAGISel::getVScale(int64_t Multiplier, const SDLoc &DL,
+                                       SDNode *Before) {
+  auto Node = [&](unsigned Opcode, ArrayRef<SDValue> Ops) {
+    return SDValue(CurDAG->getMachineNode(Opcode, DL, MVT::i64, Ops), 0);
+  };
+  auto Immediate = [&](int64_t Value) {
+    return CurDAG->getSignedTargetConstant(Value, DL, MVT::i64);
+  };
+  if (Multiplier % 2 != 0)
+    return Node(Bedrock::SHR_imm_reg_Q,
+                {Immediate(1), getVScale(2 * Multiplier, DL, Before)});
+  switch (Multiplier) {
+  case 2:
+    return Node(Bedrock::VECNT_reg_Q, {});
+  case 4:
+    return Node(Bedrock::VECNT_reg_L, {});
+  case 8:
+    return Node(Bedrock::VECNT_reg_W, {});
+  case 16:
+    return Node(Bedrock::VECNT_reg_B, {});
+  }
+  for (auto [Step, Opcode] : AddVectorOpcodes)
+    if (Multiplier % Step == 0 && isInt<8>(Multiplier / Step))
+      return Node(Opcode, {Immediate(Multiplier / Step),
+                           Node(Bedrock::CLR_reg_q, {})});
+  SDValue Factor = CurDAG->getSignedConstant(Multiplier / 2, DL, MVT::i64);
+  CurDAG->RepositionNode(Before->getIterator(), Factor.getNode());
+  return Node(Bedrock::MUL_reg_reg_Q,
+              {Factor, Node(Bedrock::VECNT_reg_Q, {})});
+}
+
+/// VECADD adds a constant number of vectors.
+bool BedrockDAGToDAGISel::trySelectAddVectors(SDNode *N) {
+  if (N->getOpcode() != ISD::ADD || N->getValueType(0) != MVT::i64 ||
+      N->getOperand(1).getOpcode() != ISD::VSCALE)
+    return false;
+  int64_t Amount =
+      N->getOperand(1).getConstantOperandAPInt(0).getSExtValue();
+  for (auto [Step, Opcode] : AddVectorOpcodes) {
+    if (Amount % Step != 0 || !isInt<8>(Amount / Step))
+      continue;
+    CurDAG->SelectNodeTo(
+        N, Opcode, MVT::i64,
+        CurDAG->getSignedTargetConstant(Amount / Step, SDLoc(N), MVT::i64),
+        N->getOperand(0));
+    return true;
+  }
   return false;
 }
 
@@ -391,9 +485,14 @@ void BedrockDAGToDAGISel::Select(SDNode *N) {
   case ISD::FrameIndex:
   case BedrockISD::PCREL:
   case BedrockISD::SP_OFFSET:
-    if (trySelectLEA(N))
+    if (trySelectAddVectors(N) || trySelectLEA(N))
       return;
     break;
+  case ISD::VSCALE:
+    ReplaceNode(N, getVScale(N->getConstantOperandAPInt(0).getSExtValue(),
+                             SDLoc(N), N)
+                       .getNode());
+    return;
   case BedrockISD::CALL:
   case BedrockISD::TAIL_CALL:
     selectCall(N);

@@ -27,6 +27,9 @@ public:
   /// The arguments that the caller zero-extends, with their sizes in bits.
   DenseMap<Register, unsigned> ZeroExtendedArguments;
 
+  /// The size of the area for vectors and predicates, in bytes for each vscale.
+  uint64_t ScalableBytes = 0;
+
   BedrockMachineFunctionInfo(const Function &F,
                              const TargetSubtargetInfo *STI) {}
 

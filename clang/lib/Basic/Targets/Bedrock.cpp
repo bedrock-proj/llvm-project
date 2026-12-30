@@ -90,6 +90,20 @@ bool BedrockTargetInfo::hasFeature(StringRef Feature) const {
   return Feature == "bedrock" || Extensions.contains(Feature);
 }
 
+std::optional<std::pair<unsigned, unsigned>>
+BedrockTargetInfo::getVScaleRange(const LangOptions &LangOpts,
+                                  ArmStreamingKind Mode,
+                                  llvm::StringMap<bool> *FeatureMap) const {
+  if (LangOpts.VScaleMin || LangOpts.VScaleMax)
+    return std::pair(std::max(LangOpts.VScaleMin, 1u),
+                     LangOpts.VScaleMax ? LangOpts.VScaleMax : 16u);
+  bool HasVector =
+      FeatureMap ? FeatureMap->lookup("vector") : hasFeature("vector");
+  if (HasVector)
+    return std::pair(1u, 16u);
+  return std::nullopt;
+}
+
 bool BedrockTargetInfo::validateAsmConstraint(
     const char *&Name, TargetInfo::ConstraintInfo &Info) const {
   switch (*Name) {

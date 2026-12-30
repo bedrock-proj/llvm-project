@@ -44,14 +44,41 @@ BedrockRegisterInfo::getReservedRegs(const MachineFunction &MF) const {
     Reserved.set(Reg);
   if (TFL.hasFP(MF))
     Reserved.set(BedrockFrameLowering::FramePointer);
-  if (TFL.isRealigned(MF))
-    Reserved.set(BedrockFrameLowering::AlignedPointer);
+  if (TFL.hasBasePointer(MF))
+    Reserved.set(BedrockFrameLowering::BasePointer);
+  // SPILL_VR and RELOAD_VR set it.
+  Reserved.set(Bedrock::P7);
   return Reserved;
 }
 
 const TargetRegisterClass *
 BedrockRegisterInfo::getPointerRegClass(unsigned) const {
   return &Bedrock::GPR64RegClass;
+}
+
+// The place of a vector, and of what is beyond the vectors, needs a register
+// for its scalable part.
+bool BedrockRegisterInfo::requiresRegisterScavenging(
+    const MachineFunction &MF) const {
+  return MF.getSubtarget<BedrockSubtarget>().hasVECTOR();
+}
+
+bool BedrockRegisterInfo::requiresFrameIndexScavenging(
+    const MachineFunction &MF) const {
+  return MF.getSubtarget<BedrockSubtarget>().hasVECTOR();
+}
+
+/// The bytes for each vscale that one step of the index of an EA is, or 0 if
+/// they do not scale.
+static unsigned getScalableIndexBytes(const MachineInstr &MI, unsigned EA) {
+  switch (MI.getDesc().operands()[EA].OperandType) {
+  case BedrockII::OPERAND_EA_VBYTES:
+    return BedrockFrameLowering::VectorBytes;
+  case BedrockII::OPERAND_EA_PBYTES:
+    return BedrockFrameLowering::PredicateBytes;
+  default:
+    return 0;
+  }
 }
 
 bool BedrockRegisterInfo::eliminateFrameIndex(MachineBasicBlock::iterator II,
@@ -68,10 +95,42 @@ bool BedrockRegisterInfo::eliminateFrameIndex(MachineBasicBlock::iterator II,
     return MI.getOperand(FIOperandNum - BedrockII::EABase + Operand);
   };
   Register Base;
-  int64_t Offset = TFL.getFrameIndexReference(
-                          MF, EA(BedrockII::EABase).getIndex(), Base)
-                       .getFixed();
-  EA(BedrockII::EABase).ChangeToRegister(Base, /*isDef=*/false);
+  StackOffset Place =
+      TFL.getFrameIndexReference(MF, EA(BedrockII::EABase).getIndex(), Base);
+  int64_t Offset = Place.getFixed();
+  bool IsKilled = false;
+  if (int64_t Scalable = Place.getScalable()) {
+    unsigned Step =
+        getScalableIndexBytes(MI, FIOperandNum - BedrockII::EABase);
+    MachineRegisterInfo &MRI = MI.getMF()->getRegInfo();
+    Register Part = MRI.createVirtualRegister(&Bedrock::GPR64RegClass);
+    MachineBasicBlock &MBB = *MI.getParent();
+    const DebugLoc &DL = MI.getDebugLoc();
+    const TargetInstrInfo &TII = *MF.getSubtarget().getInstrInfo();
+    if (Step && !EA(BedrockII::EAIndex).getReg() && Scalable % Step == 0) {
+      int64_t Index = Scalable / Step;
+      BuildMI(MBB, II, DL,
+              TII.get(isUInt<8>(Index)  ? Bedrock::MOV_imm8_reg
+                      : isInt<8>(Index) ? Bedrock::MOV_simm_reg_I8
+                                        : Bedrock::MOV_simm_reg_I32),
+              Part)
+          .addImm(Index);
+      EA(BedrockII::EAIndex)
+          .ChangeToRegister(Part, /*isDef=*/false, /*isImp=*/false,
+                            /*isKill=*/true);
+    } else {
+      if (Base == Bedrock::SP)
+        BuildMI(MBB, II, DL, TII.get(Bedrock::MOV_from_sp), Part);
+      else
+        BuildMI(MBB, II, DL, TII.get(Bedrock::MOV_reg_reg_Q), Part)
+            .addReg(Base);
+      TFL.addScalable(MBB, II, DL, Part, Scalable);
+      Base = Part;
+      IsKilled = true;
+    }
+  }
+  EA(BedrockII::EABase)
+      .ChangeToRegister(Base, /*isDef=*/false, /*isImp=*/false, IsKilled);
   MachineOperand &Displacement = EA(BedrockII::EADisplacement);
   if (Displacement.isImm())
     Displacement.setImm(Displacement.getImm() + Offset);

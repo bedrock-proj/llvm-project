@@ -67,8 +67,18 @@ public:
 
   // Operations.
   SDValue LowerOperation(SDValue Op, SelectionDAG &DAG) const override;
+  bool shouldExpandGetActiveLaneMask(EVT VT, EVT OpVT) const override {
+    return !VT.isScalableVector() || !isTypeLegal(VT);
+  }
+  SDValue PerformDAGCombine(SDNode *N, DAGCombinerInfo &DCI) const override;
+  void ReplaceNodeResults(SDNode *N, SmallVectorImpl<SDValue> &Results,
+                          SelectionDAG &DAG) const override;
 
 private:
+  void setVectorActions();
+  SDValue lowerVectorLoad(SDValue Op, SelectionDAG &DAG) const;
+  SDValue lowerVectorStore(SDValue Op, SelectionDAG &DAG) const;
+  SDValue lowerVector(SDValue Op, SelectionDAG &DAG) const;
   SDValue lowerSymbol(SDValue Op, SelectionDAG &DAG) const;
   SDValue lowerThreadLocal(SDValue Op, SelectionDAG &DAG) const;
   SDValue lowerFunnelShift(SDValue Op, SelectionDAG &DAG) const;
@@ -76,7 +86,8 @@ private:
   SDValue lowerVAStart(SDValue Op, SelectionDAG &DAG) const;
 
   // Calls.
-  bool isTailCall(const CallLoweringInfo &CLI, const CCState &CCInfo) const;
+  bool isTailCall(const CallLoweringInfo &CLI, const CCState &CCInfo,
+                  ArrayRef<CCValAssign> Locations) const;
   SDValue LowerCall(CallLoweringInfo &CLI,
                     SmallVectorImpl<SDValue> &InVals) const override;
   SDValue LowerFormalArguments(SDValue Chain, CallingConv::ID CallConv,

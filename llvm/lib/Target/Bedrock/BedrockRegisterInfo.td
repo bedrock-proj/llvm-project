@@ -61,14 +61,21 @@ def FPR64 : RegisterClass<"Bedrock", [f64, f32], 64, (sequence "F%u", 0, 15)> {
   let Size = 64;
 }
 
+// The sizes are those of the least VLEN, where vscale is 1.
+def VR : RegisterClass<"Bedrock",
+                       [nxv16i8, nxv8i16, nxv4i32, nxv2i64, nxv4f32, nxv2f64],
+                       128, (sequence "V%u", 0, 31)> {
+  let Size = 128;
+}
+// A bit for each byte of a vector. An element has the bit of its first byte.
+def PR : RegisterClass<"Bedrock", [nxv16i1, nxv8i1, nxv4i1, nxv2i1], 16,
+                       (sequence "P%u", 0, 15)> {
+  let Size = 16;
+}
+
 let isAllocatable = 0 in {
 def SREG : RegisterClass<"Bedrock", [i64], 64,
                          (add DS, SS, XS, (sequence "GS%u", 0, 4))>;
-// Code generation does not use vectors yet. The size is that of the least VLEN.
-def VR : RegisterClass<"Bedrock", [nxv16i8], 128, (sequence "V%u", 0, 31)> {
-  let Size = 128;
-}
-def PR : RegisterClass<"Bedrock", [i16], 16, (sequence "P%u", 0, 15)>;
 def FlagsClass : RegisterClass<"Bedrock", [i32], 32, (add FLAGS)> {
   let CopyCost = -1;
 }

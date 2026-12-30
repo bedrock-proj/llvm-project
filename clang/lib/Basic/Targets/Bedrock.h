@@ -82,6 +82,10 @@ public:
 
   bool useSignedIntForNonNegativeEnums() const override { return true; }
 
+  /// VLEN is from 128 to 2048 bits.
+  std::optional<std::pair<unsigned, unsigned>>
+  getVScaleRange(const LangOptions &LangOpts, ArmStreamingKind Mode,
+                 llvm::StringMap<bool> *FeatureMap = nullptr) const override;
 };
 
 } // namespace targets

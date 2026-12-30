@@ -38,6 +38,19 @@ void BedrockInstrInfo::copyPhysReg(MachineBasicBlock &MBB,
         .addReg(Src, getKillRegState(KillSrc));
     return;
   }
+  if (Bedrock::VRRegClass.contains(Dst, Src)) {
+    BuildMI(MBB, I, DL, get(Bedrock::VMOV_reg_reg), Dst)
+        .addReg(Src, getKillRegState(KillSrc));
+    return;
+  }
+  // No instruction moves a predicate.
+  if (Bedrock::PRRegClass.contains(Dst, Src)) {
+    BuildMI(MBB, I, DL, get(Bedrock::PFALSE_reg), Dst);
+    BuildMI(MBB, I, DL, get(Bedrock::POR_reg_reg), Dst)
+        .addReg(Src, getKillRegState(KillSrc))
+        .addReg(Dst);
+    return;
+  }
   bool FromGeneral = Bedrock::GPR64RegClass.contains(Src);
   if (Bedrock::GPR64RegClass.contains(Dst)) {
     if (Src == Bedrock::SP)
@@ -76,31 +89,62 @@ static const MachineInstrBuilder &addFrameIndexEA(const MachineInstrBuilder &MI,
                                                   MachineMemOperand::Flags F) {
   MachineFunction &MF = *MI->getMF();
   const MachineFrameInfo &MFI = MF.getFrameInfo();
+  LocationSize Size = LocationSize::precise(TypeSize::get(
+      MFI.getObjectSize(FrameIndex),
+      MFI.getStackID(FrameIndex) == TargetStackID::ScalableVector));
   return MI.addReg(Register())
       .addFrameIndex(FrameIndex)
       .addReg(Register())
       .addImm(BedrockII::makeEAMode(BedrockISA::EAUpdate::None))
       .addImm(0)
       .addMemOperand(MF.getMachineMemOperand(
-          MachinePointerInfo::getFixedStack(MF, FrameIndex), F,
-          MFI.getObjectSize(FrameIndex), MFI.getObjectAlign(FrameIndex)));
+          MachinePointerInfo::getFixedStack(MF, FrameIndex), F, Size,
+          MFI.getObjectAlign(FrameIndex)));
+}
+
+namespace {
+/// The instructions that save and restore a register of a class.
+struct SpillOpcodes {
+  unsigned Store, Load;
+  bool IsScalable;
+};
+} // namespace
+
+static SpillOpcodes getSpillOpcodes(const TargetRegisterClass *RC) {
+  if (Bedrock::GPR64RegClass.hasSubClassEq(RC))
+    return {Bedrock::MOV_reg_ea_Q, Bedrock::MOV_ea_reg_Q, false};
+  if (Bedrock::FPR64RegClass.hasSubClassEq(RC))
+    return {Bedrock::FMOV_reg_ea_D, Bedrock::FMOV_ea_reg_D, false};
+  if (Bedrock::VRRegClass.hasSubClassEq(RC))
+    return {Bedrock::SPILL_VR, Bedrock::RELOAD_VR, true};
+  if (Bedrock::PRRegClass.hasSubClassEq(RC))
+    return {Bedrock::PMOV_reg_ea, Bedrock::PMOV_ea_reg, true};
+  llvm_unreachable("no spill of this class");
 }
 
 Register BedrockInstrInfo::isLoadFromStackSlot(const MachineInstr &MI,
                                                int &FrameIndex) const {
-  if ((MI.getOpcode() == Bedrock::MOV_ea_reg_Q ||
-       MI.getOpcode() == Bedrock::FMOV_ea_reg_D) &&
-      isFrameIndexEA(MI, 1, FrameIndex))
-    return MI.getOperand(0).getReg();
+  switch (MI.getOpcode()) {
+  case Bedrock::MOV_ea_reg_Q:
+  case Bedrock::FMOV_ea_reg_D:
+  case Bedrock::RELOAD_VR:
+  case Bedrock::PMOV_ea_reg:
+    if (isFrameIndexEA(MI, 1, FrameIndex))
+      return MI.getOperand(0).getReg();
+  }
   return Register();
 }
 
 Register BedrockInstrInfo::isStoreToStackSlot(const MachineInstr &MI,
                                               int &FrameIndex) const {
-  if ((MI.getOpcode() == Bedrock::MOV_reg_ea_Q ||
-       MI.getOpcode() == Bedrock::FMOV_reg_ea_D) &&
-      isFrameIndexEA(MI, 1, FrameIndex))
-    return MI.getOperand(0).getReg();
+  switch (MI.getOpcode()) {
+  case Bedrock::MOV_reg_ea_Q:
+  case Bedrock::FMOV_reg_ea_D:
+  case Bedrock::SPILL_VR:
+  case Bedrock::PMOV_reg_ea:
+    if (isFrameIndexEA(MI, 1, FrameIndex))
+      return MI.getOperand(0).getReg();
+  }
   return Register();
 }
 
@@ -108,12 +152,11 @@ void BedrockInstrInfo::storeRegToStackSlot(
     MachineBasicBlock &MBB, MachineBasicBlock::iterator I, Register Src,
     bool IsKill, int FrameIndex, const TargetRegisterClass *RC, Register VReg,
     MachineInstr::MIFlag Flags) const {
-  bool IsFloat = Bedrock::FPR64RegClass.hasSubClassEq(RC);
-  assert((IsFloat || Bedrock::GPR64RegClass.hasSubClassEq(RC)) &&
-         "no spill of this class");
-  addFrameIndexEA(BuildMI(MBB, I, DebugLoc(),
-                          get(IsFloat ? Bedrock::FMOV_reg_ea_D
-                                      : Bedrock::MOV_reg_ea_Q))
+  SpillOpcodes Opcodes = getSpillOpcodes(RC);
+  if (Opcodes.IsScalable)
+    MBB.getParent()->getFrameInfo().setStackID(FrameIndex,
+                                               TargetStackID::ScalableVector);
+  addFrameIndexEA(BuildMI(MBB, I, DebugLoc(), get(Opcodes.Store))
                       .addReg(Src, getKillRegState(IsKill)),
                   FrameIndex, MachineMemOperand::MOStore)
       .setMIFlag(Flags);
@@ -123,15 +166,43 @@ void BedrockInstrInfo::loadRegFromStackSlot(
     MachineBasicBlock &MBB, MachineBasicBlock::iterator I, Register Dst,
     int FrameIndex, const TargetRegisterClass *RC, Register VReg,
     unsigned SubReg, MachineInstr::MIFlag Flags) const {
-  bool IsFloat = Bedrock::FPR64RegClass.hasSubClassEq(RC);
-  assert((IsFloat || Bedrock::GPR64RegClass.hasSubClassEq(RC)) &&
-         "no spill of this class");
-  addFrameIndexEA(BuildMI(MBB, I, DebugLoc(),
-                          get(IsFloat ? Bedrock::FMOV_ea_reg_D
-                                      : Bedrock::MOV_ea_reg_Q),
-                          Dst),
+  SpillOpcodes Opcodes = getSpillOpcodes(RC);
+  if (Opcodes.IsScalable)
+    MBB.getParent()->getFrameInfo().setStackID(FrameIndex,
+                                               TargetStackID::ScalableVector);
+  addFrameIndexEA(BuildMI(MBB, I, DebugLoc(), get(Opcodes.Load), Dst),
                   FrameIndex, MachineMemOperand::MOLoad)
       .setMIFlag(Flags);
+}
+
+bool BedrockInstrInfo::expandPostRAPseudo(MachineInstr &MI) const {
+  bool IsLoad = MI.getOpcode() == Bedrock::RELOAD_VR;
+  if (!IsLoad && MI.getOpcode() != Bedrock::SPILL_VR)
+    return false;
+  MachineBasicBlock &MBB = *MI.getParent();
+  const DebugLoc &DL = MI.getDebugLoc();
+  // P7 is reserved for this, so one PTRUE is enough until a call.
+  const TargetRegisterInfo *TRI =
+      MBB.getParent()->getSubtarget().getRegisterInfo();
+  auto Before =
+      reverse(make_range(MBB.begin(), MachineBasicBlock::iterator(MI)));
+  auto Last = find_if(Before, [&](const MachineInstr &Other) {
+    return Other.modifiesRegister(Bedrock::P7, TRI);
+  });
+  if (Last == Before.end() || Last->getOpcode() != Bedrock::PTRUE_reg_B)
+    BuildMI(MBB, MI, DL, get(Bedrock::PTRUE_reg_B), Bedrock::P7)
+        .setMIFlags(MI.getFlags());
+  MachineInstrBuilder Move =
+      IsLoad ? BuildMI(MBB, MI, DL, get(Bedrock::VMOVZ_ea_reg_B),
+                       MI.getOperand(0).getReg())
+             : BuildMI(MBB, MI, DL, get(Bedrock::VMOV_reg_ea_B));
+  Move.addReg(Bedrock::P7);
+  for (const MachineOperand &MO :
+       drop_begin(MI.explicit_operands(), IsLoad ? 1 : 0))
+    Move.add(MO);
+  Move.setMemRefs(MI.memoperands()).setMIFlags(MI.getFlags());
+  MI.eraseFromParent();
+  return true;
 }
 
 /// At most so many bytes, whatever the assembler and the linker choose.

@@ -137,6 +137,15 @@ def RESTORE_PAIR : BedrockPseudo<(outs), (ins i64imm:$pair)>;
 def RESTORE_FPAIR : BedrockPseudo<(outs), (ins i64imm:$pair)>;
 }
 
+// No instruction accesses a whole vector register without a predicate, so these
+// set the scratch predicate first.
+let hasSideEffects = 0, Defs = [P7] in {
+let mayStore = 1 in
+def SPILL_VR : BedrockPseudo<(outs), (ins VR:$src, mem_VBYTES:$dst)>;
+let mayLoad = 1 in
+def RELOAD_VR : BedrockPseudo<(outs VR:$dst), (ins mem_VBYTES:$src)>;
+}
+
 // A jump to a function that returns to the caller of this one.
 let isCall = 1, isReturn = 1, isTerminator = 1, isBarrier = 1, Uses = [SP] in {
 def TAIL_rel : BedrockPseudo<(outs), (ins i64imm:$target)>;
@@ -146,7 +155,8 @@ def TAIL_reg : BedrockPseudo<(outs), (ins TailGPR64:$target)>;
 // A call of the resolver of a TLS descriptor, which gives an offset in R0.
 let isCall = 1, hasSideEffects = 1, Uses = [SP],
     Defs = [SP, R0, R1, R2, R3, R4, R5, R6, R7, FLAGS, F0, F1, F2, F3, F4, F5,
-            F6, F7, FFLAGS] in
+            F6, F7, FFLAGS, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11,
+            V12, V13, V14, V15, P0, P1, P2, P3, P4, P5, P6, P7] in
 def TLSDESC_CALL : BedrockPseudo<(outs), (ins i64imm:$symbol),
                                  [(BedrockTLSDescCall tglobaltlsaddr:$symbol)]>;
 
@@ -1035,3 +1045,5 @@ foreach Clmul = [["8", "B"], ["16", "W"], ["32", "L"], ["64", "Q"]] in
                                                              i64:$rhs),
             (!cast<Instruction>("CLMUL_reg_reg_"#Clmul[1])
                 GPR64:$rhs, GPR64:$lhs)>;
+
+include "BedrockInstrVector.td"

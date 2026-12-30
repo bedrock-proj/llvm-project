@@ -42,6 +42,8 @@ public:
   /// An argument that does not fit takes all that are left.
   unsigned UsedGeneralRegisters = 0;
   unsigned UsedFloatingRegisters = 0;
+  unsigned UsedVectorRegisters = 0;
+  unsigned UsedPredicateRegisters = 0;
 
   /// Where the parts of the current argument that are left go, last part first.
   SmallVector<CCValAssign, 3> RemainingParts;

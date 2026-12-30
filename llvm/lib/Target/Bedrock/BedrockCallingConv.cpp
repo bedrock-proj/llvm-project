@@ -11,21 +11,39 @@
 
 using namespace llvm;
 
-#define GENERAL(REG) Bedrock::REG,
+#define BEDROCK_C_ARGUMENT_REGISTER(CLASS, INDEX, REG) CLASS(REG)
+#define GENERAL(REG)
 #define FLOATING(REG)
 #define VECTOR(REG)
 #define PREDICATE(REG)
-#define BEDROCK_C_ARGUMENT_REGISTER(CLASS, INDEX, REG) CLASS(REG)
+#undef GENERAL
+#define GENERAL(REG) Bedrock::REG,
 static constexpr MCPhysReg GeneralRegisters[] = {
 #include "llvm/TargetParser/BedrockGenCABI.inc"
 };
 #undef GENERAL
-#undef FLOATING
 #define GENERAL(REG)
+#undef FLOATING
 #define FLOATING(REG) Bedrock::REG,
 static constexpr MCPhysReg FloatingRegisters[] = {
 #include "llvm/TargetParser/BedrockGenCABI.inc"
 };
+#undef FLOATING
+#define FLOATING(REG)
+#undef VECTOR
+#define VECTOR(REG) Bedrock::REG,
+static constexpr MCPhysReg VectorRegisters[] = {
+#include "llvm/TargetParser/BedrockGenCABI.inc"
+};
+#undef VECTOR
+#define VECTOR(REG)
+#undef PREDICATE
+#define PREDICATE(REG) Bedrock::REG,
+static constexpr MCPhysReg PredicateRegisters[] = {
+#include "llvm/TargetParser/BedrockGenCABI.inc"
+};
+#undef PREDICATE
+#define PREDICATE(REG)
 #undef BEDROCK_C_ARGUMENT_REGISTER
 #undef GENERAL
 #undef FLOATING
@@ -71,6 +89,33 @@ bool llvm::CC_Bedrock(unsigned ValNo, MVT ValVT, MVT LocVT,
     assert(Part.getValNo() == ValNo && Part.getValVT() == ValVT &&
            "the parts of an argument differ");
     S.addLoc(Part);
+    return false;
+  }
+  if (ValVT.isScalableVector()) {
+    bool IsPredicate = ValVT.getVectorElementType() == MVT::i1;
+    ArrayRef<MCPhysReg> Registers = IsPredicate ? ArrayRef(PredicateRegisters)
+                                                : ArrayRef(VectorRegisters);
+    unsigned &Used =
+        IsPredicate ? S.UsedPredicateRegisters : S.UsedVectorRegisters;
+    if (!Flags.isVarArg() && Used < Registers.size()) {
+      MCPhysReg Reg = Registers[Used++];
+      S.AllocateReg(Reg);
+      S.addLoc(CCValAssign::getReg(ValNo, ValVT, Reg, ValVT, CCValAssign::Full));
+      return false;
+    }
+    // The address of a copy is a general argument.
+    if (!Flags.isVarArg() &&
+        S.UsedGeneralRegisters < std::size(GeneralRegisters)) {
+      MCPhysReg Reg = GeneralRegisters[S.UsedGeneralRegisters++];
+      S.AllocateReg(Reg);
+      S.addLoc(CCValAssign::getReg(ValNo, ValVT, Reg, MVT::i64,
+                                   CCValAssign::Indirect));
+      return false;
+    }
+    int64_t Offset = S.AllocateStack(BedrockCABI::ArgumentSlot,
+                                     Align(BedrockCABI::ArgumentSlot));
+    S.addLoc(CCValAssign::getMem(ValNo, ValVT, Offset, MVT::i64,
+                                 CCValAssign::Indirect));
     return false;
   }
   if (ValVT != MVT::i32 && ValVT != MVT::i64 && ValVT != MVT::f32 &&
