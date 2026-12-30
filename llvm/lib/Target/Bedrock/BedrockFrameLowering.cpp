@@ -217,7 +217,8 @@ int64_t BedrockFrameLowering::moveScalable(MachineBasicBlock &MBB,
   bool HasMask = false;
   for (auto [N, CS] : enumerate(Saved)) {
     int FI = CS.getFrameIdx();
-    const int64_t Offset = MFI.getObjectOffset(FI), Bytes = MFI.getObjectSize(FI);
+    const int64_t Offset = MFI.getObjectOffset(FI);
+    const int64_t Bytes = MFI.getObjectSize(FI);
     addScalable(MBB, I, DL, Address, Offset - Place, Flag);
     // The access steps to what comes next: another one, or the top.
     const int64_t End = Offset + Bytes;
@@ -597,7 +598,8 @@ void BedrockFrameLowering::emitEpilogue(MachineFunction &MF,
 
   const uint64_t FixedBytes = MFI.getStackSize() + getScalablePadding(MF);
   const uint64_t ScalableBytes = getScalableBytes(MF);
-  const bool IsKnown = hasReservedCallFrame(MF) && !(ScalableBytes && hasFP(MF));
+  const bool IsKnown =
+      hasReservedCallFrame(MF) && !(ScalableBytes && hasFP(MF));
   CFIInstBuilder CFI(MBB, I, Flag);
   const uint64_t Before =
       ScalableBytes ? getBytesBeforeScalable(MF, FixedBytes)
