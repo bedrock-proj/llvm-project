@@ -6,9 +6,9 @@
 //
 //===----------------------------------------------------------------------===//
 
-class BedrockReg<bits<4> encoding, int dwarf, string name> : Register<name> {
+class BedrockReg<bits<5> encoding, int dwarf, string name> : Register<name> {
   let Namespace = "Bedrock";
-  let HWEncoding{3-0} = encoding;
+  let HWEncoding{4-0} = encoding;
   let DwarfNumbers = [dwarf];
 }
 
@@ -33,9 +33,10 @@ def XS : BedrockReg<2, 51, "xs">;
 foreach I = 0-4 in
   def GS#I : BedrockReg<!add(I, 3), !add(I, 52), "gs"#I>;
 
-// The predicate registers. The C ABI gives them no DWARF numbers yet.
+foreach I = 0-31 in
+  def V#I : BedrockReg<I, !add(I, 64), "v"#I>;
 foreach I = 0-15 in
-  def P#I : BedrockReg<I, -1, "p"#I>;
+  def P#I : BedrockReg<I, !add(I, 96), "p"#I>;
 
 // An operand of inline assembly takes the first type, so i64 comes first.
 def GPR64 : RegisterClass<"Bedrock", [i64, i32], 64, (sequence "R%u", 0, 15)> {
@@ -63,6 +64,10 @@ def FPR64 : RegisterClass<"Bedrock", [f64, f32], 64, (sequence "F%u", 0, 15)> {
 let isAllocatable = 0 in {
 def SREG : RegisterClass<"Bedrock", [i64], 64,
                          (add DS, SS, XS, (sequence "GS%u", 0, 4))>;
+// Code generation does not use vectors yet. The size is that of the least VLEN.
+def VR : RegisterClass<"Bedrock", [nxv16i8], 128, (sequence "V%u", 0, 31)> {
+  let Size = 128;
+}
 def PR : RegisterClass<"Bedrock", [i16], 16, (sequence "P%u", 0, 15)>;
 def FlagsClass : RegisterClass<"Bedrock", [i32], 32, (add FLAGS)> {
   let CopyCost = -1;

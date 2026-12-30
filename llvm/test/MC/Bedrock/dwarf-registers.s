@@ -22,6 +22,10 @@ dwarf_registers:
 .cfi_offset f0, -104
 .cfi_offset f15, -112
 .cfi_offset fstatus, -120
+.cfi_offset v0, -128
+.cfi_offset v31, -144
+.cfi_offset p0, -160
+.cfi_offset p15, -168
 ret
 .cfi_endproc
 
@@ -41,3 +45,7 @@ ret
 ; CHECK-NEXT: DW_CFA_offset: F0 -104
 ; CHECK-NEXT: DW_CFA_offset: F15 -112
 ; CHECK-NEXT: DW_CFA_offset: FSTATUS -120
+; CHECK-NEXT: DW_CFA_offset_extended: V0 -128
+; CHECK-NEXT: DW_CFA_offset_extended: V31 -144
+; CHECK-NEXT: DW_CFA_offset_extended: P0 -160
+; CHECK-NEXT: DW_CFA_offset_extended: P15 -168

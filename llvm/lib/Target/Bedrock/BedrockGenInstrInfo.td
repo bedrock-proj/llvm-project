@@ -28277,6 +28277,166 @@ def PARITY_reg_reg_Q : BedrockForm<"PARITY", 4, (outs GPR64:$dst), (ins GPR64:$s
   let RepeatBody = RepeatBody_REPcc;
 }
 
+def PLOOP_rel_B_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i8:$target),
+    "ploop.b\t$remaining, $offset, $predicate, $target", "$remaining = $remaining_in, $offset = $offset_in, $predicate = $predicate_in"> {
+  bits<4> remaining;
+  bits<4> offset;
+  bits<4> predicate;
+  bits<0> target;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011110;
+  let Inst{21} = 0b0;
+  let Inst{20-19} = 0b00;
+  let Inst{18-12} = 0b0000000;
+  let Inst{11-8} = remaining{3-0};
+  let Inst{7-4} = offset{3-0};
+  let Inst{3-0} = predicate{3-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 1;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def PLOOP_rel_B_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i16:$target),
+    "ploop.b\t$remaining, $offset, $predicate, $target", "$remaining = $remaining_in, $offset = $offset_in, $predicate = $predicate_in"> {
+  bits<4> remaining;
+  bits<4> offset;
+  bits<4> predicate;
+  bits<0> target;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011110;
+  let Inst{21} = 0b1;
+  let Inst{20-19} = 0b00;
+  let Inst{18-12} = 0b0000000;
+  let Inst{11-8} = remaining{3-0};
+  let Inst{7-4} = offset{3-0};
+  let Inst{3-0} = predicate{3-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 2;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def PLOOP_rel_W_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i8:$target),
+    "ploop.w\t$remaining, $offset, $predicate, $target", "$remaining = $remaining_in, $offset = $offset_in, $predicate = $predicate_in"> {
+  bits<4> remaining;
+  bits<4> offset;
+  bits<4> predicate;
+  bits<0> target;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011110;
+  let Inst{21} = 0b0;
+  let Inst{20-19} = 0b01;
+  let Inst{18-12} = 0b0000000;
+  let Inst{11-8} = remaining{3-0};
+  let Inst{7-4} = offset{3-0};
+  let Inst{3-0} = predicate{3-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 1;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def PLOOP_rel_W_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i16:$target),
+    "ploop.w\t$remaining, $offset, $predicate, $target", "$remaining = $remaining_in, $offset = $offset_in, $predicate = $predicate_in"> {
+  bits<4> remaining;
+  bits<4> offset;
+  bits<4> predicate;
+  bits<0> target;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011110;
+  let Inst{21} = 0b1;
+  let Inst{20-19} = 0b01;
+  let Inst{18-12} = 0b0000000;
+  let Inst{11-8} = remaining{3-0};
+  let Inst{7-4} = offset{3-0};
+  let Inst{3-0} = predicate{3-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 2;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def PLOOP_rel_L_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i8:$target),
+    "ploop.l\t$remaining, $offset, $predicate, $target", "$remaining = $remaining_in, $offset = $offset_in, $predicate = $predicate_in"> {
+  bits<4> remaining;
+  bits<4> offset;
+  bits<4> predicate;
+  bits<0> target;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011110;
+  let Inst{21} = 0b0;
+  let Inst{20-19} = 0b10;
+  let Inst{18-12} = 0b0000000;
+  let Inst{11-8} = remaining{3-0};
+  let Inst{7-4} = offset{3-0};
+  let Inst{3-0} = predicate{3-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 1;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def PLOOP_rel_L_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i16:$target),
+    "ploop.l\t$remaining, $offset, $predicate, $target", "$remaining = $remaining_in, $offset = $offset_in, $predicate = $predicate_in"> {
+  bits<4> remaining;
+  bits<4> offset;
+  bits<4> predicate;
+  bits<0> target;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011110;
+  let Inst{21} = 0b1;
+  let Inst{20-19} = 0b10;
+  let Inst{18-12} = 0b0000000;
+  let Inst{11-8} = remaining{3-0};
+  let Inst{7-4} = offset{3-0};
+  let Inst{3-0} = predicate{3-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 2;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def PLOOP_rel_Q_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i8:$target),
+    "ploop.q\t$remaining, $offset, $predicate, $target", "$remaining = $remaining_in, $offset = $offset_in, $predicate = $predicate_in"> {
+  bits<4> remaining;
+  bits<4> offset;
+  bits<4> predicate;
+  bits<0> target;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011110;
+  let Inst{21} = 0b0;
+  let Inst{20-19} = 0b11;
+  let Inst{18-12} = 0b0000000;
+  let Inst{11-8} = remaining{3-0};
+  let Inst{7-4} = offset{3-0};
+  let Inst{3-0} = predicate{3-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 1;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def PLOOP_rel_Q_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i16:$target),
+    "ploop.q\t$remaining, $offset, $predicate, $target", "$remaining = $remaining_in, $offset = $offset_in, $predicate = $predicate_in"> {
+  bits<4> remaining;
+  bits<4> offset;
+  bits<4> predicate;
+  bits<0> target;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011110;
+  let Inst{21} = 0b1;
+  let Inst{20-19} = 0b11;
+  let Inst{18-12} = 0b0000000;
+  let Inst{11-8} = remaining{3-0};
+  let Inst{7-4} = offset{3-0};
+  let Inst{3-0} = predicate{3-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 2;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
 def PMOV_ea_reg : BedrockForm<"PMOV", 6, (outs), (ins mem_2:$src, PR:$dst),
     "pmov\t$src, $dst", ""> {
   bits<7> src;
@@ -28625,6 +28785,15 @@ def RDTIME_reg : BedrockForm<"RDTIME", 4, (outs GPR64:$dst), (ins),
   bits<4> dst;
   let Inst{31-30} = 0b11;
   let Inst{25-4} = 0b1111010011101100100011;
+  let Inst{3-0} = dst{3-0};
+  let hasSideEffects = 1;
+}
+
+def RDVSTATUS_reg : BedrockForm<"RDVSTATUS", 5, (outs GPR64:$dst), (ins),
+    "rdvstatus\t$dst", ""> {
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-4} = 0b111111011101000000000000000000;
   let Inst{3-0} = dst{3-0};
   let hasSideEffects = 1;
 }
@@ -31960,6 +32129,388 @@ def TRACE_imm16 : BedrockForm<"TRACE", 4, (outs), (ins uimm_i16:$marker),
   let hasSideEffects = 1;
 }
 
+def VADD_ea_reg_B : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_1:$src, VR:$dst_in),
+    "vadd.b\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000101;
+  let Inst{23-22} = 0b00;
+  let Inst{21-16} = 0b000000;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VADD_ea_reg_W : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_2:$src, VR:$dst_in),
+    "vadd.w\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000101;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b000000;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VADD_ea_reg_L : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_4:$src, VR:$dst_in),
+    "vadd.l\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000101;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b000000;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VADD_ea_reg_Q : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_8:$src, VR:$dst_in),
+    "vadd.q\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000101;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b000000;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VADD_reg_ea_B : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem_1:$dst),
+    "vadd.b\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000101;
+  let Inst{23-22} = 0b00;
+  let Inst{21-16} = 0b000001;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def VADD_reg_ea_W : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem_2:$dst),
+    "vadd.w\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000101;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b000001;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def VADD_reg_ea_L : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem_4:$dst),
+    "vadd.l\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000101;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b000001;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def VADD_reg_ea_Q : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem_8:$dst),
+    "vadd.q\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000101;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b000001;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def VADD_reg_reg_B : BedrockForm<"VADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vadd.b\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b00;
+  let Inst{19-14} = 0b000000;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VADD_reg_reg_W : BedrockForm<"VADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vadd.w\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b01;
+  let Inst{19-14} = 0b000000;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VADD_reg_reg_L : BedrockForm<"VADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vadd.l\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b000000;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VADD_reg_reg_Q : BedrockForm<"VADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vadd.q\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b000000;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VMOV_ea_reg_B : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_1:$src, VR:$dst_in),
+    "vmov.b\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000010;
+  let Inst{23-22} = 0b00;
+  let Inst{21-16} = 0b011111;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VMOV_ea_reg_W : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_2:$src, VR:$dst_in),
+    "vmov.w\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000010;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b011111;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VMOV_ea_reg_L : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_4:$src, VR:$dst_in),
+    "vmov.l\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000010;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b011111;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VMOV_ea_reg_Q : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_8:$src, VR:$dst_in),
+    "vmov.q\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000010;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b011111;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VMOV_governed_reg_reg_B : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vmov.b\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b00;
+  let Inst{19-14} = 0b011101;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VMOV_governed_reg_reg_W : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vmov.w\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b01;
+  let Inst{19-14} = 0b011101;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VMOV_governed_reg_reg_L : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vmov.l\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b011101;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VMOV_governed_reg_reg_Q : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vmov.q\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b011101;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VMOV_reg_ea_B : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_1:$dst),
+    "vmov.b\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000010;
+  let Inst{23-22} = 0b00;
+  let Inst{21-16} = 0b011110;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayStore = 1;
+}
+
+def VMOV_reg_ea_W : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_2:$dst),
+    "vmov.w\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000010;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b011110;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayStore = 1;
+}
+
+def VMOV_reg_ea_L : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_4:$dst),
+    "vmov.l\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000010;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b011110;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayStore = 1;
+}
+
+def VMOV_reg_ea_Q : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_8:$dst),
+    "vmov.q\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000010;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b011110;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayStore = 1;
+}
+
+def VMOV_reg_reg : BedrockForm<"VMOV", 4, (outs VR:$dst), (ins VR:$src),
+    "vmov\t$src, $dst", ""> {
+  bits<5> src;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-10} = 0b1111101110000001;
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+}
+
 def VTOP_reg_reg : BedrockForm<"VTOP", 4, (outs GPR64:$dst), (ins GPR64:$src),
     "vtop\t$src, $dst", ""> {
   bits<4> src;
@@ -32042,6 +32593,15 @@ def WRSTATUS_reg : BedrockForm<"WRSTATUS", 4, (outs), (ins GPR64:$src),
   bits<4> src;
   let Inst{31-30} = 0b11;
   let Inst{25-4} = 0b1111010011001100100101;
+  let Inst{3-0} = src{3-0};
+  let hasSideEffects = 1;
+}
+
+def WRVSTATUS_reg : BedrockForm<"WRVSTATUS", 5, (outs), (ins GPR64:$src),
+    "wrvstatus\t$src", ""> {
+  bits<4> src;
+  let Inst{39-38} = 0b11;
+  let Inst{33-4} = 0b111111011101000000000000000001;
   let Inst{3-0} = src{3-0};
   let hasSideEffects = 1;
 }
