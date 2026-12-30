@@ -18,6 +18,7 @@ add_public_tablegen_target(BedrockCommonTableGen)
 add_llvm_target(BedrockCodeGen
   BedrockAddressUpdate.cpp
   BedrockAsmPrinter.cpp
+  BedrockBranchConditions.cpp
   BedrockCallingConv.cpp
   BedrockCompareJump.cpp
   BedrockFrameLowering.cpp

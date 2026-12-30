@@ -26,6 +26,7 @@ FunctionPass *createBedrockAddressUpdatePass();
 FunctionPass *createBedrockCompareJumpPass();
 FunctionPass *createBedrockGatherScatterPass();
 FunctionPass *createBedrockLoopBoundPass();
+FunctionPass *createBedrockBranchConditionsPass();
 FunctionPass *createBedrockPredicateLoopPass();
 FunctionPass *createBedrockZeroExtensionPass();
 
@@ -35,6 +36,7 @@ void initializeBedrockCompareJumpPass(PassRegistry &);
 void initializeBedrockDAGToDAGISelLegacyPass(PassRegistry &);
 void initializeBedrockGatherScatterPass(PassRegistry &);
 void initializeBedrockLoopBoundPass(PassRegistry &);
+void initializeBedrockBranchConditionsPass(PassRegistry &);
 void initializeBedrockPredicateLoopPass(PassRegistry &);
 void initializeBedrockZeroExtensionPass(PassRegistry &);
 

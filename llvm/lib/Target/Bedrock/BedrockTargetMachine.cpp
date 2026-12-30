@@ -29,6 +29,7 @@ LLVMInitializeBedrockTarget() {
   PassRegistry &PR = *PassRegistry::getPassRegistry();
   initializeBedrockAddressUpdatePass(PR);
   initializeBedrockAsmPrinterPass(PR);
+  initializeBedrockBranchConditionsPass(PR);
   initializeBedrockCompareJumpPass(PR);
   initializeBedrockGatherScatterPass(PR);
   initializeBedrockLoopBoundPass(PR);
@@ -119,6 +120,8 @@ public:
       addPass(createConstantHoistingPass(/*HoistGEP=*/true));
     }
     TargetPassConfig::addIRPasses();
+    if (getOptLevel() != CodeGenOptLevel::None)
+      addPass(createBedrockBranchConditionsPass());
   }
   bool addPreISel() override {
     if (getOptLevel() != CodeGenOptLevel::None) {
