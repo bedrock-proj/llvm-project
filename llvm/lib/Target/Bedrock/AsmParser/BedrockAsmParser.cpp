@@ -62,7 +62,7 @@ public:
     MCRegister Index;
     unsigned Mode = 0;
     const MCExpr *Displacement = nullptr;
-    /// The bytes that the text multiplies the index by.
+    /// What the text multiplies the index by: bytes, or a VariableScale.
     int64_t Scale = 0;
   };
   struct Immediate {
@@ -91,10 +91,10 @@ public:
     return std::holds_alternative<Immediate>(Value);
   }
   bool isMem() const override { return std::holds_alternative<EA>(Value); }
-  /// The address of an access of so many bytes, which are the scale.
-  template <unsigned Bytes> bool isEA() const {
+  /// The address of an access whose size is the scale.
+  template <unsigned Scale> bool isEA() const {
     const auto *E = std::get_if<EA>(&Value);
-    return E && (!E->Index || E->Scale == Bytes);
+    return E && (!E->Index || E->Scale == Scale);
   }
   bool isOrder() const { return std::holds_alternative<Order>(Value); }
   bool isGPRPair() const { return std::holds_alternative<GPRPair>(Value); }
@@ -736,9 +736,16 @@ bool BedrockAsmParser::parseEA(OperandVector &Operands) {
         return Error(IndexLoc, "the index has to be a general register");
       if (parseToken(AsmToken::Star, "expected '*' and the scale of the index"))
         return true;
-      if (getTok().isNot(AsmToken::Integer))
+      if (getTok().is(AsmToken::Integer) && getTok().getIntVal() <= 16)
+        EA.Scale = getTok().getIntVal();
+      else if (getTok().is(AsmToken::Identifier) &&
+               getTok().getIdentifier().equals_insensitive("vbytes"))
+        EA.Scale = BedrockII::VBYTES;
+      else if (getTok().is(AsmToken::Identifier) &&
+               getTok().getIdentifier().equals_insensitive("pbytes"))
+        EA.Scale = BedrockII::PBYTES;
+      else
         return TokError("expected the scale of the index");
-      EA.Scale = getTok().getIntVal();
       Lex();
       HasSum = getTok().is(AsmToken::Plus);
       if (HasSum)

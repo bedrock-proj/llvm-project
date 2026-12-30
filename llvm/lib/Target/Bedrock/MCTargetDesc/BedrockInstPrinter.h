@@ -35,10 +35,10 @@ public:
 
 private:
   void printOperand(const MCInst *MI, unsigned OpNo, raw_ostream &O);
-  /// The address of an access of so many bytes.
-  template <unsigned Bytes>
+  /// The address of an access whose size is the scale.
+  template <unsigned Scale>
   void printEA(const MCInst *MI, unsigned OpNo, raw_ostream &O) {
-    printAddress(MI, OpNo, Bytes, O);
+    printAddress(MI, OpNo, Scale, O);
   }
   /// An immediate of an operation on Width bits.
   template <unsigned Width>

@@ -28733,7 +28733,7 @@ def PLOOP_rel_Q_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$off
   let isTerminator = 1;
 }
 
-def PMOV_ea_reg : BedrockForm<"PMOV", 6, (outs PR:$dst), (ins mem_1:$src),
+def PMOV_ea_reg : BedrockForm<"PMOV", 6, (outs PR:$dst), (ins mem_PBYTES:$src),
     "pmov\t$src, $dst", ""> {
   bits<7> src;
   bits<4> dst;
@@ -28745,7 +28745,7 @@ def PMOV_ea_reg : BedrockForm<"PMOV", 6, (outs PR:$dst), (ins mem_1:$src),
   let mayLoad = 1;
 }
 
-def PMOV_reg_ea : BedrockForm<"PMOV", 6, (outs), (ins PR:$src, mem_1:$dst),
+def PMOV_reg_ea : BedrockForm<"PMOV", 6, (outs), (ins PR:$src, mem_PBYTES:$dst),
     "pmov\t$src, $dst", ""> {
   bits<4> src;
   bits<7> dst;
@@ -33233,7 +33233,7 @@ def TRACE_imm16 : BedrockForm<"TRACE", 4, (outs), (ins uimm_i16:$marker),
   let hasSideEffects = 1;
 }
 
-def VADD_ea_reg_B : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_1:$src, VR:$dst_in),
+def VADD_ea_reg_B : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
     "vadd.b\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<7> src;
@@ -33249,7 +33249,7 @@ def VADD_ea_reg_B : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let mayLoad = 1;
 }
 
-def VADD_ea_reg_W : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_2:$src, VR:$dst_in),
+def VADD_ea_reg_W : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
     "vadd.w\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<7> src;
@@ -33265,7 +33265,7 @@ def VADD_ea_reg_W : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let mayLoad = 1;
 }
 
-def VADD_ea_reg_L : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_4:$src, VR:$dst_in),
+def VADD_ea_reg_L : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
     "vadd.l\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<7> src;
@@ -33281,7 +33281,7 @@ def VADD_ea_reg_L : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let mayLoad = 1;
 }
 
-def VADD_ea_reg_Q : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_8:$src, VR:$dst_in),
+def VADD_ea_reg_Q : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
     "vadd.q\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<7> src;
@@ -33297,7 +33297,7 @@ def VADD_ea_reg_Q : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let mayLoad = 1;
 }
 
-def VADD_reg_ea_B : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem_1:$dst),
+def VADD_reg_ea_B : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
     "vadd.b\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<5> src;
@@ -33314,7 +33314,7 @@ def VADD_reg_ea_B : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem
   let mayStore = 1;
 }
 
-def VADD_reg_ea_W : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem_2:$dst),
+def VADD_reg_ea_W : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
     "vadd.w\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<5> src;
@@ -33331,7 +33331,7 @@ def VADD_reg_ea_W : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem
   let mayStore = 1;
 }
 
-def VADD_reg_ea_L : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem_4:$dst),
+def VADD_reg_ea_L : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
     "vadd.l\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<5> src;
@@ -33348,7 +33348,7 @@ def VADD_reg_ea_L : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem
   let mayStore = 1;
 }
 
-def VADD_reg_ea_Q : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem_8:$dst),
+def VADD_reg_ea_Q : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
     "vadd.q\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<5> src;
@@ -33421,7 +33421,7 @@ def VADD_reg_reg_Q : BedrockForm<"VADD", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{4-0} = dst{4-0};
 }
 
-def VMOV_ea_reg_B : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_1:$src, VR:$dst_in),
+def VMOV_ea_reg_B : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
     "vmov.b\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<7> src;
@@ -33437,7 +33437,7 @@ def VMOV_ea_reg_B : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let mayLoad = 1;
 }
 
-def VMOV_ea_reg_W : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_2:$src, VR:$dst_in),
+def VMOV_ea_reg_W : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
     "vmov.w\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<7> src;
@@ -33453,7 +33453,7 @@ def VMOV_ea_reg_W : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let mayLoad = 1;
 }
 
-def VMOV_ea_reg_L : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_4:$src, VR:$dst_in),
+def VMOV_ea_reg_L : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
     "vmov.l\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<7> src;
@@ -33469,7 +33469,7 @@ def VMOV_ea_reg_L : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let mayLoad = 1;
 }
 
-def VMOV_ea_reg_Q : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_8:$src, VR:$dst_in),
+def VMOV_ea_reg_Q : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
     "vmov.q\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<7> src;
@@ -33541,7 +33541,7 @@ def VMOV_governed_reg_reg_Q : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$go
   let Inst{4-0} = dst{4-0};
 }
 
-def VMOV_reg_ea_B : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_1:$dst),
+def VMOV_reg_ea_B : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
     "vmov.b\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<5> src;
@@ -33557,7 +33557,7 @@ def VMOV_reg_ea_B : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem
   let mayStore = 1;
 }
 
-def VMOV_reg_ea_W : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_2:$dst),
+def VMOV_reg_ea_W : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
     "vmov.w\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<5> src;
@@ -33573,7 +33573,7 @@ def VMOV_reg_ea_W : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem
   let mayStore = 1;
 }
 
-def VMOV_reg_ea_L : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_4:$dst),
+def VMOV_reg_ea_L : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
     "vmov.l\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<5> src;
@@ -33589,7 +33589,7 @@ def VMOV_reg_ea_L : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem
   let mayStore = 1;
 }
 
-def VMOV_reg_ea_Q : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_8:$dst),
+def VMOV_reg_ea_Q : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
     "vmov.q\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<5> src;

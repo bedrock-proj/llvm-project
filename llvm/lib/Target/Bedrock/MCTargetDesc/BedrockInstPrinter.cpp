@@ -184,7 +184,13 @@ void BedrockInstPrinter::printAddress(const MCInst *MI, unsigned OpNo,
   if (Index) {
     O << " + ";
     PrintRegister(Index, EAUpdate::IncrementIndex, EAUpdate::DecrementIndex);
-    O << " * " << Scale;
+    O << " * ";
+    if (Scale == BedrockII::VBYTES)
+      O << "vbytes";
+    else if (Scale == BedrockII::PBYTES)
+      O << "pbytes";
+    else
+      O << Scale;
   }
 
   if (Disp.isExpr()) {

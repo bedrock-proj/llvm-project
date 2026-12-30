@@ -14,7 +14,7 @@ vadd.l r0, v1, v0
 vadd.l p0, r1, v0
 ; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
 vadd.l p0, [r1], [r2]
-; The scale is the size of an element.
+; The scale of a vector is not a number.
 ; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
 vadd.l p0, [ds:r1 + r2 * 16], v0
 ; The target of PLOOP is a displacement.
@@ -30,6 +30,15 @@ punpklo.q p1, p2
 ppackhi.b p1, p2
 ; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
 pslideup.b 64, p1
-; The memory of a predicate is a vector of bytes.
+; The index of a vector counts vectors, and the index of a predicate counts
+; predicates.
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vadd.l p0, [ds:r1 + r2 * 4], v0
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vadd.l p0, [ds:r1 + r2 * pbytes], v0
 ; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
 pmov [ds:r4 + r7 * 2], p1
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+pmov [ds:r4 + r7 * vbytes], p1
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+mov.l [ds:r4 + r7 * vbytes], r1

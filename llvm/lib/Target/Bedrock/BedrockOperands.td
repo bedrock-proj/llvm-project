@@ -11,29 +11,32 @@
 //===----------------------------------------------------------------------===//
 
 //===----------------------------------------------------------------------===//
-// Memory. The number is the bytes of the access, which also scale the index.
+// Memory. The name ends in the scale of the index, the bytes of the access. VLEN
+// gives VBYTES and PBYTES, the bytes of a vector and of a packed predicate.
 //===----------------------------------------------------------------------===//
 
-class EAAsmOperand<int bytes> : AsmOperandClass {
-  let Name = "EA"#bytes;
-  let PredicateMethod = "isEA<"#bytes#">";
+class EAAsmOperand<string scale, string value> : AsmOperandClass {
+  let Name = "EA"#scale;
+  let PredicateMethod = "isEA<"#value#">";
   let RenderMethod = "addEAOperands";
 }
 
-class EAOperand<int bytes> : Operand<i64> {
+class EAOperand<string scale, string value = scale> : Operand<i64> {
   // The order of BedrockII::EAOperand. A register can be NoRegister.
   let MIOperandInfo = (ops SREG:$segment, EABase:$base, GPR64:$index,
                            i32imm:$update, i64imm:$disp);
   let OperandNamespace = "BedrockII";
-  let OperandType = "OPERAND_EA_"#bytes;
-  let ParserMatchClass = EAAsmOperand<bytes>;
-  let PrintMethod = "printEA<"#bytes#">";
+  let OperandType = "OPERAND_EA_"#scale;
+  let ParserMatchClass = EAAsmOperand<scale, value>;
+  let PrintMethod = "printEA<"#value#">";
   let EncoderMethod = "getEAField";
   let DecoderMethod = "decodeEAField";
 }
 
 foreach Bytes = [1, 2, 4, 8, 16] in
-  def mem_#Bytes : EAOperand<Bytes>;
+  def mem_#Bytes : EAOperand<!cast<string>(Bytes)>;
+def mem_VBYTES : EAOperand<"VBYTES", "BedrockII::VBYTES">;
+def mem_PBYTES : EAOperand<"PBYTES", "BedrockII::PBYTES">;
 
 //===----------------------------------------------------------------------===//
 // Immediates.
