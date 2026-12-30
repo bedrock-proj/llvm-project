@@ -5457,7 +5457,7 @@ def BPALL_rel_B : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b00;
-  let Inst{13-4} = 0b0100110000;
+  let Inst{13-4} = 0b1011000000;
   let Inst{3-0} = src{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
@@ -5473,7 +5473,7 @@ def BPALL_rel_W : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b01;
-  let Inst{13-4} = 0b0100110000;
+  let Inst{13-4} = 0b1011000000;
   let Inst{3-0} = src{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
@@ -5489,7 +5489,7 @@ def BPALL_rel_L : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b10;
-  let Inst{13-4} = 0b0100110000;
+  let Inst{13-4} = 0b1011000000;
   let Inst{3-0} = src{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
@@ -5505,7 +5505,7 @@ def BPALL_rel_Q : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b11;
-  let Inst{13-4} = 0b0100110000;
+  let Inst{13-4} = 0b1011000000;
   let Inst{3-0} = src{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
@@ -5519,7 +5519,7 @@ def BPANY_rel : BedrockForm<"BPANY", 4, (outs), (ins PR:$src, rel_i32:$target),
   bits<4> src;
   bits<0> target;
   let Inst{31-30} = 0b11;
-  let Inst{25-4} = 0b1111101110000000110000;
+  let Inst{25-4} = 0b1111101111001011000001;
   let Inst{3-0} = src{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
@@ -5533,7 +5533,7 @@ def BPNONE_rel : BedrockForm<"BPNONE", 4, (outs), (ins PR:$src, rel_i32:$target)
   bits<4> src;
   bits<0> target;
   let Inst{31-30} = 0b11;
-  let Inst{25-4} = 0b1111101110000000110001;
+  let Inst{25-4} = 0b1111101111011011000001;
   let Inst{3-0} = src{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
@@ -29512,12 +29512,12 @@ def OR_reg_reg_Q : BedrockForm<"OR", 2, (outs GPR64:$dst), (ins GPR64:$src, GPR6
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def PAND_reg_reg : BedrockForm<"PAND", 4, (outs PR:$dst), (ins PR:$src, PR:$dst_in),
+def PAND_reg_reg : BedrockForm<"PAND", 3, (outs PR:$dst), (ins PR:$src, PR:$dst_in),
     "pand\t$src, $dst", "$dst = $dst_in"> {
   bits<4> src;
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-8} = 0b111110111000000000;
+  let Inst{23-22} = 0b11;
+  let Inst{17-8} = 0b0110111100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
@@ -29702,7 +29702,7 @@ def PCOUNT_reg_reg_B : BedrockForm<"PCOUNT", 4, (outs GPR64:$dst), (ins PR:$src)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b00;
-  let Inst{13-8} = 0b010010;
+  let Inst{13-8} = 0b110110;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
   let Extension = Extension_VECTOR;
@@ -29715,7 +29715,7 @@ def PCOUNT_reg_reg_W : BedrockForm<"PCOUNT", 4, (outs GPR64:$dst), (ins PR:$src)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b01;
-  let Inst{13-8} = 0b010010;
+  let Inst{13-8} = 0b110110;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
   let Extension = Extension_VECTOR;
@@ -29728,7 +29728,7 @@ def PCOUNT_reg_reg_L : BedrockForm<"PCOUNT", 4, (outs GPR64:$dst), (ins PR:$src)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b10;
-  let Inst{13-8} = 0b010010;
+  let Inst{13-8} = 0b110110;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
   let Extension = Extension_VECTOR;
@@ -29741,17 +29741,17 @@ def PCOUNT_reg_reg_Q : BedrockForm<"PCOUNT", 4, (outs GPR64:$dst), (ins PR:$src)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b11;
-  let Inst{13-8} = 0b010010;
+  let Inst{13-8} = 0b110110;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
   let Extension = Extension_VECTOR;
 }
 
-def PFALSE_reg : BedrockForm<"PFALSE", 4, (outs PR:$dst), (ins),
+def PFALSE_reg : BedrockForm<"PFALSE", 3, (outs PR:$dst), (ins),
     "pfalse\t$dst", ""> {
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-4} = 0b1111101110000000110010;
+  let Inst{23-22} = 0b11;
+  let Inst{17-4} = 0b01101111110010;
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
 }
@@ -29763,7 +29763,7 @@ def PFIRST_reg_reg_B : BedrockForm<"PFIRST", 4, (outs GPR64:$dst), (ins PR:$src)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b00;
-  let Inst{13-8} = 0b001000;
+  let Inst{13-8} = 0b110000;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
   let Extension = Extension_VECTOR;
@@ -29776,7 +29776,7 @@ def PFIRST_reg_reg_W : BedrockForm<"PFIRST", 4, (outs GPR64:$dst), (ins PR:$src)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b01;
-  let Inst{13-8} = 0b001000;
+  let Inst{13-8} = 0b110000;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
   let Extension = Extension_VECTOR;
@@ -29789,7 +29789,7 @@ def PFIRST_reg_reg_L : BedrockForm<"PFIRST", 4, (outs GPR64:$dst), (ins PR:$src)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b10;
-  let Inst{13-8} = 0b001000;
+  let Inst{13-8} = 0b110000;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
   let Extension = Extension_VECTOR;
@@ -29802,7 +29802,7 @@ def PFIRST_reg_reg_Q : BedrockForm<"PFIRST", 4, (outs GPR64:$dst), (ins PR:$src)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b11;
-  let Inst{13-8} = 0b001000;
+  let Inst{13-8} = 0b110000;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
   let Extension = Extension_VECTOR;
@@ -29815,7 +29815,7 @@ def PHEAD_reg_reg_B : BedrockForm<"PHEAD", 4, (outs PR:$dst), (ins GPR64:$count)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b00;
-  let Inst{13-8} = 0b001010;
+  let Inst{13-8} = 0b110010;
   let Inst{7-4} = count{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
@@ -29828,7 +29828,7 @@ def PHEAD_reg_reg_W : BedrockForm<"PHEAD", 4, (outs PR:$dst), (ins GPR64:$count)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b01;
-  let Inst{13-8} = 0b001010;
+  let Inst{13-8} = 0b110010;
   let Inst{7-4} = count{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
@@ -29841,7 +29841,7 @@ def PHEAD_reg_reg_L : BedrockForm<"PHEAD", 4, (outs PR:$dst), (ins GPR64:$count)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b10;
-  let Inst{13-8} = 0b001010;
+  let Inst{13-8} = 0b110010;
   let Inst{7-4} = count{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
@@ -29854,7 +29854,7 @@ def PHEAD_reg_reg_Q : BedrockForm<"PHEAD", 4, (outs PR:$dst), (ins GPR64:$count)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b11;
-  let Inst{13-8} = 0b001010;
+  let Inst{13-8} = 0b110010;
   let Inst{7-4} = count{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
@@ -29867,7 +29867,7 @@ def PLAST_reg_reg_B : BedrockForm<"PLAST", 4, (outs GPR64:$dst), (ins PR:$src),
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b00;
-  let Inst{13-8} = 0b001001;
+  let Inst{13-8} = 0b110001;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
   let Extension = Extension_VECTOR;
@@ -29880,7 +29880,7 @@ def PLAST_reg_reg_W : BedrockForm<"PLAST", 4, (outs GPR64:$dst), (ins PR:$src),
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b01;
-  let Inst{13-8} = 0b001001;
+  let Inst{13-8} = 0b110001;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
   let Extension = Extension_VECTOR;
@@ -29893,7 +29893,7 @@ def PLAST_reg_reg_L : BedrockForm<"PLAST", 4, (outs GPR64:$dst), (ins PR:$src),
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b10;
-  let Inst{13-8} = 0b001001;
+  let Inst{13-8} = 0b110001;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
   let Extension = Extension_VECTOR;
@@ -29906,7 +29906,7 @@ def PLAST_reg_reg_Q : BedrockForm<"PLAST", 4, (outs GPR64:$dst), (ins PR:$src),
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b11;
-  let Inst{13-8} = 0b001001;
+  let Inst{13-8} = 0b110001;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
   let Extension = Extension_VECTOR;
@@ -29944,17 +29944,17 @@ def PLCALL_reg : BedrockForm<"PLCALL", 4, (outs), (ins GPR64:$segment, GPR64:$ta
   let Extension = Extension_CFI;
 }
 
-def PLOOP_rel_B_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i8:$target),
+def PLOOP_rel_B_I8 : BedrockForm<"PLOOP", 4, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i8:$target),
     "ploop.b\t$remaining, $offset, $predicate, $target", "$remaining = $remaining_in, $offset = $offset_in, $predicate = $predicate_in"> {
   bits<4> remaining;
   bits<4> offset;
   bits<4> predicate;
   bits<0> target;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011110;
-  let Inst{21} = 0b0;
-  let Inst{20-19} = 0b00;
-  let Inst{18-12} = 0b0000000;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b00;
+  let Inst{13} = 0b0;
+  let Inst{12} = 0b0;
   let Inst{11-8} = remaining{3-0};
   let Inst{7-4} = offset{3-0};
   let Inst{3-0} = predicate{3-0};
@@ -29965,17 +29965,17 @@ def PLOOP_rel_B_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offs
   let Extension = Extension_VECTOR;
 }
 
-def PLOOP_rel_B_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i16:$target),
+def PLOOP_rel_B_I16 : BedrockForm<"PLOOP", 4, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i16:$target),
     "ploop.b\t$remaining, $offset, $predicate, $target", "$remaining = $remaining_in, $offset = $offset_in, $predicate = $predicate_in"> {
   bits<4> remaining;
   bits<4> offset;
   bits<4> predicate;
   bits<0> target;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011110;
-  let Inst{21} = 0b1;
-  let Inst{20-19} = 0b00;
-  let Inst{18-12} = 0b0000000;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b00;
+  let Inst{13} = 0b0;
+  let Inst{12} = 0b1;
   let Inst{11-8} = remaining{3-0};
   let Inst{7-4} = offset{3-0};
   let Inst{3-0} = predicate{3-0};
@@ -29986,17 +29986,17 @@ def PLOOP_rel_B_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$off
   let Extension = Extension_VECTOR;
 }
 
-def PLOOP_rel_W_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i8:$target),
+def PLOOP_rel_W_I8 : BedrockForm<"PLOOP", 4, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i8:$target),
     "ploop.w\t$remaining, $offset, $predicate, $target", "$remaining = $remaining_in, $offset = $offset_in, $predicate = $predicate_in"> {
   bits<4> remaining;
   bits<4> offset;
   bits<4> predicate;
   bits<0> target;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011110;
-  let Inst{21} = 0b0;
-  let Inst{20-19} = 0b01;
-  let Inst{18-12} = 0b0000000;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13} = 0b0;
+  let Inst{12} = 0b0;
   let Inst{11-8} = remaining{3-0};
   let Inst{7-4} = offset{3-0};
   let Inst{3-0} = predicate{3-0};
@@ -30007,17 +30007,17 @@ def PLOOP_rel_W_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offs
   let Extension = Extension_VECTOR;
 }
 
-def PLOOP_rel_W_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i16:$target),
+def PLOOP_rel_W_I16 : BedrockForm<"PLOOP", 4, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i16:$target),
     "ploop.w\t$remaining, $offset, $predicate, $target", "$remaining = $remaining_in, $offset = $offset_in, $predicate = $predicate_in"> {
   bits<4> remaining;
   bits<4> offset;
   bits<4> predicate;
   bits<0> target;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011110;
-  let Inst{21} = 0b1;
-  let Inst{20-19} = 0b01;
-  let Inst{18-12} = 0b0000000;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13} = 0b0;
+  let Inst{12} = 0b1;
   let Inst{11-8} = remaining{3-0};
   let Inst{7-4} = offset{3-0};
   let Inst{3-0} = predicate{3-0};
@@ -30028,17 +30028,17 @@ def PLOOP_rel_W_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$off
   let Extension = Extension_VECTOR;
 }
 
-def PLOOP_rel_L_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i8:$target),
+def PLOOP_rel_L_I8 : BedrockForm<"PLOOP", 4, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i8:$target),
     "ploop.l\t$remaining, $offset, $predicate, $target", "$remaining = $remaining_in, $offset = $offset_in, $predicate = $predicate_in"> {
   bits<4> remaining;
   bits<4> offset;
   bits<4> predicate;
   bits<0> target;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011110;
-  let Inst{21} = 0b0;
-  let Inst{20-19} = 0b10;
-  let Inst{18-12} = 0b0000000;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13} = 0b0;
+  let Inst{12} = 0b0;
   let Inst{11-8} = remaining{3-0};
   let Inst{7-4} = offset{3-0};
   let Inst{3-0} = predicate{3-0};
@@ -30049,17 +30049,17 @@ def PLOOP_rel_L_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offs
   let Extension = Extension_VECTOR;
 }
 
-def PLOOP_rel_L_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i16:$target),
+def PLOOP_rel_L_I16 : BedrockForm<"PLOOP", 4, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i16:$target),
     "ploop.l\t$remaining, $offset, $predicate, $target", "$remaining = $remaining_in, $offset = $offset_in, $predicate = $predicate_in"> {
   bits<4> remaining;
   bits<4> offset;
   bits<4> predicate;
   bits<0> target;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011110;
-  let Inst{21} = 0b1;
-  let Inst{20-19} = 0b10;
-  let Inst{18-12} = 0b0000000;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13} = 0b0;
+  let Inst{12} = 0b1;
   let Inst{11-8} = remaining{3-0};
   let Inst{7-4} = offset{3-0};
   let Inst{3-0} = predicate{3-0};
@@ -30070,17 +30070,17 @@ def PLOOP_rel_L_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$off
   let Extension = Extension_VECTOR;
 }
 
-def PLOOP_rel_Q_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i8:$target),
+def PLOOP_rel_Q_I8 : BedrockForm<"PLOOP", 4, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i8:$target),
     "ploop.q\t$remaining, $offset, $predicate, $target", "$remaining = $remaining_in, $offset = $offset_in, $predicate = $predicate_in"> {
   bits<4> remaining;
   bits<4> offset;
   bits<4> predicate;
   bits<0> target;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011110;
-  let Inst{21} = 0b0;
-  let Inst{20-19} = 0b11;
-  let Inst{18-12} = 0b0000000;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13} = 0b0;
+  let Inst{12} = 0b0;
   let Inst{11-8} = remaining{3-0};
   let Inst{7-4} = offset{3-0};
   let Inst{3-0} = predicate{3-0};
@@ -30091,17 +30091,17 @@ def PLOOP_rel_Q_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offs
   let Extension = Extension_VECTOR;
 }
 
-def PLOOP_rel_Q_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i16:$target),
+def PLOOP_rel_Q_I16 : BedrockForm<"PLOOP", 4, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i16:$target),
     "ploop.q\t$remaining, $offset, $predicate, $target", "$remaining = $remaining_in, $offset = $offset_in, $predicate = $predicate_in"> {
   bits<4> remaining;
   bits<4> offset;
   bits<4> predicate;
   bits<0> target;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011110;
-  let Inst{21} = 0b1;
-  let Inst{20-19} = 0b11;
-  let Inst{18-12} = 0b0000000;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13} = 0b0;
+  let Inst{12} = 0b1;
   let Inst{11-8} = remaining{3-0};
   let Inst{7-4} = offset{3-0};
   let Inst{3-0} = predicate{3-0};
@@ -30124,12 +30124,12 @@ def PLRET_ret : BedrockForm<"PLRET", 2, (outs), (ins),
   let Extension = Extension_CFI;
 }
 
-def PMOV_ea_reg : BedrockForm<"PMOV", 6, (outs PR:$dst), (ins mem_PBYTES:$src),
+def PMOV_ea_reg : BedrockForm<"PMOV", 4, (outs PR:$dst), (ins mem_PBYTES:$src),
     "pmov\t$src, $dst", ""> {
   bits<7> src;
   bits<4> dst;
-  let Inst{47-46} = 0b11;
-  let Inst{41-11} = 0b1111111000000001000000000000010;
+  let Inst{31-30} = 0b11;
+  let Inst{25-11} = 0b111100001111110;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
@@ -30137,12 +30137,12 @@ def PMOV_ea_reg : BedrockForm<"PMOV", 6, (outs PR:$dst), (ins mem_PBYTES:$src),
   let Extension = Extension_VECTOR;
 }
 
-def PMOV_reg_ea : BedrockForm<"PMOV", 6, (outs), (ins PR:$src, mem_PBYTES:$dst),
+def PMOV_reg_ea : BedrockForm<"PMOV", 4, (outs), (ins PR:$src, mem_PBYTES:$dst),
     "pmov\t$src, $dst", ""> {
   bits<4> src;
   bits<7> dst;
-  let Inst{47-46} = 0b11;
-  let Inst{41-11} = 0b1111111000000001000000000000011;
+  let Inst{31-30} = 0b11;
+  let Inst{25-11} = 0b111100001111111;
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
@@ -30150,11 +30150,11 @@ def PMOV_reg_ea : BedrockForm<"PMOV", 6, (outs), (ins PR:$src, mem_PBYTES:$dst),
   let Extension = Extension_VECTOR;
 }
 
-def PNOT_reg : BedrockForm<"PNOT", 4, (outs PR:$dst), (ins PR:$dst_in),
+def PNOT_reg : BedrockForm<"PNOT", 3, (outs PR:$dst), (ins PR:$dst_in),
     "pnot\t$dst", "$dst = $dst_in"> {
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-4} = 0b1111101110000000110011;
+  let Inst{23-22} = 0b11;
+  let Inst{17-4} = 0b01101111110011;
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
 }
@@ -30305,90 +30305,90 @@ def POP_seg : BedrockForm<"POP", 2, (outs SREG:$dst), (ins),
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def POR_reg_reg : BedrockForm<"POR", 4, (outs PR:$dst), (ins PR:$src, PR:$dst_in),
+def POR_reg_reg : BedrockForm<"POR", 3, (outs PR:$dst), (ins PR:$src, PR:$dst_in),
     "por\t$src, $dst", "$dst = $dst_in"> {
   bits<4> src;
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-8} = 0b111110111000000001;
+  let Inst{23-22} = 0b11;
+  let Inst{17-8} = 0b0110111101;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
 }
 
-def PPACKHI_reg_reg_W : BedrockForm<"PPACKHI", 4, (outs PR:$dst), (ins PR:$src),
+def PPACKHI_reg_reg_W : BedrockForm<"PPACKHI", 3, (outs PR:$dst), (ins PR:$src),
     "ppackhi.w\t$src, $dst", ""> {
   bits<4> src;
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b01;
-  let Inst{13-8} = 0b001101;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b01;
+  let Inst{10-8} = 0b111;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
 }
 
-def PPACKHI_reg_reg_L : BedrockForm<"PPACKHI", 4, (outs PR:$dst), (ins PR:$src),
+def PPACKHI_reg_reg_L : BedrockForm<"PPACKHI", 3, (outs PR:$dst), (ins PR:$src),
     "ppackhi.l\t$src, $dst", ""> {
   bits<4> src;
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b10;
-  let Inst{13-8} = 0b001101;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b10;
+  let Inst{10-8} = 0b111;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
 }
 
-def PPACKHI_reg_reg_Q : BedrockForm<"PPACKHI", 4, (outs PR:$dst), (ins PR:$src),
+def PPACKHI_reg_reg_Q : BedrockForm<"PPACKHI", 3, (outs PR:$dst), (ins PR:$src),
     "ppackhi.q\t$src, $dst", ""> {
   bits<4> src;
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b11;
-  let Inst{13-8} = 0b001101;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b11;
+  let Inst{10-8} = 0b111;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
 }
 
-def PPACKLO_reg_reg_W : BedrockForm<"PPACKLO", 4, (outs PR:$dst), (ins PR:$src),
+def PPACKLO_reg_reg_W : BedrockForm<"PPACKLO", 3, (outs PR:$dst), (ins PR:$src),
     "ppacklo.w\t$src, $dst", ""> {
   bits<4> src;
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b01;
-  let Inst{13-8} = 0b001100;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b01;
+  let Inst{10-8} = 0b110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
 }
 
-def PPACKLO_reg_reg_L : BedrockForm<"PPACKLO", 4, (outs PR:$dst), (ins PR:$src),
+def PPACKLO_reg_reg_L : BedrockForm<"PPACKLO", 3, (outs PR:$dst), (ins PR:$src),
     "ppacklo.l\t$src, $dst", ""> {
   bits<4> src;
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b10;
-  let Inst{13-8} = 0b001100;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b10;
+  let Inst{10-8} = 0b110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
 }
 
-def PPACKLO_reg_reg_Q : BedrockForm<"PPACKLO", 4, (outs PR:$dst), (ins PR:$src),
+def PPACKLO_reg_reg_Q : BedrockForm<"PPACKLO", 3, (outs PR:$dst), (ins PR:$src),
     "ppacklo.q\t$src, $dst", ""> {
   bits<4> src;
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b11;
-  let Inst{13-8} = 0b001100;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b11;
+  let Inst{10-8} = 0b110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
@@ -30401,7 +30401,7 @@ def PPERM_reg_reg_B : BedrockForm<"PPERM", 4, (outs PR:$dst), (ins VR:$index, PR
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b00;
-  let Inst{13-9} = 0b00111;
+  let Inst{13-9} = 0b10100;
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = index{4-0};
   let Extension = Extension_VECTOR;
@@ -30414,7 +30414,7 @@ def PPERM_reg_reg_W : BedrockForm<"PPERM", 4, (outs PR:$dst), (ins VR:$index, PR
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b01;
-  let Inst{13-9} = 0b00111;
+  let Inst{13-9} = 0b10100;
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = index{4-0};
   let Extension = Extension_VECTOR;
@@ -30427,7 +30427,7 @@ def PPERM_reg_reg_L : BedrockForm<"PPERM", 4, (outs PR:$dst), (ins VR:$index, PR
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b10;
-  let Inst{13-9} = 0b00111;
+  let Inst{13-9} = 0b10100;
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = index{4-0};
   let Extension = Extension_VECTOR;
@@ -30440,7 +30440,7 @@ def PPERM_reg_reg_Q : BedrockForm<"PPERM", 4, (outs PR:$dst), (ins VR:$index, PR
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b11;
-  let Inst{13-9} = 0b00111;
+  let Inst{13-9} = 0b10100;
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = index{4-0};
   let Extension = Extension_VECTOR;
@@ -30486,7 +30486,7 @@ def PSEL_regs : BedrockForm<"PSEL", 5, (outs PR:$dst), (ins PR:$control, PR:$src
   bits<4> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-12} = 0b1111110010000000000000;
+  let Inst{33-12} = 0b1111110000010010000000;
   let Inst{11-8} = control{3-0};
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
@@ -30499,9 +30499,9 @@ def PSLICE_imm_reg_B : BedrockForm<"PSLICE", 5, (outs PR:$dst), (ins PR:$src, ui
   bits<6> count;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b000000;
+  let Inst{19-14} = 0b011100;
   let Inst{13-10} = src{3-0};
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
@@ -30514,9 +30514,9 @@ def PSLICE_imm_reg_W : BedrockForm<"PSLICE", 5, (outs PR:$dst), (ins PR:$src, ui
   bits<6> count;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b000000;
+  let Inst{19-14} = 0b011100;
   let Inst{13-10} = src{3-0};
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
@@ -30529,9 +30529,9 @@ def PSLICE_imm_reg_L : BedrockForm<"PSLICE", 5, (outs PR:$dst), (ins PR:$src, ui
   bits<6> count;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b000000;
+  let Inst{19-14} = 0b011100;
   let Inst{13-10} = src{3-0};
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
@@ -30544,9 +30544,9 @@ def PSLICE_imm_reg_Q : BedrockForm<"PSLICE", 5, (outs PR:$dst), (ins PR:$src, ui
   bits<6> count;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b000000;
+  let Inst{19-14} = 0b011100;
   let Inst{13-10} = src{3-0};
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
@@ -30560,7 +30560,7 @@ def PSLIDEDN_imm_reg_B : BedrockForm<"PSLIDEDN", 4, (outs PR:$dst), (ins uimm6:$
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b00;
-  let Inst{13-10} = 0b0001;
+  let Inst{13-10} = 0b1001;
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
   let Extension = Extension_VECTOR;
@@ -30573,7 +30573,7 @@ def PSLIDEDN_imm_reg_W : BedrockForm<"PSLIDEDN", 4, (outs PR:$dst), (ins uimm6:$
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b01;
-  let Inst{13-10} = 0b0001;
+  let Inst{13-10} = 0b1001;
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
   let Extension = Extension_VECTOR;
@@ -30586,7 +30586,7 @@ def PSLIDEDN_imm_reg_L : BedrockForm<"PSLIDEDN", 4, (outs PR:$dst), (ins uimm6:$
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b10;
-  let Inst{13-10} = 0b0001;
+  let Inst{13-10} = 0b1001;
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
   let Extension = Extension_VECTOR;
@@ -30599,7 +30599,7 @@ def PSLIDEDN_imm_reg_Q : BedrockForm<"PSLIDEDN", 4, (outs PR:$dst), (ins uimm6:$
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b11;
-  let Inst{13-10} = 0b0001;
+  let Inst{13-10} = 0b1001;
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
   let Extension = Extension_VECTOR;
@@ -30612,7 +30612,7 @@ def PSLIDEUP_imm_reg_B : BedrockForm<"PSLIDEUP", 4, (outs PR:$dst), (ins uimm6:$
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b00;
-  let Inst{13-10} = 0b0000;
+  let Inst{13-10} = 0b1000;
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
   let Extension = Extension_VECTOR;
@@ -30625,7 +30625,7 @@ def PSLIDEUP_imm_reg_W : BedrockForm<"PSLIDEUP", 4, (outs PR:$dst), (ins uimm6:$
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b01;
-  let Inst{13-10} = 0b0000;
+  let Inst{13-10} = 0b1000;
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
   let Extension = Extension_VECTOR;
@@ -30638,7 +30638,7 @@ def PSLIDEUP_imm_reg_L : BedrockForm<"PSLIDEUP", 4, (outs PR:$dst), (ins uimm6:$
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b10;
-  let Inst{13-10} = 0b0000;
+  let Inst{13-10} = 0b1000;
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
   let Extension = Extension_VECTOR;
@@ -30651,7 +30651,7 @@ def PSLIDEUP_imm_reg_Q : BedrockForm<"PSLIDEUP", 4, (outs PR:$dst), (ins uimm6:$
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b11;
-  let Inst{13-10} = 0b0000;
+  let Inst{13-10} = 0b1000;
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
   let Extension = Extension_VECTOR;
@@ -30664,7 +30664,7 @@ def PTAIL_reg_reg_B : BedrockForm<"PTAIL", 4, (outs PR:$dst), (ins GPR64:$count)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b00;
-  let Inst{13-8} = 0b001011;
+  let Inst{13-8} = 0b110011;
   let Inst{7-4} = count{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
@@ -30677,7 +30677,7 @@ def PTAIL_reg_reg_W : BedrockForm<"PTAIL", 4, (outs PR:$dst), (ins GPR64:$count)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b01;
-  let Inst{13-8} = 0b001011;
+  let Inst{13-8} = 0b110011;
   let Inst{7-4} = count{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
@@ -30690,7 +30690,7 @@ def PTAIL_reg_reg_L : BedrockForm<"PTAIL", 4, (outs PR:$dst), (ins GPR64:$count)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b10;
-  let Inst{13-8} = 0b001011;
+  let Inst{13-8} = 0b110011;
   let Inst{7-4} = count{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
@@ -30703,7 +30703,7 @@ def PTAIL_reg_reg_Q : BedrockForm<"PTAIL", 4, (outs PR:$dst), (ins GPR64:$count)
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b11;
-  let Inst{13-8} = 0b001011;
+  let Inst{13-8} = 0b110011;
   let Inst{7-4} = count{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
@@ -30744,9 +30744,9 @@ def PTRNHI_regs_B : BedrockForm<"PTRNHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-12} = 0b00000101;
+  let Inst{19-12} = 0b01101101;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -30759,9 +30759,9 @@ def PTRNHI_regs_W : BedrockForm<"PTRNHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-12} = 0b00000101;
+  let Inst{19-12} = 0b01101101;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -30774,9 +30774,9 @@ def PTRNHI_regs_L : BedrockForm<"PTRNHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-12} = 0b00000101;
+  let Inst{19-12} = 0b01101101;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -30789,9 +30789,9 @@ def PTRNHI_regs_Q : BedrockForm<"PTRNHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-12} = 0b00000101;
+  let Inst{19-12} = 0b01101101;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -30804,9 +30804,9 @@ def PTRNLO_regs_B : BedrockForm<"PTRNLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-12} = 0b00000100;
+  let Inst{19-12} = 0b01101100;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -30819,9 +30819,9 @@ def PTRNLO_regs_W : BedrockForm<"PTRNLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-12} = 0b00000100;
+  let Inst{19-12} = 0b01101100;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -30834,9 +30834,9 @@ def PTRNLO_regs_L : BedrockForm<"PTRNLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-12} = 0b00000100;
+  let Inst{19-12} = 0b01101100;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -30849,55 +30849,55 @@ def PTRNLO_regs_Q : BedrockForm<"PTRNLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-12} = 0b00000100;
+  let Inst{19-12} = 0b01101100;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
 }
 
-def PTRUE_reg_B : BedrockForm<"PTRUE", 4, (outs PR:$dst), (ins),
+def PTRUE_reg_B : BedrockForm<"PTRUE", 3, (outs PR:$dst), (ins),
     "ptrue.b\t$dst", ""> {
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b00;
-  let Inst{13-4} = 0b0100110001;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b00;
+  let Inst{10-4} = 0b1000110;
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
 }
 
-def PTRUE_reg_W : BedrockForm<"PTRUE", 4, (outs PR:$dst), (ins),
+def PTRUE_reg_W : BedrockForm<"PTRUE", 3, (outs PR:$dst), (ins),
     "ptrue.w\t$dst", ""> {
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b01;
-  let Inst{13-4} = 0b0100110001;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b01;
+  let Inst{10-4} = 0b1000110;
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
 }
 
-def PTRUE_reg_L : BedrockForm<"PTRUE", 4, (outs PR:$dst), (ins),
+def PTRUE_reg_L : BedrockForm<"PTRUE", 3, (outs PR:$dst), (ins),
     "ptrue.l\t$dst", ""> {
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b10;
-  let Inst{13-4} = 0b0100110001;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b10;
+  let Inst{10-4} = 0b1000110;
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
 }
 
-def PTRUE_reg_Q : BedrockForm<"PTRUE", 4, (outs PR:$dst), (ins),
+def PTRUE_reg_Q : BedrockForm<"PTRUE", 3, (outs PR:$dst), (ins),
     "ptrue.q\t$dst", ""> {
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b11;
-  let Inst{13-4} = 0b0100110001;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b11;
+  let Inst{10-4} = 0b1000110;
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
 }
@@ -30909,7 +30909,7 @@ def PUNPKHI_reg_reg_B : BedrockForm<"PUNPKHI", 4, (outs PR:$dst), (ins PR:$src),
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b00;
-  let Inst{13-8} = 0b010001;
+  let Inst{13-8} = 0b110101;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
@@ -30922,7 +30922,7 @@ def PUNPKHI_reg_reg_W : BedrockForm<"PUNPKHI", 4, (outs PR:$dst), (ins PR:$src),
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b01;
-  let Inst{13-8} = 0b010001;
+  let Inst{13-8} = 0b110101;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
@@ -30935,7 +30935,7 @@ def PUNPKHI_reg_reg_L : BedrockForm<"PUNPKHI", 4, (outs PR:$dst), (ins PR:$src),
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b10;
-  let Inst{13-8} = 0b010001;
+  let Inst{13-8} = 0b110101;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
@@ -30948,7 +30948,7 @@ def PUNPKLO_reg_reg_B : BedrockForm<"PUNPKLO", 4, (outs PR:$dst), (ins PR:$src),
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b00;
-  let Inst{13-8} = 0b010000;
+  let Inst{13-8} = 0b110100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
@@ -30961,7 +30961,7 @@ def PUNPKLO_reg_reg_W : BedrockForm<"PUNPKLO", 4, (outs PR:$dst), (ins PR:$src),
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b01;
-  let Inst{13-8} = 0b010000;
+  let Inst{13-8} = 0b110100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
@@ -30974,7 +30974,7 @@ def PUNPKLO_reg_reg_L : BedrockForm<"PUNPKLO", 4, (outs PR:$dst), (ins PR:$src),
   let Inst{31-30} = 0b11;
   let Inst{25-16} = 0b1111101111;
   let Inst{15-14} = 0b10;
-  let Inst{13-8} = 0b010000;
+  let Inst{13-8} = 0b110100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
@@ -31029,9 +31029,9 @@ def PUZIPHI_regs_B : BedrockForm<"PUZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-12} = 0b00000111;
+  let Inst{19-12} = 0b01101011;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -31044,9 +31044,9 @@ def PUZIPHI_regs_W : BedrockForm<"PUZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-12} = 0b00000111;
+  let Inst{19-12} = 0b01101011;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -31059,9 +31059,9 @@ def PUZIPHI_regs_L : BedrockForm<"PUZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-12} = 0b00000111;
+  let Inst{19-12} = 0b01101011;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -31074,9 +31074,9 @@ def PUZIPHI_regs_Q : BedrockForm<"PUZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-12} = 0b00000111;
+  let Inst{19-12} = 0b01101011;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -31089,9 +31089,9 @@ def PUZIPLO_regs_B : BedrockForm<"PUZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-12} = 0b00000110;
+  let Inst{19-12} = 0b01101010;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -31104,9 +31104,9 @@ def PUZIPLO_regs_W : BedrockForm<"PUZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-12} = 0b00000110;
+  let Inst{19-12} = 0b01101010;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -31119,9 +31119,9 @@ def PUZIPLO_regs_L : BedrockForm<"PUZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-12} = 0b00000110;
+  let Inst{19-12} = 0b01101010;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -31134,21 +31134,21 @@ def PUZIPLO_regs_Q : BedrockForm<"PUZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-12} = 0b00000110;
+  let Inst{19-12} = 0b01101010;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
 }
 
-def PXOR_reg_reg : BedrockForm<"PXOR", 4, (outs PR:$dst), (ins PR:$src, PR:$dst_in),
+def PXOR_reg_reg : BedrockForm<"PXOR", 3, (outs PR:$dst), (ins PR:$src, PR:$dst_in),
     "pxor\t$src, $dst", "$dst = $dst_in"> {
   bits<4> src;
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-8} = 0b111110111000000010;
+  let Inst{23-22} = 0b11;
+  let Inst{17-8} = 0b0110111110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
@@ -31160,9 +31160,9 @@ def PZIPHI_regs_B : BedrockForm<"PZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-12} = 0b00001001;
+  let Inst{19-12} = 0b01101001;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -31175,9 +31175,9 @@ def PZIPHI_regs_W : BedrockForm<"PZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-12} = 0b00001001;
+  let Inst{19-12} = 0b01101001;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -31190,9 +31190,9 @@ def PZIPHI_regs_L : BedrockForm<"PZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-12} = 0b00001001;
+  let Inst{19-12} = 0b01101001;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -31205,9 +31205,9 @@ def PZIPHI_regs_Q : BedrockForm<"PZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-12} = 0b00001001;
+  let Inst{19-12} = 0b01101001;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -31220,9 +31220,9 @@ def PZIPLO_regs_B : BedrockForm<"PZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-12} = 0b00001000;
+  let Inst{19-12} = 0b01101000;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -31235,9 +31235,9 @@ def PZIPLO_regs_W : BedrockForm<"PZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-12} = 0b00001000;
+  let Inst{19-12} = 0b01101000;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -31250,9 +31250,9 @@ def PZIPLO_regs_L : BedrockForm<"PZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-12} = 0b00001000;
+  let Inst{19-12} = 0b01101000;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -31265,9 +31265,9 @@ def PZIPLO_regs_Q : BedrockForm<"PZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   bits<4> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-12} = 0b00001000;
+  let Inst{19-12} = 0b01101000;
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
@@ -31368,7 +31368,7 @@ def RDVSTATUS_reg : BedrockForm<"RDVSTATUS", 5, (outs GPR64:$dst), (ins),
     "rdvstatus\t$dst", ""> {
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-4} = 0b111111011101000000000000000000;
+  let Inst{33-4} = 0b111111000001001000000100000000;
   let Inst{3-0} = dst{3-0};
   let hasSideEffects = 1;
   let Extension = Extension_VECTOR;
@@ -34711,9 +34711,9 @@ def VABS_ea_reg_B : BedrockForm<"VABS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b000110;
+  let Inst{21-16} = 0b000000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -34728,9 +34728,9 @@ def VABS_ea_reg_W : BedrockForm<"VABS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000110;
+  let Inst{21-16} = 0b000000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -34745,9 +34745,9 @@ def VABS_ea_reg_L : BedrockForm<"VABS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000110;
+  let Inst{21-16} = 0b000000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -34762,9 +34762,9 @@ def VABS_ea_reg_Q : BedrockForm<"VABS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000110;
+  let Inst{21-16} = 0b000000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -34773,53 +34773,53 @@ def VABS_ea_reg_Q : BedrockForm<"VABS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Extension = Extension_VECTOR;
 }
 
-def VABS_reg_B : BedrockForm<"VABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+def VABS_reg_B : BedrockForm<"VABS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
     "vabs.b\t$govern, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b00;
-  let Inst{19-9} = 0b00001100000;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101110;
+  let Inst{15-14} = 0b00;
+  let Inst{13-9} = 0b00000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VABS_reg_W : BedrockForm<"VABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+def VABS_reg_W : BedrockForm<"VABS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
     "vabs.w\t$govern, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b01;
-  let Inst{19-9} = 0b00001100000;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101110;
+  let Inst{15-14} = 0b01;
+  let Inst{13-9} = 0b00000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VABS_reg_L : BedrockForm<"VABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+def VABS_reg_L : BedrockForm<"VABS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
     "vabs.l\t$govern, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b10;
-  let Inst{19-9} = 0b00001100000;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101110;
+  let Inst{15-14} = 0b10;
+  let Inst{13-9} = 0b00000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VABS_reg_Q : BedrockForm<"VABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+def VABS_reg_Q : BedrockForm<"VABS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
     "vabs.q\t$govern, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b11;
-  let Inst{19-9} = 0b00001100000;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101110;
+  let Inst{15-14} = 0b11;
+  let Inst{13-9} = 0b00000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -34831,9 +34831,9 @@ def VABS_reg_ea_B : BedrockForm<"VABS", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b000111;
+  let Inst{21-16} = 0b000000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -34848,9 +34848,9 @@ def VABS_reg_ea_W : BedrockForm<"VABS", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000111;
+  let Inst{21-16} = 0b000000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -34865,9 +34865,9 @@ def VABS_reg_ea_L : BedrockForm<"VABS", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000111;
+  let Inst{21-16} = 0b000000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -34882,9 +34882,9 @@ def VABS_reg_ea_Q : BedrockForm<"VABS", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000111;
+  let Inst{21-16} = 0b000000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -34899,7 +34899,7 @@ def VADD_ea_reg_B : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b00;
   let Inst{21-16} = 0b000000;
   let Inst{15-12} = govern{3-0};
@@ -34916,7 +34916,7 @@ def VADD_ea_reg_W : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
   let Inst{21-16} = 0b000000;
   let Inst{15-12} = govern{3-0};
@@ -34933,7 +34933,7 @@ def VADD_ea_reg_L : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
   let Inst{21-16} = 0b000000;
   let Inst{15-12} = govern{3-0};
@@ -34950,7 +34950,7 @@ def VADD_ea_reg_Q : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
   let Inst{21-16} = 0b000000;
   let Inst{15-12} = govern{3-0};
@@ -34967,9 +34967,9 @@ def VADD_reg_ea_B : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b000001;
+  let Inst{21-16} = 0b000000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -34985,9 +34985,9 @@ def VADD_reg_ea_W : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000001;
+  let Inst{21-16} = 0b000000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -35003,9 +35003,9 @@ def VADD_reg_ea_L : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000001;
+  let Inst{21-16} = 0b000000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -35021,9 +35021,9 @@ def VADD_reg_ea_Q : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000001;
+  let Inst{21-16} = 0b000000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -35033,60 +35033,56 @@ def VADD_reg_ea_Q : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Extension = Extension_VECTOR;
 }
 
-def VADD_reg_reg_B : BedrockForm<"VADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VADD_reg_reg_B : BedrockForm<"VADD", 4, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vadd.b\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b000000;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101000;
+  let Inst{15-14} = 0b00;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VADD_reg_reg_W : BedrockForm<"VADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VADD_reg_reg_W : BedrockForm<"VADD", 4, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vadd.w\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b000000;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101000;
+  let Inst{15-14} = 0b01;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VADD_reg_reg_L : BedrockForm<"VADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VADD_reg_reg_L : BedrockForm<"VADD", 4, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vadd.l\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b000000;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101000;
+  let Inst{15-14} = 0b10;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VADD_reg_reg_Q : BedrockForm<"VADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VADD_reg_reg_Q : BedrockForm<"VADD", 4, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vadd.q\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b000000;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101000;
+  let Inst{15-14} = 0b11;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -35099,9 +35095,9 @@ def VAND_ea_reg_B : BedrockForm<"VAND", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b001010;
+  let Inst{21-16} = 0b001000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -35116,9 +35112,9 @@ def VAND_ea_reg_W : BedrockForm<"VAND", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b001010;
+  let Inst{21-16} = 0b001000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -35133,9 +35129,9 @@ def VAND_ea_reg_L : BedrockForm<"VAND", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b001010;
+  let Inst{21-16} = 0b001000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -35150,9 +35146,9 @@ def VAND_ea_reg_Q : BedrockForm<"VAND", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b001010;
+  let Inst{21-16} = 0b001000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -35167,9 +35163,9 @@ def VAND_reg_ea_B : BedrockForm<"VAND", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b001011;
+  let Inst{21-16} = 0b001000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -35185,9 +35181,9 @@ def VAND_reg_ea_W : BedrockForm<"VAND", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b001011;
+  let Inst{21-16} = 0b001000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -35203,9 +35199,9 @@ def VAND_reg_ea_L : BedrockForm<"VAND", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b001011;
+  let Inst{21-16} = 0b001000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -35221,9 +35217,9 @@ def VAND_reg_ea_Q : BedrockForm<"VAND", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b001011;
+  let Inst{21-16} = 0b001000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -35239,9 +35235,9 @@ def VAND_reg_reg_B : BedrockForm<"VAND", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b100010;
+  let Inst{19-14} = 0b001000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -35254,9 +35250,9 @@ def VAND_reg_reg_W : BedrockForm<"VAND", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b100010;
+  let Inst{19-14} = 0b001000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -35269,9 +35265,9 @@ def VAND_reg_reg_L : BedrockForm<"VAND", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b100010;
+  let Inst{19-14} = 0b001000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -35284,20 +35280,20 @@ def VAND_reg_reg_Q : BedrockForm<"VAND", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b100010;
+  let Inst{19-14} = 0b001000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VCLR_reg : BedrockForm<"VCLR", 4, (outs VR:$dst), (ins),
+def VCLR_reg : BedrockForm<"VCLR", 3, (outs VR:$dst), (ins),
     "vclr\t$dst", ""> {
   bits<5> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-5} = 0b111110111000001000000;
+  let Inst{23-22} = 0b11;
+  let Inst{17-5} = 0b0110111111000;
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
@@ -35308,9 +35304,9 @@ def VCLS_ea_reg_B : BedrockForm<"VCLS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b011010;
+  let Inst{21-16} = 0b000110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -35325,9 +35321,9 @@ def VCLS_ea_reg_W : BedrockForm<"VCLS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b011010;
+  let Inst{21-16} = 0b000110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -35342,9 +35338,9 @@ def VCLS_ea_reg_L : BedrockForm<"VCLS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b011010;
+  let Inst{21-16} = 0b000110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -35359,9 +35355,9 @@ def VCLS_ea_reg_Q : BedrockForm<"VCLS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b011010;
+  let Inst{21-16} = 0b000110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -35375,9 +35371,9 @@ def VCLS_reg_B : BedrockForm<"VCLS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b00;
-  let Inst{13-9} = 0b10010;
+  let Inst{13-9} = 0b00110;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -35388,9 +35384,9 @@ def VCLS_reg_W : BedrockForm<"VCLS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b01;
-  let Inst{13-9} = 0b10010;
+  let Inst{13-9} = 0b00110;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -35401,9 +35397,9 @@ def VCLS_reg_L : BedrockForm<"VCLS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b10;
-  let Inst{13-9} = 0b10010;
+  let Inst{13-9} = 0b00110;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -35414,9 +35410,9 @@ def VCLS_reg_Q : BedrockForm<"VCLS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b11;
-  let Inst{13-9} = 0b10010;
+  let Inst{13-9} = 0b00110;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -35428,9 +35424,9 @@ def VCLS_reg_ea_B : BedrockForm<"VCLS", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b010110;
+  let Inst{21-16} = 0b000110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -35445,9 +35441,9 @@ def VCLS_reg_ea_W : BedrockForm<"VCLS", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b010110;
+  let Inst{21-16} = 0b000110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -35462,9 +35458,9 @@ def VCLS_reg_ea_L : BedrockForm<"VCLS", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b010110;
+  let Inst{21-16} = 0b000110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -35479,9 +35475,9 @@ def VCLS_reg_ea_Q : BedrockForm<"VCLS", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b010110;
+  let Inst{21-16} = 0b000110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -35496,9 +35492,9 @@ def VCLZ_ea_reg_B : BedrockForm<"VCLZ", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b011000;
+  let Inst{21-16} = 0b000100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -35513,9 +35509,9 @@ def VCLZ_ea_reg_W : BedrockForm<"VCLZ", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b011000;
+  let Inst{21-16} = 0b000100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -35530,9 +35526,9 @@ def VCLZ_ea_reg_L : BedrockForm<"VCLZ", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b011000;
+  let Inst{21-16} = 0b000100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -35547,9 +35543,9 @@ def VCLZ_ea_reg_Q : BedrockForm<"VCLZ", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b011000;
+  let Inst{21-16} = 0b000100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -35563,9 +35559,9 @@ def VCLZ_reg_B : BedrockForm<"VCLZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b00;
-  let Inst{13-9} = 0b10000;
+  let Inst{13-9} = 0b00100;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -35576,9 +35572,9 @@ def VCLZ_reg_W : BedrockForm<"VCLZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b01;
-  let Inst{13-9} = 0b10000;
+  let Inst{13-9} = 0b00100;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -35589,9 +35585,9 @@ def VCLZ_reg_L : BedrockForm<"VCLZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b10;
-  let Inst{13-9} = 0b10000;
+  let Inst{13-9} = 0b00100;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -35602,9 +35598,9 @@ def VCLZ_reg_Q : BedrockForm<"VCLZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b11;
-  let Inst{13-9} = 0b10000;
+  let Inst{13-9} = 0b00100;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -35616,9 +35612,9 @@ def VCLZ_reg_ea_B : BedrockForm<"VCLZ", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b010100;
+  let Inst{21-16} = 0b000100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -35633,9 +35629,9 @@ def VCLZ_reg_ea_W : BedrockForm<"VCLZ", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b010100;
+  let Inst{21-16} = 0b000100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -35650,9 +35646,9 @@ def VCLZ_reg_ea_L : BedrockForm<"VCLZ", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b010100;
+  let Inst{21-16} = 0b000100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -35667,9 +35663,9 @@ def VCLZ_reg_ea_Q : BedrockForm<"VCLZ", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b010100;
+  let Inst{21-16} = 0b000100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -35836,9 +35832,9 @@ def VCTS_ea_reg_B : BedrockForm<"VCTS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b011011;
+  let Inst{21-16} = 0b000111;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -35853,9 +35849,9 @@ def VCTS_ea_reg_W : BedrockForm<"VCTS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b011011;
+  let Inst{21-16} = 0b000111;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -35870,9 +35866,9 @@ def VCTS_ea_reg_L : BedrockForm<"VCTS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b011011;
+  let Inst{21-16} = 0b000111;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -35887,9 +35883,9 @@ def VCTS_ea_reg_Q : BedrockForm<"VCTS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b011011;
+  let Inst{21-16} = 0b000111;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -35903,9 +35899,9 @@ def VCTS_reg_B : BedrockForm<"VCTS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b00;
-  let Inst{13-9} = 0b10011;
+  let Inst{13-9} = 0b00111;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -35916,9 +35912,9 @@ def VCTS_reg_W : BedrockForm<"VCTS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b01;
-  let Inst{13-9} = 0b10011;
+  let Inst{13-9} = 0b00111;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -35929,9 +35925,9 @@ def VCTS_reg_L : BedrockForm<"VCTS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b10;
-  let Inst{13-9} = 0b10011;
+  let Inst{13-9} = 0b00111;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -35942,9 +35938,9 @@ def VCTS_reg_Q : BedrockForm<"VCTS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b11;
-  let Inst{13-9} = 0b10011;
+  let Inst{13-9} = 0b00111;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -35956,9 +35952,9 @@ def VCTS_reg_ea_B : BedrockForm<"VCTS", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b010111;
+  let Inst{21-16} = 0b000111;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -35973,9 +35969,9 @@ def VCTS_reg_ea_W : BedrockForm<"VCTS", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b010111;
+  let Inst{21-16} = 0b000111;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -35990,9 +35986,9 @@ def VCTS_reg_ea_L : BedrockForm<"VCTS", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b010111;
+  let Inst{21-16} = 0b000111;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -36007,9 +36003,9 @@ def VCTS_reg_ea_Q : BedrockForm<"VCTS", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b010111;
+  let Inst{21-16} = 0b000111;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -36024,9 +36020,9 @@ def VCTZ_ea_reg_B : BedrockForm<"VCTZ", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b011001;
+  let Inst{21-16} = 0b000101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -36041,9 +36037,9 @@ def VCTZ_ea_reg_W : BedrockForm<"VCTZ", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b011001;
+  let Inst{21-16} = 0b000101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -36058,9 +36054,9 @@ def VCTZ_ea_reg_L : BedrockForm<"VCTZ", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b011001;
+  let Inst{21-16} = 0b000101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -36075,9 +36071,9 @@ def VCTZ_ea_reg_Q : BedrockForm<"VCTZ", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b011001;
+  let Inst{21-16} = 0b000101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -36091,9 +36087,9 @@ def VCTZ_reg_B : BedrockForm<"VCTZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b00;
-  let Inst{13-9} = 0b10001;
+  let Inst{13-9} = 0b00101;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -36104,9 +36100,9 @@ def VCTZ_reg_W : BedrockForm<"VCTZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b01;
-  let Inst{13-9} = 0b10001;
+  let Inst{13-9} = 0b00101;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -36117,9 +36113,9 @@ def VCTZ_reg_L : BedrockForm<"VCTZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b10;
-  let Inst{13-9} = 0b10001;
+  let Inst{13-9} = 0b00101;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -36130,9 +36126,9 @@ def VCTZ_reg_Q : BedrockForm<"VCTZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b11;
-  let Inst{13-9} = 0b10001;
+  let Inst{13-9} = 0b00101;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -36144,9 +36140,9 @@ def VCTZ_reg_ea_B : BedrockForm<"VCTZ", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b010101;
+  let Inst{21-16} = 0b000101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -36161,9 +36157,9 @@ def VCTZ_reg_ea_W : BedrockForm<"VCTZ", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b010101;
+  let Inst{21-16} = 0b000101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -36178,9 +36174,9 @@ def VCTZ_reg_ea_L : BedrockForm<"VCTZ", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b010101;
+  let Inst{21-16} = 0b000101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -36195,9 +36191,9 @@ def VCTZ_reg_ea_Q : BedrockForm<"VCTZ", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b010101;
+  let Inst{21-16} = 0b000101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -36206,210 +36202,210 @@ def VCTZ_reg_ea_Q : BedrockForm<"VCTZ", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Extension = Extension_VECTOR;
 }
 
-def VDUP_imm_reg_I8 : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins imm_i8_w8:$src),
+def VDUP_imm_reg_I8 : BedrockForm<"VDUP", 3, (outs VR:$dst), (ins imm_i8_w8:$src),
     "vdup.b\t$src, $dst", ""> {
   bits<0> src;
   bits<5> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b00;
-  let Inst{13-5} = 0b011000000;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b00;
+  let Inst{10-5} = 0b100000;
   let Inst{4-0} = dst{4-0};
   let Payload0 = 1;
   let Payload0Bytes = 1;
   let Extension = Extension_VECTOR;
 }
 
-def VDUP_imm_reg_I16 : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins imm_i16_w16:$src),
+def VDUP_imm_reg_I16 : BedrockForm<"VDUP", 3, (outs VR:$dst), (ins imm_i16_w16:$src),
     "vdup.w\t$src, $dst", ""> {
   bits<0> src;
   bits<5> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b01;
-  let Inst{13-5} = 0b011000000;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b01;
+  let Inst{10-5} = 0b100000;
   let Inst{4-0} = dst{4-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
   let Extension = Extension_VECTOR;
 }
 
-def VDUP_imm_reg_I32 : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins imm_i32_w32:$src),
+def VDUP_imm_reg_I32 : BedrockForm<"VDUP", 3, (outs VR:$dst), (ins imm_i32_w32:$src),
     "vdup.l\t$src, $dst", ""> {
   bits<0> src;
   bits<5> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b10;
-  let Inst{13-5} = 0b011000000;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b10;
+  let Inst{10-5} = 0b100000;
   let Inst{4-0} = dst{4-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
   let Extension = Extension_VECTOR;
 }
 
-def VDUP_imm_reg_I64 : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins imm_i64_w64:$src),
+def VDUP_imm_reg_I64 : BedrockForm<"VDUP", 3, (outs VR:$dst), (ins imm_i64_w64:$src),
     "vdup.q\t$src, $dst", ""> {
   bits<0> src;
   bits<5> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b11;
-  let Inst{13-5} = 0b011000000;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b11;
+  let Inst{10-5} = 0b100000;
   let Inst{4-0} = dst{4-0};
   let Payload0 = 1;
   let Payload0Bytes = 8;
   let Extension = Extension_VECTOR;
 }
 
-def VDUP_reg_reg_B : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins GPR64:$src),
+def VDUP_reg_reg_B : BedrockForm<"VDUP", 3, (outs VR:$dst), (ins GPR64:$src),
     "vdup.b\t$src, $dst", ""> {
   bits<4> src;
   bits<5> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b00;
-  let Inst{13-9} = 0b01010;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b00;
+  let Inst{10-9} = 0b00;
   let Inst{8-5} = src{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VDUP_reg_reg_W : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins GPR64:$src),
+def VDUP_reg_reg_W : BedrockForm<"VDUP", 3, (outs VR:$dst), (ins GPR64:$src),
     "vdup.w\t$src, $dst", ""> {
   bits<4> src;
   bits<5> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b01;
-  let Inst{13-9} = 0b01010;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b01;
+  let Inst{10-9} = 0b00;
   let Inst{8-5} = src{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VDUP_reg_reg_L : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins GPR64:$src),
+def VDUP_reg_reg_L : BedrockForm<"VDUP", 3, (outs VR:$dst), (ins GPR64:$src),
     "vdup.l\t$src, $dst", ""> {
   bits<4> src;
   bits<5> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b10;
-  let Inst{13-9} = 0b01010;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b10;
+  let Inst{10-9} = 0b00;
   let Inst{8-5} = src{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VDUP_reg_reg_Q : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins GPR64:$src),
+def VDUP_reg_reg_Q : BedrockForm<"VDUP", 3, (outs VR:$dst), (ins GPR64:$src),
     "vdup.q\t$src, $dst", ""> {
   bits<4> src;
   bits<5> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b11;
-  let Inst{13-9} = 0b01010;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b11;
+  let Inst{10-9} = 0b00;
   let Inst{8-5} = src{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VECADD_imm_reg_B : BedrockForm<"VECADD", 4, (outs GPR64:$dst), (ins imm_i8_w64:$src, GPR64:$dst_in),
+def VECADD_imm_reg_B : BedrockForm<"VECADD", 3, (outs GPR64:$dst), (ins imm_i8_w64:$src, GPR64:$dst_in),
     "vecadd.b\t$src, $dst", "$dst = $dst_in"> {
   bits<0> src;
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b00;
-  let Inst{13-4} = 0b0110000100;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b00;
+  let Inst{10-4} = 0b1000100;
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 1;
   let Extension = Extension_VECTOR;
 }
 
-def VECADD_imm_reg_W : BedrockForm<"VECADD", 4, (outs GPR64:$dst), (ins imm_i8_w64:$src, GPR64:$dst_in),
+def VECADD_imm_reg_W : BedrockForm<"VECADD", 3, (outs GPR64:$dst), (ins imm_i8_w64:$src, GPR64:$dst_in),
     "vecadd.w\t$src, $dst", "$dst = $dst_in"> {
   bits<0> src;
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b01;
-  let Inst{13-4} = 0b0110000100;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b01;
+  let Inst{10-4} = 0b1000100;
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 1;
   let Extension = Extension_VECTOR;
 }
 
-def VECADD_imm_reg_L : BedrockForm<"VECADD", 4, (outs GPR64:$dst), (ins imm_i8_w64:$src, GPR64:$dst_in),
+def VECADD_imm_reg_L : BedrockForm<"VECADD", 3, (outs GPR64:$dst), (ins imm_i8_w64:$src, GPR64:$dst_in),
     "vecadd.l\t$src, $dst", "$dst = $dst_in"> {
   bits<0> src;
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b10;
-  let Inst{13-4} = 0b0110000100;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b10;
+  let Inst{10-4} = 0b1000100;
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 1;
   let Extension = Extension_VECTOR;
 }
 
-def VECADD_imm_reg_Q : BedrockForm<"VECADD", 4, (outs GPR64:$dst), (ins imm_i8_w64:$src, GPR64:$dst_in),
+def VECADD_imm_reg_Q : BedrockForm<"VECADD", 3, (outs GPR64:$dst), (ins imm_i8_w64:$src, GPR64:$dst_in),
     "vecadd.q\t$src, $dst", "$dst = $dst_in"> {
   bits<0> src;
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b11;
-  let Inst{13-4} = 0b0110000100;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b11;
+  let Inst{10-4} = 0b1000100;
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 1;
   let Extension = Extension_VECTOR;
 }
 
-def VECNT_reg_B : BedrockForm<"VECNT", 4, (outs GPR64:$dst), (ins),
+def VECNT_reg_B : BedrockForm<"VECNT", 3, (outs GPR64:$dst), (ins),
     "vecnt.b\t$dst", ""> {
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b00;
-  let Inst{13-4} = 0b0110000101;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b00;
+  let Inst{10-4} = 0b1000101;
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
 }
 
-def VECNT_reg_W : BedrockForm<"VECNT", 4, (outs GPR64:$dst), (ins),
+def VECNT_reg_W : BedrockForm<"VECNT", 3, (outs GPR64:$dst), (ins),
     "vecnt.w\t$dst", ""> {
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b01;
-  let Inst{13-4} = 0b0110000101;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b01;
+  let Inst{10-4} = 0b1000101;
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
 }
 
-def VECNT_reg_L : BedrockForm<"VECNT", 4, (outs GPR64:$dst), (ins),
+def VECNT_reg_L : BedrockForm<"VECNT", 3, (outs GPR64:$dst), (ins),
     "vecnt.l\t$dst", ""> {
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b10;
-  let Inst{13-4} = 0b0110000101;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b10;
+  let Inst{10-4} = 0b1000101;
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
 }
 
-def VECNT_reg_Q : BedrockForm<"VECNT", 4, (outs GPR64:$dst), (ins),
+def VECNT_reg_Q : BedrockForm<"VECNT", 3, (outs GPR64:$dst), (ins),
     "vecnt.q\t$dst", ""> {
   bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b11;
-  let Inst{13-4} = 0b0110000101;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b11;
+  let Inst{10-4} = 0b1000101;
   let Inst{3-0} = dst{3-0};
   let Extension = Extension_VECTOR;
 }
@@ -36420,9 +36416,9 @@ def VEXTRACT_regs_B : BedrockForm<"VEXTRACT", 5, (outs GPR64:$dst), (ins VR:$src
   bits<4> index;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-13} = 0b0111101;
+  let Inst{19-13} = 0b0110001;
   let Inst{12-9} = index{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -36435,9 +36431,9 @@ def VEXTRACT_regs_W : BedrockForm<"VEXTRACT", 5, (outs GPR64:$dst), (ins VR:$src
   bits<4> index;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-13} = 0b0111101;
+  let Inst{19-13} = 0b0110001;
   let Inst{12-9} = index{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -36450,9 +36446,9 @@ def VEXTRACT_regs_L : BedrockForm<"VEXTRACT", 5, (outs GPR64:$dst), (ins VR:$src
   bits<4> index;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-13} = 0b0111101;
+  let Inst{19-13} = 0b0110001;
   let Inst{12-9} = index{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -36465,9 +36461,9 @@ def VEXTRACT_regs_Q : BedrockForm<"VEXTRACT", 5, (outs GPR64:$dst), (ins VR:$src
   bits<4> index;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-13} = 0b0111101;
+  let Inst{19-13} = 0b0110001;
   let Inst{12-9} = index{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -36480,9 +36476,9 @@ def VEXTSL_reg_reg_B : BedrockForm<"VEXTSL", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b011010;
+  let Inst{33-21} = 0b1111110010000;
+  let Inst{20} = 0b0;
+  let Inst{19-14} = 0b101010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -36495,69 +36491,61 @@ def VEXTSL_reg_reg_W : BedrockForm<"VEXTSL", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b011010;
+  let Inst{33-21} = 0b1111110010000;
+  let Inst{20} = 0b1;
+  let Inst{19-14} = 0b101010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VEXTSQ_reg_reg_B : BedrockForm<"VEXTSQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VEXTSQ_reg_reg_b : BedrockForm<"VEXTSQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vextsq.b\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b011000;
+  let Inst{33-14} = 0b11111100100001101000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VEXTSQ_reg_reg_W : BedrockForm<"VEXTSQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
-    "vextsq.w\t$govern, $src, $dst", "$dst = $dst_in"> {
-  bits<4> govern;
-  bits<5> src;
-  bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b011000;
-  let Inst{13-10} = govern{3-0};
-  let Inst{9-5} = src{4-0};
-  let Inst{4-0} = dst{4-0};
-  let Extension = Extension_VECTOR;
-}
-
-def VEXTSQ_reg_reg_L : BedrockForm<"VEXTSQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VEXTSQ_reg_reg_l : BedrockForm<"VEXTSQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vextsq.l\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b011000;
+  let Inst{33-14} = 0b11111100100011101000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VEXTSW_reg_reg_B : BedrockForm<"VEXTSW", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VEXTSQ_reg_reg_w : BedrockForm<"VEXTSQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vextsq.w\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-14} = 0b11111100100010101000;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
+}
+
+def VEXTSW_reg_reg : BedrockForm<"VEXTSW", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vextsw.b\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b010110;
+  let Inst{33-14} = 0b11111100100000101000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -36570,9 +36558,9 @@ def VEXTZL_reg_reg_B : BedrockForm<"VEXTZL", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b011011;
+  let Inst{33-21} = 0b1111110010001;
+  let Inst{20} = 0b0;
+  let Inst{19-14} = 0b101010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -36585,69 +36573,61 @@ def VEXTZL_reg_reg_W : BedrockForm<"VEXTZL", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b011011;
+  let Inst{33-21} = 0b1111110010001;
+  let Inst{20} = 0b1;
+  let Inst{19-14} = 0b101010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VEXTZQ_reg_reg_B : BedrockForm<"VEXTZQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VEXTZQ_reg_reg_b : BedrockForm<"VEXTZQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vextzq.b\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b011001;
+  let Inst{33-14} = 0b11111100100001101001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VEXTZQ_reg_reg_W : BedrockForm<"VEXTZQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
-    "vextzq.w\t$govern, $src, $dst", "$dst = $dst_in"> {
-  bits<4> govern;
-  bits<5> src;
-  bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b011001;
-  let Inst{13-10} = govern{3-0};
-  let Inst{9-5} = src{4-0};
-  let Inst{4-0} = dst{4-0};
-  let Extension = Extension_VECTOR;
-}
-
-def VEXTZQ_reg_reg_L : BedrockForm<"VEXTZQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VEXTZQ_reg_reg_l : BedrockForm<"VEXTZQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vextzq.l\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b011001;
+  let Inst{33-14} = 0b11111100100011101001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VEXTZW_reg_reg_B : BedrockForm<"VEXTZW", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VEXTZQ_reg_reg_w : BedrockForm<"VEXTZQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vextzq.w\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-14} = 0b11111100100010101001;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
+}
+
+def VEXTZW_reg_reg : BedrockForm<"VEXTZW", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vextzw.b\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b010111;
+  let Inst{33-14} = 0b11111100100000101001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -36660,9 +36640,9 @@ def VFABS_ea_reg_H : BedrockForm<"VFABS", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000000;
+  let Inst{21-16} = 0b010000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -36677,9 +36657,9 @@ def VFABS_ea_reg_S : BedrockForm<"VFABS", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000000;
+  let Inst{21-16} = 0b010000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -36694,9 +36674,9 @@ def VFABS_ea_reg_D : BedrockForm<"VFABS", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000000;
+  let Inst{21-16} = 0b010000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -36705,40 +36685,40 @@ def VFABS_ea_reg_D : BedrockForm<"VFABS", 6, (outs VR:$dst), (ins PR:$govern, me
   let Extension = Extension_VECTORFP;
 }
 
-def VFABS_reg_H : BedrockForm<"VFABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+def VFABS_reg_H : BedrockForm<"VFABS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
     "vfabs.h\t$govern, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b01;
-  let Inst{19-9} = 0b00001100010;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101110;
+  let Inst{15-14} = 0b01;
+  let Inst{13-9} = 0b10000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTORFP;
 }
 
-def VFABS_reg_S : BedrockForm<"VFABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+def VFABS_reg_S : BedrockForm<"VFABS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
     "vfabs.s\t$govern, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b10;
-  let Inst{19-9} = 0b00001100010;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101110;
+  let Inst{15-14} = 0b10;
+  let Inst{13-9} = 0b10000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTORFP;
 }
 
-def VFABS_reg_D : BedrockForm<"VFABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+def VFABS_reg_D : BedrockForm<"VFABS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
     "vfabs.d\t$govern, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b11;
-  let Inst{19-9} = 0b00001100010;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101110;
+  let Inst{15-14} = 0b11;
+  let Inst{13-9} = 0b10000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTORFP;
@@ -36750,9 +36730,9 @@ def VFABS_reg_ea_H : BedrockForm<"VFABS", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000001;
+  let Inst{21-16} = 0b010000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -36767,9 +36747,9 @@ def VFABS_reg_ea_S : BedrockForm<"VFABS", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000001;
+  let Inst{21-16} = 0b010000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -36784,9 +36764,9 @@ def VFABS_reg_ea_D : BedrockForm<"VFABS", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000001;
+  let Inst{21-16} = 0b010000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -36801,9 +36781,9 @@ def VFADD_ea_reg_H : BedrockForm<"VFADD", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000010;
+  let Inst{21-16} = 0b100000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -36820,9 +36800,9 @@ def VFADD_ea_reg_S : BedrockForm<"VFADD", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000010;
+  let Inst{21-16} = 0b100000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -36839,9 +36819,9 @@ def VFADD_ea_reg_D : BedrockForm<"VFADD", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000010;
+  let Inst{21-16} = 0b100000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -36858,9 +36838,9 @@ def VFADD_reg_ea_H : BedrockForm<"VFADD", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000011;
+  let Inst{21-16} = 0b100000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -36878,9 +36858,9 @@ def VFADD_reg_ea_S : BedrockForm<"VFADD", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000011;
+  let Inst{21-16} = 0b100000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -36898,9 +36878,9 @@ def VFADD_reg_ea_D : BedrockForm<"VFADD", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000011;
+  let Inst{21-16} = 0b100000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -36918,9 +36898,9 @@ def VFADD_reg_reg_H : BedrockForm<"VFADD", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b000100;
+  let Inst{19-14} = 0b100000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -36935,9 +36915,9 @@ def VFADD_reg_reg_S : BedrockForm<"VFADD", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b000100;
+  let Inst{19-14} = 0b100000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -36952,9 +36932,9 @@ def VFADD_reg_reg_D : BedrockForm<"VFADD", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b000100;
+  let Inst{19-14} = 0b100000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -36969,9 +36949,9 @@ def VFCEIL_ea_reg_H : BedrockForm<"VFCEIL", 6, (outs VR:$dst), (ins PR:$govern, 
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b001011;
+  let Inst{21-16} = 0b010101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -36988,9 +36968,9 @@ def VFCEIL_ea_reg_S : BedrockForm<"VFCEIL", 6, (outs VR:$dst), (ins PR:$govern, 
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b001011;
+  let Inst{21-16} = 0b010101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -37007,9 +36987,9 @@ def VFCEIL_ea_reg_D : BedrockForm<"VFCEIL", 6, (outs VR:$dst), (ins PR:$govern, 
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b001011;
+  let Inst{21-16} = 0b010101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -37025,9 +37005,9 @@ def VFCEIL_reg_H : BedrockForm<"VFCEIL", 4, (outs VR:$dst), (ins PR:$govern, VR:
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b01;
-  let Inst{13-9} = 0b01111;
+  let Inst{13-9} = 0b10101;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
@@ -37040,9 +37020,9 @@ def VFCEIL_reg_S : BedrockForm<"VFCEIL", 4, (outs VR:$dst), (ins PR:$govern, VR:
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b10;
-  let Inst{13-9} = 0b01111;
+  let Inst{13-9} = 0b10101;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
@@ -37055,9 +37035,9 @@ def VFCEIL_reg_D : BedrockForm<"VFCEIL", 4, (outs VR:$dst), (ins PR:$govern, VR:
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b11;
-  let Inst{13-9} = 0b01111;
+  let Inst{13-9} = 0b10101;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
@@ -37071,9 +37051,9 @@ def VFCEIL_reg_ea_H : BedrockForm<"VFCEIL", 6, (outs), (ins PR:$govern, VR:$src,
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000001;
+  let Inst{21-16} = 0b010101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -37090,9 +37070,9 @@ def VFCEIL_reg_ea_S : BedrockForm<"VFCEIL", 6, (outs), (ins PR:$govern, VR:$src,
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000001;
+  let Inst{21-16} = 0b010101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -37109,9 +37089,9 @@ def VFCEIL_reg_ea_D : BedrockForm<"VFCEIL", 6, (outs), (ins PR:$govern, VR:$src,
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000001;
+  let Inst{21-16} = 0b010101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -37128,9 +37108,9 @@ def VFCLASS_ea_reg_H : BedrockForm<"VFCLASS", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b001100;
+  let Inst{21-16} = 0b010011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -37145,9 +37125,9 @@ def VFCLASS_ea_reg_S : BedrockForm<"VFCLASS", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b001100;
+  let Inst{21-16} = 0b010011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -37162,9 +37142,9 @@ def VFCLASS_ea_reg_D : BedrockForm<"VFCLASS", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b001100;
+  let Inst{21-16} = 0b010011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -37178,9 +37158,9 @@ def VFCLASS_reg_H : BedrockForm<"VFCLASS", 4, (outs VR:$dst), (ins PR:$govern, V
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b01;
-  let Inst{13-9} = 0b10100;
+  let Inst{13-9} = 0b10011;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTORFP;
@@ -37191,9 +37171,9 @@ def VFCLASS_reg_S : BedrockForm<"VFCLASS", 4, (outs VR:$dst), (ins PR:$govern, V
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b10;
-  let Inst{13-9} = 0b10100;
+  let Inst{13-9} = 0b10011;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTORFP;
@@ -37204,9 +37184,9 @@ def VFCLASS_reg_D : BedrockForm<"VFCLASS", 4, (outs VR:$dst), (ins PR:$govern, V
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b11;
-  let Inst{13-9} = 0b10100;
+  let Inst{13-9} = 0b10011;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTORFP;
@@ -37218,9 +37198,9 @@ def VFCLASS_reg_ea_H : BedrockForm<"VFCLASS", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b001101;
+  let Inst{21-16} = 0b010011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -37235,9 +37215,9 @@ def VFCLASS_reg_ea_S : BedrockForm<"VFCLASS", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b001101;
+  let Inst{21-16} = 0b010011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -37252,9 +37232,9 @@ def VFCLASS_reg_ea_D : BedrockForm<"VFCLASS", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b001101;
+  let Inst{21-16} = 0b010011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -37395,9 +37375,9 @@ def VFCOPYSIGN_ea_reg_H : BedrockForm<"VFCOPYSIGN", 6, (outs VR:$dst), (ins PR:$
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b001110;
+  let Inst{21-16} = 0b100110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -37412,9 +37392,9 @@ def VFCOPYSIGN_ea_reg_S : BedrockForm<"VFCOPYSIGN", 6, (outs VR:$dst), (ins PR:$
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b001110;
+  let Inst{21-16} = 0b100110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -37429,9 +37409,9 @@ def VFCOPYSIGN_ea_reg_D : BedrockForm<"VFCOPYSIGN", 6, (outs VR:$dst), (ins PR:$
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b001110;
+  let Inst{21-16} = 0b100110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -37446,9 +37426,9 @@ def VFCOPYSIGN_reg_ea_H : BedrockForm<"VFCOPYSIGN", 6, (outs), (ins PR:$govern, 
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b001111;
+  let Inst{21-16} = 0b100110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -37464,9 +37444,9 @@ def VFCOPYSIGN_reg_ea_S : BedrockForm<"VFCOPYSIGN", 6, (outs), (ins PR:$govern, 
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b001111;
+  let Inst{21-16} = 0b100110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -37482,9 +37462,9 @@ def VFCOPYSIGN_reg_ea_D : BedrockForm<"VFCOPYSIGN", 6, (outs), (ins PR:$govern, 
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b001111;
+  let Inst{21-16} = 0b100110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -37500,9 +37480,9 @@ def VFCOPYSIGN_reg_reg_H : BedrockForm<"VFCOPYSIGN", 5, (outs VR:$dst), (ins PR:
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b100011;
+  let Inst{19-14} = 0b100110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37515,9 +37495,9 @@ def VFCOPYSIGN_reg_reg_S : BedrockForm<"VFCOPYSIGN", 5, (outs VR:$dst), (ins PR:
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b100011;
+  let Inst{19-14} = 0b100110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37530,9 +37510,9 @@ def VFCOPYSIGN_reg_reg_D : BedrockForm<"VFCOPYSIGN", 5, (outs VR:$dst), (ins PR:
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b100011;
+  let Inst{19-14} = 0b100110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37545,9 +37525,9 @@ def VFCVTD_int_reg_reg_L : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$gov
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b010001;
+  let Inst{33-21} = 0b1111110010000;
+  let Inst{20} = 0b0;
+  let Inst{19-14} = 0b110101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37562,9 +37542,9 @@ def VFCVTD_int_reg_reg_Q : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$gov
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b010001;
+  let Inst{33-21} = 0b1111110010000;
+  let Inst{20} = 0b1;
+  let Inst{19-14} = 0b110101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37579,9 +37559,9 @@ def VFCVTD_reg_reg_H : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b011100;
+  let Inst{19-14} = 0b101110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37596,9 +37576,9 @@ def VFCVTD_reg_reg_S : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b011100;
+  let Inst{19-14} = 0b101110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37613,9 +37593,9 @@ def VFCVTH_int_reg_reg_L : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$gov
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b001111;
+  let Inst{33-21} = 0b1111110010000;
+  let Inst{20} = 0b0;
+  let Inst{19-14} = 0b110110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37630,9 +37610,9 @@ def VFCVTH_int_reg_reg_Q : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$gov
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b001111;
+  let Inst{33-21} = 0b1111110010000;
+  let Inst{20} = 0b1;
+  let Inst{19-14} = 0b110110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37647,9 +37627,9 @@ def VFCVTH_reg_reg_S : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b010000;
+  let Inst{33-21} = 0b1111110010001;
+  let Inst{20} = 0b0;
+  let Inst{19-14} = 0b101111;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37664,9 +37644,9 @@ def VFCVTH_reg_reg_D : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b010000;
+  let Inst{33-21} = 0b1111110010001;
+  let Inst{20} = 0b1;
+  let Inst{19-14} = 0b101111;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37681,9 +37661,9 @@ def VFCVTL_reg_reg_H : BedrockForm<"VFCVTL", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b010100;
+  let Inst{19-14} = 0b110000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37698,9 +37678,9 @@ def VFCVTL_reg_reg_S : BedrockForm<"VFCVTL", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b010100;
+  let Inst{19-14} = 0b110000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37715,9 +37695,9 @@ def VFCVTL_reg_reg_D : BedrockForm<"VFCVTL", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b010100;
+  let Inst{19-14} = 0b110000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37732,9 +37712,9 @@ def VFCVTQ_reg_reg_H : BedrockForm<"VFCVTQ", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b010010;
+  let Inst{19-14} = 0b110010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37749,9 +37729,9 @@ def VFCVTQ_reg_reg_S : BedrockForm<"VFCVTQ", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b010010;
+  let Inst{19-14} = 0b110010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37766,9 +37746,9 @@ def VFCVTQ_reg_reg_D : BedrockForm<"VFCVTQ", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b010010;
+  let Inst{19-14} = 0b110010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37783,9 +37763,9 @@ def VFCVTS_int_reg_reg_L : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$gov
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b001101;
+  let Inst{33-21} = 0b1111110010000;
+  let Inst{20} = 0b0;
+  let Inst{19-14} = 0b110100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37800,9 +37780,9 @@ def VFCVTS_int_reg_reg_Q : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$gov
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b001101;
+  let Inst{33-21} = 0b1111110010000;
+  let Inst{20} = 0b1;
+  let Inst{19-14} = 0b110100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37811,32 +37791,28 @@ def VFCVTS_int_reg_reg_Q : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$gov
   let Extension = Extension_VECTORFP;
 }
 
-def VFCVTS_reg_reg_H : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
-    "vfcvts.h\t$govern, $src, $dst", "$dst = $dst_in"> {
-  bits<4> govern;
-  bits<5> src;
-  bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b001110;
-  let Inst{13-10} = govern{3-0};
-  let Inst{9-5} = src{4-0};
-  let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
-  let mayRaiseFPException = 1;
-  let Extension = Extension_VECTORFP;
-}
-
-def VFCVTS_reg_reg_D : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VFCVTS_reg_reg_d : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vfcvts.d\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b001110;
+  let Inst{33-14} = 0b11111100100000101111;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
+}
+
+def VFCVTS_reg_reg_h : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvts.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-14} = 0b11111100100000101110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37851,9 +37827,9 @@ def VFCVTUD_reg_reg_L : BedrockForm<"VFCVTUD", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b001100;
+  let Inst{33-21} = 0b1111110010001;
+  let Inst{20} = 0b0;
+  let Inst{19-14} = 0b110101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37868,9 +37844,9 @@ def VFCVTUD_reg_reg_Q : BedrockForm<"VFCVTUD", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b001100;
+  let Inst{33-21} = 0b1111110010001;
+  let Inst{20} = 0b1;
+  let Inst{19-14} = 0b110101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37885,9 +37861,9 @@ def VFCVTUH_reg_reg_L : BedrockForm<"VFCVTUH", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b001011;
+  let Inst{33-21} = 0b1111110010001;
+  let Inst{20} = 0b0;
+  let Inst{19-14} = 0b110110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37902,9 +37878,9 @@ def VFCVTUH_reg_reg_Q : BedrockForm<"VFCVTUH", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b001011;
+  let Inst{33-21} = 0b1111110010001;
+  let Inst{20} = 0b1;
+  let Inst{19-14} = 0b110110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37919,9 +37895,9 @@ def VFCVTUL_reg_reg_H : BedrockForm<"VFCVTUL", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b010101;
+  let Inst{19-14} = 0b110001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37936,9 +37912,9 @@ def VFCVTUL_reg_reg_S : BedrockForm<"VFCVTUL", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b010101;
+  let Inst{19-14} = 0b110001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37953,9 +37929,9 @@ def VFCVTUL_reg_reg_D : BedrockForm<"VFCVTUL", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b010101;
+  let Inst{19-14} = 0b110001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37970,9 +37946,9 @@ def VFCVTUQ_reg_reg_H : BedrockForm<"VFCVTUQ", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b010011;
+  let Inst{19-14} = 0b110011;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -37987,9 +37963,9 @@ def VFCVTUQ_reg_reg_S : BedrockForm<"VFCVTUQ", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b010011;
+  let Inst{19-14} = 0b110011;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -38004,9 +37980,9 @@ def VFCVTUQ_reg_reg_D : BedrockForm<"VFCVTUQ", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b010011;
+  let Inst{19-14} = 0b110011;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -38021,9 +37997,9 @@ def VFCVTUS_reg_reg_L : BedrockForm<"VFCVTUS", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b001010;
+  let Inst{33-21} = 0b1111110010001;
+  let Inst{20} = 0b0;
+  let Inst{19-14} = 0b110100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -38038,9 +38014,9 @@ def VFCVTUS_reg_reg_Q : BedrockForm<"VFCVTUS", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b001010;
+  let Inst{33-21} = 0b1111110010001;
+  let Inst{20} = 0b1;
+  let Inst{19-14} = 0b110100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -38055,9 +38031,9 @@ def VFDIV_ea_reg_H : BedrockForm<"VFDIV", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b010000;
+  let Inst{21-16} = 0b100011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -38074,9 +38050,9 @@ def VFDIV_ea_reg_S : BedrockForm<"VFDIV", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b010000;
+  let Inst{21-16} = 0b100011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -38093,9 +38069,9 @@ def VFDIV_ea_reg_D : BedrockForm<"VFDIV", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b010000;
+  let Inst{21-16} = 0b100011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -38112,9 +38088,9 @@ def VFDIV_reg_ea_H : BedrockForm<"VFDIV", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b010001;
+  let Inst{21-16} = 0b100011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -38132,9 +38108,9 @@ def VFDIV_reg_ea_S : BedrockForm<"VFDIV", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b010001;
+  let Inst{21-16} = 0b100011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -38152,9 +38128,9 @@ def VFDIV_reg_ea_D : BedrockForm<"VFDIV", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b010001;
+  let Inst{21-16} = 0b100011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -38172,9 +38148,9 @@ def VFDIV_reg_reg_H : BedrockForm<"VFDIV", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b100100;
+  let Inst{19-14} = 0b100011;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -38189,9 +38165,9 @@ def VFDIV_reg_reg_S : BedrockForm<"VFDIV", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b100100;
+  let Inst{19-14} = 0b100011;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -38206,9 +38182,9 @@ def VFDIV_reg_reg_D : BedrockForm<"VFDIV", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b100100;
+  let Inst{19-14} = 0b100011;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -38217,40 +38193,40 @@ def VFDIV_reg_reg_D : BedrockForm<"VFDIV", 5, (outs VR:$dst), (ins PR:$govern, V
   let Extension = Extension_VECTORFP;
 }
 
-def VFDUP_reg_reg_H : BedrockForm<"VFDUP", 4, (outs VR:$dst), (ins FPR64:$src),
+def VFDUP_reg_reg_H : BedrockForm<"VFDUP", 3, (outs VR:$dst), (ins FPR64:$src),
     "vfdup.h\t$src, $dst", ""> {
   bits<4> src;
   bits<5> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b01;
-  let Inst{13-9} = 0b01011;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b01;
+  let Inst{10-9} = 0b01;
   let Inst{8-5} = src{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTORFP;
 }
 
-def VFDUP_reg_reg_S : BedrockForm<"VFDUP", 4, (outs VR:$dst), (ins FPR64:$src),
+def VFDUP_reg_reg_S : BedrockForm<"VFDUP", 3, (outs VR:$dst), (ins FPR64:$src),
     "vfdup.s\t$src, $dst", ""> {
   bits<4> src;
   bits<5> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b10;
-  let Inst{13-9} = 0b01011;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b10;
+  let Inst{10-9} = 0b01;
   let Inst{8-5} = src{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTORFP;
 }
 
-def VFDUP_reg_reg_D : BedrockForm<"VFDUP", 4, (outs VR:$dst), (ins FPR64:$src),
+def VFDUP_reg_reg_D : BedrockForm<"VFDUP", 3, (outs VR:$dst), (ins FPR64:$src),
     "vfdup.d\t$src, $dst", ""> {
   bits<4> src;
   bits<5> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b11;
-  let Inst{13-9} = 0b01011;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b11;
+  let Inst{10-9} = 0b01;
   let Inst{8-5} = src{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTORFP;
@@ -38262,9 +38238,9 @@ def VFEXTRACT_regs_H : BedrockForm<"VFEXTRACT", 5, (outs FPR64:$dst), (ins VR:$s
   bits<4> index;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-13} = 0b0111111;
+  let Inst{19-13} = 0b0110011;
   let Inst{12-9} = index{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -38277,9 +38253,9 @@ def VFEXTRACT_regs_S : BedrockForm<"VFEXTRACT", 5, (outs FPR64:$dst), (ins VR:$s
   bits<4> index;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-13} = 0b0111111;
+  let Inst{19-13} = 0b0110011;
   let Inst{12-9} = index{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -38292,9 +38268,9 @@ def VFEXTRACT_regs_D : BedrockForm<"VFEXTRACT", 5, (outs FPR64:$dst), (ins VR:$s
   bits<4> index;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-13} = 0b0111111;
+  let Inst{19-13} = 0b0110011;
   let Inst{12-9} = index{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -38307,9 +38283,9 @@ def VFFLOOR_ea_reg_H : BedrockForm<"VFFLOOR", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b001010;
+  let Inst{21-16} = 0b010100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -38326,9 +38302,9 @@ def VFFLOOR_ea_reg_S : BedrockForm<"VFFLOOR", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b001010;
+  let Inst{21-16} = 0b010100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -38345,9 +38321,9 @@ def VFFLOOR_ea_reg_D : BedrockForm<"VFFLOOR", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b001010;
+  let Inst{21-16} = 0b010100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -38363,9 +38339,9 @@ def VFFLOOR_reg_H : BedrockForm<"VFFLOOR", 4, (outs VR:$dst), (ins PR:$govern, V
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b01;
-  let Inst{13-9} = 0b01110;
+  let Inst{13-9} = 0b10100;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
@@ -38378,9 +38354,9 @@ def VFFLOOR_reg_S : BedrockForm<"VFFLOOR", 4, (outs VR:$dst), (ins PR:$govern, V
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b10;
-  let Inst{13-9} = 0b01110;
+  let Inst{13-9} = 0b10100;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
@@ -38393,9 +38369,9 @@ def VFFLOOR_reg_D : BedrockForm<"VFFLOOR", 4, (outs VR:$dst), (ins PR:$govern, V
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b11;
-  let Inst{13-9} = 0b01110;
+  let Inst{13-9} = 0b10100;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
@@ -38409,9 +38385,9 @@ def VFFLOOR_reg_ea_H : BedrockForm<"VFFLOOR", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000000;
+  let Inst{21-16} = 0b010100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -38428,9 +38404,9 @@ def VFFLOOR_reg_ea_S : BedrockForm<"VFFLOOR", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000000;
+  let Inst{21-16} = 0b010100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -38447,9 +38423,9 @@ def VFFLOOR_reg_ea_D : BedrockForm<"VFFLOOR", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000000;
+  let Inst{21-16} = 0b010100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -38466,9 +38442,9 @@ def VFINSERT_regs_H : BedrockForm<"VFINSERT", 5, (outs VR:$dst), (ins FPR64:$src
   bits<4> index;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-13} = 0b0111110;
+  let Inst{19-13} = 0b0110010;
   let Inst{12-9} = src{3-0};
   let Inst{8-5} = index{3-0};
   let Inst{4-0} = dst{4-0};
@@ -38481,9 +38457,9 @@ def VFINSERT_regs_S : BedrockForm<"VFINSERT", 5, (outs VR:$dst), (ins FPR64:$src
   bits<4> index;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-13} = 0b0111110;
+  let Inst{19-13} = 0b0110010;
   let Inst{12-9} = src{3-0};
   let Inst{8-5} = index{3-0};
   let Inst{4-0} = dst{4-0};
@@ -38496,9 +38472,9 @@ def VFINSERT_regs_D : BedrockForm<"VFINSERT", 5, (outs VR:$dst), (ins FPR64:$src
   bits<4> index;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-13} = 0b0111110;
+  let Inst{19-13} = 0b0110010;
   let Inst{12-9} = src{3-0};
   let Inst{8-5} = index{3-0};
   let Inst{4-0} = dst{4-0};
@@ -38511,9 +38487,9 @@ def VFINT_ea_reg_H : BedrockForm<"VFINT", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000100;
+  let Inst{21-16} = 0b011000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -38530,9 +38506,9 @@ def VFINT_ea_reg_S : BedrockForm<"VFINT", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000100;
+  let Inst{21-16} = 0b011000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -38549,9 +38525,9 @@ def VFINT_ea_reg_D : BedrockForm<"VFINT", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000100;
+  let Inst{21-16} = 0b011000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -38562,14 +38538,14 @@ def VFINT_ea_reg_D : BedrockForm<"VFINT", 6, (outs VR:$dst), (ins PR:$govern, me
   let Extension = Extension_VECTORFP;
 }
 
-def VFINT_reg_H : BedrockForm<"VFINT", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+def VFINT_reg_H : BedrockForm<"VFINT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
     "vfint.h\t$govern, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b01;
-  let Inst{19-9} = 0b00001100100;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101110;
+  let Inst{15-14} = 0b01;
+  let Inst{13-9} = 0b11000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
@@ -38577,14 +38553,14 @@ def VFINT_reg_H : BedrockForm<"VFINT", 5, (outs VR:$dst), (ins PR:$govern, VR:$d
   let Extension = Extension_VECTORFP;
 }
 
-def VFINT_reg_S : BedrockForm<"VFINT", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+def VFINT_reg_S : BedrockForm<"VFINT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
     "vfint.s\t$govern, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b10;
-  let Inst{19-9} = 0b00001100100;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101110;
+  let Inst{15-14} = 0b10;
+  let Inst{13-9} = 0b11000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
@@ -38592,14 +38568,14 @@ def VFINT_reg_S : BedrockForm<"VFINT", 5, (outs VR:$dst), (ins PR:$govern, VR:$d
   let Extension = Extension_VECTORFP;
 }
 
-def VFINT_reg_D : BedrockForm<"VFINT", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+def VFINT_reg_D : BedrockForm<"VFINT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
     "vfint.d\t$govern, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b11;
-  let Inst{19-9} = 0b00001100100;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101110;
+  let Inst{15-14} = 0b11;
+  let Inst{13-9} = 0b11000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
@@ -38613,9 +38589,9 @@ def VFINT_reg_ea_H : BedrockForm<"VFINT", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000101;
+  let Inst{21-16} = 0b011000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -38632,9 +38608,9 @@ def VFINT_reg_ea_S : BedrockForm<"VFINT", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000101;
+  let Inst{21-16} = 0b011000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -38651,9 +38627,9 @@ def VFINT_reg_ea_D : BedrockForm<"VFINT", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000101;
+  let Inst{21-16} = 0b011000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -38727,9 +38703,9 @@ def VFMAX_ea_reg_H : BedrockForm<"VFMAX", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000010;
+  let Inst{21-16} = 0b100100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -38746,9 +38722,9 @@ def VFMAX_ea_reg_S : BedrockForm<"VFMAX", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000010;
+  let Inst{21-16} = 0b100100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -38765,9 +38741,9 @@ def VFMAX_ea_reg_D : BedrockForm<"VFMAX", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000010;
+  let Inst{21-16} = 0b100100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -38784,9 +38760,9 @@ def VFMAX_reg_ea_H : BedrockForm<"VFMAX", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000100;
+  let Inst{21-16} = 0b100100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -38804,9 +38780,9 @@ def VFMAX_reg_ea_S : BedrockForm<"VFMAX", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000100;
+  let Inst{21-16} = 0b100100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -38824,9 +38800,9 @@ def VFMAX_reg_ea_D : BedrockForm<"VFMAX", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000100;
+  let Inst{21-16} = 0b100100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -38844,9 +38820,9 @@ def VFMAX_reg_reg_H : BedrockForm<"VFMAX", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b111110;
+  let Inst{19-14} = 0b100100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -38861,9 +38837,9 @@ def VFMAX_reg_reg_S : BedrockForm<"VFMAX", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b111110;
+  let Inst{19-14} = 0b100100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -38878,9 +38854,9 @@ def VFMAX_reg_reg_D : BedrockForm<"VFMAX", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b111110;
+  let Inst{19-14} = 0b100100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -38895,9 +38871,9 @@ def VFMIN_ea_reg_H : BedrockForm<"VFMIN", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000011;
+  let Inst{21-16} = 0b100101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -38914,9 +38890,9 @@ def VFMIN_ea_reg_S : BedrockForm<"VFMIN", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000011;
+  let Inst{21-16} = 0b100101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -38933,9 +38909,9 @@ def VFMIN_ea_reg_D : BedrockForm<"VFMIN", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000011;
+  let Inst{21-16} = 0b100101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -38952,9 +38928,9 @@ def VFMIN_reg_ea_H : BedrockForm<"VFMIN", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000101;
+  let Inst{21-16} = 0b100101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -38972,9 +38948,9 @@ def VFMIN_reg_ea_S : BedrockForm<"VFMIN", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000101;
+  let Inst{21-16} = 0b100101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -38992,9 +38968,9 @@ def VFMIN_reg_ea_D : BedrockForm<"VFMIN", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000101;
+  let Inst{21-16} = 0b100101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -39012,9 +38988,9 @@ def VFMIN_reg_reg_H : BedrockForm<"VFMIN", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b111111;
+  let Inst{19-14} = 0b100101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -39029,9 +39005,9 @@ def VFMIN_reg_reg_S : BedrockForm<"VFMIN", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b111111;
+  let Inst{19-14} = 0b100101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -39046,9 +39022,9 @@ def VFMIN_reg_reg_D : BedrockForm<"VFMIN", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b111111;
+  let Inst{19-14} = 0b100101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -39064,9 +39040,9 @@ def VFMSUB_regs_H : BedrockForm<"VFMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR
   bits<5> rhs;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001100;
   let Inst{21-20} = 0b01;
-  let Inst{19} = 0b0;
+  let Inst{19} = 0b1;
   let Inst{18-15} = govern{3-0};
   let Inst{14-10} = lhs{4-0};
   let Inst{9-5} = rhs{4-0};
@@ -39083,9 +39059,9 @@ def VFMSUB_regs_S : BedrockForm<"VFMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR
   bits<5> rhs;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001100;
   let Inst{21-20} = 0b10;
-  let Inst{19} = 0b0;
+  let Inst{19} = 0b1;
   let Inst{18-15} = govern{3-0};
   let Inst{14-10} = lhs{4-0};
   let Inst{9-5} = rhs{4-0};
@@ -39102,9 +39078,9 @@ def VFMSUB_regs_D : BedrockForm<"VFMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR
   bits<5> rhs;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001100;
   let Inst{21-20} = 0b11;
-  let Inst{19} = 0b0;
+  let Inst{19} = 0b1;
   let Inst{18-15} = govern{3-0};
   let Inst{14-10} = lhs{4-0};
   let Inst{9-5} = rhs{4-0};
@@ -39120,9 +39096,9 @@ def VFMUL_ea_reg_H : BedrockForm<"VFMUL", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000110;
+  let Inst{21-16} = 0b100010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -39139,9 +39115,9 @@ def VFMUL_ea_reg_S : BedrockForm<"VFMUL", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000110;
+  let Inst{21-16} = 0b100010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -39158,9 +39134,9 @@ def VFMUL_ea_reg_D : BedrockForm<"VFMUL", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000110;
+  let Inst{21-16} = 0b100010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -39177,9 +39153,9 @@ def VFMUL_reg_ea_H : BedrockForm<"VFMUL", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000111;
+  let Inst{21-16} = 0b100010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -39197,9 +39173,9 @@ def VFMUL_reg_ea_S : BedrockForm<"VFMUL", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000111;
+  let Inst{21-16} = 0b100010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -39217,9 +39193,9 @@ def VFMUL_reg_ea_D : BedrockForm<"VFMUL", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000111;
+  let Inst{21-16} = 0b100010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -39237,9 +39213,9 @@ def VFMUL_reg_reg_H : BedrockForm<"VFMUL", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b000110;
+  let Inst{19-14} = 0b100010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -39254,9 +39230,9 @@ def VFMUL_reg_reg_S : BedrockForm<"VFMUL", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b000110;
+  let Inst{19-14} = 0b100010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -39271,9 +39247,9 @@ def VFMUL_reg_reg_D : BedrockForm<"VFMUL", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b000110;
+  let Inst{19-14} = 0b100010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -39288,9 +39264,9 @@ def VFNEG_ea_reg_H : BedrockForm<"VFNEG", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b001000;
+  let Inst{21-16} = 0b010001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -39305,9 +39281,9 @@ def VFNEG_ea_reg_S : BedrockForm<"VFNEG", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b001000;
+  let Inst{21-16} = 0b010001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -39322,9 +39298,9 @@ def VFNEG_ea_reg_D : BedrockForm<"VFNEG", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b001000;
+  let Inst{21-16} = 0b010001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -39333,40 +39309,40 @@ def VFNEG_ea_reg_D : BedrockForm<"VFNEG", 6, (outs VR:$dst), (ins PR:$govern, me
   let Extension = Extension_VECTORFP;
 }
 
-def VFNEG_reg_H : BedrockForm<"VFNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+def VFNEG_reg_H : BedrockForm<"VFNEG", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
     "vfneg.h\t$govern, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b01;
-  let Inst{19-9} = 0b00001100011;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101110;
+  let Inst{15-14} = 0b01;
+  let Inst{13-9} = 0b10001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTORFP;
 }
 
-def VFNEG_reg_S : BedrockForm<"VFNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+def VFNEG_reg_S : BedrockForm<"VFNEG", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
     "vfneg.s\t$govern, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b10;
-  let Inst{19-9} = 0b00001100011;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101110;
+  let Inst{15-14} = 0b10;
+  let Inst{13-9} = 0b10001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTORFP;
 }
 
-def VFNEG_reg_D : BedrockForm<"VFNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+def VFNEG_reg_D : BedrockForm<"VFNEG", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
     "vfneg.d\t$govern, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b11;
-  let Inst{19-9} = 0b00001100011;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101110;
+  let Inst{15-14} = 0b11;
+  let Inst{13-9} = 0b10001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTORFP;
@@ -39378,9 +39354,9 @@ def VFNEG_reg_ea_H : BedrockForm<"VFNEG", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b001001;
+  let Inst{21-16} = 0b010001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -39395,9 +39371,9 @@ def VFNEG_reg_ea_S : BedrockForm<"VFNEG", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b001001;
+  let Inst{21-16} = 0b010001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -39412,9 +39388,9 @@ def VFNEG_reg_ea_D : BedrockForm<"VFNEG", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b001001;
+  let Inst{21-16} = 0b010001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -39430,7 +39406,7 @@ def VFNMADD_regs_H : BedrockForm<"VFNMADD", 5, (outs VR:$dst), (ins PR:$govern, 
   bits<5> rhs;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001101;
   let Inst{21-20} = 0b01;
   let Inst{19} = 0b0;
   let Inst{18-15} = govern{3-0};
@@ -39449,7 +39425,7 @@ def VFNMADD_regs_S : BedrockForm<"VFNMADD", 5, (outs VR:$dst), (ins PR:$govern, 
   bits<5> rhs;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001101;
   let Inst{21-20} = 0b10;
   let Inst{19} = 0b0;
   let Inst{18-15} = govern{3-0};
@@ -39468,7 +39444,7 @@ def VFNMADD_regs_D : BedrockForm<"VFNMADD", 5, (outs VR:$dst), (ins PR:$govern, 
   bits<5> rhs;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001101;
   let Inst{21-20} = 0b11;
   let Inst{19} = 0b0;
   let Inst{18-15} = govern{3-0};
@@ -39487,9 +39463,9 @@ def VFNMSUB_regs_H : BedrockForm<"VFNMSUB", 5, (outs VR:$dst), (ins PR:$govern, 
   bits<5> rhs;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001111;
+  let Inst{33-22} = 0b111111001101;
   let Inst{21-20} = 0b01;
-  let Inst{19} = 0b0;
+  let Inst{19} = 0b1;
   let Inst{18-15} = govern{3-0};
   let Inst{14-10} = lhs{4-0};
   let Inst{9-5} = rhs{4-0};
@@ -39506,9 +39482,9 @@ def VFNMSUB_regs_S : BedrockForm<"VFNMSUB", 5, (outs VR:$dst), (ins PR:$govern, 
   bits<5> rhs;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001111;
+  let Inst{33-22} = 0b111111001101;
   let Inst{21-20} = 0b10;
-  let Inst{19} = 0b0;
+  let Inst{19} = 0b1;
   let Inst{18-15} = govern{3-0};
   let Inst{14-10} = lhs{4-0};
   let Inst{9-5} = rhs{4-0};
@@ -39525,9 +39501,9 @@ def VFNMSUB_regs_D : BedrockForm<"VFNMSUB", 5, (outs VR:$dst), (ins PR:$govern, 
   bits<5> rhs;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001111;
+  let Inst{33-22} = 0b111111001101;
   let Inst{21-20} = 0b11;
-  let Inst{19} = 0b0;
+  let Inst{19} = 0b1;
   let Inst{18-15} = govern{3-0};
   let Inst{14-10} = lhs{4-0};
   let Inst{9-5} = rhs{4-0};
@@ -39543,9 +39519,9 @@ def VFREDADD_ea_reg_H : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b01;
-  let Inst{21-15} = 0b1110110;
+  let Inst{21-15} = 0b0101010;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -39562,9 +39538,9 @@ def VFREDADD_ea_reg_S : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b10;
-  let Inst{21-15} = 0b1110110;
+  let Inst{21-15} = 0b0101010;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -39581,9 +39557,9 @@ def VFREDADD_ea_reg_D : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b11;
-  let Inst{21-15} = 0b1110110;
+  let Inst{21-15} = 0b0101010;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -39600,9 +39576,9 @@ def VFREDADD_reg_reg_H : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-13} = 0b1110100;
+  let Inst{19-13} = 0b0101010;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -39617,9 +39593,9 @@ def VFREDADD_reg_reg_S : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-13} = 0b1110100;
+  let Inst{19-13} = 0b0101010;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -39634,9 +39610,9 @@ def VFREDADD_reg_reg_D : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-13} = 0b1110100;
+  let Inst{19-13} = 0b0101010;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -39651,9 +39627,9 @@ def VFREDMAX_ea_reg_H : BedrockForm<"VFREDMAX", 6, (outs FPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b01;
-  let Inst{21-15} = 0b1110100;
+  let Inst{21-15} = 0b0101100;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -39670,9 +39646,9 @@ def VFREDMAX_ea_reg_S : BedrockForm<"VFREDMAX", 6, (outs FPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b10;
-  let Inst{21-15} = 0b1110100;
+  let Inst{21-15} = 0b0101100;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -39689,9 +39665,9 @@ def VFREDMAX_ea_reg_D : BedrockForm<"VFREDMAX", 6, (outs FPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b11;
-  let Inst{21-15} = 0b1110100;
+  let Inst{21-15} = 0b0101100;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -39708,9 +39684,9 @@ def VFREDMAX_reg_reg_H : BedrockForm<"VFREDMAX", 5, (outs FPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-13} = 0b1101110;
+  let Inst{19-13} = 0b0101100;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -39725,9 +39701,9 @@ def VFREDMAX_reg_reg_S : BedrockForm<"VFREDMAX", 5, (outs FPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-13} = 0b1101110;
+  let Inst{19-13} = 0b0101100;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -39742,9 +39718,9 @@ def VFREDMAX_reg_reg_D : BedrockForm<"VFREDMAX", 5, (outs FPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-13} = 0b1101110;
+  let Inst{19-13} = 0b0101100;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -39759,9 +39735,9 @@ def VFREDMIN_ea_reg_H : BedrockForm<"VFREDMIN", 6, (outs FPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b01;
-  let Inst{21-15} = 0b1110101;
+  let Inst{21-15} = 0b0101101;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -39778,9 +39754,9 @@ def VFREDMIN_ea_reg_S : BedrockForm<"VFREDMIN", 6, (outs FPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b10;
-  let Inst{21-15} = 0b1110101;
+  let Inst{21-15} = 0b0101101;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -39797,9 +39773,9 @@ def VFREDMIN_ea_reg_D : BedrockForm<"VFREDMIN", 6, (outs FPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b11;
-  let Inst{21-15} = 0b1110101;
+  let Inst{21-15} = 0b0101101;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -39816,9 +39792,9 @@ def VFREDMIN_reg_reg_H : BedrockForm<"VFREDMIN", 5, (outs FPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-13} = 0b1101111;
+  let Inst{19-13} = 0b0101101;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -39833,9 +39809,9 @@ def VFREDMIN_reg_reg_S : BedrockForm<"VFREDMIN", 5, (outs FPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-13} = 0b1101111;
+  let Inst{19-13} = 0b0101101;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -39850,9 +39826,9 @@ def VFREDMIN_reg_reg_D : BedrockForm<"VFREDMIN", 5, (outs FPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-13} = 0b1101111;
+  let Inst{19-13} = 0b0101101;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -39867,9 +39843,9 @@ def VFROUND_ea_reg_H : BedrockForm<"VFROUND", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b010010;
+  let Inst{21-16} = 0b010110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -39886,9 +39862,9 @@ def VFROUND_ea_reg_S : BedrockForm<"VFROUND", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b010010;
+  let Inst{21-16} = 0b010110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -39905,9 +39881,9 @@ def VFROUND_ea_reg_D : BedrockForm<"VFROUND", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b010010;
+  let Inst{21-16} = 0b010110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -39923,9 +39899,9 @@ def VFROUND_reg_H : BedrockForm<"VFROUND", 4, (outs VR:$dst), (ins PR:$govern, V
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b01;
-  let Inst{13-9} = 0b10101;
+  let Inst{13-9} = 0b10110;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
@@ -39938,9 +39914,9 @@ def VFROUND_reg_S : BedrockForm<"VFROUND", 4, (outs VR:$dst), (ins PR:$govern, V
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b10;
-  let Inst{13-9} = 0b10101;
+  let Inst{13-9} = 0b10110;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
@@ -39953,9 +39929,9 @@ def VFROUND_reg_D : BedrockForm<"VFROUND", 4, (outs VR:$dst), (ins PR:$govern, V
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b11;
-  let Inst{13-9} = 0b10101;
+  let Inst{13-9} = 0b10110;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
@@ -39969,9 +39945,9 @@ def VFROUND_reg_ea_H : BedrockForm<"VFROUND", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b010011;
+  let Inst{21-16} = 0b010110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -39988,9 +39964,9 @@ def VFROUND_reg_ea_S : BedrockForm<"VFROUND", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b010011;
+  let Inst{21-16} = 0b010110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -40007,9 +39983,9 @@ def VFROUND_reg_ea_D : BedrockForm<"VFROUND", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b010011;
+  let Inst{21-16} = 0b010110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -40026,9 +40002,9 @@ def VFSQRT_ea_reg_H : BedrockForm<"VFSQRT", 6, (outs VR:$dst), (ins PR:$govern, 
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b010100;
+  let Inst{21-16} = 0b010010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -40045,9 +40021,9 @@ def VFSQRT_ea_reg_S : BedrockForm<"VFSQRT", 6, (outs VR:$dst), (ins PR:$govern, 
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b010100;
+  let Inst{21-16} = 0b010010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -40064,9 +40040,9 @@ def VFSQRT_ea_reg_D : BedrockForm<"VFSQRT", 6, (outs VR:$dst), (ins PR:$govern, 
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b010100;
+  let Inst{21-16} = 0b010010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -40082,9 +40058,9 @@ def VFSQRT_reg_H : BedrockForm<"VFSQRT", 4, (outs VR:$dst), (ins PR:$govern, VR:
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b01;
-  let Inst{13-9} = 0b10110;
+  let Inst{13-9} = 0b10010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
@@ -40097,9 +40073,9 @@ def VFSQRT_reg_S : BedrockForm<"VFSQRT", 4, (outs VR:$dst), (ins PR:$govern, VR:
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b10;
-  let Inst{13-9} = 0b10110;
+  let Inst{13-9} = 0b10010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
@@ -40112,9 +40088,9 @@ def VFSQRT_reg_D : BedrockForm<"VFSQRT", 4, (outs VR:$dst), (ins PR:$govern, VR:
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b11;
-  let Inst{13-9} = 0b10110;
+  let Inst{13-9} = 0b10010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
@@ -40128,9 +40104,9 @@ def VFSQRT_reg_ea_H : BedrockForm<"VFSQRT", 6, (outs), (ins PR:$govern, VR:$src,
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b010101;
+  let Inst{21-16} = 0b010010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -40147,9 +40123,9 @@ def VFSQRT_reg_ea_S : BedrockForm<"VFSQRT", 6, (outs), (ins PR:$govern, VR:$src,
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b010101;
+  let Inst{21-16} = 0b010010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -40166,9 +40142,9 @@ def VFSQRT_reg_ea_D : BedrockForm<"VFSQRT", 6, (outs), (ins PR:$govern, VR:$src,
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b010101;
+  let Inst{21-16} = 0b010010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -40185,9 +40161,9 @@ def VFSUB_ea_reg_H : BedrockForm<"VFSUB", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b001010;
+  let Inst{21-16} = 0b100001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -40204,9 +40180,9 @@ def VFSUB_ea_reg_S : BedrockForm<"VFSUB", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b001010;
+  let Inst{21-16} = 0b100001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -40223,9 +40199,9 @@ def VFSUB_ea_reg_D : BedrockForm<"VFSUB", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b001010;
+  let Inst{21-16} = 0b100001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -40242,9 +40218,9 @@ def VFSUB_reg_ea_H : BedrockForm<"VFSUB", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b001011;
+  let Inst{21-16} = 0b100001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -40262,9 +40238,9 @@ def VFSUB_reg_ea_S : BedrockForm<"VFSUB", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b001011;
+  let Inst{21-16} = 0b100001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -40282,9 +40258,9 @@ def VFSUB_reg_ea_D : BedrockForm<"VFSUB", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000110000;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b001011;
+  let Inst{21-16} = 0b100001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -40302,9 +40278,9 @@ def VFSUB_reg_reg_H : BedrockForm<"VFSUB", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b000101;
+  let Inst{19-14} = 0b100001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -40319,9 +40295,9 @@ def VFSUB_reg_reg_S : BedrockForm<"VFSUB", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b000101;
+  let Inst{19-14} = 0b100001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -40336,9 +40312,9 @@ def VFSUB_reg_reg_D : BedrockForm<"VFSUB", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b000101;
+  let Inst{19-14} = 0b100001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -40353,9 +40329,9 @@ def VFTRUNC_ea_reg_H : BedrockForm<"VFTRUNC", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b010110;
+  let Inst{21-16} = 0b010111;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -40372,9 +40348,9 @@ def VFTRUNC_ea_reg_S : BedrockForm<"VFTRUNC", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b010110;
+  let Inst{21-16} = 0b010111;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -40391,9 +40367,9 @@ def VFTRUNC_ea_reg_D : BedrockForm<"VFTRUNC", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b010110;
+  let Inst{21-16} = 0b010111;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -40409,7 +40385,7 @@ def VFTRUNC_reg_H : BedrockForm<"VFTRUNC", 4, (outs VR:$dst), (ins PR:$govern, V
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b01;
   let Inst{13-9} = 0b10111;
   let Inst{8-5} = govern{3-0};
@@ -40424,7 +40400,7 @@ def VFTRUNC_reg_S : BedrockForm<"VFTRUNC", 4, (outs VR:$dst), (ins PR:$govern, V
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b10;
   let Inst{13-9} = 0b10111;
   let Inst{8-5} = govern{3-0};
@@ -40439,7 +40415,7 @@ def VFTRUNC_reg_D : BedrockForm<"VFTRUNC", 4, (outs VR:$dst), (ins PR:$govern, V
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b11;
   let Inst{13-9} = 0b10111;
   let Inst{8-5} = govern{3-0};
@@ -40455,7 +40431,7 @@ def VFTRUNC_reg_ea_H : BedrockForm<"VFTRUNC", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b01;
   let Inst{21-16} = 0b010111;
   let Inst{15-12} = govern{3-0};
@@ -40474,7 +40450,7 @@ def VFTRUNC_reg_ea_S : BedrockForm<"VFTRUNC", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b10;
   let Inst{21-16} = 0b010111;
   let Inst{15-12} = govern{3-0};
@@ -40493,7 +40469,7 @@ def VFTRUNC_reg_ea_D : BedrockForm<"VFTRUNC", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b11;
   let Inst{21-16} = 0b010111;
   let Inst{15-12} = govern{3-0};
@@ -41062,15 +41038,15 @@ def VGATHER_scaled_disp_Q_I64 : BedrockForm<"VGATHER", 6, (outs PR:$completion, 
   let Extension = Extension_VECTOR;
 }
 
-def VGATHER_stride_B : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, GPR64:$address_stride, VR:$dst_in),
+def VGATHER_stride_B : BedrockForm<"VGATHER", 5, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, GPR64:$address_stride, VR:$dst_in),
     "vgather.b\t$govern, $completion, [$address_base + $address_stride], $dst", "$completion = $completion_in, $dst = $dst_in"> {
   bits<4> govern;
   bits<4> completion;
   bits<4> address_base;
   bits<4> address_stride;
   bits<5> dst;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000010100;
+  let Inst{39-38} = 0b11;
+  let Inst{33-24} = 0b1111110110;
   let Inst{23-22} = 0b00;
   let Inst{21} = 0b0;
   let Inst{20-17} = address_base{3-0};
@@ -41082,15 +41058,15 @@ def VGATHER_stride_B : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst),
   let Extension = Extension_VECTOR;
 }
 
-def VGATHER_stride_W : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, GPR64:$address_stride, VR:$dst_in),
+def VGATHER_stride_W : BedrockForm<"VGATHER", 5, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, GPR64:$address_stride, VR:$dst_in),
     "vgather.w\t$govern, $completion, [$address_base + $address_stride], $dst", "$completion = $completion_in, $dst = $dst_in"> {
   bits<4> govern;
   bits<4> completion;
   bits<4> address_base;
   bits<4> address_stride;
   bits<5> dst;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000010100;
+  let Inst{39-38} = 0b11;
+  let Inst{33-24} = 0b1111110110;
   let Inst{23-22} = 0b01;
   let Inst{21} = 0b0;
   let Inst{20-17} = address_base{3-0};
@@ -41102,15 +41078,15 @@ def VGATHER_stride_W : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst),
   let Extension = Extension_VECTOR;
 }
 
-def VGATHER_stride_L : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, GPR64:$address_stride, VR:$dst_in),
+def VGATHER_stride_L : BedrockForm<"VGATHER", 5, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, GPR64:$address_stride, VR:$dst_in),
     "vgather.l\t$govern, $completion, [$address_base + $address_stride], $dst", "$completion = $completion_in, $dst = $dst_in"> {
   bits<4> govern;
   bits<4> completion;
   bits<4> address_base;
   bits<4> address_stride;
   bits<5> dst;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000010100;
+  let Inst{39-38} = 0b11;
+  let Inst{33-24} = 0b1111110110;
   let Inst{23-22} = 0b10;
   let Inst{21} = 0b0;
   let Inst{20-17} = address_base{3-0};
@@ -41122,15 +41098,15 @@ def VGATHER_stride_L : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst),
   let Extension = Extension_VECTOR;
 }
 
-def VGATHER_stride_Q : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, GPR64:$address_stride, VR:$dst_in),
+def VGATHER_stride_Q : BedrockForm<"VGATHER", 5, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, GPR64:$address_stride, VR:$dst_in),
     "vgather.q\t$govern, $completion, [$address_base + $address_stride], $dst", "$completion = $completion_in, $dst = $dst_in"> {
   bits<4> govern;
   bits<4> completion;
   bits<4> address_base;
   bits<4> address_stride;
   bits<5> dst;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000010100;
+  let Inst{39-38} = 0b11;
+  let Inst{33-24} = 0b1111110110;
   let Inst{23-22} = 0b11;
   let Inst{21} = 0b0;
   let Inst{20-17} = address_base{3-0};
@@ -41142,46 +41118,46 @@ def VGATHER_stride_Q : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst),
   let Extension = Extension_VECTOR;
 }
 
-def VINDEX_reg_B : BedrockForm<"VINDEX", 4, (outs VR:$dst), (ins),
+def VINDEX_reg_B : BedrockForm<"VINDEX", 3, (outs VR:$dst), (ins),
     "vindex.b\t$dst", ""> {
   bits<5> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b00;
-  let Inst{13-5} = 0b011000001;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b00;
+  let Inst{10-5} = 0b100001;
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VINDEX_reg_W : BedrockForm<"VINDEX", 4, (outs VR:$dst), (ins),
+def VINDEX_reg_W : BedrockForm<"VINDEX", 3, (outs VR:$dst), (ins),
     "vindex.w\t$dst", ""> {
   bits<5> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b01;
-  let Inst{13-5} = 0b011000001;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b01;
+  let Inst{10-5} = 0b100001;
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VINDEX_reg_L : BedrockForm<"VINDEX", 4, (outs VR:$dst), (ins),
+def VINDEX_reg_L : BedrockForm<"VINDEX", 3, (outs VR:$dst), (ins),
     "vindex.l\t$dst", ""> {
   bits<5> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b10;
-  let Inst{13-5} = 0b011000001;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b10;
+  let Inst{10-5} = 0b100001;
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VINDEX_reg_Q : BedrockForm<"VINDEX", 4, (outs VR:$dst), (ins),
+def VINDEX_reg_Q : BedrockForm<"VINDEX", 3, (outs VR:$dst), (ins),
     "vindex.q\t$dst", ""> {
   bits<5> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b11;
-  let Inst{13-5} = 0b011000001;
+  let Inst{23-22} = 0b11;
+  let Inst{17-13} = 0b01111;
+  let Inst{12-11} = 0b11;
+  let Inst{10-5} = 0b100001;
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
@@ -41192,9 +41168,9 @@ def VINSERT_regs_B : BedrockForm<"VINSERT", 5, (outs VR:$dst), (ins GPR64:$src, 
   bits<4> index;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-13} = 0b0111100;
+  let Inst{19-13} = 0b0110000;
   let Inst{12-9} = src{3-0};
   let Inst{8-5} = index{3-0};
   let Inst{4-0} = dst{4-0};
@@ -41207,9 +41183,9 @@ def VINSERT_regs_W : BedrockForm<"VINSERT", 5, (outs VR:$dst), (ins GPR64:$src, 
   bits<4> index;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-13} = 0b0111100;
+  let Inst{19-13} = 0b0110000;
   let Inst{12-9} = src{3-0};
   let Inst{8-5} = index{3-0};
   let Inst{4-0} = dst{4-0};
@@ -41222,9 +41198,9 @@ def VINSERT_regs_L : BedrockForm<"VINSERT", 5, (outs VR:$dst), (ins GPR64:$src, 
   bits<4> index;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-13} = 0b0111100;
+  let Inst{19-13} = 0b0110000;
   let Inst{12-9} = src{3-0};
   let Inst{8-5} = index{3-0};
   let Inst{4-0} = dst{4-0};
@@ -41237,9 +41213,9 @@ def VINSERT_regs_Q : BedrockForm<"VINSERT", 5, (outs VR:$dst), (ins GPR64:$src, 
   bits<4> index;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-13} = 0b0111100;
+  let Inst{19-13} = 0b0110000;
   let Inst{12-9} = src{3-0};
   let Inst{8-5} = index{3-0};
   let Inst{4-0} = dst{4-0};
@@ -41252,9 +41228,9 @@ def VMAXS_ea_reg_B : BedrockForm<"VMAXS", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b010000;
+  let Inst{21-16} = 0b001100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -41269,9 +41245,9 @@ def VMAXS_ea_reg_W : BedrockForm<"VMAXS", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b010000;
+  let Inst{21-16} = 0b001100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -41286,9 +41262,9 @@ def VMAXS_ea_reg_L : BedrockForm<"VMAXS", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b010000;
+  let Inst{21-16} = 0b001100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -41303,9 +41279,9 @@ def VMAXS_ea_reg_Q : BedrockForm<"VMAXS", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b010000;
+  let Inst{21-16} = 0b001100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -41320,7 +41296,7 @@ def VMAXS_reg_ea_B : BedrockForm<"VMAXS", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b00;
   let Inst{21-16} = 0b001100;
   let Inst{15-12} = govern{3-0};
@@ -41338,7 +41314,7 @@ def VMAXS_reg_ea_W : BedrockForm<"VMAXS", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
   let Inst{21-16} = 0b001100;
   let Inst{15-12} = govern{3-0};
@@ -41356,7 +41332,7 @@ def VMAXS_reg_ea_L : BedrockForm<"VMAXS", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
   let Inst{21-16} = 0b001100;
   let Inst{15-12} = govern{3-0};
@@ -41374,7 +41350,7 @@ def VMAXS_reg_ea_Q : BedrockForm<"VMAXS", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
   let Inst{21-16} = 0b001100;
   let Inst{15-12} = govern{3-0};
@@ -41392,9 +41368,9 @@ def VMAXS_reg_reg_B : BedrockForm<"VMAXS", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b111000;
+  let Inst{19-14} = 0b001100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -41407,9 +41383,9 @@ def VMAXS_reg_reg_W : BedrockForm<"VMAXS", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b111000;
+  let Inst{19-14} = 0b001100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -41422,9 +41398,9 @@ def VMAXS_reg_reg_L : BedrockForm<"VMAXS", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b111000;
+  let Inst{19-14} = 0b001100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -41437,9 +41413,9 @@ def VMAXS_reg_reg_Q : BedrockForm<"VMAXS", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b111000;
+  let Inst{19-14} = 0b001100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -41452,9 +41428,9 @@ def VMAXU_ea_reg_B : BedrockForm<"VMAXU", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b010001;
+  let Inst{21-16} = 0b001101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -41469,9 +41445,9 @@ def VMAXU_ea_reg_W : BedrockForm<"VMAXU", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b010001;
+  let Inst{21-16} = 0b001101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -41486,9 +41462,9 @@ def VMAXU_ea_reg_L : BedrockForm<"VMAXU", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b010001;
+  let Inst{21-16} = 0b001101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -41503,9 +41479,9 @@ def VMAXU_ea_reg_Q : BedrockForm<"VMAXU", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b010001;
+  let Inst{21-16} = 0b001101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -41520,7 +41496,7 @@ def VMAXU_reg_ea_B : BedrockForm<"VMAXU", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b00;
   let Inst{21-16} = 0b001101;
   let Inst{15-12} = govern{3-0};
@@ -41538,7 +41514,7 @@ def VMAXU_reg_ea_W : BedrockForm<"VMAXU", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
   let Inst{21-16} = 0b001101;
   let Inst{15-12} = govern{3-0};
@@ -41556,7 +41532,7 @@ def VMAXU_reg_ea_L : BedrockForm<"VMAXU", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
   let Inst{21-16} = 0b001101;
   let Inst{15-12} = govern{3-0};
@@ -41574,7 +41550,7 @@ def VMAXU_reg_ea_Q : BedrockForm<"VMAXU", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
   let Inst{21-16} = 0b001101;
   let Inst{15-12} = govern{3-0};
@@ -41592,9 +41568,9 @@ def VMAXU_reg_reg_B : BedrockForm<"VMAXU", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b111001;
+  let Inst{19-14} = 0b001101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -41607,9 +41583,9 @@ def VMAXU_reg_reg_W : BedrockForm<"VMAXU", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b111001;
+  let Inst{19-14} = 0b001101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -41622,9 +41598,9 @@ def VMAXU_reg_reg_L : BedrockForm<"VMAXU", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b111001;
+  let Inst{19-14} = 0b001101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -41637,9 +41613,9 @@ def VMAXU_reg_reg_Q : BedrockForm<"VMAXU", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b111001;
+  let Inst{19-14} = 0b001101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -41652,9 +41628,9 @@ def VMINS_ea_reg_B : BedrockForm<"VMINS", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b010010;
+  let Inst{21-16} = 0b001110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -41669,9 +41645,9 @@ def VMINS_ea_reg_W : BedrockForm<"VMINS", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b010010;
+  let Inst{21-16} = 0b001110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -41686,9 +41662,9 @@ def VMINS_ea_reg_L : BedrockForm<"VMINS", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b010010;
+  let Inst{21-16} = 0b001110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -41703,9 +41679,9 @@ def VMINS_ea_reg_Q : BedrockForm<"VMINS", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b010010;
+  let Inst{21-16} = 0b001110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -41720,7 +41696,7 @@ def VMINS_reg_ea_B : BedrockForm<"VMINS", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b00;
   let Inst{21-16} = 0b001110;
   let Inst{15-12} = govern{3-0};
@@ -41738,7 +41714,7 @@ def VMINS_reg_ea_W : BedrockForm<"VMINS", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
   let Inst{21-16} = 0b001110;
   let Inst{15-12} = govern{3-0};
@@ -41756,7 +41732,7 @@ def VMINS_reg_ea_L : BedrockForm<"VMINS", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
   let Inst{21-16} = 0b001110;
   let Inst{15-12} = govern{3-0};
@@ -41774,7 +41750,7 @@ def VMINS_reg_ea_Q : BedrockForm<"VMINS", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
   let Inst{21-16} = 0b001110;
   let Inst{15-12} = govern{3-0};
@@ -41792,9 +41768,9 @@ def VMINS_reg_reg_B : BedrockForm<"VMINS", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b111010;
+  let Inst{19-14} = 0b001110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -41807,9 +41783,9 @@ def VMINS_reg_reg_W : BedrockForm<"VMINS", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b111010;
+  let Inst{19-14} = 0b001110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -41822,9 +41798,9 @@ def VMINS_reg_reg_L : BedrockForm<"VMINS", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b111010;
+  let Inst{19-14} = 0b001110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -41837,9 +41813,9 @@ def VMINS_reg_reg_Q : BedrockForm<"VMINS", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b111010;
+  let Inst{19-14} = 0b001110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -41852,9 +41828,9 @@ def VMINU_ea_reg_B : BedrockForm<"VMINU", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b010011;
+  let Inst{21-16} = 0b001111;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -41869,9 +41845,9 @@ def VMINU_ea_reg_W : BedrockForm<"VMINU", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b010011;
+  let Inst{21-16} = 0b001111;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -41886,9 +41862,9 @@ def VMINU_ea_reg_L : BedrockForm<"VMINU", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b010011;
+  let Inst{21-16} = 0b001111;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -41903,9 +41879,9 @@ def VMINU_ea_reg_Q : BedrockForm<"VMINU", 6, (outs VR:$dst), (ins PR:$govern, me
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b010011;
+  let Inst{21-16} = 0b001111;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -41920,7 +41896,7 @@ def VMINU_reg_ea_B : BedrockForm<"VMINU", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b00;
   let Inst{21-16} = 0b001111;
   let Inst{15-12} = govern{3-0};
@@ -41938,7 +41914,7 @@ def VMINU_reg_ea_W : BedrockForm<"VMINU", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
   let Inst{21-16} = 0b001111;
   let Inst{15-12} = govern{3-0};
@@ -41956,7 +41932,7 @@ def VMINU_reg_ea_L : BedrockForm<"VMINU", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
   let Inst{21-16} = 0b001111;
   let Inst{15-12} = govern{3-0};
@@ -41974,7 +41950,7 @@ def VMINU_reg_ea_Q : BedrockForm<"VMINU", 6, (outs), (ins PR:$govern, VR:$src, m
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
   let Inst{21-16} = 0b001111;
   let Inst{15-12} = govern{3-0};
@@ -41992,9 +41968,9 @@ def VMINU_reg_reg_B : BedrockForm<"VMINU", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b111011;
+  let Inst{19-14} = 0b001111;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -42007,9 +41983,9 @@ def VMINU_reg_reg_W : BedrockForm<"VMINU", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b111011;
+  let Inst{19-14} = 0b001111;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -42022,9 +41998,9 @@ def VMINU_reg_reg_L : BedrockForm<"VMINU", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b111011;
+  let Inst{19-14} = 0b001111;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -42037,24 +42013,24 @@ def VMINU_reg_reg_Q : BedrockForm<"VMINU", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001100;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b111011;
+  let Inst{19-14} = 0b001111;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VMOVZ_ea_reg_B : BedrockForm<"VMOVZ", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src),
+def VMOVZ_ea_reg_B : BedrockForm<"VMOVZ", 5, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src),
     "vmovz.b\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<7> src;
   bits<5> dst;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
-  let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b011101;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001011;
+  let Inst{21-20} = 0b00;
+  let Inst{19-16} = 0b0000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42063,15 +42039,15 @@ def VMOVZ_ea_reg_B : BedrockForm<"VMOVZ", 6, (outs VR:$dst), (ins PR:$govern, me
   let Extension = Extension_VECTOR;
 }
 
-def VMOVZ_ea_reg_W : BedrockForm<"VMOVZ", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src),
+def VMOVZ_ea_reg_W : BedrockForm<"VMOVZ", 5, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src),
     "vmovz.w\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<7> src;
   bits<5> dst;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
-  let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b011101;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001011;
+  let Inst{21-20} = 0b01;
+  let Inst{19-16} = 0b0000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42080,15 +42056,15 @@ def VMOVZ_ea_reg_W : BedrockForm<"VMOVZ", 6, (outs VR:$dst), (ins PR:$govern, me
   let Extension = Extension_VECTOR;
 }
 
-def VMOVZ_ea_reg_L : BedrockForm<"VMOVZ", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src),
+def VMOVZ_ea_reg_L : BedrockForm<"VMOVZ", 5, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src),
     "vmovz.l\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<7> src;
   bits<5> dst;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
-  let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b011101;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001011;
+  let Inst{21-20} = 0b10;
+  let Inst{19-16} = 0b0000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42097,160 +42073,156 @@ def VMOVZ_ea_reg_L : BedrockForm<"VMOVZ", 6, (outs VR:$dst), (ins PR:$govern, me
   let Extension = Extension_VECTOR;
 }
 
-def VMOVZ_ea_reg_Q : BedrockForm<"VMOVZ", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src),
+def VMOVZ_ea_reg_Q : BedrockForm<"VMOVZ", 5, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src),
     "vmovz.q\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<7> src;
   bits<5> dst;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
-  let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b011101;
-  let Inst{15-12} = govern{3-0};
-  let Inst{11-7} = dst{4-0};
-  let Inst{6-0} = src{6-0};
-  let EALow = 2;
-  let mayLoad = 1;
-  let Extension = Extension_VECTOR;
-}
-
-def VMOV_ea_reg_B : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
-    "vmov.b\t$govern, $src, $dst", "$dst = $dst_in"> {
-  bits<4> govern;
-  bits<7> src;
-  bits<5> dst;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
-  let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b011111;
-  let Inst{15-12} = govern{3-0};
-  let Inst{11-7} = dst{4-0};
-  let Inst{6-0} = src{6-0};
-  let EALow = 2;
-  let mayLoad = 1;
-  let Extension = Extension_VECTOR;
-}
-
-def VMOV_ea_reg_W : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
-    "vmov.w\t$govern, $src, $dst", "$dst = $dst_in"> {
-  bits<4> govern;
-  bits<7> src;
-  bits<5> dst;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
-  let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b011111;
-  let Inst{15-12} = govern{3-0};
-  let Inst{11-7} = dst{4-0};
-  let Inst{6-0} = src{6-0};
-  let EALow = 2;
-  let mayLoad = 1;
-  let Extension = Extension_VECTOR;
-}
-
-def VMOV_ea_reg_L : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
-    "vmov.l\t$govern, $src, $dst", "$dst = $dst_in"> {
-  bits<4> govern;
-  bits<7> src;
-  bits<5> dst;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
-  let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b011111;
-  let Inst{15-12} = govern{3-0};
-  let Inst{11-7} = dst{4-0};
-  let Inst{6-0} = src{6-0};
-  let EALow = 2;
-  let mayLoad = 1;
-  let Extension = Extension_VECTOR;
-}
-
-def VMOV_ea_reg_Q : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
-    "vmov.q\t$govern, $src, $dst", "$dst = $dst_in"> {
-  bits<4> govern;
-  bits<7> src;
-  bits<5> dst;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
-  let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b011111;
-  let Inst{15-12} = govern{3-0};
-  let Inst{11-7} = dst{4-0};
-  let Inst{6-0} = src{6-0};
-  let EALow = 2;
-  let mayLoad = 1;
-  let Extension = Extension_VECTOR;
-}
-
-def VMOV_governed_reg_reg_B : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
-    "vmov.b\t$govern, $src, $dst", "$dst = $dst_in"> {
-  bits<4> govern;
-  bits<5> src;
-  bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b011101;
-  let Inst{13-10} = govern{3-0};
-  let Inst{9-5} = src{4-0};
-  let Inst{4-0} = dst{4-0};
-  let Extension = Extension_VECTOR;
-}
-
-def VMOV_governed_reg_reg_W : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
-    "vmov.w\t$govern, $src, $dst", "$dst = $dst_in"> {
-  bits<4> govern;
-  bits<5> src;
-  bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b011101;
-  let Inst{13-10} = govern{3-0};
-  let Inst{9-5} = src{4-0};
-  let Inst{4-0} = dst{4-0};
-  let Extension = Extension_VECTOR;
-}
-
-def VMOV_governed_reg_reg_L : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
-    "vmov.l\t$govern, $src, $dst", "$dst = $dst_in"> {
-  bits<4> govern;
-  bits<5> src;
-  bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b011101;
-  let Inst{13-10} = govern{3-0};
-  let Inst{9-5} = src{4-0};
-  let Inst{4-0} = dst{4-0};
-  let Extension = Extension_VECTOR;
-}
-
-def VMOV_governed_reg_reg_Q : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
-    "vmov.q\t$govern, $src, $dst", "$dst = $dst_in"> {
-  bits<4> govern;
-  bits<5> src;
-  bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001011;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b011101;
+  let Inst{19-16} = 0b0000;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+  let Extension = Extension_VECTOR;
+}
+
+def VMOV_ea_reg_B : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vmov.b\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001011;
+  let Inst{21-20} = 0b00;
+  let Inst{19-16} = 0b0010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+  let Extension = Extension_VECTOR;
+}
+
+def VMOV_ea_reg_W : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vmov.w\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001011;
+  let Inst{21-20} = 0b01;
+  let Inst{19-16} = 0b0010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+  let Extension = Extension_VECTOR;
+}
+
+def VMOV_ea_reg_L : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vmov.l\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001011;
+  let Inst{21-20} = 0b10;
+  let Inst{19-16} = 0b0010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+  let Extension = Extension_VECTOR;
+}
+
+def VMOV_ea_reg_Q : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vmov.q\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001011;
+  let Inst{21-20} = 0b11;
+  let Inst{19-16} = 0b0010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+  let Extension = Extension_VECTOR;
+}
+
+def VMOV_governed_reg_reg_B : BedrockForm<"VMOV", 4, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vmov.b\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101011;
+  let Inst{15-14} = 0b00;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VMOV_reg_ea_B : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+def VMOV_governed_reg_reg_W : BedrockForm<"VMOV", 4, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vmov.w\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101011;
+  let Inst{15-14} = 0b01;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
+}
+
+def VMOV_governed_reg_reg_L : BedrockForm<"VMOV", 4, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vmov.l\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101011;
+  let Inst{15-14} = 0b10;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
+}
+
+def VMOV_governed_reg_reg_Q : BedrockForm<"VMOV", 4, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vmov.q\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101011;
+  let Inst{15-14} = 0b11;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
+}
+
+def VMOV_reg_ea_B : BedrockForm<"VMOV", 5, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
     "vmov.b\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<5> src;
   bits<7> dst;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
-  let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b011110;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001011;
+  let Inst{21-20} = 0b00;
+  let Inst{19-16} = 0b0011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -42259,15 +42231,15 @@ def VMOV_reg_ea_B : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Extension = Extension_VECTOR;
 }
 
-def VMOV_reg_ea_W : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+def VMOV_reg_ea_W : BedrockForm<"VMOV", 5, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
     "vmov.w\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<5> src;
   bits<7> dst;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
-  let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b011110;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001011;
+  let Inst{21-20} = 0b01;
+  let Inst{19-16} = 0b0011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -42276,15 +42248,15 @@ def VMOV_reg_ea_W : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Extension = Extension_VECTOR;
 }
 
-def VMOV_reg_ea_L : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+def VMOV_reg_ea_L : BedrockForm<"VMOV", 5, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
     "vmov.l\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<5> src;
   bits<7> dst;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
-  let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b011110;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001011;
+  let Inst{21-20} = 0b10;
+  let Inst{19-16} = 0b0011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -42293,15 +42265,15 @@ def VMOV_reg_ea_L : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Extension = Extension_VECTOR;
 }
 
-def VMOV_reg_ea_Q : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+def VMOV_reg_ea_Q : BedrockForm<"VMOV", 5, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
     "vmov.q\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<5> src;
   bits<7> dst;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
-  let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b011110;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001011;
+  let Inst{21-20} = 0b11;
+  let Inst{19-16} = 0b0011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -42310,12 +42282,12 @@ def VMOV_reg_ea_Q : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Extension = Extension_VECTOR;
 }
 
-def VMOV_reg_reg : BedrockForm<"VMOV", 4, (outs VR:$dst), (ins VR:$src),
+def VMOV_reg_reg : BedrockForm<"VMOV", 3, (outs VR:$dst), (ins VR:$src),
     "vmov\t$src, $dst", ""> {
   bits<5> src;
   bits<5> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-10} = 0b1111101110000001;
+  let Inst{23-22} = 0b11;
+  let Inst{17-10} = 0b01101110;
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -42327,9 +42299,9 @@ def VMULHSU_ea_reg_B : BedrockForm<"VMULHSU", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b011000;
+  let Inst{21-16} = 0b000110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42344,9 +42316,9 @@ def VMULHSU_ea_reg_W : BedrockForm<"VMULHSU", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b011000;
+  let Inst{21-16} = 0b000110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42361,9 +42333,9 @@ def VMULHSU_ea_reg_L : BedrockForm<"VMULHSU", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b011000;
+  let Inst{21-16} = 0b000110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42378,9 +42350,9 @@ def VMULHSU_ea_reg_Q : BedrockForm<"VMULHSU", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b011000;
+  let Inst{21-16} = 0b000110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42395,9 +42367,9 @@ def VMULHSU_reg_ea_B : BedrockForm<"VMULHSU", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b011001;
+  let Inst{21-16} = 0b000110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -42413,9 +42385,9 @@ def VMULHSU_reg_ea_W : BedrockForm<"VMULHSU", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b011001;
+  let Inst{21-16} = 0b000110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -42431,9 +42403,9 @@ def VMULHSU_reg_ea_L : BedrockForm<"VMULHSU", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b011001;
+  let Inst{21-16} = 0b000110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -42449,9 +42421,9 @@ def VMULHSU_reg_ea_Q : BedrockForm<"VMULHSU", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b011001;
+  let Inst{21-16} = 0b000110;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -42467,9 +42439,9 @@ def VMULHSU_reg_reg_B : BedrockForm<"VMULHSU", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b100101;
+  let Inst{19-14} = 0b000110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -42482,9 +42454,9 @@ def VMULHSU_reg_reg_W : BedrockForm<"VMULHSU", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b100101;
+  let Inst{19-14} = 0b000110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -42497,9 +42469,9 @@ def VMULHSU_reg_reg_L : BedrockForm<"VMULHSU", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b100101;
+  let Inst{19-14} = 0b000110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -42512,9 +42484,9 @@ def VMULHSU_reg_reg_Q : BedrockForm<"VMULHSU", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b100101;
+  let Inst{19-14} = 0b000110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -42527,9 +42499,9 @@ def VMULHS_ea_reg_B : BedrockForm<"VMULHS", 6, (outs VR:$dst), (ins PR:$govern, 
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b000110;
+  let Inst{21-16} = 0b000100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42544,9 +42516,9 @@ def VMULHS_ea_reg_W : BedrockForm<"VMULHS", 6, (outs VR:$dst), (ins PR:$govern, 
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000110;
+  let Inst{21-16} = 0b000100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42561,9 +42533,9 @@ def VMULHS_ea_reg_L : BedrockForm<"VMULHS", 6, (outs VR:$dst), (ins PR:$govern, 
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000110;
+  let Inst{21-16} = 0b000100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42578,9 +42550,9 @@ def VMULHS_ea_reg_Q : BedrockForm<"VMULHS", 6, (outs VR:$dst), (ins PR:$govern, 
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000110;
+  let Inst{21-16} = 0b000100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42595,9 +42567,9 @@ def VMULHS_reg_ea_B : BedrockForm<"VMULHS", 6, (outs), (ins PR:$govern, VR:$src,
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b001000;
+  let Inst{21-16} = 0b000100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -42613,9 +42585,9 @@ def VMULHS_reg_ea_W : BedrockForm<"VMULHS", 6, (outs), (ins PR:$govern, VR:$src,
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b001000;
+  let Inst{21-16} = 0b000100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -42631,9 +42603,9 @@ def VMULHS_reg_ea_L : BedrockForm<"VMULHS", 6, (outs), (ins PR:$govern, VR:$src,
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b001000;
+  let Inst{21-16} = 0b000100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -42649,9 +42621,9 @@ def VMULHS_reg_ea_Q : BedrockForm<"VMULHS", 6, (outs), (ins PR:$govern, VR:$src,
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b001000;
+  let Inst{21-16} = 0b000100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -42667,9 +42639,9 @@ def VMULHS_reg_reg_B : BedrockForm<"VMULHS", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b100000;
+  let Inst{19-14} = 0b000100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -42682,9 +42654,9 @@ def VMULHS_reg_reg_W : BedrockForm<"VMULHS", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b100000;
+  let Inst{19-14} = 0b000100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -42697,9 +42669,9 @@ def VMULHS_reg_reg_L : BedrockForm<"VMULHS", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b100000;
+  let Inst{19-14} = 0b000100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -42712,9 +42684,9 @@ def VMULHS_reg_reg_Q : BedrockForm<"VMULHS", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b100000;
+  let Inst{19-14} = 0b000100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -42727,9 +42699,9 @@ def VMULHU_ea_reg_B : BedrockForm<"VMULHU", 6, (outs VR:$dst), (ins PR:$govern, 
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b000111;
+  let Inst{21-16} = 0b000101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42744,9 +42716,9 @@ def VMULHU_ea_reg_W : BedrockForm<"VMULHU", 6, (outs VR:$dst), (ins PR:$govern, 
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000111;
+  let Inst{21-16} = 0b000101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42761,9 +42733,9 @@ def VMULHU_ea_reg_L : BedrockForm<"VMULHU", 6, (outs VR:$dst), (ins PR:$govern, 
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000111;
+  let Inst{21-16} = 0b000101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42778,9 +42750,9 @@ def VMULHU_ea_reg_Q : BedrockForm<"VMULHU", 6, (outs VR:$dst), (ins PR:$govern, 
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000111;
+  let Inst{21-16} = 0b000101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42795,9 +42767,9 @@ def VMULHU_reg_ea_B : BedrockForm<"VMULHU", 6, (outs), (ins PR:$govern, VR:$src,
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b001001;
+  let Inst{21-16} = 0b000101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -42813,9 +42785,9 @@ def VMULHU_reg_ea_W : BedrockForm<"VMULHU", 6, (outs), (ins PR:$govern, VR:$src,
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b001001;
+  let Inst{21-16} = 0b000101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -42831,9 +42803,9 @@ def VMULHU_reg_ea_L : BedrockForm<"VMULHU", 6, (outs), (ins PR:$govern, VR:$src,
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b001001;
+  let Inst{21-16} = 0b000101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -42849,9 +42821,9 @@ def VMULHU_reg_ea_Q : BedrockForm<"VMULHU", 6, (outs), (ins PR:$govern, VR:$src,
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b001001;
+  let Inst{21-16} = 0b000101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -42867,9 +42839,9 @@ def VMULHU_reg_reg_B : BedrockForm<"VMULHU", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b100001;
+  let Inst{19-14} = 0b000101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -42882,9 +42854,9 @@ def VMULHU_reg_reg_W : BedrockForm<"VMULHU", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b100001;
+  let Inst{19-14} = 0b000101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -42897,9 +42869,9 @@ def VMULHU_reg_reg_L : BedrockForm<"VMULHU", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b100001;
+  let Inst{19-14} = 0b000101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -42912,9 +42884,9 @@ def VMULHU_reg_reg_Q : BedrockForm<"VMULHU", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b100001;
+  let Inst{19-14} = 0b000101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -42927,9 +42899,9 @@ def VMUL_ea_reg_B : BedrockForm<"VMUL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b000100;
+  let Inst{21-16} = 0b000010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42944,9 +42916,9 @@ def VMUL_ea_reg_W : BedrockForm<"VMUL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000100;
+  let Inst{21-16} = 0b000010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42961,9 +42933,9 @@ def VMUL_ea_reg_L : BedrockForm<"VMUL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000100;
+  let Inst{21-16} = 0b000010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42978,9 +42950,9 @@ def VMUL_ea_reg_Q : BedrockForm<"VMUL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000100;
+  let Inst{21-16} = 0b000010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -42995,9 +42967,9 @@ def VMUL_reg_ea_B : BedrockForm<"VMUL", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b000101;
+  let Inst{21-16} = 0b000010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43013,9 +42985,9 @@ def VMUL_reg_ea_W : BedrockForm<"VMUL", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000101;
+  let Inst{21-16} = 0b000010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43031,9 +43003,9 @@ def VMUL_reg_ea_L : BedrockForm<"VMUL", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000101;
+  let Inst{21-16} = 0b000010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43049,9 +43021,9 @@ def VMUL_reg_ea_Q : BedrockForm<"VMUL", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000101;
+  let Inst{21-16} = 0b000010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43061,60 +43033,56 @@ def VMUL_reg_ea_Q : BedrockForm<"VMUL", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Extension = Extension_VECTOR;
 }
 
-def VMUL_reg_reg_B : BedrockForm<"VMUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VMUL_reg_reg_B : BedrockForm<"VMUL", 4, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vmul.b\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b000010;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101010;
+  let Inst{15-14} = 0b00;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VMUL_reg_reg_W : BedrockForm<"VMUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VMUL_reg_reg_W : BedrockForm<"VMUL", 4, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vmul.w\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b000010;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101010;
+  let Inst{15-14} = 0b01;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VMUL_reg_reg_L : BedrockForm<"VMUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VMUL_reg_reg_L : BedrockForm<"VMUL", 4, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vmul.l\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b000010;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101010;
+  let Inst{15-14} = 0b10;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VMUL_reg_reg_Q : BedrockForm<"VMUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VMUL_reg_reg_Q : BedrockForm<"VMUL", 4, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vmul.q\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b000010;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101010;
+  let Inst{15-14} = 0b11;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -43127,9 +43095,9 @@ def VNEG_ea_reg_B : BedrockForm<"VNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b001000;
+  let Inst{21-16} = 0b000001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -43144,9 +43112,9 @@ def VNEG_ea_reg_W : BedrockForm<"VNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b001000;
+  let Inst{21-16} = 0b000001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -43161,9 +43129,9 @@ def VNEG_ea_reg_L : BedrockForm<"VNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b001000;
+  let Inst{21-16} = 0b000001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -43178,9 +43146,9 @@ def VNEG_ea_reg_Q : BedrockForm<"VNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b001000;
+  let Inst{21-16} = 0b000001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -43189,53 +43157,53 @@ def VNEG_ea_reg_Q : BedrockForm<"VNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Extension = Extension_VECTOR;
 }
 
-def VNEG_reg_B : BedrockForm<"VNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+def VNEG_reg_B : BedrockForm<"VNEG", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
     "vneg.b\t$govern, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b00;
-  let Inst{19-9} = 0b00001100001;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101110;
+  let Inst{15-14} = 0b00;
+  let Inst{13-9} = 0b00001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VNEG_reg_W : BedrockForm<"VNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+def VNEG_reg_W : BedrockForm<"VNEG", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
     "vneg.w\t$govern, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b01;
-  let Inst{19-9} = 0b00001100001;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101110;
+  let Inst{15-14} = 0b01;
+  let Inst{13-9} = 0b00001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VNEG_reg_L : BedrockForm<"VNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+def VNEG_reg_L : BedrockForm<"VNEG", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
     "vneg.l\t$govern, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b10;
-  let Inst{19-9} = 0b00001100001;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101110;
+  let Inst{15-14} = 0b10;
+  let Inst{13-9} = 0b00001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VNEG_reg_Q : BedrockForm<"VNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+def VNEG_reg_Q : BedrockForm<"VNEG", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
     "vneg.q\t$govern, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b11;
-  let Inst{19-9} = 0b00001100001;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101110;
+  let Inst{15-14} = 0b11;
+  let Inst{13-9} = 0b00001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -43247,9 +43215,9 @@ def VNEG_reg_ea_B : BedrockForm<"VNEG", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b001001;
+  let Inst{21-16} = 0b000001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43264,9 +43232,9 @@ def VNEG_reg_ea_W : BedrockForm<"VNEG", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b001001;
+  let Inst{21-16} = 0b000001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43281,9 +43249,9 @@ def VNEG_reg_ea_L : BedrockForm<"VNEG", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b001001;
+  let Inst{21-16} = 0b000001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43298,9 +43266,9 @@ def VNEG_reg_ea_Q : BedrockForm<"VNEG", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b001001;
+  let Inst{21-16} = 0b000001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43315,9 +43283,9 @@ def VNOT_ea_reg_B : BedrockForm<"VNOT", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b011010;
+  let Inst{21-16} = 0b000010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -43332,9 +43300,9 @@ def VNOT_ea_reg_W : BedrockForm<"VNOT", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b011010;
+  let Inst{21-16} = 0b000010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -43349,9 +43317,9 @@ def VNOT_ea_reg_L : BedrockForm<"VNOT", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b011010;
+  let Inst{21-16} = 0b000010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -43366,9 +43334,9 @@ def VNOT_ea_reg_Q : BedrockForm<"VNOT", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b011010;
+  let Inst{21-16} = 0b000010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -43382,9 +43350,9 @@ def VNOT_reg_B : BedrockForm<"VNOT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b00;
-  let Inst{13-9} = 0b11000;
+  let Inst{13-9} = 0b00010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -43395,9 +43363,9 @@ def VNOT_reg_W : BedrockForm<"VNOT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b01;
-  let Inst{13-9} = 0b11000;
+  let Inst{13-9} = 0b00010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -43408,9 +43376,9 @@ def VNOT_reg_L : BedrockForm<"VNOT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b10;
-  let Inst{13-9} = 0b11000;
+  let Inst{13-9} = 0b00010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -43421,9 +43389,9 @@ def VNOT_reg_Q : BedrockForm<"VNOT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b11;
-  let Inst{13-9} = 0b11000;
+  let Inst{13-9} = 0b00010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -43435,9 +43403,9 @@ def VNOT_reg_ea_B : BedrockForm<"VNOT", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b011011;
+  let Inst{21-16} = 0b000010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43452,9 +43420,9 @@ def VNOT_reg_ea_W : BedrockForm<"VNOT", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b011011;
+  let Inst{21-16} = 0b000010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43469,9 +43437,9 @@ def VNOT_reg_ea_L : BedrockForm<"VNOT", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b011011;
+  let Inst{21-16} = 0b000010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43486,9 +43454,9 @@ def VNOT_reg_ea_Q : BedrockForm<"VNOT", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b011011;
+  let Inst{21-16} = 0b000010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43503,9 +43471,9 @@ def VOR_ea_reg_B : BedrockForm<"VOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VB
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b011100;
+  let Inst{21-16} = 0b001001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -43520,9 +43488,9 @@ def VOR_ea_reg_W : BedrockForm<"VOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VB
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b011100;
+  let Inst{21-16} = 0b001001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -43537,9 +43505,9 @@ def VOR_ea_reg_L : BedrockForm<"VOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VB
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b011100;
+  let Inst{21-16} = 0b001001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -43554,9 +43522,9 @@ def VOR_ea_reg_Q : BedrockForm<"VOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VB
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b011100;
+  let Inst{21-16} = 0b001001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -43571,9 +43539,9 @@ def VOR_reg_ea_B : BedrockForm<"VOR", 6, (outs), (ins PR:$govern, VR:$src, mem_V
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b011101;
+  let Inst{21-16} = 0b001001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43589,9 +43557,9 @@ def VOR_reg_ea_W : BedrockForm<"VOR", 6, (outs), (ins PR:$govern, VR:$src, mem_V
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b011101;
+  let Inst{21-16} = 0b001001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43607,9 +43575,9 @@ def VOR_reg_ea_L : BedrockForm<"VOR", 6, (outs), (ins PR:$govern, VR:$src, mem_V
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b011101;
+  let Inst{21-16} = 0b001001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43625,9 +43593,9 @@ def VOR_reg_ea_Q : BedrockForm<"VOR", 6, (outs), (ins PR:$govern, VR:$src, mem_V
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b011101;
+  let Inst{21-16} = 0b001001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43643,9 +43611,9 @@ def VOR_reg_reg_B : BedrockForm<"VOR", 5, (outs VR:$dst), (ins PR:$govern, VR:$s
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b100110;
+  let Inst{19-14} = 0b001001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -43658,9 +43626,9 @@ def VOR_reg_reg_W : BedrockForm<"VOR", 5, (outs VR:$dst), (ins PR:$govern, VR:$s
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b100110;
+  let Inst{19-14} = 0b001001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -43673,9 +43641,9 @@ def VOR_reg_reg_L : BedrockForm<"VOR", 5, (outs VR:$dst), (ins PR:$govern, VR:$s
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b100110;
+  let Inst{19-14} = 0b001001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -43688,9 +43656,9 @@ def VOR_reg_reg_Q : BedrockForm<"VOR", 5, (outs VR:$dst), (ins PR:$govern, VR:$s
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b100110;
+  let Inst{19-14} = 0b001001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -43703,9 +43671,9 @@ def VPERM_reg_reg_B : BedrockForm<"VPERM", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b101010;
+  let Inst{19-14} = 0b011110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -43718,9 +43686,9 @@ def VPERM_reg_reg_W : BedrockForm<"VPERM", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b101010;
+  let Inst{19-14} = 0b011110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -43733,9 +43701,9 @@ def VPERM_reg_reg_L : BedrockForm<"VPERM", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b101010;
+  let Inst{19-14} = 0b011110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -43748,9 +43716,9 @@ def VPERM_reg_reg_Q : BedrockForm<"VPERM", 5, (outs VR:$dst), (ins PR:$govern, V
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b101010;
+  let Inst{19-14} = 0b011110;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -43763,9 +43731,9 @@ def VPOPCNT_ea_reg_B : BedrockForm<"VPOPCNT", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b011110;
+  let Inst{21-16} = 0b001000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -43780,9 +43748,9 @@ def VPOPCNT_ea_reg_W : BedrockForm<"VPOPCNT", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b011110;
+  let Inst{21-16} = 0b001000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -43797,9 +43765,9 @@ def VPOPCNT_ea_reg_L : BedrockForm<"VPOPCNT", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b011110;
+  let Inst{21-16} = 0b001000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -43814,9 +43782,9 @@ def VPOPCNT_ea_reg_Q : BedrockForm<"VPOPCNT", 6, (outs VR:$dst), (ins PR:$govern
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b011110;
+  let Inst{21-16} = 0b001000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -43830,9 +43798,9 @@ def VPOPCNT_reg_B : BedrockForm<"VPOPCNT", 4, (outs VR:$dst), (ins PR:$govern, V
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b00;
-  let Inst{13-9} = 0b11001;
+  let Inst{13-9} = 0b01000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -43843,9 +43811,9 @@ def VPOPCNT_reg_W : BedrockForm<"VPOPCNT", 4, (outs VR:$dst), (ins PR:$govern, V
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b01;
-  let Inst{13-9} = 0b11001;
+  let Inst{13-9} = 0b01000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -43856,9 +43824,9 @@ def VPOPCNT_reg_L : BedrockForm<"VPOPCNT", 4, (outs VR:$dst), (ins PR:$govern, V
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b10;
-  let Inst{13-9} = 0b11001;
+  let Inst{13-9} = 0b01000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -43869,9 +43837,9 @@ def VPOPCNT_reg_Q : BedrockForm<"VPOPCNT", 4, (outs VR:$dst), (ins PR:$govern, V
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b11;
-  let Inst{13-9} = 0b11001;
+  let Inst{13-9} = 0b01000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -43883,9 +43851,9 @@ def VPOPCNT_reg_ea_B : BedrockForm<"VPOPCNT", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b011111;
+  let Inst{21-16} = 0b001000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43900,9 +43868,9 @@ def VPOPCNT_reg_ea_W : BedrockForm<"VPOPCNT", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b011111;
+  let Inst{21-16} = 0b001000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43917,9 +43885,9 @@ def VPOPCNT_reg_ea_L : BedrockForm<"VPOPCNT", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b011111;
+  let Inst{21-16} = 0b001000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43934,9 +43902,9 @@ def VPOPCNT_reg_ea_Q : BedrockForm<"VPOPCNT", 6, (outs), (ins PR:$govern, VR:$sr
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b011111;
+  let Inst{21-16} = 0b001000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -43951,9 +43919,9 @@ def VREDADD_ea_reg_B : BedrockForm<"VREDADD", 6, (outs GPR64:$dst), (ins PR:$gov
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b00;
-  let Inst{21-15} = 0b1110111;
+  let Inst{21-15} = 0b0100000;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -43968,9 +43936,9 @@ def VREDADD_ea_reg_W : BedrockForm<"VREDADD", 6, (outs GPR64:$dst), (ins PR:$gov
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b01;
-  let Inst{21-15} = 0b1110111;
+  let Inst{21-15} = 0b0100000;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -43985,9 +43953,9 @@ def VREDADD_ea_reg_L : BedrockForm<"VREDADD", 6, (outs GPR64:$dst), (ins PR:$gov
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b10;
-  let Inst{21-15} = 0b1110111;
+  let Inst{21-15} = 0b0100000;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44002,9 +43970,9 @@ def VREDADD_ea_reg_Q : BedrockForm<"VREDADD", 6, (outs GPR64:$dst), (ins PR:$gov
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b11;
-  let Inst{21-15} = 0b1110111;
+  let Inst{21-15} = 0b0100000;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44019,9 +43987,9 @@ def VREDADD_reg_reg_B : BedrockForm<"VREDADD", 5, (outs GPR64:$dst), (ins PR:$go
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-13} = 0b1110101;
+  let Inst{19-13} = 0b0100000;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44034,9 +44002,9 @@ def VREDADD_reg_reg_W : BedrockForm<"VREDADD", 5, (outs GPR64:$dst), (ins PR:$go
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-13} = 0b1110101;
+  let Inst{19-13} = 0b0100000;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44049,9 +44017,9 @@ def VREDADD_reg_reg_L : BedrockForm<"VREDADD", 5, (outs GPR64:$dst), (ins PR:$go
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-13} = 0b1110101;
+  let Inst{19-13} = 0b0100000;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44064,9 +44032,9 @@ def VREDADD_reg_reg_Q : BedrockForm<"VREDADD", 5, (outs GPR64:$dst), (ins PR:$go
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-13} = 0b1110101;
+  let Inst{19-13} = 0b0100000;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44079,9 +44047,9 @@ def VREDAND_ea_reg_B : BedrockForm<"VREDAND", 6, (outs GPR64:$dst), (ins PR:$gov
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b00;
-  let Inst{21-15} = 0b1111000;
+  let Inst{21-15} = 0b0100010;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44096,9 +44064,9 @@ def VREDAND_ea_reg_W : BedrockForm<"VREDAND", 6, (outs GPR64:$dst), (ins PR:$gov
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b01;
-  let Inst{21-15} = 0b1111000;
+  let Inst{21-15} = 0b0100010;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44113,9 +44081,9 @@ def VREDAND_ea_reg_L : BedrockForm<"VREDAND", 6, (outs GPR64:$dst), (ins PR:$gov
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b10;
-  let Inst{21-15} = 0b1111000;
+  let Inst{21-15} = 0b0100010;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44130,9 +44098,9 @@ def VREDAND_ea_reg_Q : BedrockForm<"VREDAND", 6, (outs GPR64:$dst), (ins PR:$gov
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b11;
-  let Inst{21-15} = 0b1111000;
+  let Inst{21-15} = 0b0100010;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44147,9 +44115,9 @@ def VREDAND_reg_reg_B : BedrockForm<"VREDAND", 5, (outs GPR64:$dst), (ins PR:$go
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-13} = 0b1110110;
+  let Inst{19-13} = 0b0100010;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44162,9 +44130,9 @@ def VREDAND_reg_reg_W : BedrockForm<"VREDAND", 5, (outs GPR64:$dst), (ins PR:$go
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-13} = 0b1110110;
+  let Inst{19-13} = 0b0100010;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44177,9 +44145,9 @@ def VREDAND_reg_reg_L : BedrockForm<"VREDAND", 5, (outs GPR64:$dst), (ins PR:$go
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-13} = 0b1110110;
+  let Inst{19-13} = 0b0100010;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44192,9 +44160,9 @@ def VREDAND_reg_reg_Q : BedrockForm<"VREDAND", 5, (outs GPR64:$dst), (ins PR:$go
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-13} = 0b1110110;
+  let Inst{19-13} = 0b0100010;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44207,9 +44175,9 @@ def VREDMAXS_ea_reg_B : BedrockForm<"VREDMAXS", 6, (outs GPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b00;
-  let Inst{21-15} = 0b1110000;
+  let Inst{21-15} = 0b0100100;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44224,9 +44192,9 @@ def VREDMAXS_ea_reg_W : BedrockForm<"VREDMAXS", 6, (outs GPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b01;
-  let Inst{21-15} = 0b1110000;
+  let Inst{21-15} = 0b0100100;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44241,9 +44209,9 @@ def VREDMAXS_ea_reg_L : BedrockForm<"VREDMAXS", 6, (outs GPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b10;
-  let Inst{21-15} = 0b1110000;
+  let Inst{21-15} = 0b0100100;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44258,9 +44226,9 @@ def VREDMAXS_ea_reg_Q : BedrockForm<"VREDMAXS", 6, (outs GPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b11;
-  let Inst{21-15} = 0b1110000;
+  let Inst{21-15} = 0b0100100;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44275,9 +44243,9 @@ def VREDMAXS_reg_reg_B : BedrockForm<"VREDMAXS", 5, (outs GPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-13} = 0b1110000;
+  let Inst{19-13} = 0b0100100;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44290,9 +44258,9 @@ def VREDMAXS_reg_reg_W : BedrockForm<"VREDMAXS", 5, (outs GPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-13} = 0b1110000;
+  let Inst{19-13} = 0b0100100;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44305,9 +44273,9 @@ def VREDMAXS_reg_reg_L : BedrockForm<"VREDMAXS", 5, (outs GPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-13} = 0b1110000;
+  let Inst{19-13} = 0b0100100;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44320,9 +44288,9 @@ def VREDMAXS_reg_reg_Q : BedrockForm<"VREDMAXS", 5, (outs GPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-13} = 0b1110000;
+  let Inst{19-13} = 0b0100100;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44335,9 +44303,9 @@ def VREDMAXU_ea_reg_B : BedrockForm<"VREDMAXU", 6, (outs GPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b00;
-  let Inst{21-15} = 0b1110001;
+  let Inst{21-15} = 0b0100101;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44352,9 +44320,9 @@ def VREDMAXU_ea_reg_W : BedrockForm<"VREDMAXU", 6, (outs GPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b01;
-  let Inst{21-15} = 0b1110001;
+  let Inst{21-15} = 0b0100101;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44369,9 +44337,9 @@ def VREDMAXU_ea_reg_L : BedrockForm<"VREDMAXU", 6, (outs GPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b10;
-  let Inst{21-15} = 0b1110001;
+  let Inst{21-15} = 0b0100101;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44386,9 +44354,9 @@ def VREDMAXU_ea_reg_Q : BedrockForm<"VREDMAXU", 6, (outs GPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b11;
-  let Inst{21-15} = 0b1110001;
+  let Inst{21-15} = 0b0100101;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44403,9 +44371,9 @@ def VREDMAXU_reg_reg_B : BedrockForm<"VREDMAXU", 5, (outs GPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-13} = 0b1110001;
+  let Inst{19-13} = 0b0100101;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44418,9 +44386,9 @@ def VREDMAXU_reg_reg_W : BedrockForm<"VREDMAXU", 5, (outs GPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-13} = 0b1110001;
+  let Inst{19-13} = 0b0100101;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44433,9 +44401,9 @@ def VREDMAXU_reg_reg_L : BedrockForm<"VREDMAXU", 5, (outs GPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-13} = 0b1110001;
+  let Inst{19-13} = 0b0100101;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44448,9 +44416,9 @@ def VREDMAXU_reg_reg_Q : BedrockForm<"VREDMAXU", 5, (outs GPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-13} = 0b1110001;
+  let Inst{19-13} = 0b0100101;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44463,9 +44431,9 @@ def VREDMINS_ea_reg_B : BedrockForm<"VREDMINS", 6, (outs GPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b00;
-  let Inst{21-15} = 0b1110010;
+  let Inst{21-15} = 0b0100110;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44480,9 +44448,9 @@ def VREDMINS_ea_reg_W : BedrockForm<"VREDMINS", 6, (outs GPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b01;
-  let Inst{21-15} = 0b1110010;
+  let Inst{21-15} = 0b0100110;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44497,9 +44465,9 @@ def VREDMINS_ea_reg_L : BedrockForm<"VREDMINS", 6, (outs GPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b10;
-  let Inst{21-15} = 0b1110010;
+  let Inst{21-15} = 0b0100110;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44514,9 +44482,9 @@ def VREDMINS_ea_reg_Q : BedrockForm<"VREDMINS", 6, (outs GPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b11;
-  let Inst{21-15} = 0b1110010;
+  let Inst{21-15} = 0b0100110;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44531,9 +44499,9 @@ def VREDMINS_reg_reg_B : BedrockForm<"VREDMINS", 5, (outs GPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-13} = 0b1110010;
+  let Inst{19-13} = 0b0100110;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44546,9 +44514,9 @@ def VREDMINS_reg_reg_W : BedrockForm<"VREDMINS", 5, (outs GPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-13} = 0b1110010;
+  let Inst{19-13} = 0b0100110;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44561,9 +44529,9 @@ def VREDMINS_reg_reg_L : BedrockForm<"VREDMINS", 5, (outs GPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-13} = 0b1110010;
+  let Inst{19-13} = 0b0100110;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44576,9 +44544,9 @@ def VREDMINS_reg_reg_Q : BedrockForm<"VREDMINS", 5, (outs GPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-13} = 0b1110010;
+  let Inst{19-13} = 0b0100110;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44591,9 +44559,9 @@ def VREDMINU_ea_reg_B : BedrockForm<"VREDMINU", 6, (outs GPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b00;
-  let Inst{21-15} = 0b1110011;
+  let Inst{21-15} = 0b0100111;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44608,9 +44576,9 @@ def VREDMINU_ea_reg_W : BedrockForm<"VREDMINU", 6, (outs GPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b01;
-  let Inst{21-15} = 0b1110011;
+  let Inst{21-15} = 0b0100111;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44625,9 +44593,9 @@ def VREDMINU_ea_reg_L : BedrockForm<"VREDMINU", 6, (outs GPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b10;
-  let Inst{21-15} = 0b1110011;
+  let Inst{21-15} = 0b0100111;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44642,9 +44610,9 @@ def VREDMINU_ea_reg_Q : BedrockForm<"VREDMINU", 6, (outs GPR64:$dst), (ins PR:$g
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b11;
-  let Inst{21-15} = 0b1110011;
+  let Inst{21-15} = 0b0100111;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44659,9 +44627,9 @@ def VREDMINU_reg_reg_B : BedrockForm<"VREDMINU", 5, (outs GPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-13} = 0b1110011;
+  let Inst{19-13} = 0b0100111;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44674,9 +44642,9 @@ def VREDMINU_reg_reg_W : BedrockForm<"VREDMINU", 5, (outs GPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-13} = 0b1110011;
+  let Inst{19-13} = 0b0100111;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44689,9 +44657,9 @@ def VREDMINU_reg_reg_L : BedrockForm<"VREDMINU", 5, (outs GPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-13} = 0b1110011;
+  let Inst{19-13} = 0b0100111;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44704,9 +44672,9 @@ def VREDMINU_reg_reg_Q : BedrockForm<"VREDMINU", 5, (outs GPR64:$dst), (ins PR:$
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-13} = 0b1110011;
+  let Inst{19-13} = 0b0100111;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44719,9 +44687,9 @@ def VREDOR_ea_reg_B : BedrockForm<"VREDOR", 6, (outs GPR64:$dst), (ins PR:$gover
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b00;
-  let Inst{21-15} = 0b1111001;
+  let Inst{21-15} = 0b0100011;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44736,9 +44704,9 @@ def VREDOR_ea_reg_W : BedrockForm<"VREDOR", 6, (outs GPR64:$dst), (ins PR:$gover
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b01;
-  let Inst{21-15} = 0b1111001;
+  let Inst{21-15} = 0b0100011;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44753,9 +44721,9 @@ def VREDOR_ea_reg_L : BedrockForm<"VREDOR", 6, (outs GPR64:$dst), (ins PR:$gover
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b10;
-  let Inst{21-15} = 0b1111001;
+  let Inst{21-15} = 0b0100011;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44770,9 +44738,9 @@ def VREDOR_ea_reg_Q : BedrockForm<"VREDOR", 6, (outs GPR64:$dst), (ins PR:$gover
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b11;
-  let Inst{21-15} = 0b1111001;
+  let Inst{21-15} = 0b0100011;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44787,9 +44755,9 @@ def VREDOR_reg_reg_B : BedrockForm<"VREDOR", 5, (outs GPR64:$dst), (ins PR:$gove
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-13} = 0b1110111;
+  let Inst{19-13} = 0b0100011;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44802,9 +44770,9 @@ def VREDOR_reg_reg_W : BedrockForm<"VREDOR", 5, (outs GPR64:$dst), (ins PR:$gove
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-13} = 0b1110111;
+  let Inst{19-13} = 0b0100011;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44817,9 +44785,9 @@ def VREDOR_reg_reg_L : BedrockForm<"VREDOR", 5, (outs GPR64:$dst), (ins PR:$gove
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-13} = 0b1110111;
+  let Inst{19-13} = 0b0100011;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44832,9 +44800,9 @@ def VREDOR_reg_reg_Q : BedrockForm<"VREDOR", 5, (outs GPR64:$dst), (ins PR:$gove
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-13} = 0b1110111;
+  let Inst{19-13} = 0b0100011;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44847,9 +44815,9 @@ def VREDXOR_ea_reg_B : BedrockForm<"VREDXOR", 6, (outs GPR64:$dst), (ins PR:$gov
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b00;
-  let Inst{21-15} = 0b1111010;
+  let Inst{21-15} = 0b0101000;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44864,9 +44832,9 @@ def VREDXOR_ea_reg_W : BedrockForm<"VREDXOR", 6, (outs GPR64:$dst), (ins PR:$gov
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b01;
-  let Inst{21-15} = 0b1111010;
+  let Inst{21-15} = 0b0101000;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44881,9 +44849,9 @@ def VREDXOR_ea_reg_L : BedrockForm<"VREDXOR", 6, (outs GPR64:$dst), (ins PR:$gov
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b10;
-  let Inst{21-15} = 0b1111010;
+  let Inst{21-15} = 0b0101000;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44898,9 +44866,9 @@ def VREDXOR_ea_reg_Q : BedrockForm<"VREDXOR", 6, (outs GPR64:$dst), (ins PR:$gov
   bits<7> src;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000101;
   let Inst{23-22} = 0b11;
-  let Inst{21-15} = 0b1111010;
+  let Inst{21-15} = 0b0101000;
   let Inst{14-11} = govern{3-0};
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
@@ -44915,9 +44883,9 @@ def VREDXOR_reg_reg_B : BedrockForm<"VREDXOR", 5, (outs GPR64:$dst), (ins PR:$go
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-13} = 0b1111000;
+  let Inst{19-13} = 0b0101000;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44930,9 +44898,9 @@ def VREDXOR_reg_reg_W : BedrockForm<"VREDXOR", 5, (outs GPR64:$dst), (ins PR:$go
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-13} = 0b1111000;
+  let Inst{19-13} = 0b0101000;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44945,9 +44913,9 @@ def VREDXOR_reg_reg_L : BedrockForm<"VREDXOR", 5, (outs GPR64:$dst), (ins PR:$go
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-13} = 0b1111000;
+  let Inst{19-13} = 0b0101000;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44960,9 +44928,9 @@ def VREDXOR_reg_reg_Q : BedrockForm<"VREDXOR", 5, (outs GPR64:$dst), (ins PR:$go
   bits<5> src;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-13} = 0b1111000;
+  let Inst{19-13} = 0b0101000;
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
@@ -44985,9 +44953,9 @@ def VREVBYTE_ea_reg_W : BedrockForm<"VREVBYTE", 6, (outs VR:$dst), (ins PR:$gove
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b100000;
+  let Inst{21-16} = 0b000011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -45002,9 +44970,9 @@ def VREVBYTE_ea_reg_L : BedrockForm<"VREVBYTE", 6, (outs VR:$dst), (ins PR:$gove
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b100000;
+  let Inst{21-16} = 0b000011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -45019,9 +44987,9 @@ def VREVBYTE_ea_reg_Q : BedrockForm<"VREVBYTE", 6, (outs VR:$dst), (ins PR:$gove
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000010;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b100000;
+  let Inst{21-16} = 0b000011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -45035,9 +45003,9 @@ def VREVBYTE_reg_W : BedrockForm<"VREVBYTE", 4, (outs VR:$dst), (ins PR:$govern,
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b01;
-  let Inst{13-9} = 0b11010;
+  let Inst{13-9} = 0b00011;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -45048,9 +45016,9 @@ def VREVBYTE_reg_L : BedrockForm<"VREVBYTE", 4, (outs VR:$dst), (ins PR:$govern,
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b10;
-  let Inst{13-9} = 0b11010;
+  let Inst{13-9} = 0b00011;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -45061,9 +45029,9 @@ def VREVBYTE_reg_Q : BedrockForm<"VREVBYTE", 4, (outs VR:$dst), (ins PR:$govern,
   bits<4> govern;
   bits<5> dst;
   let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
+  let Inst{25-16} = 0b1111101110;
   let Inst{15-14} = 0b11;
-  let Inst{13-9} = 0b11010;
+  let Inst{13-9} = 0b00011;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
@@ -45075,9 +45043,9 @@ def VREVBYTE_reg_ea_W : BedrockForm<"VREVBYTE", 6, (outs), (ins PR:$govern, VR:$
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b100001;
+  let Inst{21-16} = 0b000011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -45092,9 +45060,9 @@ def VREVBYTE_reg_ea_L : BedrockForm<"VREVBYTE", 6, (outs), (ins PR:$govern, VR:$
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b100001;
+  let Inst{21-16} = 0b000011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -45109,9 +45077,9 @@ def VREVBYTE_reg_ea_Q : BedrockForm<"VREVBYTE", 6, (outs), (ins PR:$govern, VR:$
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000011;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b100001;
+  let Inst{21-16} = 0b000011;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -45126,9 +45094,9 @@ def VROL_ea_reg_B : BedrockForm<"VROL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b101101;
+  let Inst{21-16} = 0b010100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -45143,9 +45111,9 @@ def VROL_ea_reg_W : BedrockForm<"VROL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b101101;
+  let Inst{21-16} = 0b010100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -45160,9 +45128,9 @@ def VROL_ea_reg_L : BedrockForm<"VROL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b101101;
+  let Inst{21-16} = 0b010100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -45177,9 +45145,9 @@ def VROL_ea_reg_Q : BedrockForm<"VROL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b101101;
+  let Inst{21-16} = 0b010100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -45194,9 +45162,9 @@ def VROL_imm_ea_B : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b00;
-  let Inst{21-17} = 0b10011;
+  let Inst{21-17} = 0b00100;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -45212,9 +45180,9 @@ def VROL_imm_ea_W : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b01;
-  let Inst{21-17} = 0b10011;
+  let Inst{21-17} = 0b00100;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -45230,9 +45198,9 @@ def VROL_imm_ea_L : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b10;
-  let Inst{21-17} = 0b10011;
+  let Inst{21-17} = 0b00100;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -45248,9 +45216,9 @@ def VROL_imm_ea_Q : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b11;
-  let Inst{21-17} = 0b10011;
+  let Inst{21-17} = 0b00100;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -45266,9 +45234,9 @@ def VROL_imm_reg_B : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-15} = 0b10101;
+  let Inst{19-15} = 0b00100;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -45281,9 +45249,9 @@ def VROL_imm_reg_W : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-15} = 0b10101;
+  let Inst{19-15} = 0b00100;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -45296,9 +45264,9 @@ def VROL_imm_reg_L : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-15} = 0b10101;
+  let Inst{19-15} = 0b00100;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -45311,9 +45279,9 @@ def VROL_imm_reg_Q : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-15} = 0b10101;
+  let Inst{19-15} = 0b00100;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -45326,9 +45294,9 @@ def VROL_reg_ea_B : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b101111;
+  let Inst{21-16} = 0b010100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -45344,9 +45312,9 @@ def VROL_reg_ea_W : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b101111;
+  let Inst{21-16} = 0b010100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -45362,9 +45330,9 @@ def VROL_reg_ea_L : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b101111;
+  let Inst{21-16} = 0b010100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -45380,9 +45348,9 @@ def VROL_reg_ea_Q : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b101111;
+  let Inst{21-16} = 0b010100;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -45398,9 +45366,9 @@ def VROL_reg_reg_B : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b110001;
+  let Inst{19-14} = 0b010100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -45413,9 +45381,9 @@ def VROL_reg_reg_W : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b110001;
+  let Inst{19-14} = 0b010100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -45428,9 +45396,9 @@ def VROL_reg_reg_L : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b110001;
+  let Inst{19-14} = 0b010100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -45443,9 +45411,9 @@ def VROL_reg_reg_Q : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b110001;
+  let Inst{19-14} = 0b010100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -45458,9 +45426,9 @@ def VROR_ea_reg_B : BedrockForm<"VROR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b101100;
+  let Inst{21-16} = 0b010101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -45475,9 +45443,9 @@ def VROR_ea_reg_W : BedrockForm<"VROR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b101100;
+  let Inst{21-16} = 0b010101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -45492,9 +45460,9 @@ def VROR_ea_reg_L : BedrockForm<"VROR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b101100;
+  let Inst{21-16} = 0b010101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -45509,9 +45477,9 @@ def VROR_ea_reg_Q : BedrockForm<"VROR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b101100;
+  let Inst{21-16} = 0b010101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -45526,9 +45494,9 @@ def VROR_imm_ea_B : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b00;
-  let Inst{21-17} = 0b10010;
+  let Inst{21-17} = 0b00101;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -45544,9 +45512,9 @@ def VROR_imm_ea_W : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b01;
-  let Inst{21-17} = 0b10010;
+  let Inst{21-17} = 0b00101;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -45562,9 +45530,9 @@ def VROR_imm_ea_L : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b10;
-  let Inst{21-17} = 0b10010;
+  let Inst{21-17} = 0b00101;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -45580,9 +45548,9 @@ def VROR_imm_ea_Q : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b11;
-  let Inst{21-17} = 0b10010;
+  let Inst{21-17} = 0b00101;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -45598,9 +45566,9 @@ def VROR_imm_reg_B : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-15} = 0b10100;
+  let Inst{19-15} = 0b00101;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -45613,9 +45581,9 @@ def VROR_imm_reg_W : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-15} = 0b10100;
+  let Inst{19-15} = 0b00101;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -45628,9 +45596,9 @@ def VROR_imm_reg_L : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-15} = 0b10100;
+  let Inst{19-15} = 0b00101;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -45643,9 +45611,9 @@ def VROR_imm_reg_Q : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-15} = 0b10100;
+  let Inst{19-15} = 0b00101;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -45658,9 +45626,9 @@ def VROR_reg_ea_B : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b101110;
+  let Inst{21-16} = 0b010101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -45676,9 +45644,9 @@ def VROR_reg_ea_W : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b101110;
+  let Inst{21-16} = 0b010101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -45694,9 +45662,9 @@ def VROR_reg_ea_L : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b101110;
+  let Inst{21-16} = 0b010101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -45712,9 +45680,9 @@ def VROR_reg_ea_Q : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b101110;
+  let Inst{21-16} = 0b010101;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -45730,9 +45698,9 @@ def VROR_reg_reg_B : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b110000;
+  let Inst{19-14} = 0b010101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -45745,9 +45713,9 @@ def VROR_reg_reg_W : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b110000;
+  let Inst{19-14} = 0b010101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -45760,9 +45728,9 @@ def VROR_reg_reg_L : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b110000;
+  let Inst{19-14} = 0b010101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -45775,9 +45743,9 @@ def VROR_reg_reg_Q : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b110000;
+  let Inst{19-14} = 0b010101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -45790,9 +45758,9 @@ def VSAR_ea_reg_B : BedrockForm<"VSAR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b110110;
+  let Inst{21-16} = 0b010010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -45807,9 +45775,9 @@ def VSAR_ea_reg_W : BedrockForm<"VSAR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b110110;
+  let Inst{21-16} = 0b010010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -45824,9 +45792,9 @@ def VSAR_ea_reg_L : BedrockForm<"VSAR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b110110;
+  let Inst{21-16} = 0b010010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -45841,9 +45809,9 @@ def VSAR_ea_reg_Q : BedrockForm<"VSAR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b110110;
+  let Inst{21-16} = 0b010010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -45858,9 +45826,9 @@ def VSAR_imm_ea_B : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b00;
-  let Inst{21-17} = 0b11000;
+  let Inst{21-17} = 0b00010;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -45876,9 +45844,9 @@ def VSAR_imm_ea_W : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b01;
-  let Inst{21-17} = 0b11000;
+  let Inst{21-17} = 0b00010;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -45894,9 +45862,9 @@ def VSAR_imm_ea_L : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b10;
-  let Inst{21-17} = 0b11000;
+  let Inst{21-17} = 0b00010;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -45912,9 +45880,9 @@ def VSAR_imm_ea_Q : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b11;
-  let Inst{21-17} = 0b11000;
+  let Inst{21-17} = 0b00010;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -45930,9 +45898,9 @@ def VSAR_imm_reg_B : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-15} = 0b11001;
+  let Inst{19-15} = 0b00010;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -45945,9 +45913,9 @@ def VSAR_imm_reg_W : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-15} = 0b11001;
+  let Inst{19-15} = 0b00010;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -45960,9 +45928,9 @@ def VSAR_imm_reg_L : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-15} = 0b11001;
+  let Inst{19-15} = 0b00010;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -45975,9 +45943,9 @@ def VSAR_imm_reg_Q : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-15} = 0b11001;
+  let Inst{19-15} = 0b00010;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -45990,9 +45958,9 @@ def VSAR_reg_ea_B : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b110111;
+  let Inst{21-16} = 0b010010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -46008,9 +45976,9 @@ def VSAR_reg_ea_W : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b110111;
+  let Inst{21-16} = 0b010010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -46026,9 +45994,9 @@ def VSAR_reg_ea_L : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b110111;
+  let Inst{21-16} = 0b010010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -46044,9 +46012,9 @@ def VSAR_reg_ea_Q : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b110111;
+  let Inst{21-16} = 0b010010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -46062,9 +46030,9 @@ def VSAR_reg_reg_B : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b110110;
+  let Inst{19-14} = 0b010010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -46077,9 +46045,9 @@ def VSAR_reg_reg_W : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b110110;
+  let Inst{19-14} = 0b010010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -46092,9 +46060,9 @@ def VSAR_reg_reg_L : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b110110;
+  let Inst{19-14} = 0b010010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -46107,9 +46075,9 @@ def VSAR_reg_reg_Q : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b110110;
+  let Inst{19-14} = 0b010010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -46682,15 +46650,15 @@ def VSCATTER_scaled_disp_Q_I64 : BedrockForm<"VSCATTER", 6, (outs PR:$completion
   let Extension = Extension_VECTOR;
 }
 
-def VSCATTER_stride_B : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, GPR64:$address_stride),
+def VSCATTER_stride_B : BedrockForm<"VSCATTER", 5, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, GPR64:$address_stride),
     "vscatter.b\t$govern, $completion, $src, [$address_base + $address_stride]", "$completion = $completion_in"> {
   bits<4> govern;
   bits<4> completion;
   bits<5> src;
   bits<4> address_base;
   bits<4> address_stride;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000010100;
+  let Inst{39-38} = 0b11;
+  let Inst{33-24} = 0b1111110110;
   let Inst{23-22} = 0b00;
   let Inst{21} = 0b1;
   let Inst{20-17} = address_base{3-0};
@@ -46702,15 +46670,15 @@ def VSCATTER_stride_B : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins P
   let Extension = Extension_VECTOR;
 }
 
-def VSCATTER_stride_W : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, GPR64:$address_stride),
+def VSCATTER_stride_W : BedrockForm<"VSCATTER", 5, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, GPR64:$address_stride),
     "vscatter.w\t$govern, $completion, $src, [$address_base + $address_stride]", "$completion = $completion_in"> {
   bits<4> govern;
   bits<4> completion;
   bits<5> src;
   bits<4> address_base;
   bits<4> address_stride;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000010100;
+  let Inst{39-38} = 0b11;
+  let Inst{33-24} = 0b1111110110;
   let Inst{23-22} = 0b01;
   let Inst{21} = 0b1;
   let Inst{20-17} = address_base{3-0};
@@ -46722,15 +46690,15 @@ def VSCATTER_stride_W : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins P
   let Extension = Extension_VECTOR;
 }
 
-def VSCATTER_stride_L : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, GPR64:$address_stride),
+def VSCATTER_stride_L : BedrockForm<"VSCATTER", 5, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, GPR64:$address_stride),
     "vscatter.l\t$govern, $completion, $src, [$address_base + $address_stride]", "$completion = $completion_in"> {
   bits<4> govern;
   bits<4> completion;
   bits<5> src;
   bits<4> address_base;
   bits<4> address_stride;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000010100;
+  let Inst{39-38} = 0b11;
+  let Inst{33-24} = 0b1111110110;
   let Inst{23-22} = 0b10;
   let Inst{21} = 0b1;
   let Inst{20-17} = address_base{3-0};
@@ -46742,15 +46710,15 @@ def VSCATTER_stride_L : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins P
   let Extension = Extension_VECTOR;
 }
 
-def VSCATTER_stride_Q : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, GPR64:$address_stride),
+def VSCATTER_stride_Q : BedrockForm<"VSCATTER", 5, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, GPR64:$address_stride),
     "vscatter.q\t$govern, $completion, $src, [$address_base + $address_stride]", "$completion = $completion_in"> {
   bits<4> govern;
   bits<4> completion;
   bits<5> src;
   bits<4> address_base;
   bits<4> address_stride;
-  let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000010100;
+  let Inst{39-38} = 0b11;
+  let Inst{33-24} = 0b1111110110;
   let Inst{23-22} = 0b11;
   let Inst{21} = 0b1;
   let Inst{20-17} = address_base{3-0};
@@ -46768,9 +46736,9 @@ def VSHL_ea_reg_B : BedrockForm<"VSHL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b110011;
+  let Inst{21-16} = 0b010000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -46785,9 +46753,9 @@ def VSHL_ea_reg_W : BedrockForm<"VSHL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b110011;
+  let Inst{21-16} = 0b010000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -46802,9 +46770,9 @@ def VSHL_ea_reg_L : BedrockForm<"VSHL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b110011;
+  let Inst{21-16} = 0b010000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -46819,9 +46787,9 @@ def VSHL_ea_reg_Q : BedrockForm<"VSHL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b110011;
+  let Inst{21-16} = 0b010000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -46836,9 +46804,9 @@ def VSHL_imm_ea_B : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b00;
-  let Inst{21-17} = 0b10101;
+  let Inst{21-17} = 0b00000;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -46854,9 +46822,9 @@ def VSHL_imm_ea_W : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b01;
-  let Inst{21-17} = 0b10101;
+  let Inst{21-17} = 0b00000;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -46872,9 +46840,9 @@ def VSHL_imm_ea_L : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b10;
-  let Inst{21-17} = 0b10101;
+  let Inst{21-17} = 0b00000;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -46890,9 +46858,9 @@ def VSHL_imm_ea_Q : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b11;
-  let Inst{21-17} = 0b10101;
+  let Inst{21-17} = 0b00000;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -46908,9 +46876,9 @@ def VSHL_imm_reg_B : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-15} = 0b10111;
+  let Inst{19-15} = 0b00000;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -46923,9 +46891,9 @@ def VSHL_imm_reg_W : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-15} = 0b10111;
+  let Inst{19-15} = 0b00000;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -46938,9 +46906,9 @@ def VSHL_imm_reg_L : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-15} = 0b10111;
+  let Inst{19-15} = 0b00000;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -46953,9 +46921,9 @@ def VSHL_imm_reg_Q : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-15} = 0b10111;
+  let Inst{19-15} = 0b00000;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -46968,9 +46936,9 @@ def VSHL_reg_ea_B : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b110101;
+  let Inst{21-16} = 0b010000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -46986,9 +46954,9 @@ def VSHL_reg_ea_W : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b110101;
+  let Inst{21-16} = 0b010000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -47004,9 +46972,9 @@ def VSHL_reg_ea_L : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b110101;
+  let Inst{21-16} = 0b010000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -47022,9 +46990,9 @@ def VSHL_reg_ea_Q : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b110101;
+  let Inst{21-16} = 0b010000;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -47040,9 +47008,9 @@ def VSHL_reg_reg_B : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b110101;
+  let Inst{19-14} = 0b010000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -47055,9 +47023,9 @@ def VSHL_reg_reg_W : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b110101;
+  let Inst{19-14} = 0b010000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -47070,9 +47038,9 @@ def VSHL_reg_reg_L : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b110101;
+  let Inst{19-14} = 0b010000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -47085,9 +47053,9 @@ def VSHL_reg_reg_Q : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b110101;
+  let Inst{19-14} = 0b010000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -47100,9 +47068,9 @@ def VSHR_ea_reg_B : BedrockForm<"VSHR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b110010;
+  let Inst{21-16} = 0b010001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -47117,9 +47085,9 @@ def VSHR_ea_reg_W : BedrockForm<"VSHR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b110010;
+  let Inst{21-16} = 0b010001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -47134,9 +47102,9 @@ def VSHR_ea_reg_L : BedrockForm<"VSHR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b110010;
+  let Inst{21-16} = 0b010001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -47151,9 +47119,9 @@ def VSHR_ea_reg_Q : BedrockForm<"VSHR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> count;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b110010;
+  let Inst{21-16} = 0b010001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = count{6-0};
@@ -47168,9 +47136,9 @@ def VSHR_imm_ea_B : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b00;
-  let Inst{21-17} = 0b10100;
+  let Inst{21-17} = 0b00001;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -47186,9 +47154,9 @@ def VSHR_imm_ea_W : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b01;
-  let Inst{21-17} = 0b10100;
+  let Inst{21-17} = 0b00001;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -47204,9 +47172,9 @@ def VSHR_imm_ea_L : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b10;
-  let Inst{21-17} = 0b10100;
+  let Inst{21-17} = 0b00001;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -47222,9 +47190,9 @@ def VSHR_imm_ea_Q : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, uimm6:$count
   bits<6> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000100;
   let Inst{23-22} = 0b11;
-  let Inst{21-17} = 0b10100;
+  let Inst{21-17} = 0b00001;
   let Inst{16-13} = govern{3-0};
   let Inst{12-7} = count{5-0};
   let Inst{6-0} = dst{6-0};
@@ -47240,9 +47208,9 @@ def VSHR_imm_reg_B : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-15} = 0b10110;
+  let Inst{19-15} = 0b00001;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -47255,9 +47223,9 @@ def VSHR_imm_reg_W : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-15} = 0b10110;
+  let Inst{19-15} = 0b00001;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -47270,9 +47238,9 @@ def VSHR_imm_reg_L : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-15} = 0b10110;
+  let Inst{19-15} = 0b00001;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -47285,9 +47253,9 @@ def VSHR_imm_reg_Q : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, uim
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-15} = 0b10110;
+  let Inst{19-15} = 0b00001;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -47300,9 +47268,9 @@ def VSHR_reg_ea_B : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b110100;
+  let Inst{21-16} = 0b010001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -47318,9 +47286,9 @@ def VSHR_reg_ea_W : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b110100;
+  let Inst{21-16} = 0b010001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -47336,9 +47304,9 @@ def VSHR_reg_ea_L : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b110100;
+  let Inst{21-16} = 0b010001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -47354,9 +47322,9 @@ def VSHR_reg_ea_Q : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, VR:$count, m
   bits<5> count;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b110100;
+  let Inst{21-16} = 0b010001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = count{4-0};
   let Inst{6-0} = dst{6-0};
@@ -47372,9 +47340,9 @@ def VSHR_reg_reg_B : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b110100;
+  let Inst{19-14} = 0b010001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -47387,9 +47355,9 @@ def VSHR_reg_reg_W : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b110100;
+  let Inst{19-14} = 0b010001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -47402,9 +47370,9 @@ def VSHR_reg_reg_L : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b110100;
+  let Inst{19-14} = 0b010001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -47417,9 +47385,9 @@ def VSHR_reg_reg_Q : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b110100;
+  let Inst{19-14} = 0b010001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
@@ -47433,7 +47401,7 @@ def VSLICE_reg_imm_reg_B : BedrockForm<"VSLICE", 5, (outs VR:$dst), (ins PR:$gov
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001011;
+  let Inst{33-22} = 0b111111001010;
   let Inst{21-20} = 0b00;
   let Inst{19-16} = govern{3-0};
   let Inst{15-11} = src{4-0};
@@ -47449,7 +47417,7 @@ def VSLICE_reg_imm_reg_W : BedrockForm<"VSLICE", 5, (outs VR:$dst), (ins PR:$gov
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001011;
+  let Inst{33-22} = 0b111111001010;
   let Inst{21-20} = 0b01;
   let Inst{19-16} = govern{3-0};
   let Inst{15-11} = src{4-0};
@@ -47465,7 +47433,7 @@ def VSLICE_reg_imm_reg_L : BedrockForm<"VSLICE", 5, (outs VR:$dst), (ins PR:$gov
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001011;
+  let Inst{33-22} = 0b111111001010;
   let Inst{21-20} = 0b10;
   let Inst{19-16} = govern{3-0};
   let Inst{15-11} = src{4-0};
@@ -47481,7 +47449,7 @@ def VSLICE_reg_imm_reg_Q : BedrockForm<"VSLICE", 5, (outs VR:$dst), (ins PR:$gov
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001011;
+  let Inst{33-22} = 0b111111001010;
   let Inst{21-20} = 0b11;
   let Inst{19-16} = govern{3-0};
   let Inst{15-11} = src{4-0};
@@ -47496,9 +47464,9 @@ def VSLIDEDN_imm_reg_B : BedrockForm<"VSLIDEDN", 5, (outs VR:$dst), (ins PR:$gov
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-15} = 0b10001;
+  let Inst{19-15} = 0b00111;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -47511,9 +47479,9 @@ def VSLIDEDN_imm_reg_W : BedrockForm<"VSLIDEDN", 5, (outs VR:$dst), (ins PR:$gov
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-15} = 0b10001;
+  let Inst{19-15} = 0b00111;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -47526,9 +47494,9 @@ def VSLIDEDN_imm_reg_L : BedrockForm<"VSLIDEDN", 5, (outs VR:$dst), (ins PR:$gov
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-15} = 0b10001;
+  let Inst{19-15} = 0b00111;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -47541,9 +47509,9 @@ def VSLIDEDN_imm_reg_Q : BedrockForm<"VSLIDEDN", 5, (outs VR:$dst), (ins PR:$gov
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-15} = 0b10001;
+  let Inst{19-15} = 0b00111;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -47556,9 +47524,9 @@ def VSLIDEUP_imm_reg_B : BedrockForm<"VSLIDEUP", 5, (outs VR:$dst), (ins PR:$gov
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
-  let Inst{19-15} = 0b10000;
+  let Inst{19-15} = 0b00110;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -47571,9 +47539,9 @@ def VSLIDEUP_imm_reg_W : BedrockForm<"VSLIDEUP", 5, (outs VR:$dst), (ins PR:$gov
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
-  let Inst{19-15} = 0b10000;
+  let Inst{19-15} = 0b00110;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -47586,9 +47554,9 @@ def VSLIDEUP_imm_reg_L : BedrockForm<"VSLIDEUP", 5, (outs VR:$dst), (ins PR:$gov
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
-  let Inst{19-15} = 0b10000;
+  let Inst{19-15} = 0b00110;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -47601,9 +47569,9 @@ def VSLIDEUP_imm_reg_Q : BedrockForm<"VSLIDEUP", 5, (outs VR:$dst), (ins PR:$gov
   bits<6> count;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
-  let Inst{19-15} = 0b10000;
+  let Inst{19-15} = 0b00110;
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
@@ -47616,9 +47584,9 @@ def VSUB_ea_reg_B : BedrockForm<"VSUB", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b000010;
+  let Inst{21-16} = 0b000001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -47633,9 +47601,9 @@ def VSUB_ea_reg_W : BedrockForm<"VSUB", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000010;
+  let Inst{21-16} = 0b000001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -47650,9 +47618,9 @@ def VSUB_ea_reg_L : BedrockForm<"VSUB", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000010;
+  let Inst{21-16} = 0b000001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -47667,9 +47635,9 @@ def VSUB_ea_reg_Q : BedrockForm<"VSUB", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000010;
+  let Inst{21-16} = 0b000001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -47684,9 +47652,9 @@ def VSUB_reg_ea_B : BedrockForm<"VSUB", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b000011;
+  let Inst{21-16} = 0b000001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -47702,9 +47670,9 @@ def VSUB_reg_ea_W : BedrockForm<"VSUB", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b000011;
+  let Inst{21-16} = 0b000001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -47720,9 +47688,9 @@ def VSUB_reg_ea_L : BedrockForm<"VSUB", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b000011;
+  let Inst{21-16} = 0b000001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -47738,9 +47706,9 @@ def VSUB_reg_ea_Q : BedrockForm<"VSUB", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000101;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b000011;
+  let Inst{21-16} = 0b000001;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -47750,60 +47718,56 @@ def VSUB_reg_ea_Q : BedrockForm<"VSUB", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Extension = Extension_VECTOR;
 }
 
-def VSUB_reg_reg_B : BedrockForm<"VSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VSUB_reg_reg_B : BedrockForm<"VSUB", 4, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vsub.b\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b000001;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101001;
+  let Inst{15-14} = 0b00;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VSUB_reg_reg_W : BedrockForm<"VSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VSUB_reg_reg_W : BedrockForm<"VSUB", 4, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vsub.w\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b000001;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101001;
+  let Inst{15-14} = 0b01;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VSUB_reg_reg_L : BedrockForm<"VSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VSUB_reg_reg_L : BedrockForm<"VSUB", 4, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vsub.l\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b000001;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101001;
+  let Inst{15-14} = 0b10;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VSUB_reg_reg_Q : BedrockForm<"VSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VSUB_reg_reg_Q : BedrockForm<"VSUB", 4, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vsub.q\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
-  let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111011111;
-  let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b000001;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101001;
+  let Inst{15-14} = 0b11;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -47817,7 +47781,7 @@ def VTESTNZ_reg_ea_reg_B : BedrockForm<"VTESTNZ", 6, (outs PR:$dst), (ins PR:$go
   bits<7> rhs;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000110;
   let Inst{23-22} = 0b00;
   let Inst{21-20} = 0b11;
   let Inst{19-16} = govern{3-0};
@@ -47836,7 +47800,7 @@ def VTESTNZ_reg_ea_reg_W : BedrockForm<"VTESTNZ", 6, (outs PR:$dst), (ins PR:$go
   bits<7> rhs;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000110;
   let Inst{23-22} = 0b01;
   let Inst{21-20} = 0b11;
   let Inst{19-16} = govern{3-0};
@@ -47855,7 +47819,7 @@ def VTESTNZ_reg_ea_reg_L : BedrockForm<"VTESTNZ", 6, (outs PR:$dst), (ins PR:$go
   bits<7> rhs;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000110;
   let Inst{23-22} = 0b10;
   let Inst{21-20} = 0b11;
   let Inst{19-16} = govern{3-0};
@@ -47874,7 +47838,7 @@ def VTESTNZ_reg_ea_reg_Q : BedrockForm<"VTESTNZ", 6, (outs PR:$dst), (ins PR:$go
   bits<7> rhs;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000110;
   let Inst{23-22} = 0b11;
   let Inst{21-20} = 0b11;
   let Inst{19-16} = govern{3-0};
@@ -47893,7 +47857,7 @@ def VTESTNZ_regs_B : BedrockForm<"VTESTNZ", 5, (outs PR:$dst), (ins PR:$govern, 
   bits<5> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
   let Inst{19-18} = 0b11;
   let Inst{17-14} = govern{3-0};
@@ -47910,7 +47874,7 @@ def VTESTNZ_regs_W : BedrockForm<"VTESTNZ", 5, (outs PR:$dst), (ins PR:$govern, 
   bits<5> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
   let Inst{19-18} = 0b11;
   let Inst{17-14} = govern{3-0};
@@ -47927,7 +47891,7 @@ def VTESTNZ_regs_L : BedrockForm<"VTESTNZ", 5, (outs PR:$dst), (ins PR:$govern, 
   bits<5> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
   let Inst{19-18} = 0b11;
   let Inst{17-14} = govern{3-0};
@@ -47944,7 +47908,7 @@ def VTESTNZ_regs_Q : BedrockForm<"VTESTNZ", 5, (outs PR:$dst), (ins PR:$govern, 
   bits<5> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
   let Inst{19-18} = 0b11;
   let Inst{17-14} = govern{3-0};
@@ -47961,7 +47925,7 @@ def VTESTZ_reg_ea_reg_B : BedrockForm<"VTESTZ", 6, (outs PR:$dst), (ins PR:$gove
   bits<7> rhs;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000110;
   let Inst{23-22} = 0b00;
   let Inst{21-20} = 0b10;
   let Inst{19-16} = govern{3-0};
@@ -47980,7 +47944,7 @@ def VTESTZ_reg_ea_reg_W : BedrockForm<"VTESTZ", 6, (outs PR:$dst), (ins PR:$gove
   bits<7> rhs;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000110;
   let Inst{23-22} = 0b01;
   let Inst{21-20} = 0b10;
   let Inst{19-16} = govern{3-0};
@@ -47999,7 +47963,7 @@ def VTESTZ_reg_ea_reg_L : BedrockForm<"VTESTZ", 6, (outs PR:$dst), (ins PR:$gove
   bits<7> rhs;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000110;
   let Inst{23-22} = 0b10;
   let Inst{21-20} = 0b10;
   let Inst{19-16} = govern{3-0};
@@ -48018,7 +47982,7 @@ def VTESTZ_reg_ea_reg_Q : BedrockForm<"VTESTZ", 6, (outs PR:$dst), (ins PR:$gove
   bits<7> rhs;
   bits<4> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000010;
+  let Inst{41-24} = 0b111111100001000110;
   let Inst{23-22} = 0b11;
   let Inst{21-20} = 0b10;
   let Inst{19-16} = govern{3-0};
@@ -48037,7 +48001,7 @@ def VTESTZ_regs_B : BedrockForm<"VTESTZ", 5, (outs PR:$dst), (ins PR:$govern, VR
   bits<5> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b00;
   let Inst{19-18} = 0b10;
   let Inst{17-14} = govern{3-0};
@@ -48054,7 +48018,7 @@ def VTESTZ_regs_W : BedrockForm<"VTESTZ", 5, (outs PR:$dst), (ins PR:$govern, VR
   bits<5> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b01;
   let Inst{19-18} = 0b10;
   let Inst{17-14} = govern{3-0};
@@ -48071,7 +48035,7 @@ def VTESTZ_regs_L : BedrockForm<"VTESTZ", 5, (outs PR:$dst), (ins PR:$govern, VR
   bits<5> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b10;
   let Inst{19-18} = 0b10;
   let Inst{17-14} = govern{3-0};
@@ -48088,7 +48052,7 @@ def VTESTZ_regs_Q : BedrockForm<"VTESTZ", 5, (outs PR:$dst), (ins PR:$govern, VR
   bits<5> rhs;
   bits<4> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001001;
   let Inst{21-20} = 0b11;
   let Inst{19-18} = 0b10;
   let Inst{17-14} = govern{3-0};
@@ -48116,9 +48080,9 @@ def VTRNHI_reg_reg_B : BedrockForm<"VTRNHI", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b100101;
+  let Inst{19-14} = 0b011101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48131,9 +48095,9 @@ def VTRNHI_reg_reg_W : BedrockForm<"VTRNHI", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b100101;
+  let Inst{19-14} = 0b011101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48146,9 +48110,9 @@ def VTRNHI_reg_reg_L : BedrockForm<"VTRNHI", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b100101;
+  let Inst{19-14} = 0b011101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48161,9 +48125,9 @@ def VTRNHI_reg_reg_Q : BedrockForm<"VTRNHI", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b100101;
+  let Inst{19-14} = 0b011101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48176,9 +48140,9 @@ def VTRNLO_reg_reg_B : BedrockForm<"VTRNLO", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b100100;
+  let Inst{19-14} = 0b011100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48191,9 +48155,9 @@ def VTRNLO_reg_reg_W : BedrockForm<"VTRNLO", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b100100;
+  let Inst{19-14} = 0b011100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48206,9 +48170,9 @@ def VTRNLO_reg_reg_L : BedrockForm<"VTRNLO", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b100100;
+  let Inst{19-14} = 0b011100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48221,9 +48185,9 @@ def VTRNLO_reg_reg_Q : BedrockForm<"VTRNLO", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b100100;
+  let Inst{19-14} = 0b011100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48236,9 +48200,9 @@ def VTRUNCB_reg_reg_W : BedrockForm<"VTRUNCB", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b001001;
+  let Inst{19-14} = 0b101100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48251,9 +48215,9 @@ def VTRUNCB_reg_reg_L : BedrockForm<"VTRUNCB", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b001001;
+  let Inst{19-14} = 0b101100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48266,24 +48230,22 @@ def VTRUNCB_reg_reg_Q : BedrockForm<"VTRUNCB", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b001001;
+  let Inst{19-14} = 0b101100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
   let Extension = Extension_VECTOR;
 }
 
-def VTRUNCL_reg_reg_Q : BedrockForm<"VTRUNCL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+def VTRUNCL_reg_reg : BedrockForm<"VTRUNCL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
     "vtruncl.q\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b001000;
+  let Inst{33-14} = 0b11111100100000101100;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48296,9 +48258,9 @@ def VTRUNCW_reg_reg_L : BedrockForm<"VTRUNCW", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b000111;
+  let Inst{33-21} = 0b1111110010001;
+  let Inst{20} = 0b0;
+  let Inst{19-14} = 0b101101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48311,9 +48273,9 @@ def VTRUNCW_reg_reg_Q : BedrockForm<"VTRUNCW", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001010;
-  let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b000111;
+  let Inst{33-21} = 0b1111110010001;
+  let Inst{20} = 0b1;
+  let Inst{19-14} = 0b101101;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48326,9 +48288,9 @@ def VUZIPHI_reg_reg_B : BedrockForm<"VUZIPHI", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b100111;
+  let Inst{19-14} = 0b011011;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48341,9 +48303,9 @@ def VUZIPHI_reg_reg_W : BedrockForm<"VUZIPHI", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b100111;
+  let Inst{19-14} = 0b011011;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48356,9 +48318,9 @@ def VUZIPHI_reg_reg_L : BedrockForm<"VUZIPHI", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b100111;
+  let Inst{19-14} = 0b011011;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48371,9 +48333,9 @@ def VUZIPHI_reg_reg_Q : BedrockForm<"VUZIPHI", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b100111;
+  let Inst{19-14} = 0b011011;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48386,9 +48348,9 @@ def VUZIPLO_reg_reg_B : BedrockForm<"VUZIPLO", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b100110;
+  let Inst{19-14} = 0b011010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48401,9 +48363,9 @@ def VUZIPLO_reg_reg_W : BedrockForm<"VUZIPLO", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b100110;
+  let Inst{19-14} = 0b011010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48416,9 +48378,9 @@ def VUZIPLO_reg_reg_L : BedrockForm<"VUZIPLO", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b100110;
+  let Inst{19-14} = 0b011010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48431,9 +48393,9 @@ def VUZIPLO_reg_reg_Q : BedrockForm<"VUZIPLO", 5, (outs VR:$dst), (ins PR:$gover
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b100110;
+  let Inst{19-14} = 0b011010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48446,9 +48408,9 @@ def VXOR_ea_reg_B : BedrockForm<"VXOR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b100010;
+  let Inst{21-16} = 0b001010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -48463,9 +48425,9 @@ def VXOR_ea_reg_W : BedrockForm<"VXOR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b100010;
+  let Inst{21-16} = 0b001010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -48480,9 +48442,9 @@ def VXOR_ea_reg_L : BedrockForm<"VXOR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b100010;
+  let Inst{21-16} = 0b001010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -48497,9 +48459,9 @@ def VXOR_ea_reg_Q : BedrockForm<"VXOR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   bits<7> src;
   bits<5> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000000;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b100010;
+  let Inst{21-16} = 0b001010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
@@ -48514,9 +48476,9 @@ def VXOR_reg_ea_B : BedrockForm<"VXOR", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b00;
-  let Inst{21-16} = 0b100011;
+  let Inst{21-16} = 0b001010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -48532,9 +48494,9 @@ def VXOR_reg_ea_W : BedrockForm<"VXOR", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b01;
-  let Inst{21-16} = 0b100011;
+  let Inst{21-16} = 0b001010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -48550,9 +48512,9 @@ def VXOR_reg_ea_L : BedrockForm<"VXOR", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b10;
-  let Inst{21-16} = 0b100011;
+  let Inst{21-16} = 0b001010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -48568,9 +48530,9 @@ def VXOR_reg_ea_Q : BedrockForm<"VXOR", 6, (outs), (ins PR:$govern, VR:$src, mem
   bits<5> src;
   bits<7> dst;
   let Inst{47-46} = 0b11;
-  let Inst{41-24} = 0b111111100000000011;
+  let Inst{41-24} = 0b111111100001000001;
   let Inst{23-22} = 0b11;
-  let Inst{21-16} = 0b100011;
+  let Inst{21-16} = 0b001010;
   let Inst{15-12} = govern{3-0};
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
@@ -48586,9 +48548,9 @@ def VXOR_reg_reg_B : BedrockForm<"VXOR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b100111;
+  let Inst{19-14} = 0b001010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48601,9 +48563,9 @@ def VXOR_reg_reg_W : BedrockForm<"VXOR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b100111;
+  let Inst{19-14} = 0b001010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48616,9 +48578,9 @@ def VXOR_reg_reg_L : BedrockForm<"VXOR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b100111;
+  let Inst{19-14} = 0b001010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48631,9 +48593,9 @@ def VXOR_reg_reg_Q : BedrockForm<"VXOR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001101;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b100111;
+  let Inst{19-14} = 0b001010;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48646,9 +48608,9 @@ def VZIPHI_reg_reg_B : BedrockForm<"VZIPHI", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b101001;
+  let Inst{19-14} = 0b011001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48661,9 +48623,9 @@ def VZIPHI_reg_reg_W : BedrockForm<"VZIPHI", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b101001;
+  let Inst{19-14} = 0b011001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48676,9 +48638,9 @@ def VZIPHI_reg_reg_L : BedrockForm<"VZIPHI", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b101001;
+  let Inst{19-14} = 0b011001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48691,9 +48653,9 @@ def VZIPHI_reg_reg_Q : BedrockForm<"VZIPHI", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b101001;
+  let Inst{19-14} = 0b011001;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48706,9 +48668,9 @@ def VZIPLO_reg_reg_B : BedrockForm<"VZIPLO", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b00;
-  let Inst{19-14} = 0b101000;
+  let Inst{19-14} = 0b011000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48721,9 +48683,9 @@ def VZIPLO_reg_reg_W : BedrockForm<"VZIPLO", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b01;
-  let Inst{19-14} = 0b101000;
+  let Inst{19-14} = 0b011000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48736,9 +48698,9 @@ def VZIPLO_reg_reg_L : BedrockForm<"VZIPLO", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b10;
-  let Inst{19-14} = 0b101000;
+  let Inst{19-14} = 0b011000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48751,9 +48713,9 @@ def VZIPLO_reg_reg_Q : BedrockForm<"VZIPLO", 5, (outs VR:$dst), (ins PR:$govern,
   bits<5> src;
   bits<5> dst;
   let Inst{39-38} = 0b11;
-  let Inst{33-22} = 0b111111001110;
+  let Inst{33-22} = 0b111111001000;
   let Inst{21-20} = 0b11;
-  let Inst{19-14} = 0b101000;
+  let Inst{19-14} = 0b011000;
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
@@ -48915,7 +48877,7 @@ def WRVSTATUS_reg : BedrockForm<"WRVSTATUS", 5, (outs), (ins GPR64:$src),
     "wrvstatus\t$src", ""> {
   bits<4> src;
   let Inst{39-38} = 0b11;
-  let Inst{33-4} = 0b111111011101000000000000000001;
+  let Inst{33-4} = 0b111111000001001000000100000001;
   let Inst{3-0} = src{3-0};
   let hasSideEffects = 1;
   let Extension = Extension_VECTOR;

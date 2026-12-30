@@ -460,25 +460,26 @@ defm : VectorShiftImmPats<rotl, "VROL">;
 defm : VectorShiftImmPats<rotr, "VROR">;
 
 // Extensions inside an element.
-foreach Ext = [["B", "W", "nxv8i8"], ["B", "L", "nxv4i8"], ["W", "L", "nxv4i16"],
-               ["B", "Q", "nxv2i8"], ["W", "Q", "nxv2i16"],
-               ["L", "Q", "nxv2i32"]] in {
+foreach Ext = [["", "W", "nxv8i8"], ["_B", "L", "nxv4i8"],
+               ["_W", "L", "nxv4i16"], ["_b", "Q", "nxv2i8"],
+               ["_w", "Q", "nxv2i16"], ["_l", "Q", "nxv2i32"]] in {
   defvar T = !cast<VectorType>("TypeV"#Ext[1]);
   def : Pat<(T.VT (sext_inreg T.VT:$src, !cast<ValueType>(Ext[2]))),
-            (!cast<Instruction>("VEXTS"#Ext[1]#"_reg_reg_"#Ext[0])
+            (!cast<Instruction>("VEXTS"#Ext[1]#"_reg_reg"#Ext[0])
                 AllActive, VR:$src, VR:$src)>;
 }
 
 // The same for a value that is not negative.
-foreach Ext = [["B", "W"], ["B", "L"], ["W", "L"], ["B", "Q"], ["W", "Q"],
-               ["L", "Q"]] in {
+foreach Ext = [["", "W", "B"], ["_B", "L", "B"], ["_W", "L", "W"],
+               ["_b", "Q", "B"], ["_w", "Q", "W"],
+               ["_l", "Q", "L"]] in {
   defvar T = !cast<VectorType>("TypeV"#Ext[1]);
-  defvar Mask = !cond(!eq(Ext[0], "B"): 0xff, !eq(Ext[0], "W"): 0xffff,
+  defvar Mask = !cond(!eq(Ext[2], "B"): 0xff, !eq(Ext[2], "W"): 0xffff,
                       true: 0xffffffff);
   let AddedComplexity = 10 in
   def : Pat<(T.VT (and T.VT:$src, (T.VT (splat_vector
                                              (T.Element Mask))))),
-            (!cast<Instruction>("VEXTZ"#Ext[1]#"_reg_reg_"#Ext[0])
+            (!cast<Instruction>("VEXTZ"#Ext[1]#"_reg_reg"#Ext[0])
                 AllActive, VR:$src, VR:$src)>;
 }
 
@@ -577,7 +578,7 @@ foreach Pair = [["L", "S"], ["Q", "D"]] in {
 def : Pat<(nxv2f64 (fpextend nxv2f32:$src)),
           (VFCVTD_reg_reg_S AllActive, VR:$src, VR:$src)>;
 def : Pat<(nxv2f32 (fpround nxv2f64:$src)),
-          (VFCVTS_reg_reg_D AllActive, VR:$src, VR:$src)>;
+          (VFCVTS_reg_reg_d AllActive, VR:$src, VR:$src)>;
 def : Pat<(nxv2i64 (fp_to_sint nxv2f32:$src)),
           (VFCVTQ_reg_reg_S AllActive, VR:$src, VR:$src)>;
 def : Pat<(nxv2i64 (fp_to_uint nxv2f32:$src)),

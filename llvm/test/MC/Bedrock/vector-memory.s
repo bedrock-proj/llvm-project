@@ -5,7 +5,7 @@
 ; RUN:   | sed '/.text/d' | sed 's/.*encoding: //g' \
 ; RUN:   | llvm-mc -triple=bedrock -disassemble -show-encoding | FileCheck %s
 
-; CHECK: vgather.b p1, p2, [r1 + r3], v4 {{.*}}encoding: [0xcf,0xf8,0x14,0x02,0x24,0x64]
+; CHECK: vgather.b p1, p2, [r1 + r3], v4 {{.*}}encoding: [0xcb,0xf6,0x02,0x24,0x64]
 vgather.b p1, p2, [r1 + r3], v4
 ; CHECK: vgather.w p1, p2, [r1 + v3], v4 {{.*}}encoding: [0xcf,0xf8,0x10,0x44,0x48,0x83]
 vgather.w p1, p2, [r1 + v3], v4
@@ -27,7 +27,7 @@ vgather.b p1, p2, [r1 + v3 * 1 - 16!l], v4
 vgather.b p1, p2, [r1 + v3 * 1 + 0], v4
 ; CHECK: vgather.b p1, p2, [r1 + v3 * 1 + 20015998343868], v4 {{.*}}encoding: [0xef,0xf8,0x0b,0x04,0x48,0x83,0xbc,0x9a,0x78,0x56,0x34,0x12,0x00,0x00]
 vgather.b p1, p2, [r1 + v3 * 1 + 0x123456789abc], v4
-; CHECK: vscatter.b p1, p2, v4, [r1 + r3] {{.*}}encoding: [0xcf,0xf8,0x14,0x22,0x24,0x64]
+; CHECK: vscatter.b p1, p2, v4, [r1 + r3] {{.*}}encoding: [0xcb,0xf6,0x22,0x24,0x64]
 vscatter.b p1, p2, v4, [r1 + r3]
 ; CHECK: vscatter.q p1, p2, v4, [v3] {{.*}}encoding: [0xcf,0xf8,0x15,0x44,0x48,0x83]
 vscatter.q p1, p2, v4, [v3]
