@@ -327,6 +327,7 @@ private:
   bool parseMnemonic(StringRef Name, SMLoc Loc, OperandVector &Operands);
   bool parseOperand(StringRef Name, OperandVector &Operands);
   bool parseEA(OperandVector &Operands);
+  bool parseElementAddress(OperandVector &Operands);
   bool parseRepeatBody(OperandVector &Operands);
   bool parseExpression(const MCExpr *&Expr, SMLoc &End);
   bool parsePayloadSize(unsigned &Bytes, SMLoc &End);
@@ -495,7 +496,9 @@ bool BedrockAsmParser::parseOperand(StringRef Name, OperandVector &Operands) {
   MCRegister Reg;
   SMLoc End;
   if (getTok().is(AsmToken::LBrac))
-    return parseEA(Operands);
+    return Name.starts_with("vgather.") || Name.starts_with("vscatter.")
+               ? parseElementAddress(Operands)
+               : parseEA(Operands);
   // The mnemonic, the condition and the counter come before the body.
   if (Operands.size() == 3 &&
       static_cast<BedrockOperand &>(*Operands[0]).getToken() == "rep")
@@ -784,6 +787,53 @@ bool BedrockAsmParser::parseEA(OperandVector &Operands) {
       return Error(Start, "no addressing mode has these parts");
   }
   Operands.push_back(std::make_unique<BedrockOperand>(EA, Start, End));
+  return false;
+}
+
+/// The address operand of a gather or a scatter, which is not an EA. Its parts are
+/// operands, with the characters between them as tokens.
+bool BedrockAsmParser::parseElementAddress(OperandVector &Operands) {
+  auto AddToken = [&] {
+    AsmToken Token = getTok();
+    Operands.push_back(std::make_unique<BedrockOperand>(
+        BedrockOperand::Token{Token.getString()}, Token.getLoc(),
+        Token.getEndLoc()));
+    Lex();
+  };
+  auto AddRegister = [&] {
+    MCRegister Reg;
+    SMLoc Start, End;
+    if (parseRegister(Reg, Start, End))
+      return true;
+    Operands.push_back(std::make_unique<BedrockOperand>(Reg, Start, End));
+    return false;
+  };
+
+  AddToken(); // [
+  if (AddRegister())
+    return true;
+  if (getTok().is(AsmToken::Plus)) {
+    AddToken();
+    if (AddRegister())
+      return true;
+    if (getTok().is(AsmToken::Star)) {
+      AddToken();
+      if (getTok().isNot(AsmToken::Integer))
+        return TokError("expected the scale of the index");
+      AddToken();
+      // The sign before the displacement is a part of it.
+      if (getTok().is(AsmToken::Plus) || getTok().is(AsmToken::Minus)) {
+        SMLoc Start = getTok().getLoc(), End;
+        BedrockOperand::Immediate Imm;
+        if (parseExpression(Imm.Expr, End) || parsePayloadSize(Imm.Bytes, End))
+          return true;
+        Operands.push_back(std::make_unique<BedrockOperand>(Imm, Start, End));
+      }
+    }
+  }
+  if (getTok().isNot(AsmToken::RBrac))
+    return TokError("expected ']'");
+  AddToken();
   return false;
 }
 

@@ -108,6 +108,23 @@ void BedrockInstPrinter::printUImm(const MCInst *MI, unsigned OpNo,
   }
 }
 
+void BedrockInstPrinter::printElementDisplacement(const MCInst *MI,
+                                                  unsigned OpNo,
+                                                  raw_ostream &O) {
+  const MCOperand &Op = MI->getOperand(OpNo);
+  if (Op.isExpr() || Op.getImm() >= 0) {
+    O << " + ";
+    return printImm<64>(MI, OpNo, O);
+  }
+  const int64_t Value = Op.getImm();
+  O << " - " << -static_cast<uint64_t>(Value);
+  // Say the size if a shorter payload takes the value.
+  const unsigned Payload =
+      BedrockII::getOperandPayloadBytes(MII.get(MI->getOpcode()), OpNo);
+  if (Payload > 1 && isIntN(4 * Payload, Value))
+    printPayloadSize(Payload, O);
+}
+
 /// A finite value as a hexadecimal floating constant, and any other as its
 /// encoding.
 static void printFloat(uint64_t Value, unsigned Bits, raw_ostream &O) {

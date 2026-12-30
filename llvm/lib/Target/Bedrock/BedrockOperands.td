@@ -88,6 +88,16 @@ foreach Width = OperationWidths in {
         PayloadImm<Width, !cast<ImmAsmOperand>("AsmImmI"#Bits#"W"#Width)>;
 }
 
+// The displacement of an element address, which writes its sign after the scale.
+foreach Bits = [8, 16, 32, 64] in
+  def elem_disp_i#Bits : Operand<i64> {
+    let ParserMatchClass = !cast<ImmAsmOperand>("AsmImmI"#Bits#"W64");
+    let OperandNamespace = "BedrockII";
+    let OperandType = "OPERAND_ELEMENT_DISPLACEMENT";
+    let PrintMethod = "printElementDisplacement";
+    let DecoderMethod = "decodePayload";
+  }
+
 // An unsigned immediate of a payload.
 foreach Bits = [8, 16, 32] in
   def uimm_i#Bits : Operand<i64> {

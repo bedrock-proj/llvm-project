@@ -59,7 +59,8 @@ inline bool isEADisplacementExact(unsigned Mode) { return (Mode >> 7) & 1; }
 /// predicate. Any other scale is a number of bytes.
 enum VariableScale : unsigned { VBYTES = 1u << 30, PBYTES };
 
-/// The type of an EA operand gives the bytes of its access.
+/// The type of an EA operand gives the bytes of its access. The displacement of a
+/// gather or a scatter is an operand of its own.
 enum OperandType : unsigned {
   OPERAND_EA_1 = MCOI::OPERAND_FIRST_TARGET,
   OPERAND_EA_2,
@@ -68,6 +69,7 @@ enum OperandType : unsigned {
   OPERAND_EA_16,
   OPERAND_EA_VBYTES,
   OPERAND_EA_PBYTES,
+  OPERAND_ELEMENT_DISPLACEMENT,
 };
 /// The access has a fixed size.
 inline unsigned getAccessBytes(const MCInstrDesc &Desc, unsigned OpNo) {

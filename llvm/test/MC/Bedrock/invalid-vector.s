@@ -61,3 +61,23 @@ vecadd.b 128, r1
 vneg.b p1, [r1], [r2]
 ; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
 vshl.b p1, [r1], [r2]
+; The address of a gather or a scatter is not an EA. An index alone is an L or a Q
+; offset, and only a scaled index has a displacement.
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vgather.b p1, p2, [v3], v4
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vgather.l p1, p2, [r1 + v3 * 8], v4
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vgather.l p1, p2, [r1 + v3 + 8], v4
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vgather.l p1, p2, [r1], v4
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vgather.l p1, p2, [ds:r1 + v3], v4
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vgather.l p1, p2, [r1 + r3 * 4], v4
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vscatter.l p1, p2, v4, [v3 + r1]
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vgather.l p1, p2, [r1 + v3 * r2], v4
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vsave [r3]

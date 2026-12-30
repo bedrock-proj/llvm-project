@@ -45,6 +45,8 @@ private:
   void printImm(const MCInst *MI, unsigned OpNo, raw_ostream &O);
   template <unsigned Width>
   void printUImm(const MCInst *MI, unsigned OpNo, raw_ostream &O);
+  void printElementDisplacement(const MCInst *MI, unsigned OpNo,
+                                raw_ostream &O);
   /// A floating-point immediate of an operation on values of Width bits.
   template <unsigned Width>
   void printFloatImm(const MCInst *MI, unsigned OpNo, raw_ostream &O);

@@ -228,7 +228,10 @@ void BedrockMCCodeEmitter::encodeInstruction(const MCInst &MI,
       continue;
     // The target is the last operand.
     bool IsTarget = IsRelative && OpNo == MI.getNumOperands() - 1;
-    FieldUse Use = !IsTarget       ? FieldUse::Immediate
+    bool IsDisplacement = Desc.operands()[OpNo].OperandType ==
+                          BedrockII::OPERAND_ELEMENT_DISPLACEMENT;
+    FieldUse Use = IsDisplacement  ? FieldUse::Displacement
+                   : !IsTarget     ? FieldUse::Immediate
                    : Desc.isCall() ? FieldUse::Call
                                    : FieldUse::Branch;
     emitField(MI.getOperand(OpNo), Use, BedrockII::getPayloadBytes(Desc, I),

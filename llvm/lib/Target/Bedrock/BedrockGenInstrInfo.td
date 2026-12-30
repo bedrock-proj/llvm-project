@@ -35057,6 +35057,612 @@ def VEXTZW_reg_reg_B : BedrockForm<"VEXTZW", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{4-0} = dst{4-0};
 }
 
+def VGATHER_base_index_B : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, VR:$dst_in),
+    "vgather.b\t$govern, $completion, [$address_base + $address_index], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010000;
+  let Inst{23-22} = 0b00;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayLoad = 1;
+}
+
+def VGATHER_base_index_W : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, VR:$dst_in),
+    "vgather.w\t$govern, $completion, [$address_base + $address_index], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010000;
+  let Inst{23-22} = 0b01;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayLoad = 1;
+}
+
+def VGATHER_base_index_L : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, VR:$dst_in),
+    "vgather.l\t$govern, $completion, [$address_base + $address_index], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010000;
+  let Inst{23-22} = 0b10;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayLoad = 1;
+}
+
+def VGATHER_base_index_Q : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, VR:$dst_in),
+    "vgather.q\t$govern, $completion, [$address_base + $address_index], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010000;
+  let Inst{23-22} = 0b11;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayLoad = 1;
+}
+
+def VGATHER_index_L : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, VR:$address_index, VR:$dst_in),
+    "vgather.l\t$govern, $completion, [$address_index], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> address_index;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-23} = 0b1111111000000101010;
+  let Inst{22} = 0b0;
+  let Inst{21-18} = 0b0000;
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayLoad = 1;
+}
+
+def VGATHER_index_Q : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, VR:$address_index, VR:$dst_in),
+    "vgather.q\t$govern, $completion, [$address_index], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> address_index;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-23} = 0b1111111000000101010;
+  let Inst{22} = 0b1;
+  let Inst{21-18} = 0b0000;
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_B : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, VR:$dst_in),
+    "vgather.b\t$govern, $completion, [$address_base + $address_index * 1], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010010;
+  let Inst{23-22} = 0b00;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_W : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, VR:$dst_in),
+    "vgather.w\t$govern, $completion, [$address_base + $address_index * 2], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010010;
+  let Inst{23-22} = 0b01;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_L : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, VR:$dst_in),
+    "vgather.l\t$govern, $completion, [$address_base + $address_index * 4], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010010;
+  let Inst{23-22} = 0b10;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_Q : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, VR:$dst_in),
+    "vgather.q\t$govern, $completion, [$address_base + $address_index * 8], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010010;
+  let Inst{23-22} = 0b11;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_disp_B_I8 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i8:$address_disp, VR:$dst_in),
+    "vgather.b\t$govern, $completion, [$address_base + $address_index * 1$address_disp], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000010;
+  let Inst{25-24} = 0b00;
+  let Inst{23-22} = 0b00;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 1;
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_disp_B_I16 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i16:$address_disp, VR:$dst_in),
+    "vgather.b\t$govern, $completion, [$address_base + $address_index * 1$address_disp], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000010;
+  let Inst{25-24} = 0b01;
+  let Inst{23-22} = 0b00;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 2;
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_disp_B_I32 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i32:$address_disp, VR:$dst_in),
+    "vgather.b\t$govern, $completion, [$address_base + $address_index * 1$address_disp], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000010;
+  let Inst{25-24} = 0b10;
+  let Inst{23-22} = 0b00;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 4;
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_disp_B_I64 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i64:$address_disp, VR:$dst_in),
+    "vgather.b\t$govern, $completion, [$address_base + $address_index * 1$address_disp], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000010;
+  let Inst{25-24} = 0b11;
+  let Inst{23-22} = 0b00;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 8;
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_disp_W_I8 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i8:$address_disp, VR:$dst_in),
+    "vgather.w\t$govern, $completion, [$address_base + $address_index * 2$address_disp], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000010;
+  let Inst{25-24} = 0b00;
+  let Inst{23-22} = 0b01;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 1;
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_disp_W_I16 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i16:$address_disp, VR:$dst_in),
+    "vgather.w\t$govern, $completion, [$address_base + $address_index * 2$address_disp], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000010;
+  let Inst{25-24} = 0b01;
+  let Inst{23-22} = 0b01;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 2;
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_disp_W_I32 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i32:$address_disp, VR:$dst_in),
+    "vgather.w\t$govern, $completion, [$address_base + $address_index * 2$address_disp], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000010;
+  let Inst{25-24} = 0b10;
+  let Inst{23-22} = 0b01;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 4;
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_disp_W_I64 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i64:$address_disp, VR:$dst_in),
+    "vgather.w\t$govern, $completion, [$address_base + $address_index * 2$address_disp], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000010;
+  let Inst{25-24} = 0b11;
+  let Inst{23-22} = 0b01;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 8;
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_disp_L_I8 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i8:$address_disp, VR:$dst_in),
+    "vgather.l\t$govern, $completion, [$address_base + $address_index * 4$address_disp], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000010;
+  let Inst{25-24} = 0b00;
+  let Inst{23-22} = 0b10;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 1;
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_disp_L_I16 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i16:$address_disp, VR:$dst_in),
+    "vgather.l\t$govern, $completion, [$address_base + $address_index * 4$address_disp], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000010;
+  let Inst{25-24} = 0b01;
+  let Inst{23-22} = 0b10;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 2;
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_disp_L_I32 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i32:$address_disp, VR:$dst_in),
+    "vgather.l\t$govern, $completion, [$address_base + $address_index * 4$address_disp], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000010;
+  let Inst{25-24} = 0b10;
+  let Inst{23-22} = 0b10;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 4;
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_disp_L_I64 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i64:$address_disp, VR:$dst_in),
+    "vgather.l\t$govern, $completion, [$address_base + $address_index * 4$address_disp], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000010;
+  let Inst{25-24} = 0b11;
+  let Inst{23-22} = 0b10;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 8;
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_disp_Q_I8 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i8:$address_disp, VR:$dst_in),
+    "vgather.q\t$govern, $completion, [$address_base + $address_index * 8$address_disp], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000010;
+  let Inst{25-24} = 0b00;
+  let Inst{23-22} = 0b11;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 1;
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_disp_Q_I16 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i16:$address_disp, VR:$dst_in),
+    "vgather.q\t$govern, $completion, [$address_base + $address_index * 8$address_disp], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000010;
+  let Inst{25-24} = 0b01;
+  let Inst{23-22} = 0b11;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 2;
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_disp_Q_I32 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i32:$address_disp, VR:$dst_in),
+    "vgather.q\t$govern, $completion, [$address_base + $address_index * 8$address_disp], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000010;
+  let Inst{25-24} = 0b10;
+  let Inst{23-22} = 0b11;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 4;
+  let mayLoad = 1;
+}
+
+def VGATHER_scaled_disp_Q_I64 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i64:$address_disp, VR:$dst_in),
+    "vgather.q\t$govern, $completion, [$address_base + $address_index * 8$address_disp], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000010;
+  let Inst{25-24} = 0b11;
+  let Inst{23-22} = 0b11;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = dst{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 8;
+  let mayLoad = 1;
+}
+
+def VGATHER_stride_B : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, GPR64:$address_stride, VR:$dst_in),
+    "vgather.b\t$govern, $completion, [$address_base + $address_stride], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<4> address_stride;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010100;
+  let Inst{23-22} = 0b00;
+  let Inst{21} = 0b0;
+  let Inst{20-17} = address_base{3-0};
+  let Inst{16-13} = govern{3-0};
+  let Inst{12-9} = completion{3-0};
+  let Inst{8-5} = address_stride{3-0};
+  let Inst{4-0} = dst{4-0};
+  let mayLoad = 1;
+}
+
+def VGATHER_stride_W : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, GPR64:$address_stride, VR:$dst_in),
+    "vgather.w\t$govern, $completion, [$address_base + $address_stride], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<4> address_stride;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010100;
+  let Inst{23-22} = 0b01;
+  let Inst{21} = 0b0;
+  let Inst{20-17} = address_base{3-0};
+  let Inst{16-13} = govern{3-0};
+  let Inst{12-9} = completion{3-0};
+  let Inst{8-5} = address_stride{3-0};
+  let Inst{4-0} = dst{4-0};
+  let mayLoad = 1;
+}
+
+def VGATHER_stride_L : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, GPR64:$address_stride, VR:$dst_in),
+    "vgather.l\t$govern, $completion, [$address_base + $address_stride], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<4> address_stride;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010100;
+  let Inst{23-22} = 0b10;
+  let Inst{21} = 0b0;
+  let Inst{20-17} = address_base{3-0};
+  let Inst{16-13} = govern{3-0};
+  let Inst{12-9} = completion{3-0};
+  let Inst{8-5} = address_stride{3-0};
+  let Inst{4-0} = dst{4-0};
+  let mayLoad = 1;
+}
+
+def VGATHER_stride_Q : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, GPR64:$address_stride, VR:$dst_in),
+    "vgather.q\t$govern, $completion, [$address_base + $address_stride], $dst", "$completion = $completion_in, $dst = $dst_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<4> address_base;
+  bits<4> address_stride;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010100;
+  let Inst{23-22} = 0b11;
+  let Inst{21} = 0b0;
+  let Inst{20-17} = address_base{3-0};
+  let Inst{16-13} = govern{3-0};
+  let Inst{12-9} = completion{3-0};
+  let Inst{8-5} = address_stride{3-0};
+  let Inst{4-0} = dst{4-0};
+  let mayLoad = 1;
+}
+
 def VINDEX_reg_B : BedrockForm<"VINDEX", 4, (outs VR:$dst), (ins),
     "vindex.b\t$dst", ""> {
   bits<5> dst;
@@ -38647,6 +39253,15 @@ def VREDXOR_reg_reg_Q : BedrockForm<"VREDXOR", 5, (outs GPR64:$dst), (ins PR:$go
   let Inst{4-0} = src{4-0};
 }
 
+def VRESTORE_reg : BedrockForm<"VRESTORE", 4, (outs), (ins GPR64:$record),
+    "vrestore\t$record", ""> {
+  bits<4> record;
+  let Inst{31-30} = 0b11;
+  let Inst{25-4} = 0b1111010011011100101001;
+  let Inst{3-0} = record{3-0};
+  let hasSideEffects = 1;
+}
+
 def VREVBYTE_ea_reg_W : BedrockForm<"VREVBYTE", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
     "vrevbyte.w\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
@@ -39713,6 +40328,621 @@ def VSAR_reg_reg_Q : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+}
+
+def VSAVE_reg : BedrockForm<"VSAVE", 4, (outs), (ins GPR64:$record),
+    "vsave\t$record", ""> {
+  bits<4> record;
+  let Inst{31-30} = 0b11;
+  let Inst{25-4} = 0b1111010011011100101000;
+  let Inst{3-0} = record{3-0};
+  let hasSideEffects = 1;
+}
+
+def VSCATTER_base_index_B : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index),
+    "vscatter.b\t$govern, $completion, $src, [$address_base + $address_index]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010001;
+  let Inst{23-22} = 0b00;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayStore = 1;
+}
+
+def VSCATTER_base_index_W : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index),
+    "vscatter.w\t$govern, $completion, $src, [$address_base + $address_index]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010001;
+  let Inst{23-22} = 0b01;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayStore = 1;
+}
+
+def VSCATTER_base_index_L : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index),
+    "vscatter.l\t$govern, $completion, $src, [$address_base + $address_index]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010001;
+  let Inst{23-22} = 0b10;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayStore = 1;
+}
+
+def VSCATTER_base_index_Q : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index),
+    "vscatter.q\t$govern, $completion, $src, [$address_base + $address_index]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010001;
+  let Inst{23-22} = 0b11;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayStore = 1;
+}
+
+def VSCATTER_index_L : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, VR:$address_index),
+    "vscatter.l\t$govern, $completion, $src, [$address_index]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<5> address_index;
+  let Inst{47-46} = 0b11;
+  let Inst{41-23} = 0b1111111000000101010;
+  let Inst{22} = 0b0;
+  let Inst{21-18} = 0b0001;
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayStore = 1;
+}
+
+def VSCATTER_index_Q : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, VR:$address_index),
+    "vscatter.q\t$govern, $completion, $src, [$address_index]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<5> address_index;
+  let Inst{47-46} = 0b11;
+  let Inst{41-23} = 0b1111111000000101010;
+  let Inst{22} = 0b1;
+  let Inst{21-18} = 0b0001;
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_B : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index),
+    "vscatter.b\t$govern, $completion, $src, [$address_base + $address_index * 1]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010011;
+  let Inst{23-22} = 0b00;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_W : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index),
+    "vscatter.w\t$govern, $completion, $src, [$address_base + $address_index * 2]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_L : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index),
+    "vscatter.l\t$govern, $completion, $src, [$address_base + $address_index * 4]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_Q : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index),
+    "vscatter.q\t$govern, $completion, $src, [$address_base + $address_index * 8]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_disp_B_I8 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i8:$address_disp),
+    "vscatter.b\t$govern, $completion, $src, [$address_base + $address_index * 1$address_disp]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000011;
+  let Inst{25-24} = 0b00;
+  let Inst{23-22} = 0b00;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 1;
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_disp_B_I16 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i16:$address_disp),
+    "vscatter.b\t$govern, $completion, $src, [$address_base + $address_index * 1$address_disp]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000011;
+  let Inst{25-24} = 0b01;
+  let Inst{23-22} = 0b00;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 2;
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_disp_B_I32 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i32:$address_disp),
+    "vscatter.b\t$govern, $completion, $src, [$address_base + $address_index * 1$address_disp]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000011;
+  let Inst{25-24} = 0b10;
+  let Inst{23-22} = 0b00;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 4;
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_disp_B_I64 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i64:$address_disp),
+    "vscatter.b\t$govern, $completion, $src, [$address_base + $address_index * 1$address_disp]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000011;
+  let Inst{25-24} = 0b11;
+  let Inst{23-22} = 0b00;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 8;
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_disp_W_I8 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i8:$address_disp),
+    "vscatter.w\t$govern, $completion, $src, [$address_base + $address_index * 2$address_disp]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000011;
+  let Inst{25-24} = 0b00;
+  let Inst{23-22} = 0b01;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 1;
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_disp_W_I16 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i16:$address_disp),
+    "vscatter.w\t$govern, $completion, $src, [$address_base + $address_index * 2$address_disp]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000011;
+  let Inst{25-24} = 0b01;
+  let Inst{23-22} = 0b01;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 2;
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_disp_W_I32 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i32:$address_disp),
+    "vscatter.w\t$govern, $completion, $src, [$address_base + $address_index * 2$address_disp]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000011;
+  let Inst{25-24} = 0b10;
+  let Inst{23-22} = 0b01;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 4;
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_disp_W_I64 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i64:$address_disp),
+    "vscatter.w\t$govern, $completion, $src, [$address_base + $address_index * 2$address_disp]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000011;
+  let Inst{25-24} = 0b11;
+  let Inst{23-22} = 0b01;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 8;
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_disp_L_I8 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i8:$address_disp),
+    "vscatter.l\t$govern, $completion, $src, [$address_base + $address_index * 4$address_disp]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000011;
+  let Inst{25-24} = 0b00;
+  let Inst{23-22} = 0b10;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 1;
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_disp_L_I16 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i16:$address_disp),
+    "vscatter.l\t$govern, $completion, $src, [$address_base + $address_index * 4$address_disp]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000011;
+  let Inst{25-24} = 0b01;
+  let Inst{23-22} = 0b10;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 2;
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_disp_L_I32 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i32:$address_disp),
+    "vscatter.l\t$govern, $completion, $src, [$address_base + $address_index * 4$address_disp]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000011;
+  let Inst{25-24} = 0b10;
+  let Inst{23-22} = 0b10;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 4;
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_disp_L_I64 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i64:$address_disp),
+    "vscatter.l\t$govern, $completion, $src, [$address_base + $address_index * 4$address_disp]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000011;
+  let Inst{25-24} = 0b11;
+  let Inst{23-22} = 0b10;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 8;
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_disp_Q_I8 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i8:$address_disp),
+    "vscatter.q\t$govern, $completion, $src, [$address_base + $address_index * 8$address_disp]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000011;
+  let Inst{25-24} = 0b00;
+  let Inst{23-22} = 0b11;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 1;
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_disp_Q_I16 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i16:$address_disp),
+    "vscatter.q\t$govern, $completion, $src, [$address_base + $address_index * 8$address_disp]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000011;
+  let Inst{25-24} = 0b01;
+  let Inst{23-22} = 0b11;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 2;
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_disp_Q_I32 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i32:$address_disp),
+    "vscatter.q\t$govern, $completion, $src, [$address_base + $address_index * 8$address_disp]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000011;
+  let Inst{25-24} = 0b10;
+  let Inst{23-22} = 0b11;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 4;
+  let mayStore = 1;
+}
+
+def VSCATTER_scaled_disp_Q_I64 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i64:$address_disp),
+    "vscatter.q\t$govern, $completion, $src, [$address_base + $address_index * 8$address_disp]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<5> address_index;
+  bits<0> address_disp;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000000011;
+  let Inst{25-24} = 0b11;
+  let Inst{23-22} = 0b11;
+  let Inst{21-18} = address_base{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = completion{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = address_index{4-0};
+  let Payload0 = 6;
+  let Payload0Bytes = 8;
+  let mayStore = 1;
+}
+
+def VSCATTER_stride_B : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, GPR64:$address_stride),
+    "vscatter.b\t$govern, $completion, $src, [$address_base + $address_stride]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<4> address_stride;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010100;
+  let Inst{23-22} = 0b00;
+  let Inst{21} = 0b1;
+  let Inst{20-17} = address_base{3-0};
+  let Inst{16-13} = govern{3-0};
+  let Inst{12-9} = completion{3-0};
+  let Inst{8-5} = address_stride{3-0};
+  let Inst{4-0} = src{4-0};
+  let mayStore = 1;
+}
+
+def VSCATTER_stride_W : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, GPR64:$address_stride),
+    "vscatter.w\t$govern, $completion, $src, [$address_base + $address_stride]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<4> address_stride;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010100;
+  let Inst{23-22} = 0b01;
+  let Inst{21} = 0b1;
+  let Inst{20-17} = address_base{3-0};
+  let Inst{16-13} = govern{3-0};
+  let Inst{12-9} = completion{3-0};
+  let Inst{8-5} = address_stride{3-0};
+  let Inst{4-0} = src{4-0};
+  let mayStore = 1;
+}
+
+def VSCATTER_stride_L : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, GPR64:$address_stride),
+    "vscatter.l\t$govern, $completion, $src, [$address_base + $address_stride]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<4> address_stride;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010100;
+  let Inst{23-22} = 0b10;
+  let Inst{21} = 0b1;
+  let Inst{20-17} = address_base{3-0};
+  let Inst{16-13} = govern{3-0};
+  let Inst{12-9} = completion{3-0};
+  let Inst{8-5} = address_stride{3-0};
+  let Inst{4-0} = src{4-0};
+  let mayStore = 1;
+}
+
+def VSCATTER_stride_Q : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, GPR64:$address_stride),
+    "vscatter.q\t$govern, $completion, $src, [$address_base + $address_stride]", "$completion = $completion_in"> {
+  bits<4> govern;
+  bits<4> completion;
+  bits<5> src;
+  bits<4> address_base;
+  bits<4> address_stride;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000010100;
+  let Inst{23-22} = 0b11;
+  let Inst{21} = 0b1;
+  let Inst{20-17} = address_base{3-0};
+  let Inst{16-13} = govern{3-0};
+  let Inst{12-9} = completion{3-0};
+  let Inst{8-5} = address_stride{3-0};
+  let Inst{4-0} = src{4-0};
+  let mayStore = 1;
 }
 
 def VSHL_ea_reg_B : BedrockForm<"VSHL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
