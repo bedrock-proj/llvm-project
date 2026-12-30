@@ -175,6 +175,11 @@ enum CondCode : unsigned {
 StringRef getCondName(unsigned Cond);
 std::optional<unsigned> parseCondName(StringRef Name);
 
+/// A floating-point condition has a bit for each relation: unordered, less,
+/// equal and greater, from the highest.
+StringRef getFloatCondName(unsigned Cond);
+std::optional<unsigned> parseFloatCondName(StringRef Name);
+
 StringRef getOrderName(unsigned Order);
 std::optional<unsigned> parseOrderName(StringRef Name);
 

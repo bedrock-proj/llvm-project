@@ -64,6 +64,22 @@ std::optional<unsigned> BedrockMC::parseCondName(StringRef Name) {
       .Default(std::nullopt);
 }
 
+static constexpr StringLiteral FloatCondNames[] = {
+    "f",  "gt",  "eq",  "ge",  "lt",  "lg", "le",  "or",
+    "un", "ugt", "ueq", "uge", "ult", "ne", "ule", "t",
+};
+
+StringRef BedrockMC::getFloatCondName(unsigned Cond) {
+  return FloatCondNames[Cond];
+}
+
+std::optional<unsigned> BedrockMC::parseFloatCondName(StringRef Name) {
+  for (unsigned I = 0; I != std::size(FloatCondNames); ++I)
+    if (Name == FloatCondNames[I])
+      return I;
+  return std::nullopt;
+}
+
 static constexpr StringLiteral OrderNames[] = {
     "relaxed", "acquire", "release", "acqrel", "seqcst",
 };

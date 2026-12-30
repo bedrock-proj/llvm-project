@@ -420,8 +420,10 @@ bool BedrockAsmParser::parseMnemonic(StringRef Name, SMLoc Loc,
     }
     for (unsigned Length = std::min<size_t>(3, Stem.size()); Length; --Length) {
       StringRef Rest = Stem.drop_back(Length);
+      StringRef CondName = Stem.take_back(Length);
       std::optional<unsigned> Cond =
-          BedrockMC::parseCondName(Stem.take_back(Length));
+          Rest == "vfcmp" ? BedrockMC::parseFloatCondName(CondName)
+                          : BedrockMC::parseCondName(CondName);
       if (!Cond || !BedrockCheckMnemonic(Rest, Features, 0))
         continue;
       AddToken(Rest);

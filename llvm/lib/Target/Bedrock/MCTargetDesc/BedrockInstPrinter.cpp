@@ -257,6 +257,11 @@ void BedrockInstPrinter::printCond(const MCInst *MI, unsigned OpNo,
     O << BedrockMC::getCondName(Cond);
 }
 
+void BedrockInstPrinter::printFloatCond(const MCInst *MI, unsigned OpNo,
+                                        raw_ostream &O) {
+  O << BedrockMC::getFloatCondName(MI->getOperand(OpNo).getImm());
+}
+
 void BedrockInstPrinter::printGPRPair(const MCInst *MI, unsigned OpNo,
                                       raw_ostream &O) {
   O << "pair" << MI->getOperand(OpNo).getImm();

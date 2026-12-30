@@ -81,3 +81,19 @@ vscatter.l p1, p2, v4, [v3 + r1]
 vgather.l p1, p2, [r1 + v3 * r2], v4
 ; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
 vsave [r3]
+; A floating-point size is H, S or D. The source of a conversion has another format.
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vfadd.l p1, v2, v3
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vfcvts.s p1, v2, v3
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vfcvtud.b p1, v2, v3
+; A floating-point comparison and an integer one have different conditions.
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vfcmpmi.s p1, v2, v3, p4
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vcmpun.l p1, v2, v3, p4
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vfredadd.s p1, v2, r3
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vfsqrt.s p1, v2, v3

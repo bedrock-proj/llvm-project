@@ -53,6 +53,7 @@ private:
   void printRel(const MCInst *MI, uint64_t Address, unsigned OpNo,
                 raw_ostream &O);
   void printCond(const MCInst *MI, unsigned OpNo, raw_ostream &O);
+  void printFloatCond(const MCInst *MI, unsigned OpNo, raw_ostream &O);
   void printRepeatBody(const MCInst *MI, unsigned OpNo, raw_ostream &O);
   void printGPRPair(const MCInst *MI, unsigned OpNo, raw_ostream &O);
   void printFPRPair(const MCInst *MI, unsigned OpNo, raw_ostream &O);

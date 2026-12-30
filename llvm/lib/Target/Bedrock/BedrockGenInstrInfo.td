@@ -35057,6 +35057,3639 @@ def VEXTZW_reg_reg_B : BedrockForm<"VEXTZW", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{4-0} = dst{4-0};
 }
 
+def VFABS_ea_reg_H : BedrockForm<"VFABS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfabs.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b000000;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VFABS_ea_reg_S : BedrockForm<"VFABS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfabs.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b000000;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VFABS_ea_reg_D : BedrockForm<"VFABS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfabs.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b000000;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VFABS_reg_H : BedrockForm<"VFABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfabs.h\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b01;
+  let Inst{19-9} = 0b00001100010;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VFABS_reg_S : BedrockForm<"VFABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfabs.s\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b10;
+  let Inst{19-9} = 0b00001100010;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VFABS_reg_D : BedrockForm<"VFABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfabs.d\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b11;
+  let Inst{19-9} = 0b00001100010;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VFABS_reg_ea_H : BedrockForm<"VFABS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfabs.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b000001;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayStore = 1;
+}
+
+def VFABS_reg_ea_S : BedrockForm<"VFABS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfabs.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b000001;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayStore = 1;
+}
+
+def VFABS_reg_ea_D : BedrockForm<"VFABS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfabs.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b000001;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayStore = 1;
+}
+
+def VFADD_ea_reg_H : BedrockForm<"VFADD", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfadd.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b000010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFADD_ea_reg_S : BedrockForm<"VFADD", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfadd.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b000010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFADD_ea_reg_D : BedrockForm<"VFADD", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfadd.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b000010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFADD_reg_ea_H : BedrockForm<"VFADD", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfadd.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b000011;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFADD_reg_ea_S : BedrockForm<"VFADD", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfadd.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b000011;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFADD_reg_ea_D : BedrockForm<"VFADD", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfadd.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b000011;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFADD_reg_reg_H : BedrockForm<"VFADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfadd.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b01;
+  let Inst{19-14} = 0b000100;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFADD_reg_reg_S : BedrockForm<"VFADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfadd.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b000100;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFADD_reg_reg_D : BedrockForm<"VFADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfadd.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b000100;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCEIL_ea_reg_H : BedrockForm<"VFCEIL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfceil.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000010;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b001011;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFCEIL_ea_reg_S : BedrockForm<"VFCEIL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfceil.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000010;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b001011;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFCEIL_ea_reg_D : BedrockForm<"VFCEIL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfceil.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000010;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b001011;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFCEIL_reg_H : BedrockForm<"VFCEIL", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfceil.h\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-9} = 0b01111;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCEIL_reg_S : BedrockForm<"VFCEIL", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfceil.s\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-9} = 0b01111;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCEIL_reg_D : BedrockForm<"VFCEIL", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfceil.d\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-9} = 0b01111;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCEIL_reg_ea_H : BedrockForm<"VFCEIL", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfceil.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b000001;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFCEIL_reg_ea_S : BedrockForm<"VFCEIL", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfceil.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b000001;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFCEIL_reg_ea_D : BedrockForm<"VFCEIL", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfceil.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b000001;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFCLASS_ea_reg_H : BedrockForm<"VFCLASS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfclass.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b001100;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VFCLASS_ea_reg_S : BedrockForm<"VFCLASS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfclass.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b001100;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VFCLASS_ea_reg_D : BedrockForm<"VFCLASS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfclass.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b001100;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VFCLASS_reg_H : BedrockForm<"VFCLASS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfclass.h\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-9} = 0b10100;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VFCLASS_reg_S : BedrockForm<"VFCLASS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfclass.s\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-9} = 0b10100;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VFCLASS_reg_D : BedrockForm<"VFCLASS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfclass.d\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-9} = 0b10100;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VFCLASS_reg_ea_H : BedrockForm<"VFCLASS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfclass.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b001101;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayStore = 1;
+}
+
+def VFCLASS_reg_ea_S : BedrockForm<"VFCLASS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfclass.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b001101;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayStore = 1;
+}
+
+def VFCLASS_reg_ea_D : BedrockForm<"VFCLASS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfclass.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b001101;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayStore = 1;
+}
+
+def VFCMPcc_reg_ea_reg_H : BedrockForm<"VFCMPcc", 6, (outs PR:$dst), (ins cc_float:$cc, PR:$govern, VR:$lhs, mem_VBYTES:$rhs),
+    "vfcmp${cc}.h\t$govern, $lhs, $rhs, $dst", ""> {
+  bits<4> cc;
+  bits<4> govern;
+  bits<5> lhs;
+  bits<7> rhs;
+  bits<4> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000001001;
+  let Inst{25-24} = 0b01;
+  let Inst{23-20} = cc{3-0};
+  let Inst{19-16} = govern{3-0};
+  let Inst{15-12} = dst{3-0};
+  let Inst{11-7} = lhs{4-0};
+  let Inst{6-0} = rhs{6-0};
+  let EALow = 4;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFCMPcc_reg_ea_reg_S : BedrockForm<"VFCMPcc", 6, (outs PR:$dst), (ins cc_float:$cc, PR:$govern, VR:$lhs, mem_VBYTES:$rhs),
+    "vfcmp${cc}.s\t$govern, $lhs, $rhs, $dst", ""> {
+  bits<4> cc;
+  bits<4> govern;
+  bits<5> lhs;
+  bits<7> rhs;
+  bits<4> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000001001;
+  let Inst{25-24} = 0b10;
+  let Inst{23-20} = cc{3-0};
+  let Inst{19-16} = govern{3-0};
+  let Inst{15-12} = dst{3-0};
+  let Inst{11-7} = lhs{4-0};
+  let Inst{6-0} = rhs{6-0};
+  let EALow = 4;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFCMPcc_reg_ea_reg_D : BedrockForm<"VFCMPcc", 6, (outs PR:$dst), (ins cc_float:$cc, PR:$govern, VR:$lhs, mem_VBYTES:$rhs),
+    "vfcmp${cc}.d\t$govern, $lhs, $rhs, $dst", ""> {
+  bits<4> cc;
+  bits<4> govern;
+  bits<5> lhs;
+  bits<7> rhs;
+  bits<4> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-26} = 0b1111111000001001;
+  let Inst{25-24} = 0b11;
+  let Inst{23-20} = cc{3-0};
+  let Inst{19-16} = govern{3-0};
+  let Inst{15-12} = dst{3-0};
+  let Inst{11-7} = lhs{4-0};
+  let Inst{6-0} = rhs{6-0};
+  let EALow = 4;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFCMPcc_regs_H : BedrockForm<"VFCMPcc", 5, (outs PR:$dst), (ins cc_float:$cc, PR:$govern, VR:$lhs, VR:$rhs),
+    "vfcmp${cc}.h\t$govern, $lhs, $rhs, $dst", ""> {
+  bits<4> cc;
+  bits<4> govern;
+  bits<5> lhs;
+  bits<5> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-24} = 0b1111110101;
+  let Inst{23-22} = 0b01;
+  let Inst{21-18} = cc{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = dst{3-0};
+  let Inst{9-5} = lhs{4-0};
+  let Inst{4-0} = rhs{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCMPcc_regs_S : BedrockForm<"VFCMPcc", 5, (outs PR:$dst), (ins cc_float:$cc, PR:$govern, VR:$lhs, VR:$rhs),
+    "vfcmp${cc}.s\t$govern, $lhs, $rhs, $dst", ""> {
+  bits<4> cc;
+  bits<4> govern;
+  bits<5> lhs;
+  bits<5> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-24} = 0b1111110101;
+  let Inst{23-22} = 0b10;
+  let Inst{21-18} = cc{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = dst{3-0};
+  let Inst{9-5} = lhs{4-0};
+  let Inst{4-0} = rhs{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCMPcc_regs_D : BedrockForm<"VFCMPcc", 5, (outs PR:$dst), (ins cc_float:$cc, PR:$govern, VR:$lhs, VR:$rhs),
+    "vfcmp${cc}.d\t$govern, $lhs, $rhs, $dst", ""> {
+  bits<4> cc;
+  bits<4> govern;
+  bits<5> lhs;
+  bits<5> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-24} = 0b1111110101;
+  let Inst{23-22} = 0b11;
+  let Inst{21-18} = cc{3-0};
+  let Inst{17-14} = govern{3-0};
+  let Inst{13-10} = dst{3-0};
+  let Inst{9-5} = lhs{4-0};
+  let Inst{4-0} = rhs{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCOPYSIGN_ea_reg_H : BedrockForm<"VFCOPYSIGN", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfcopysign.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b001110;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VFCOPYSIGN_ea_reg_S : BedrockForm<"VFCOPYSIGN", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfcopysign.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b001110;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VFCOPYSIGN_ea_reg_D : BedrockForm<"VFCOPYSIGN", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfcopysign.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b001110;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VFCOPYSIGN_reg_ea_H : BedrockForm<"VFCOPYSIGN", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfcopysign.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b001111;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def VFCOPYSIGN_reg_ea_S : BedrockForm<"VFCOPYSIGN", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfcopysign.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b001111;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def VFCOPYSIGN_reg_ea_D : BedrockForm<"VFCOPYSIGN", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfcopysign.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b001111;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def VFCOPYSIGN_reg_reg_H : BedrockForm<"VFCOPYSIGN", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcopysign.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001101;
+  let Inst{21-20} = 0b01;
+  let Inst{19-14} = 0b100011;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VFCOPYSIGN_reg_reg_S : BedrockForm<"VFCOPYSIGN", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcopysign.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001101;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b100011;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VFCOPYSIGN_reg_reg_D : BedrockForm<"VFCOPYSIGN", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcopysign.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001101;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b100011;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VFCVTD_int_reg_reg_L : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtd.l\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b010001;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTD_int_reg_reg_Q : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtd.q\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b010001;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTD_reg_reg_H : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtd.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b01;
+  let Inst{19-14} = 0b011100;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTD_reg_reg_S : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtd.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b011100;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTH_int_reg_reg_L : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvth.l\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b001111;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTH_int_reg_reg_Q : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvth.q\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b001111;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTH_reg_reg_S : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvth.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b010000;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTH_reg_reg_D : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvth.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b010000;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTL_reg_reg_H : BedrockForm<"VFCVTL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtl.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b01;
+  let Inst{19-14} = 0b010100;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTL_reg_reg_S : BedrockForm<"VFCVTL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtl.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b010100;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTL_reg_reg_D : BedrockForm<"VFCVTL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtl.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b010100;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTQ_reg_reg_H : BedrockForm<"VFCVTQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtq.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b01;
+  let Inst{19-14} = 0b010010;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTQ_reg_reg_S : BedrockForm<"VFCVTQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtq.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b010010;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTQ_reg_reg_D : BedrockForm<"VFCVTQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtq.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b010010;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTS_int_reg_reg_L : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvts.l\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b001101;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTS_int_reg_reg_Q : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvts.q\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b001101;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTS_reg_reg_H : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvts.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b01;
+  let Inst{19-14} = 0b001110;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTS_reg_reg_D : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvts.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b001110;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTUD_reg_reg_L : BedrockForm<"VFCVTUD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtud.l\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b001100;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTUD_reg_reg_Q : BedrockForm<"VFCVTUD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtud.q\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b001100;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTUH_reg_reg_L : BedrockForm<"VFCVTUH", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtuh.l\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b001011;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTUH_reg_reg_Q : BedrockForm<"VFCVTUH", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtuh.q\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b001011;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTUL_reg_reg_H : BedrockForm<"VFCVTUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtul.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b01;
+  let Inst{19-14} = 0b010101;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTUL_reg_reg_S : BedrockForm<"VFCVTUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtul.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b010101;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTUL_reg_reg_D : BedrockForm<"VFCVTUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtul.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b010101;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTUQ_reg_reg_H : BedrockForm<"VFCVTUQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtuq.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b01;
+  let Inst{19-14} = 0b010011;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTUQ_reg_reg_S : BedrockForm<"VFCVTUQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtuq.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b010011;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTUQ_reg_reg_D : BedrockForm<"VFCVTUQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtuq.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b010011;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTUS_reg_reg_L : BedrockForm<"VFCVTUS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtus.l\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b001010;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFCVTUS_reg_reg_Q : BedrockForm<"VFCVTUS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfcvtus.q\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b001010;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFDIV_ea_reg_H : BedrockForm<"VFDIV", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfdiv.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b010000;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFDIV_ea_reg_S : BedrockForm<"VFDIV", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfdiv.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b010000;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFDIV_ea_reg_D : BedrockForm<"VFDIV", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfdiv.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b010000;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFDIV_reg_ea_H : BedrockForm<"VFDIV", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfdiv.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b010001;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFDIV_reg_ea_S : BedrockForm<"VFDIV", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfdiv.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b010001;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFDIV_reg_ea_D : BedrockForm<"VFDIV", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfdiv.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b010001;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFDIV_reg_reg_H : BedrockForm<"VFDIV", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfdiv.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001101;
+  let Inst{21-20} = 0b01;
+  let Inst{19-14} = 0b100100;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFDIV_reg_reg_S : BedrockForm<"VFDIV", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfdiv.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001101;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b100100;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFDIV_reg_reg_D : BedrockForm<"VFDIV", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfdiv.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001101;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b100100;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFDUP_reg_reg_H : BedrockForm<"VFDUP", 4, (outs VR:$dst), (ins FPR64:$src),
+    "vfdup.h\t$src, $dst", ""> {
+  bits<4> src;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-9} = 0b01011;
+  let Inst{8-5} = src{3-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VFDUP_reg_reg_S : BedrockForm<"VFDUP", 4, (outs VR:$dst), (ins FPR64:$src),
+    "vfdup.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-9} = 0b01011;
+  let Inst{8-5} = src{3-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VFDUP_reg_reg_D : BedrockForm<"VFDUP", 4, (outs VR:$dst), (ins FPR64:$src),
+    "vfdup.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-9} = 0b01011;
+  let Inst{8-5} = src{3-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VFEXTRACT_regs_H : BedrockForm<"VFEXTRACT", 5, (outs FPR64:$dst), (ins VR:$src, GPR64:$index),
+    "vfextract.h\t$src, $index, $dst", ""> {
+  bits<5> src;
+  bits<4> index;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b01;
+  let Inst{19-13} = 0b0111111;
+  let Inst{12-9} = index{3-0};
+  let Inst{8-5} = dst{3-0};
+  let Inst{4-0} = src{4-0};
+}
+
+def VFEXTRACT_regs_S : BedrockForm<"VFEXTRACT", 5, (outs FPR64:$dst), (ins VR:$src, GPR64:$index),
+    "vfextract.s\t$src, $index, $dst", ""> {
+  bits<5> src;
+  bits<4> index;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-13} = 0b0111111;
+  let Inst{12-9} = index{3-0};
+  let Inst{8-5} = dst{3-0};
+  let Inst{4-0} = src{4-0};
+}
+
+def VFEXTRACT_regs_D : BedrockForm<"VFEXTRACT", 5, (outs FPR64:$dst), (ins VR:$src, GPR64:$index),
+    "vfextract.d\t$src, $index, $dst", ""> {
+  bits<5> src;
+  bits<4> index;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-13} = 0b0111111;
+  let Inst{12-9} = index{3-0};
+  let Inst{8-5} = dst{3-0};
+  let Inst{4-0} = src{4-0};
+}
+
+def VFFLOOR_ea_reg_H : BedrockForm<"VFFLOOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vffloor.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000010;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b001010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFFLOOR_ea_reg_S : BedrockForm<"VFFLOOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vffloor.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000010;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b001010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFFLOOR_ea_reg_D : BedrockForm<"VFFLOOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vffloor.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000010;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b001010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFFLOOR_reg_H : BedrockForm<"VFFLOOR", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vffloor.h\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-9} = 0b01110;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFFLOOR_reg_S : BedrockForm<"VFFLOOR", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vffloor.s\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-9} = 0b01110;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFFLOOR_reg_D : BedrockForm<"VFFLOOR", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vffloor.d\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-9} = 0b01110;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFFLOOR_reg_ea_H : BedrockForm<"VFFLOOR", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vffloor.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b000000;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFFLOOR_reg_ea_S : BedrockForm<"VFFLOOR", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vffloor.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b000000;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFFLOOR_reg_ea_D : BedrockForm<"VFFLOOR", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vffloor.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b000000;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFINSERT_regs_H : BedrockForm<"VFINSERT", 5, (outs VR:$dst), (ins FPR64:$src, GPR64:$index, VR:$dst_in),
+    "vfinsert.h\t$src, $index, $dst", "$dst = $dst_in"> {
+  bits<4> src;
+  bits<4> index;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b01;
+  let Inst{19-13} = 0b0111110;
+  let Inst{12-9} = src{3-0};
+  let Inst{8-5} = index{3-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VFINSERT_regs_S : BedrockForm<"VFINSERT", 5, (outs VR:$dst), (ins FPR64:$src, GPR64:$index, VR:$dst_in),
+    "vfinsert.s\t$src, $index, $dst", "$dst = $dst_in"> {
+  bits<4> src;
+  bits<4> index;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-13} = 0b0111110;
+  let Inst{12-9} = src{3-0};
+  let Inst{8-5} = index{3-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VFINSERT_regs_D : BedrockForm<"VFINSERT", 5, (outs VR:$dst), (ins FPR64:$src, GPR64:$index, VR:$dst_in),
+    "vfinsert.d\t$src, $index, $dst", "$dst = $dst_in"> {
+  bits<4> src;
+  bits<4> index;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-13} = 0b0111110;
+  let Inst{12-9} = src{3-0};
+  let Inst{8-5} = index{3-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VFINT_ea_reg_H : BedrockForm<"VFINT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfint.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b000100;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFINT_ea_reg_S : BedrockForm<"VFINT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfint.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b000100;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFINT_ea_reg_D : BedrockForm<"VFINT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfint.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b000100;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFINT_reg_H : BedrockForm<"VFINT", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfint.h\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b01;
+  let Inst{19-9} = 0b00001100100;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFINT_reg_S : BedrockForm<"VFINT", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfint.s\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b10;
+  let Inst{19-9} = 0b00001100100;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFINT_reg_D : BedrockForm<"VFINT", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfint.d\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b11;
+  let Inst{19-9} = 0b00001100100;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFINT_reg_ea_H : BedrockForm<"VFINT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfint.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b000101;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFINT_reg_ea_S : BedrockForm<"VFINT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfint.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b000101;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFINT_reg_ea_D : BedrockForm<"VFINT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfint.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b000101;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMADD_regs_H : BedrockForm<"VFMADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
+    "vfmadd.h\t$govern, $lhs, $rhs, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> lhs;
+  bits<5> rhs;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001100;
+  let Inst{21-20} = 0b01;
+  let Inst{19} = 0b0;
+  let Inst{18-15} = govern{3-0};
+  let Inst{14-10} = lhs{4-0};
+  let Inst{9-5} = rhs{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFMADD_regs_S : BedrockForm<"VFMADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
+    "vfmadd.s\t$govern, $lhs, $rhs, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> lhs;
+  bits<5> rhs;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001100;
+  let Inst{21-20} = 0b10;
+  let Inst{19} = 0b0;
+  let Inst{18-15} = govern{3-0};
+  let Inst{14-10} = lhs{4-0};
+  let Inst{9-5} = rhs{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFMADD_regs_D : BedrockForm<"VFMADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
+    "vfmadd.d\t$govern, $lhs, $rhs, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> lhs;
+  bits<5> rhs;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001100;
+  let Inst{21-20} = 0b11;
+  let Inst{19} = 0b0;
+  let Inst{18-15} = govern{3-0};
+  let Inst{14-10} = lhs{4-0};
+  let Inst{9-5} = rhs{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFMAX_ea_reg_H : BedrockForm<"VFMAX", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfmax.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b000010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMAX_ea_reg_S : BedrockForm<"VFMAX", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfmax.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b000010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMAX_ea_reg_D : BedrockForm<"VFMAX", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfmax.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b000010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMAX_reg_ea_H : BedrockForm<"VFMAX", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfmax.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b000100;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMAX_reg_ea_S : BedrockForm<"VFMAX", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfmax.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b000100;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMAX_reg_ea_D : BedrockForm<"VFMAX", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfmax.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b000100;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMAX_reg_reg_H : BedrockForm<"VFMAX", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfmax.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001100;
+  let Inst{21-20} = 0b01;
+  let Inst{19-14} = 0b111110;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFMAX_reg_reg_S : BedrockForm<"VFMAX", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfmax.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001100;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b111110;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFMAX_reg_reg_D : BedrockForm<"VFMAX", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfmax.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001100;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b111110;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFMIN_ea_reg_H : BedrockForm<"VFMIN", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfmin.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b000011;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMIN_ea_reg_S : BedrockForm<"VFMIN", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfmin.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b000011;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMIN_ea_reg_D : BedrockForm<"VFMIN", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfmin.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b000011;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMIN_reg_ea_H : BedrockForm<"VFMIN", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfmin.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b000101;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMIN_reg_ea_S : BedrockForm<"VFMIN", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfmin.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b000101;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMIN_reg_ea_D : BedrockForm<"VFMIN", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfmin.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b000101;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMIN_reg_reg_H : BedrockForm<"VFMIN", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfmin.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001100;
+  let Inst{21-20} = 0b01;
+  let Inst{19-14} = 0b111111;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFMIN_reg_reg_S : BedrockForm<"VFMIN", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfmin.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001100;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b111111;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFMIN_reg_reg_D : BedrockForm<"VFMIN", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfmin.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001100;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b111111;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFMSUB_regs_H : BedrockForm<"VFMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
+    "vfmsub.h\t$govern, $lhs, $rhs, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> lhs;
+  bits<5> rhs;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001101;
+  let Inst{21-20} = 0b01;
+  let Inst{19} = 0b0;
+  let Inst{18-15} = govern{3-0};
+  let Inst{14-10} = lhs{4-0};
+  let Inst{9-5} = rhs{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFMSUB_regs_S : BedrockForm<"VFMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
+    "vfmsub.s\t$govern, $lhs, $rhs, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> lhs;
+  bits<5> rhs;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001101;
+  let Inst{21-20} = 0b10;
+  let Inst{19} = 0b0;
+  let Inst{18-15} = govern{3-0};
+  let Inst{14-10} = lhs{4-0};
+  let Inst{9-5} = rhs{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFMSUB_regs_D : BedrockForm<"VFMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
+    "vfmsub.d\t$govern, $lhs, $rhs, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> lhs;
+  bits<5> rhs;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001101;
+  let Inst{21-20} = 0b11;
+  let Inst{19} = 0b0;
+  let Inst{18-15} = govern{3-0};
+  let Inst{14-10} = lhs{4-0};
+  let Inst{9-5} = rhs{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFMUL_ea_reg_H : BedrockForm<"VFMUL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfmul.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b000110;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMUL_ea_reg_S : BedrockForm<"VFMUL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfmul.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b000110;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMUL_ea_reg_D : BedrockForm<"VFMUL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfmul.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b000110;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMUL_reg_ea_H : BedrockForm<"VFMUL", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfmul.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b000111;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMUL_reg_ea_S : BedrockForm<"VFMUL", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfmul.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b000111;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMUL_reg_ea_D : BedrockForm<"VFMUL", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfmul.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b000111;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFMUL_reg_reg_H : BedrockForm<"VFMUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfmul.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b01;
+  let Inst{19-14} = 0b000110;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFMUL_reg_reg_S : BedrockForm<"VFMUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfmul.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b000110;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFMUL_reg_reg_D : BedrockForm<"VFMUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfmul.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b000110;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFNEG_ea_reg_H : BedrockForm<"VFNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfneg.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b001000;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VFNEG_ea_reg_S : BedrockForm<"VFNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfneg.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b001000;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VFNEG_ea_reg_D : BedrockForm<"VFNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfneg.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b001000;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let mayLoad = 1;
+}
+
+def VFNEG_reg_H : BedrockForm<"VFNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfneg.h\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b01;
+  let Inst{19-9} = 0b00001100011;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VFNEG_reg_S : BedrockForm<"VFNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfneg.s\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b10;
+  let Inst{19-9} = 0b00001100011;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VFNEG_reg_D : BedrockForm<"VFNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfneg.d\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b11;
+  let Inst{19-9} = 0b00001100011;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+}
+
+def VFNEG_reg_ea_H : BedrockForm<"VFNEG", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfneg.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b001001;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayStore = 1;
+}
+
+def VFNEG_reg_ea_S : BedrockForm<"VFNEG", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfneg.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b001001;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayStore = 1;
+}
+
+def VFNEG_reg_ea_D : BedrockForm<"VFNEG", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfneg.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b001001;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let mayStore = 1;
+}
+
+def VFNMADD_regs_H : BedrockForm<"VFNMADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
+    "vfnmadd.h\t$govern, $lhs, $rhs, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> lhs;
+  bits<5> rhs;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001110;
+  let Inst{21-20} = 0b01;
+  let Inst{19} = 0b0;
+  let Inst{18-15} = govern{3-0};
+  let Inst{14-10} = lhs{4-0};
+  let Inst{9-5} = rhs{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFNMADD_regs_S : BedrockForm<"VFNMADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
+    "vfnmadd.s\t$govern, $lhs, $rhs, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> lhs;
+  bits<5> rhs;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001110;
+  let Inst{21-20} = 0b10;
+  let Inst{19} = 0b0;
+  let Inst{18-15} = govern{3-0};
+  let Inst{14-10} = lhs{4-0};
+  let Inst{9-5} = rhs{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFNMADD_regs_D : BedrockForm<"VFNMADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
+    "vfnmadd.d\t$govern, $lhs, $rhs, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> lhs;
+  bits<5> rhs;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001110;
+  let Inst{21-20} = 0b11;
+  let Inst{19} = 0b0;
+  let Inst{18-15} = govern{3-0};
+  let Inst{14-10} = lhs{4-0};
+  let Inst{9-5} = rhs{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFNMSUB_regs_H : BedrockForm<"VFNMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
+    "vfnmsub.h\t$govern, $lhs, $rhs, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> lhs;
+  bits<5> rhs;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001111;
+  let Inst{21-20} = 0b01;
+  let Inst{19} = 0b0;
+  let Inst{18-15} = govern{3-0};
+  let Inst{14-10} = lhs{4-0};
+  let Inst{9-5} = rhs{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFNMSUB_regs_S : BedrockForm<"VFNMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
+    "vfnmsub.s\t$govern, $lhs, $rhs, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> lhs;
+  bits<5> rhs;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001111;
+  let Inst{21-20} = 0b10;
+  let Inst{19} = 0b0;
+  let Inst{18-15} = govern{3-0};
+  let Inst{14-10} = lhs{4-0};
+  let Inst{9-5} = rhs{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFNMSUB_regs_D : BedrockForm<"VFNMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
+    "vfnmsub.d\t$govern, $lhs, $rhs, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> lhs;
+  bits<5> rhs;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001111;
+  let Inst{21-20} = 0b11;
+  let Inst{19} = 0b0;
+  let Inst{18-15} = govern{3-0};
+  let Inst{14-10} = lhs{4-0};
+  let Inst{9-5} = rhs{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFREDADD_ea_reg_H : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
+    "vfredadd.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<7> src;
+  bits<4> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-15} = 0b1110110;
+  let Inst{14-11} = govern{3-0};
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFREDADD_ea_reg_S : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
+    "vfredadd.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<7> src;
+  bits<4> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-15} = 0b1110110;
+  let Inst{14-11} = govern{3-0};
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFREDADD_ea_reg_D : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
+    "vfredadd.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<7> src;
+  bits<4> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-15} = 0b1110110;
+  let Inst{14-11} = govern{3-0};
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFREDADD_reg_reg_H : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
+    "vfredadd.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001101;
+  let Inst{21-20} = 0b01;
+  let Inst{19-13} = 0b1110100;
+  let Inst{12-9} = govern{3-0};
+  let Inst{8-5} = dst{3-0};
+  let Inst{4-0} = src{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFREDADD_reg_reg_S : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
+    "vfredadd.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001101;
+  let Inst{21-20} = 0b10;
+  let Inst{19-13} = 0b1110100;
+  let Inst{12-9} = govern{3-0};
+  let Inst{8-5} = dst{3-0};
+  let Inst{4-0} = src{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFREDADD_reg_reg_D : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
+    "vfredadd.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001101;
+  let Inst{21-20} = 0b11;
+  let Inst{19-13} = 0b1110100;
+  let Inst{12-9} = govern{3-0};
+  let Inst{8-5} = dst{3-0};
+  let Inst{4-0} = src{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFREDMAX_ea_reg_H : BedrockForm<"VFREDMAX", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
+    "vfredmax.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<7> src;
+  bits<4> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-15} = 0b1110100;
+  let Inst{14-11} = govern{3-0};
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFREDMAX_ea_reg_S : BedrockForm<"VFREDMAX", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
+    "vfredmax.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<7> src;
+  bits<4> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-15} = 0b1110100;
+  let Inst{14-11} = govern{3-0};
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFREDMAX_ea_reg_D : BedrockForm<"VFREDMAX", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
+    "vfredmax.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<7> src;
+  bits<4> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-15} = 0b1110100;
+  let Inst{14-11} = govern{3-0};
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFREDMAX_reg_reg_H : BedrockForm<"VFREDMAX", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
+    "vfredmax.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001101;
+  let Inst{21-20} = 0b01;
+  let Inst{19-13} = 0b1101110;
+  let Inst{12-9} = govern{3-0};
+  let Inst{8-5} = dst{3-0};
+  let Inst{4-0} = src{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFREDMAX_reg_reg_S : BedrockForm<"VFREDMAX", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
+    "vfredmax.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001101;
+  let Inst{21-20} = 0b10;
+  let Inst{19-13} = 0b1101110;
+  let Inst{12-9} = govern{3-0};
+  let Inst{8-5} = dst{3-0};
+  let Inst{4-0} = src{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFREDMAX_reg_reg_D : BedrockForm<"VFREDMAX", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
+    "vfredmax.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001101;
+  let Inst{21-20} = 0b11;
+  let Inst{19-13} = 0b1101110;
+  let Inst{12-9} = govern{3-0};
+  let Inst{8-5} = dst{3-0};
+  let Inst{4-0} = src{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFREDMIN_ea_reg_H : BedrockForm<"VFREDMIN", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
+    "vfredmin.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<7> src;
+  bits<4> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-15} = 0b1110101;
+  let Inst{14-11} = govern{3-0};
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFREDMIN_ea_reg_S : BedrockForm<"VFREDMIN", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
+    "vfredmin.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<7> src;
+  bits<4> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-15} = 0b1110101;
+  let Inst{14-11} = govern{3-0};
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFREDMIN_ea_reg_D : BedrockForm<"VFREDMIN", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
+    "vfredmin.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<7> src;
+  bits<4> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-15} = 0b1110101;
+  let Inst{14-11} = govern{3-0};
+  let Inst{10-7} = dst{3-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFREDMIN_reg_reg_H : BedrockForm<"VFREDMIN", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
+    "vfredmin.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001101;
+  let Inst{21-20} = 0b01;
+  let Inst{19-13} = 0b1101111;
+  let Inst{12-9} = govern{3-0};
+  let Inst{8-5} = dst{3-0};
+  let Inst{4-0} = src{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFREDMIN_reg_reg_S : BedrockForm<"VFREDMIN", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
+    "vfredmin.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001101;
+  let Inst{21-20} = 0b10;
+  let Inst{19-13} = 0b1101111;
+  let Inst{12-9} = govern{3-0};
+  let Inst{8-5} = dst{3-0};
+  let Inst{4-0} = src{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFREDMIN_reg_reg_D : BedrockForm<"VFREDMIN", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
+    "vfredmin.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001101;
+  let Inst{21-20} = 0b11;
+  let Inst{19-13} = 0b1101111;
+  let Inst{12-9} = govern{3-0};
+  let Inst{8-5} = dst{3-0};
+  let Inst{4-0} = src{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFROUND_ea_reg_H : BedrockForm<"VFROUND", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfround.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b010010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFROUND_ea_reg_S : BedrockForm<"VFROUND", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfround.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b010010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFROUND_ea_reg_D : BedrockForm<"VFROUND", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfround.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b010010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFROUND_reg_H : BedrockForm<"VFROUND", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfround.h\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-9} = 0b10101;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFROUND_reg_S : BedrockForm<"VFROUND", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfround.s\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-9} = 0b10101;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFROUND_reg_D : BedrockForm<"VFROUND", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfround.d\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-9} = 0b10101;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFROUND_reg_ea_H : BedrockForm<"VFROUND", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfround.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b010011;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFROUND_reg_ea_S : BedrockForm<"VFROUND", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfround.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b010011;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFROUND_reg_ea_D : BedrockForm<"VFROUND", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfround.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b010011;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFSQRT_ea_reg_H : BedrockForm<"VFSQRT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfsqrt.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b010100;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFSQRT_ea_reg_S : BedrockForm<"VFSQRT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfsqrt.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b010100;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFSQRT_ea_reg_D : BedrockForm<"VFSQRT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfsqrt.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b010100;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFSQRT_reg_H : BedrockForm<"VFSQRT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfsqrt.h\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-9} = 0b10110;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFSQRT_reg_S : BedrockForm<"VFSQRT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfsqrt.s\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-9} = 0b10110;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFSQRT_reg_D : BedrockForm<"VFSQRT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vfsqrt.d\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-9} = 0b10110;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFSQRT_reg_ea_H : BedrockForm<"VFSQRT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfsqrt.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b010101;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFSQRT_reg_ea_S : BedrockForm<"VFSQRT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfsqrt.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b010101;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFSQRT_reg_ea_D : BedrockForm<"VFSQRT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfsqrt.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b010101;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFSUB_ea_reg_H : BedrockForm<"VFSUB", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfsub.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b001010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFSUB_ea_reg_S : BedrockForm<"VFSUB", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfsub.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b001010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFSUB_ea_reg_D : BedrockForm<"VFSUB", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vfsub.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b001010;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFSUB_reg_ea_H : BedrockForm<"VFSUB", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfsub.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b001011;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFSUB_reg_ea_S : BedrockForm<"VFSUB", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfsub.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b001011;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFSUB_reg_ea_D : BedrockForm<"VFSUB", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vfsub.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000110000;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b001011;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFSUB_reg_reg_H : BedrockForm<"VFSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfsub.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b01;
+  let Inst{19-14} = 0b000101;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFSUB_reg_reg_S : BedrockForm<"VFSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfsub.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b000101;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFSUB_reg_reg_D : BedrockForm<"VFSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
+    "vfsub.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> src;
+  bits<5> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111011111;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b000101;
+  let Inst{13-10} = govern{3-0};
+  let Inst{9-5} = src{4-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFTRUNC_ea_reg_H : BedrockForm<"VFTRUNC", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vftrunc.h\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b010110;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFTRUNC_ea_reg_S : BedrockForm<"VFTRUNC", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vftrunc.s\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b010110;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFTRUNC_ea_reg_D : BedrockForm<"VFTRUNC", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
+    "vftrunc.d\t$govern, $src, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<7> src;
+  bits<5> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b010110;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = dst{4-0};
+  let Inst{6-0} = src{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayLoad = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFTRUNC_reg_H : BedrockForm<"VFTRUNC", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vftrunc.h\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-9} = 0b10111;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFTRUNC_reg_S : BedrockForm<"VFTRUNC", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vftrunc.s\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-9} = 0b10111;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFTRUNC_reg_D : BedrockForm<"VFTRUNC", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
+    "vftrunc.d\t$govern, $dst", "$dst = $dst_in"> {
+  bits<4> govern;
+  bits<5> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-9} = 0b10111;
+  let Inst{8-5} = govern{3-0};
+  let Inst{4-0} = dst{4-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+}
+
+def VFTRUNC_reg_ea_H : BedrockForm<"VFTRUNC", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vftrunc.h\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b01;
+  let Inst{21-16} = 0b010111;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFTRUNC_reg_ea_S : BedrockForm<"VFTRUNC", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vftrunc.s\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b10;
+  let Inst{21-16} = 0b010111;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
+def VFTRUNC_reg_ea_D : BedrockForm<"VFTRUNC", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
+    "vftrunc.d\t$govern, $src, $dst", ""> {
+  bits<4> govern;
+  bits<5> src;
+  bits<7> dst;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000011;
+  let Inst{23-22} = 0b11;
+  let Inst{21-16} = 0b010111;
+  let Inst{15-12} = govern{3-0};
+  let Inst{11-7} = src{4-0};
+  let Inst{6-0} = dst{6-0};
+  let EALow = 2;
+  let Uses = [FSTATUS];
+  let mayStore = 1;
+  let mayRaiseFPException = 1;
+}
+
 def VGATHER_base_index_B : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, VR:$dst_in),
     "vgather.b\t$govern, $completion, [$address_base + $address_index], $dst", "$completion = $completion_in, $dst = $dst_in"> {
   bits<4> govern;

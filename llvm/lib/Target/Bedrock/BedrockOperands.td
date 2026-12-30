@@ -215,6 +215,11 @@ def cc_eq_ne : CondOperand<"000c"> {
   let DecoderMethod = "decodeEqualCond";
 }
 
+// A floating-point condition: a bit for each relation of two values.
+def cc_float : CondOperand<"ffff"> {
+  let PrintMethod = "printFloatCond";
+}
+
 def OrderAsmOperand : AsmOperandClass {
   let Name = "Order";
 }
