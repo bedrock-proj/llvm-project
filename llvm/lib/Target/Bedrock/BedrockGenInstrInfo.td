@@ -12128,6 +12128,36 @@ def FABS_reg_reg_D : BedrockForm<"FABS", 4, (outs FPR64:$dst), (ins FPR64:$src),
   let RepeatBody = RepeatBody_REP;
 }
 
+def FACOSA_reg_reg_S : BedrockForm<"FACOSA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "facosa.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1000001;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FACOSA_reg_reg_D : BedrockForm<"FACOSA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "facosa.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1000001;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
 def FADD_d_imm_reg_I16 : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins fimm_i16_d:$src, FPR64:$dst_in),
     "fadd.d\t$src, $dst", "$dst = $dst_in"> {
   bits<0> src;
@@ -12288,6 +12318,96 @@ def FADD_s_imm_reg_I32 : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FASINA_reg_reg_S : BedrockForm<"FASINA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "fasina.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1000010;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FASINA_reg_reg_D : BedrockForm<"FASINA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "fasina.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1000010;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FATANA_reg_reg_S : BedrockForm<"FATANA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "fatana.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1000011;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FATANA_reg_reg_D : BedrockForm<"FATANA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "fatana.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1000011;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FATANHA_reg_reg_S : BedrockForm<"FATANHA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "fatanha.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1000100;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FATANHA_reg_reg_D : BedrockForm<"FATANHA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "fatanha.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1000100;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
   let RepeatBody = RepeatBody_REP;
@@ -14794,6 +14914,66 @@ def FCOPYSIGN_regs_D : BedrockForm<"FCOPYSIGN", 5, (outs FPR64:$dst), (ins FPR64
   let Inst{11-8} = sign{3-0};
   let Inst{7-4} = magnitude{3-0};
   let Inst{3-0} = dst{3-0};
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FCOSA_reg_reg_S : BedrockForm<"FCOSA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "fcosa.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1000101;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FCOSA_reg_reg_D : BedrockForm<"FCOSA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "fcosa.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1000101;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FCOSHA_reg_reg_S : BedrockForm<"FCOSHA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "fcosha.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1000110;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FCOSHA_reg_reg_D : BedrockForm<"FCOSHA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "fcosha.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1000110;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -17546,6 +17726,66 @@ def FETCHXOR_reg_ea_Q : BedrockForm<"FETCHXOR", 5, (outs GPR64:$value), (ins ord
   let hasSideEffects = 1;
 }
 
+def FETOXA_reg_reg_S : BedrockForm<"FETOXA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "fetoxa.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1000111;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FETOXA_reg_reg_D : BedrockForm<"FETOXA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "fetoxa.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1000111;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FETOXM1A_reg_reg_S : BedrockForm<"FETOXM1A", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "fetoxm1a.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1001000;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FETOXM1A_reg_reg_D : BedrockForm<"FETOXM1A", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "fetoxm1a.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1001000;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
 def FFLOOR_ea_reg_S : BedrockForm<"FFLOOR", 4, (outs FPR64:$dst), (ins mem_4:$src),
     "ffloor.s\t$src, $dst", ""> {
   bits<7> src;
@@ -18171,6 +18411,126 @@ def FINT_reg_reg_D : BedrockForm<"FINT", 4, (outs FPR64:$dst), (ins FPR64:$src),
   let Inst{25-15} = 0b11110111111;
   let Inst{14} = 0b1;
   let Inst{13-8} = 0b100000;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FLOG10A_reg_reg_S : BedrockForm<"FLOG10A", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "flog10a.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1001001;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FLOG10A_reg_reg_D : BedrockForm<"FLOG10A", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "flog10a.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1001001;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FLOG2A_reg_reg_S : BedrockForm<"FLOG2A", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "flog2a.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1001010;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FLOG2A_reg_reg_D : BedrockForm<"FLOG2A", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "flog2a.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1001010;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FLOGNA_reg_reg_S : BedrockForm<"FLOGNA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "flogna.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1001011;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FLOGNA_reg_reg_D : BedrockForm<"FLOGNA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "flogna.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1001011;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FLOGNP1A_reg_reg_S : BedrockForm<"FLOGNP1A", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "flognp1a.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1001100;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FLOGNP1A_reg_reg_D : BedrockForm<"FLOGNP1A", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "flognp1a.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1001100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
@@ -21526,6 +21886,100 @@ def FSCALE_s_imm_reg_I32 : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins fimm
   let RepeatBody = RepeatBody_REP;
 }
 
+def FSINA_reg_reg_S : BedrockForm<"FSINA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "fsina.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1001101;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FSINA_reg_reg_D : BedrockForm<"FSINA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "fsina.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1001101;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FSINCOSA_regs_S : BedrockForm<"FSINCOSA", 4, (outs FPR64:$sin, FPR64:$cos), (ins FPR64:$src),
+    "fsincosa.s\t$src, $sin, $cos", ""> {
+  bits<4> src;
+  bits<4> sin;
+  bits<4> cos;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101100;
+  let Inst{15} = 0b0;
+  let Inst{14-12} = 0b110;
+  let Inst{11-8} = src{3-0};
+  let Inst{7-4} = sin{3-0};
+  let Inst{3-0} = cos{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FSINCOSA_regs_D : BedrockForm<"FSINCOSA", 4, (outs FPR64:$sin, FPR64:$cos), (ins FPR64:$src),
+    "fsincosa.d\t$src, $sin, $cos", ""> {
+  bits<4> src;
+  bits<4> sin;
+  bits<4> cos;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101100;
+  let Inst{15} = 0b1;
+  let Inst{14-12} = 0b110;
+  let Inst{11-8} = src{3-0};
+  let Inst{7-4} = sin{3-0};
+  let Inst{3-0} = cos{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FSINHA_reg_reg_S : BedrockForm<"FSINHA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "fsinha.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1001110;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FSINHA_reg_reg_D : BedrockForm<"FSINHA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "fsinha.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1001110;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
 def FSQRT_ea_reg_S : BedrockForm<"FSQRT", 4, (outs FPR64:$dst), (ins mem_4:$src),
     "fsqrt.s\t$src, $dst", ""> {
   bits<7> src;
@@ -21819,6 +22273,96 @@ def FSUB_s_imm_reg_I32 : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins fimm_i32
   let RepeatBody = RepeatBody_REP;
 }
 
+def FTANA_reg_reg_S : BedrockForm<"FTANA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "ftana.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1001111;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FTANA_reg_reg_D : BedrockForm<"FTANA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "ftana.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1001111;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FTANHA_reg_reg_S : BedrockForm<"FTANHA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "ftanha.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1010000;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FTANHA_reg_reg_D : BedrockForm<"FTANHA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "ftanha.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1010000;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FTENTOXA_reg_reg_S : BedrockForm<"FTENTOXA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "ftentoxa.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1010001;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FTENTOXA_reg_reg_D : BedrockForm<"FTENTOXA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "ftentoxa.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1010001;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
 def FTEST_ea_S : BedrockForm<"FTEST", 4, (outs), (ins mem_4:$src),
     "ftest.s\t$src", ""> {
   bits<7> src;
@@ -22026,6 +22570,36 @@ def FTRUNC_reg_reg_D : BedrockForm<"FTRUNC", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{25-15} = 0b11110111111;
   let Inst{14} = 0b1;
   let Inst{13-8} = 0b010000;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FTWOTOXA_reg_reg_S : BedrockForm<"FTWOTOXA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "ftwotoxa.s\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b0;
+  let Inst{14-8} = 0b1010010;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+  let Uses = [FSTATUS];
+  let mayRaiseFPException = 1;
+  let RepeatBody = RepeatBody_REP;
+}
+
+def FTWOTOXA_reg_reg_D : BedrockForm<"FTWOTOXA", 4, (outs FPR64:$dst), (ins FPR64:$src),
+    "ftwotoxa.d\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101101;
+  let Inst{15} = 0b1;
+  let Inst{14-8} = 0b1010010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
