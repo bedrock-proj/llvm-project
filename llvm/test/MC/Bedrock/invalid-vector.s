@@ -42,3 +42,22 @@ pmov [ds:r4 + r7 * 2], p1
 pmov [ds:r4 + r7 * vbytes], p1
 ; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
 mov.l [ds:r4 + r7 * vbytes], r1
+; A conversion has a narrower and a wider size.
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vextsw.w p1, v1, v2
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vtruncl.l p1, v1, v2
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vrevbyte.b p1, v1
+; An immediate has the size of the elements, and a count has 6 bits.
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vdup.b 256, v1
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vshl.b p1, 64, v1
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vecadd.b 128, r1
+; One operand at most is in memory.
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vneg.b p1, [r1], [r2]
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vshl.b p1, [r1], [r2]
