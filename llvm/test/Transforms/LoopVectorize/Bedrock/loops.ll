@@ -315,4 +315,29 @@ exit:
   ret void
 }
 
+; The pointers move, by three elements and by one.
+; CHECK-LABEL: define void @moving(
+; CHECK: call void @llvm.masked.scatter
+; CHECK: ret void
+define void @moving(ptr noalias %d, ptr noalias %a, ptr noalias %b, i64 %n) #0 {
+entry:
+  br label %loop
+
+loop:
+  %i = phi i64 [ 0, %entry ], [ %next, %loop ]
+  %pd = phi ptr [ %d, %entry ], [ %nd, %loop ]
+  %pa = phi ptr [ %a, %entry ], [ %na, %loop ]
+  %x = load i8, ptr %pa
+  %p1 = getelementptr inbounds i8, ptr %pd, i64 1
+  store i8 %x, ptr %p1
+  %nd = getelementptr inbounds i8, ptr %pd, i64 3
+  %na = getelementptr inbounds i8, ptr %pa, i64 1
+  %next = add nuw nsw i64 %i, 1
+  %end = icmp eq i64 %next, %n
+  br i1 %end, label %exit, label %loop
+
+exit:
+  ret void
+}
+
 attributes #0 = { vscale_range(1,16) "target-features"="+vector,+vectorfp" }

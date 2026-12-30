@@ -239,6 +239,17 @@ static Variation getVariation(const Value *V, const Instruction &Access,
   const Value *X, *Y;
   const APInt *C;
   if (auto *Phi = dyn_cast<PHINode>(I)) {
+    // A pointer that moves by a constant.
+    if (Phi->getType()->isPointerTy()) {
+      const DataLayout &DL = Phi->getDataLayout();
+      for (const Value *Next : Phi->incoming_values()) {
+        APInt Offset(DL.getIndexTypeSizeInBits(Next->getType()), 0);
+        if (Next != Phi && Next->stripAndAccumulateConstantOffsets(
+                               DL, Offset, /*AllowNonInbounds=*/true) == Phi)
+          return {Variation::Series, Offset.getSExtValue(), Width};
+      }
+      return Other;
+    }
     BinaryOperator *Next;
     Value *Start, *Step;
     if (!matchSimpleRecurrence(Phi, Next, Start, Step) ||
@@ -328,12 +339,18 @@ static bool hasElementAddresses(const Value *Ptr, const Instruction *Access,
     Ptr = GEP->getPointerOperand();
   }
   Variation Base = getVariation(Ptr, *Access);
-  if (Base.Form == Variation::Any)
+  if (Base.Form == Variation::Any ||
+      (Base.Form == Variation::Series && Whole.Form == Variation::Any))
     return !IsStore && Bits == 64;
+  if (Base.Form == Variation::Series) {
+    if (Whole.Form == Variation::Series)
+      Base.Step = Base.Step && Whole.Step ? Base.Step + Whole.Step : 0;
+    Whole = Base;
+  }
   if (Whole.Form != Variation::Any)
     return !IsStore || uint64_t(std::abs(Whole.Step)) >= Bits / 8;
   // The indices are as wide as the elements.
-  if (IsStore || Base.Form != Variation::Fixed)
+  if (IsStore)
     return false;
   if (Size == Bits / 8)
     return Bits == 64 || Whole.Bits <= Bits + 1;
