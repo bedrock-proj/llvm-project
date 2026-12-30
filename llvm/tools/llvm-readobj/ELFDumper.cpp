@@ -5472,6 +5472,44 @@ static std::string getGNUProperty(uint32_t Type, uint32_t DataSize,
     }
   };
 
+  // Other machines give these types other meanings.
+  if (EMachine == EM_BEDROCK && Type >= GNU_PROPERTY_BEDROCK_FEATURE_1_AND &&
+      Type <= GNU_PROPERTY_BEDROCK_CONTINUATION) {
+    static constexpr StringLiteral Names[] = {
+        "features", "ISA needed", "ISA used", "continuation"};
+    OS << "Bedrock " << Names[Type - GNU_PROPERTY_BEDROCK_FEATURE_1_AND]
+       << ": ";
+    if (DataSize != 4) {
+      OS << format("<corrupt length: 0x%x>", DataSize);
+      return str;
+    }
+    PrData = endian::read32<ELFT::Endianness>(Data.data());
+    if (Type == GNU_PROPERTY_BEDROCK_CONTINUATION) {
+      if (PrData <= GNU_PROPERTY_BEDROCK_CONTINUATION_PROTECTED)
+        OS << (PrData ? "protected" : "unprotected");
+      else
+        OS << format("<unknown value: 0x%x>", PrData);
+      return str;
+    }
+    if (PrData == 0) {
+      OS << "<None>";
+      return str;
+    }
+    if (Type == GNU_PROPERTY_BEDROCK_FEATURE_1_AND) {
+      DumpBit(GNU_PROPERTY_BEDROCK_FEATURE_1_CFI, "CFI");
+    } else {
+      DumpBit(GNU_PROPERTY_BEDROCK_ISA_1_FP, "FP");
+      DumpBit(GNU_PROPERTY_BEDROCK_ISA_1_FPTRANSA, "FPTRANSA");
+      DumpBit(GNU_PROPERTY_BEDROCK_ISA_1_VECTOR, "VECTOR");
+      DumpBit(GNU_PROPERTY_BEDROCK_ISA_1_VECTORFP, "VECTORFP");
+      DumpBit(GNU_PROPERTY_BEDROCK_ISA_1_WAIT, "WAIT");
+      DumpBit(GNU_PROPERTY_BEDROCK_ISA_1_CFI, "CFI");
+    }
+    if (PrData)
+      OS << format("<unknown flags: 0x%x>", PrData);
+    return str;
+  }
+
   switch (Type) {
   default:
     OS << format("<application-specific type 0x%x>", Type);

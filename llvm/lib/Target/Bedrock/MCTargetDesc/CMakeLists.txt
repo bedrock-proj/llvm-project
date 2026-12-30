@@ -1,6 +1,7 @@
 add_llvm_component_library(LLVMBedrockDesc
   BedrockAsmBackend.cpp
   BedrockELFObjectWriter.cpp
+  BedrockELFStreamer.cpp
   BedrockInstPrinter.cpp
   BedrockMCAsmInfo.cpp
   BedrockMCCodeEmitter.cpp

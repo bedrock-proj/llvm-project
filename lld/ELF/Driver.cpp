@@ -2909,6 +2909,44 @@ static void redirectSymbols(Ctx &ctx, ArrayRef<WrappedSymbol> wrapped) {
     ctx.symtab->wrap(w.sym, w.real, w.wrap);
 }
 
+// Merge the program properties of the inputs, each by the rule that the Bedrock
+// ELF ABI gives to its type.
+static void mergeBedrockProperties(Ctx &ctx) {
+  if (ctx.objectFiles.empty())
+    return;
+  auto merged = [&](unsigned type) -> std::optional<uint32_t> & {
+    return ctx.bedrockProperties
+        .data[type - GNU_PROPERTY_BEDROCK_FEATURE_1_AND];
+  };
+  auto dataOf = [](const ELFFileBase *f, unsigned type) {
+    return f->bedrockProperties
+        .data[type - GNU_PROPERTY_BEDROCK_FEATURE_1_AND];
+  };
+
+  uint32_t features = -1, needed = 0, used = 0;
+  bool allGiveUsed = true;
+  const ELFFileBase *first = ctx.objectFiles.front();
+  uint32_t form = dataOf(first, GNU_PROPERTY_BEDROCK_CONTINUATION).value_or(0);
+  for (const ELFFileBase *f : ctx.objectFiles) {
+    features &= dataOf(f, GNU_PROPERTY_BEDROCK_FEATURE_1_AND).value_or(0);
+    needed |= dataOf(f, GNU_PROPERTY_BEDROCK_ISA_1_NEEDED).value_or(0);
+    std::optional<uint32_t> ofFile = dataOf(f, GNU_PROPERTY_BEDROCK_ISA_1_USED);
+    allGiveUsed &= ofFile.has_value();
+    used |= ofFile.value_or(0);
+    if (dataOf(f, GNU_PROPERTY_BEDROCK_CONTINUATION).value_or(0) != form)
+      Err(ctx) << f << ": the continuation form differs from that of " << first;
+  }
+
+  if (features)
+    merged(GNU_PROPERTY_BEDROCK_FEATURE_1_AND) = features;
+  if (needed)
+    merged(GNU_PROPERTY_BEDROCK_ISA_1_NEEDED) = needed;
+  if (allGiveUsed)
+    merged(GNU_PROPERTY_BEDROCK_ISA_1_USED) = used;
+  if (form)
+    merged(GNU_PROPERTY_BEDROCK_CONTINUATION) = form;
+}
+
 // To enable CET (x86's hardware-assisted control flow enforcement), each
 // source file must be compiled with -fcf-protection. Object files compiled
 // with the flag contain feature flags indicating that they are compatible
@@ -2925,6 +2963,8 @@ static void redirectSymbols(Ctx &ctx, ArrayRef<WrappedSymbol> wrapped) {
 // RISC-V Zicfilp/Zicfiss extension also use the same mechanism to record
 // enabled features in the GNU_PROPERTY_RISCV_FEATURE_1_AND bit mask.
 static void readSecurityNotes(Ctx &ctx) {
+  if (ctx.arg.emachine == EM_BEDROCK)
+    return mergeBedrockProperties(ctx);
   if (ctx.arg.emachine != EM_386 && ctx.arg.emachine != EM_X86_64 &&
       ctx.arg.emachine != EM_AARCH64 && ctx.arg.emachine != EM_RISCV)
     return;

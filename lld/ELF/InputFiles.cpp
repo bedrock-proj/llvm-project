@@ -996,7 +996,16 @@ static void parseGnuPropertyNote(Ctx &ctx, ELFFileBase &f,
     if (desc.size() < size)
       return void(err(place) << "program property is too short");
 
-    if (type == featureAndType) {
+    if (ctx.arg.emachine == EM_BEDROCK) {
+      uint32_t index = type - GNU_PROPERTY_BEDROCK_FEATURE_1_AND;
+      if (index < BedrockProperties::numTypes) {
+        if (size != 4)
+          return void(err(place) << "program property has " << size
+                                 << " bytes of data instead of 4");
+        f.bedrockProperties.data[index] =
+            read32<ELFT::Endianness>(desc.data());
+      }
+    } else if (type == featureAndType) {
       // We found a FEATURE_1_AND field. There may be more than one of these
       // in a .note.gnu.property section, for a relocatable object we
       // accumulate the bits set.
@@ -1048,6 +1057,9 @@ static void readGnuProperty(Ctx &ctx, const InputSection &sec,
     break;
   case EM_RISCV:
     featureAndType = GNU_PROPERTY_RISCV_FEATURE_1_AND;
+    break;
+  case EM_BEDROCK:
+    featureAndType = GNU_PROPERTY_BEDROCK_FEATURE_1_AND;
     break;
   default:
     return;

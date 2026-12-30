@@ -94,4 +94,5 @@ LLVMInitializeBedrockTargetMC() {
   TargetRegistry::RegisterMCInstPrinter(T, createBedrockMCInstPrinter);
   TargetRegistry::RegisterMCCodeEmitter(T, createBedrockMCCodeEmitter);
   TargetRegistry::RegisterMCAsmBackend(T, createBedrockAsmBackend);
+  TargetRegistry::RegisterELFStreamer(T, createBedrockELFStreamer);
 }

@@ -10,6 +10,15 @@ defvar RepeatBody_none = 0;
 defvar RepeatBody_REP = 1;
 defvar RepeatBody_REPcc = 2;
 
+// One more than the bit of the extension in the program properties.
+defvar Extension_none = 0;
+defvar Extension_FP = 1;
+defvar Extension_FPTRANSA = 2;
+defvar Extension_VECTOR = 3;
+defvar Extension_VECTORFP = 4;
+defvar Extension_WAIT = 5;
+defvar Extension_CFI = 6;
+
 defvar ResultSize_none = 0;
 defvar ResultSize_B = 1;
 defvar ResultSize_W = 2;
@@ -54,6 +63,9 @@ class BedrockForm<string instruction, int headerBytes, dag outs, dag ins,
   // The repeats that the instruction can be the body of.
   bits<2> RepeatBody = RepeatBody_none;
 
+  // The extension that has the instruction.
+  bits<3> Extension = Extension_none;
+
   // The size, below Q, of a result that zero-extends to its register. Some
   // instructions extend another way, or have the size of their source.
   bit ZeroExtendsResult =
@@ -81,6 +93,7 @@ class BedrockForm<string instruction, int headerBytes, dag outs, dag ins,
   let TSFlags{25-24} = RepeatBody;
   let TSFlags{27-26} = ResultSize;
   let TSFlags{28} = IsExtended;
+  let TSFlags{31-29} = Extension;
 
   string Form = NAME;
   let isCommutable =

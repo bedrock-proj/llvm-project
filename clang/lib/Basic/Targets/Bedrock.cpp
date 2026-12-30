@@ -49,6 +49,9 @@ ArrayRef<TargetInfo::GCCRegAlias> BedrockTargetInfo::getGCCRegAliases() const {
   return llvm::ArrayRef(GCCRegAliases);
 }
 
+static constexpr llvm::StringLiteral ExtensionNames[] = {
+    "fptransa", "vector", "vectorfp", "wait", "cfi"};
+
 void BedrockTargetInfo::getTargetDefines(const LangOptions &Opts,
                                          MacroBuilder &Builder) const {
   Builder.defineMacro("__bedrock__");
@@ -56,6 +59,35 @@ void BedrockTargetInfo::getTargetDefines(const LangOptions &Opts,
   Builder.defineMacro("__bedrock_c_abi", "1");
   Builder.defineMacro("__FP_FAST_FMA", "1");
   Builder.defineMacro("__FP_FAST_FMAF", "1");
+  for (StringRef Name : ExtensionNames)
+    if (Extensions.contains(Name))
+      Builder.defineMacro("__bedrock_" + Name, "1");
+}
+
+bool BedrockTargetInfo::isValidFeatureName(StringRef Name) const {
+  return llvm::is_contained(ExtensionNames, Name);
+}
+
+void BedrockTargetInfo::setFeatureEnabled(llvm::StringMap<bool> &Features,
+                                          StringRef Name, bool Enabled) const {
+  Features[Name] = Enabled;
+  // VECTORFP depends on VECTOR.
+  if (Name == "vectorfp" && Enabled)
+    Features["vector"] = true;
+  if (Name == "vector" && !Enabled)
+    Features["vectorfp"] = false;
+}
+
+bool BedrockTargetInfo::handleTargetFeatures(std::vector<std::string> &Features,
+                                             DiagnosticsEngine &Diags) {
+  for (StringRef Feature : Features)
+    if (Feature.consume_front("+"))
+      Extensions.insert(Feature);
+  return true;
+}
+
+bool BedrockTargetInfo::hasFeature(StringRef Feature) const {
+  return Feature == "bedrock" || Extensions.contains(Feature);
 }
 
 bool BedrockTargetInfo::validateAsmConstraint(

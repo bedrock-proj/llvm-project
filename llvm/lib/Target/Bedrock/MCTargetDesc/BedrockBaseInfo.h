@@ -123,6 +123,13 @@ inline bool isExtended(const MCInstrDesc &Desc) {
   return (Desc.TSFlags >> 28) & 1;
 }
 
+/// The bit of the program properties that stands for the extension of the
+/// instruction, or 0 for the base ISA.
+inline unsigned getExtensionBit(const MCInstrDesc &Desc) {
+  unsigned Extension = (Desc.TSFlags >> 29) & 7;
+  return Extension ? 1 << (Extension - 1) : 0;
+}
+
 /// The number of low bits that can be nonzero in a register that the
 /// instruction writes, as its size gives it.
 inline unsigned getResultBits(const MCInstrDesc &Desc) {

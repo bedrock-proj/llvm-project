@@ -5463,6 +5463,7 @@ def BPALL_rel_B : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target)
   let Payload0Bytes = 4;
   let isBranch = 1;
   let isTerminator = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def BPALL_rel_W : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target),
@@ -5478,6 +5479,7 @@ def BPALL_rel_W : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target)
   let Payload0Bytes = 4;
   let isBranch = 1;
   let isTerminator = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def BPALL_rel_L : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target),
@@ -5493,6 +5495,7 @@ def BPALL_rel_L : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target)
   let Payload0Bytes = 4;
   let isBranch = 1;
   let isTerminator = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def BPALL_rel_Q : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target),
@@ -5508,6 +5511,7 @@ def BPALL_rel_Q : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target)
   let Payload0Bytes = 4;
   let isBranch = 1;
   let isTerminator = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def BPANY_rel : BedrockForm<"BPANY", 4, (outs), (ins PR:$src, rel_i32:$target),
@@ -5521,6 +5525,7 @@ def BPANY_rel : BedrockForm<"BPANY", 4, (outs), (ins PR:$src, rel_i32:$target),
   let Payload0Bytes = 4;
   let isBranch = 1;
   let isTerminator = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def BPNONE_rel : BedrockForm<"BPNONE", 4, (outs), (ins PR:$src, rel_i32:$target),
@@ -5534,6 +5539,7 @@ def BPNONE_rel : BedrockForm<"BPNONE", 4, (outs), (ins PR:$src, rel_i32:$target)
   let Payload0Bytes = 4;
   let isBranch = 1;
   let isTerminator = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def BSET_imm_ea : BedrockForm<"BSET", 4, (outs), (ins uimm6:$bit_operand, mem_8:$dst),
@@ -5814,6 +5820,7 @@ def CFILAND_land : BedrockForm<"CFILAND", 1, (outs), (ins),
     "cfiland", ""> {
   let Inst{7-0} = 0b00000100;
   let hasSideEffects = 1;
+  let Extension = Extension_CFI;
 }
 
 def CFISRESTORE_reg : BedrockForm<"CFISRESTORE", 2, (outs), (ins GPR64:$record),
@@ -5822,6 +5829,7 @@ def CFISRESTORE_reg : BedrockForm<"CFISRESTORE", 2, (outs), (ins GPR64:$record),
   let Inst{15-4} = 0b100110011011;
   let Inst{3-0} = record{3-0};
   let hasSideEffects = 1;
+  let Extension = Extension_CFI;
 }
 
 def CFISSAVE_reg : BedrockForm<"CFISSAVE", 2, (outs), (ins GPR64:$record),
@@ -5830,6 +5838,7 @@ def CFISSAVE_reg : BedrockForm<"CFISSAVE", 2, (outs), (ins GPR64:$record),
   let Inst{15-4} = 0b100110011010;
   let Inst{3-0} = record{3-0};
   let hasSideEffects = 1;
+  let Extension = Extension_CFI;
 }
 
 def CLMULH_ea_reg : BedrockForm<"CLMULH", 4, (outs GPR64:$dst), (ins mem_8:$src, GPR64:$dst_in),
@@ -12028,6 +12037,7 @@ def FABS_ea_reg_S : BedrockForm<"FABS", 4, (outs FPR64:$dst), (ins mem_4:$src),
   let Inst{6-0} = src{6-0};
   let EALow = 1;
   let mayLoad = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12043,6 +12053,7 @@ def FABS_ea_reg_D : BedrockForm<"FABS", 4, (outs FPR64:$dst), (ins mem_8:$src),
   let Inst{6-0} = src{6-0};
   let EALow = 1;
   let mayLoad = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12056,6 +12067,7 @@ def FABS_general_reg_S : BedrockForm<"FABS", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b011001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12069,6 +12081,7 @@ def FABS_general_reg_D : BedrockForm<"FABS", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b011001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12084,6 +12097,7 @@ def FABS_reg_ea_S : BedrockForm<"FABS", 4, (outs), (ins FPR64:$src, mem_4:$dst),
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
   let mayStore = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12099,6 +12113,7 @@ def FABS_reg_ea_D : BedrockForm<"FABS", 4, (outs), (ins FPR64:$src, mem_8:$dst),
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
   let mayStore = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12112,6 +12127,7 @@ def FABS_reg_reg_S : BedrockForm<"FABS", 4, (outs FPR64:$dst), (ins FPR64:$src),
   let Inst{13-8} = 0b011000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12125,6 +12141,7 @@ def FABS_reg_reg_D : BedrockForm<"FABS", 4, (outs FPR64:$dst), (ins FPR64:$src),
   let Inst{13-8} = 0b011000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12140,6 +12157,7 @@ def FACOSA_reg_reg_S : BedrockForm<"FACOSA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12155,6 +12173,7 @@ def FACOSA_reg_reg_D : BedrockForm<"FACOSA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12170,6 +12189,7 @@ def FADD_d_imm_reg_I16 : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins fimm_i16
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12185,6 +12205,7 @@ def FADD_d_imm_reg_I32 : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins fimm_i32
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12200,6 +12221,7 @@ def FADD_d_imm_reg_I64 : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins fimm_i64
   let Payload0Bytes = 8;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12217,6 +12239,7 @@ def FADD_ea_reg_S : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins mem_4:$src, F
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12234,6 +12257,7 @@ def FADD_ea_reg_D : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins mem_8:$src, F
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12249,6 +12273,7 @@ def FADD_general_reg_S : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12264,6 +12289,7 @@ def FADD_general_reg_D : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12277,6 +12303,7 @@ def FADD_reg_reg_S : BedrockForm<"FADD", 2, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12290,6 +12317,7 @@ def FADD_reg_reg_D : BedrockForm<"FADD", 2, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12305,6 +12333,7 @@ def FADD_s_imm_reg_I16 : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins fimm_i16
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12320,6 +12349,7 @@ def FADD_s_imm_reg_I32 : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins fimm_i32
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12335,6 +12365,7 @@ def FASINA_reg_reg_S : BedrockForm<"FASINA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12350,6 +12381,7 @@ def FASINA_reg_reg_D : BedrockForm<"FASINA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12365,6 +12397,7 @@ def FATANA_reg_reg_S : BedrockForm<"FATANA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12380,6 +12413,7 @@ def FATANA_reg_reg_D : BedrockForm<"FATANA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12395,6 +12429,7 @@ def FATANHA_reg_reg_S : BedrockForm<"FATANHA", 4, (outs FPR64:$dst), (ins FPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12410,6 +12445,7 @@ def FATANHA_reg_reg_D : BedrockForm<"FATANHA", 4, (outs FPR64:$dst), (ins FPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12430,6 +12466,7 @@ def FBNDII_d_imm_reg_imm_I16_I16 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12450,6 +12487,7 @@ def FBNDII_d_imm_reg_imm_I16_I32 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12470,6 +12508,7 @@ def FBNDII_d_imm_reg_imm_I16_I64 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i6
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12490,6 +12529,7 @@ def FBNDII_d_imm_reg_imm_I32_I16 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12510,6 +12550,7 @@ def FBNDII_d_imm_reg_imm_I32_I32 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12530,6 +12571,7 @@ def FBNDII_d_imm_reg_imm_I32_I64 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i6
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12550,6 +12592,7 @@ def FBNDII_d_imm_reg_imm_I64_I16 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12570,6 +12613,7 @@ def FBNDII_d_imm_reg_imm_I64_I32 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12588,6 +12632,7 @@ def FBNDII_d_reg_imm_reg_I16 : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12606,6 +12651,7 @@ def FBNDII_d_reg_imm_reg_I32 : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12624,6 +12670,7 @@ def FBNDII_d_reg_imm_reg_I64 : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12645,6 +12692,7 @@ def FBNDII_ea_reg_ea_S : BedrockForm<"FBNDII", 5, (outs), (ins mem_4:$lo, FPR64:
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12666,6 +12714,7 @@ def FBNDII_ea_reg_ea_D : BedrockForm<"FBNDII", 5, (outs), (ins mem_8:$lo, FPR64:
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12684,6 +12733,7 @@ def FBNDII_general_reg_general_S : BedrockForm<"FBNDII", 5, (outs), (ins GPR64:$
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12702,6 +12752,7 @@ def FBNDII_general_reg_general_D : BedrockForm<"FBNDII", 5, (outs), (ins GPR64:$
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12722,6 +12773,7 @@ def FBNDII_reg_ea_reg_S : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, mem_4
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12742,6 +12794,7 @@ def FBNDII_reg_ea_reg_D : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, mem_8
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12760,6 +12813,7 @@ def FBNDII_reg_general_reg_S : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12778,6 +12832,7 @@ def FBNDII_reg_general_reg_D : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12796,6 +12851,7 @@ def FBNDII_regs_S : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, FPR64:$valu
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12814,6 +12870,7 @@ def FBNDII_regs_D : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, FPR64:$valu
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12834,6 +12891,7 @@ def FBNDII_s_imm_reg_imm_I16_I16 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12854,6 +12912,7 @@ def FBNDII_s_imm_reg_imm_I16_I32 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12874,6 +12933,7 @@ def FBNDII_s_imm_reg_imm_I32_I16 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12894,6 +12954,7 @@ def FBNDII_s_imm_reg_imm_I32_I32 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12912,6 +12973,7 @@ def FBNDII_s_reg_imm_reg_I16 : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12930,6 +12992,7 @@ def FBNDII_s_reg_imm_reg_I32 : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12950,6 +13013,7 @@ def FBNDIX_d_imm_reg_imm_I16_I16 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12970,6 +13034,7 @@ def FBNDIX_d_imm_reg_imm_I16_I32 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -12990,6 +13055,7 @@ def FBNDIX_d_imm_reg_imm_I16_I64 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i6
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13010,6 +13076,7 @@ def FBNDIX_d_imm_reg_imm_I32_I16 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13030,6 +13097,7 @@ def FBNDIX_d_imm_reg_imm_I32_I32 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13050,6 +13118,7 @@ def FBNDIX_d_imm_reg_imm_I32_I64 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i6
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13070,6 +13139,7 @@ def FBNDIX_d_imm_reg_imm_I64_I16 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13090,6 +13160,7 @@ def FBNDIX_d_imm_reg_imm_I64_I32 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13108,6 +13179,7 @@ def FBNDIX_d_reg_imm_reg_I16 : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13126,6 +13198,7 @@ def FBNDIX_d_reg_imm_reg_I32 : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13144,6 +13217,7 @@ def FBNDIX_d_reg_imm_reg_I64 : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13165,6 +13239,7 @@ def FBNDIX_ea_reg_ea_S : BedrockForm<"FBNDIX", 5, (outs), (ins mem_4:$lo, FPR64:
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13186,6 +13261,7 @@ def FBNDIX_ea_reg_ea_D : BedrockForm<"FBNDIX", 5, (outs), (ins mem_8:$lo, FPR64:
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13204,6 +13280,7 @@ def FBNDIX_general_reg_general_S : BedrockForm<"FBNDIX", 5, (outs), (ins GPR64:$
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13222,6 +13299,7 @@ def FBNDIX_general_reg_general_D : BedrockForm<"FBNDIX", 5, (outs), (ins GPR64:$
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13242,6 +13320,7 @@ def FBNDIX_reg_ea_reg_S : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, mem_4
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13262,6 +13341,7 @@ def FBNDIX_reg_ea_reg_D : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, mem_8
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13280,6 +13360,7 @@ def FBNDIX_reg_general_reg_S : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13298,6 +13379,7 @@ def FBNDIX_reg_general_reg_D : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13316,6 +13398,7 @@ def FBNDIX_regs_S : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, FPR64:$valu
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13334,6 +13417,7 @@ def FBNDIX_regs_D : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, FPR64:$valu
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13354,6 +13438,7 @@ def FBNDIX_s_imm_reg_imm_I16_I16 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13374,6 +13459,7 @@ def FBNDIX_s_imm_reg_imm_I16_I32 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13394,6 +13480,7 @@ def FBNDIX_s_imm_reg_imm_I32_I16 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13414,6 +13501,7 @@ def FBNDIX_s_imm_reg_imm_I32_I32 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13432,6 +13520,7 @@ def FBNDIX_s_reg_imm_reg_I16 : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13450,6 +13539,7 @@ def FBNDIX_s_reg_imm_reg_I32 : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13470,6 +13560,7 @@ def FBNDXI_d_imm_reg_imm_I16_I16 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13490,6 +13581,7 @@ def FBNDXI_d_imm_reg_imm_I16_I32 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13510,6 +13602,7 @@ def FBNDXI_d_imm_reg_imm_I16_I64 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i6
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13530,6 +13623,7 @@ def FBNDXI_d_imm_reg_imm_I32_I16 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13550,6 +13644,7 @@ def FBNDXI_d_imm_reg_imm_I32_I32 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13570,6 +13665,7 @@ def FBNDXI_d_imm_reg_imm_I32_I64 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i6
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13590,6 +13686,7 @@ def FBNDXI_d_imm_reg_imm_I64_I16 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13610,6 +13707,7 @@ def FBNDXI_d_imm_reg_imm_I64_I32 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13628,6 +13726,7 @@ def FBNDXI_d_reg_imm_reg_I16 : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13646,6 +13745,7 @@ def FBNDXI_d_reg_imm_reg_I32 : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13664,6 +13764,7 @@ def FBNDXI_d_reg_imm_reg_I64 : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13685,6 +13786,7 @@ def FBNDXI_ea_reg_ea_S : BedrockForm<"FBNDXI", 5, (outs), (ins mem_4:$lo, FPR64:
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13706,6 +13808,7 @@ def FBNDXI_ea_reg_ea_D : BedrockForm<"FBNDXI", 5, (outs), (ins mem_8:$lo, FPR64:
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13724,6 +13827,7 @@ def FBNDXI_general_reg_general_S : BedrockForm<"FBNDXI", 5, (outs), (ins GPR64:$
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13742,6 +13846,7 @@ def FBNDXI_general_reg_general_D : BedrockForm<"FBNDXI", 5, (outs), (ins GPR64:$
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13762,6 +13867,7 @@ def FBNDXI_reg_ea_reg_S : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, mem_4
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13782,6 +13888,7 @@ def FBNDXI_reg_ea_reg_D : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, mem_8
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13800,6 +13907,7 @@ def FBNDXI_reg_general_reg_S : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13818,6 +13926,7 @@ def FBNDXI_reg_general_reg_D : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13836,6 +13945,7 @@ def FBNDXI_regs_S : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, FPR64:$valu
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13854,6 +13964,7 @@ def FBNDXI_regs_D : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, FPR64:$valu
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13874,6 +13985,7 @@ def FBNDXI_s_imm_reg_imm_I16_I16 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13894,6 +14006,7 @@ def FBNDXI_s_imm_reg_imm_I16_I32 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13914,6 +14027,7 @@ def FBNDXI_s_imm_reg_imm_I32_I16 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13934,6 +14048,7 @@ def FBNDXI_s_imm_reg_imm_I32_I32 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13952,6 +14067,7 @@ def FBNDXI_s_reg_imm_reg_I16 : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13970,6 +14086,7 @@ def FBNDXI_s_reg_imm_reg_I32 : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -13990,6 +14107,7 @@ def FBNDXX_d_imm_reg_imm_I16_I16 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14010,6 +14128,7 @@ def FBNDXX_d_imm_reg_imm_I16_I32 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14030,6 +14149,7 @@ def FBNDXX_d_imm_reg_imm_I16_I64 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i6
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14050,6 +14170,7 @@ def FBNDXX_d_imm_reg_imm_I32_I16 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14070,6 +14191,7 @@ def FBNDXX_d_imm_reg_imm_I32_I32 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14090,6 +14212,7 @@ def FBNDXX_d_imm_reg_imm_I32_I64 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i6
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14110,6 +14233,7 @@ def FBNDXX_d_imm_reg_imm_I64_I16 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14130,6 +14254,7 @@ def FBNDXX_d_imm_reg_imm_I64_I32 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14148,6 +14273,7 @@ def FBNDXX_d_reg_imm_reg_I16 : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14166,6 +14292,7 @@ def FBNDXX_d_reg_imm_reg_I32 : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14184,6 +14311,7 @@ def FBNDXX_d_reg_imm_reg_I64 : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14205,6 +14333,7 @@ def FBNDXX_ea_reg_ea_S : BedrockForm<"FBNDXX", 5, (outs), (ins mem_4:$lo, FPR64:
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14226,6 +14355,7 @@ def FBNDXX_ea_reg_ea_D : BedrockForm<"FBNDXX", 5, (outs), (ins mem_8:$lo, FPR64:
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14244,6 +14374,7 @@ def FBNDXX_general_reg_general_S : BedrockForm<"FBNDXX", 5, (outs), (ins GPR64:$
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14262,6 +14393,7 @@ def FBNDXX_general_reg_general_D : BedrockForm<"FBNDXX", 5, (outs), (ins GPR64:$
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14282,6 +14414,7 @@ def FBNDXX_reg_ea_reg_S : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, mem_4
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14302,6 +14435,7 @@ def FBNDXX_reg_ea_reg_D : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, mem_8
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14320,6 +14454,7 @@ def FBNDXX_reg_general_reg_S : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14338,6 +14473,7 @@ def FBNDXX_reg_general_reg_D : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14356,6 +14492,7 @@ def FBNDXX_regs_S : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, FPR64:$valu
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14374,6 +14511,7 @@ def FBNDXX_regs_D : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, FPR64:$valu
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14394,6 +14532,7 @@ def FBNDXX_s_imm_reg_imm_I16_I16 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14414,6 +14553,7 @@ def FBNDXX_s_imm_reg_imm_I16_I32 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14434,6 +14574,7 @@ def FBNDXX_s_imm_reg_imm_I32_I16 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14454,6 +14595,7 @@ def FBNDXX_s_imm_reg_imm_I32_I32 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14472,6 +14614,7 @@ def FBNDXX_s_reg_imm_reg_I16 : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14490,6 +14633,7 @@ def FBNDXX_s_reg_imm_reg_I32 : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, 
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14559,6 +14703,7 @@ def FCEIL_ea_reg_S : BedrockForm<"FCEIL", 4, (outs FPR64:$dst), (ins mem_4:$src)
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14576,6 +14721,7 @@ def FCEIL_ea_reg_D : BedrockForm<"FCEIL", 4, (outs FPR64:$dst), (ins mem_8:$src)
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14591,6 +14737,7 @@ def FCEIL_general_reg_S : BedrockForm<"FCEIL", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14606,6 +14753,7 @@ def FCEIL_general_reg_D : BedrockForm<"FCEIL", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14623,6 +14771,7 @@ def FCEIL_reg_ea_S : BedrockForm<"FCEIL", 4, (outs), (ins FPR64:$src, mem_4:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14640,6 +14789,7 @@ def FCEIL_reg_ea_D : BedrockForm<"FCEIL", 4, (outs), (ins FPR64:$src, mem_8:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14655,6 +14805,7 @@ def FCEIL_reg_reg_S : BedrockForm<"FCEIL", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14670,6 +14821,7 @@ def FCEIL_reg_reg_D : BedrockForm<"FCEIL", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14683,6 +14835,7 @@ def FCLASS_reg_reg_S : BedrockForm<"FCLASS", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{13-8} = 0b011000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14696,6 +14849,7 @@ def FCLASS_reg_reg_D : BedrockForm<"FCLASS", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{13-8} = 0b011000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14704,6 +14858,7 @@ def FCLR_reg : BedrockForm<"FCLR", 2, (outs FPR64:$dst), (ins),
   bits<4> dst;
   let Inst{15-4} = 0b100110000000;
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14720,6 +14875,7 @@ def FCMP_d_imm_reg_I16 : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14736,6 +14892,7 @@ def FCMP_d_imm_reg_I32 : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14752,6 +14909,7 @@ def FCMP_d_imm_reg_I64 : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, fimm_i6
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14770,6 +14928,7 @@ def FCMP_ea_reg_S : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, mem_4:$rhs),
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14788,6 +14947,7 @@ def FCMP_ea_reg_D : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, mem_8:$rhs),
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14804,6 +14964,7 @@ def FCMP_general_reg_S : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, GPR64:$
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14820,6 +14981,7 @@ def FCMP_general_reg_D : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, GPR64:$
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14836,6 +14998,7 @@ def FCMP_reg_reg_S : BedrockForm<"FCMP", 3, (outs), (ins FPR64:$lhs, FPR64:$rhs)
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14852,6 +15015,7 @@ def FCMP_reg_reg_D : BedrockForm<"FCMP", 3, (outs), (ins FPR64:$lhs, FPR64:$rhs)
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14868,6 +15032,7 @@ def FCMP_s_imm_reg_I16 : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, fimm_i1
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14884,6 +15049,7 @@ def FCMP_s_imm_reg_I32 : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, fimm_i3
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14899,6 +15065,7 @@ def FCOPYSIGN_regs_S : BedrockForm<"FCOPYSIGN", 5, (outs FPR64:$dst), (ins FPR64
   let Inst{11-8} = sign{3-0};
   let Inst{7-4} = magnitude{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14914,6 +15081,7 @@ def FCOPYSIGN_regs_D : BedrockForm<"FCOPYSIGN", 5, (outs FPR64:$dst), (ins FPR64
   let Inst{11-8} = sign{3-0};
   let Inst{7-4} = magnitude{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14929,6 +15097,7 @@ def FCOSA_reg_reg_S : BedrockForm<"FCOSA", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14944,6 +15113,7 @@ def FCOSA_reg_reg_D : BedrockForm<"FCOSA", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14959,6 +15129,7 @@ def FCOSHA_reg_reg_S : BedrockForm<"FCOSHA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14974,6 +15145,7 @@ def FCOSHA_reg_reg_D : BedrockForm<"FCOSHA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -14989,6 +15161,7 @@ def FCVTB_d_reg_ea : BedrockForm<"FCVTB", 4, (outs), (ins FPR64:$src, mem_1:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15002,6 +15175,7 @@ def FCVTB_d_reg_reg : BedrockForm<"FCVTB", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15017,6 +15191,7 @@ def FCVTB_h_reg_ea : BedrockForm<"FCVTB", 4, (outs), (ins FPR64:$src, mem_1:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15030,6 +15205,7 @@ def FCVTB_h_reg_reg : BedrockForm<"FCVTB", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15045,6 +15221,7 @@ def FCVTB_s_reg_ea : BedrockForm<"FCVTB", 4, (outs), (ins FPR64:$src, mem_1:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15058,6 +15235,7 @@ def FCVTB_s_reg_reg : BedrockForm<"FCVTB", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15073,6 +15251,7 @@ def FCVTD_h_ea_reg : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins mem_2:$src)
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15086,6 +15265,7 @@ def FCVTD_h_general_reg : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15101,6 +15281,7 @@ def FCVTD_h_reg_ea : BedrockForm<"FCVTD", 4, (outs), (ins FPR64:$src, mem_8:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15114,6 +15295,7 @@ def FCVTD_h_reg_reg : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15131,6 +15313,7 @@ def FCVTD_int_ea_reg_B : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins mem_1:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15148,6 +15331,7 @@ def FCVTD_int_ea_reg_W : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins mem_2:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15165,6 +15349,7 @@ def FCVTD_int_ea_reg_L : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins mem_4:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15182,6 +15367,7 @@ def FCVTD_int_ea_reg_Q : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins mem_8:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15197,6 +15383,7 @@ def FCVTD_int_reg_reg_B : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15212,6 +15399,7 @@ def FCVTD_int_reg_reg_W : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15227,6 +15415,7 @@ def FCVTD_int_reg_reg_L : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15242,6 +15431,7 @@ def FCVTD_int_reg_reg_Q : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15257,6 +15447,7 @@ def FCVTD_s_ea_reg : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins mem_4:$src)
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15270,6 +15461,7 @@ def FCVTD_s_general_reg : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15285,6 +15477,7 @@ def FCVTD_s_reg_ea : BedrockForm<"FCVTD", 4, (outs), (ins FPR64:$src, mem_8:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15298,6 +15491,7 @@ def FCVTD_s_reg_reg : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15313,6 +15507,7 @@ def FCVTH_d_reg_ea : BedrockForm<"FCVTH", 4, (outs), (ins FPR64:$src, mem_2:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15330,6 +15525,7 @@ def FCVTH_ea_reg_S : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins mem_4:$src)
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15347,6 +15543,7 @@ def FCVTH_ea_reg_D : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins mem_8:$src)
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15362,6 +15559,7 @@ def FCVTH_general_reg_S : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15377,6 +15575,7 @@ def FCVTH_general_reg_D : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15394,6 +15593,7 @@ def FCVTH_int_ea_reg_B : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins mem_1:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15411,6 +15611,7 @@ def FCVTH_int_ea_reg_W : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins mem_2:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15428,6 +15629,7 @@ def FCVTH_int_ea_reg_L : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins mem_4:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15445,6 +15647,7 @@ def FCVTH_int_ea_reg_Q : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins mem_8:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15460,6 +15663,7 @@ def FCVTH_int_reg_reg_B : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15475,6 +15679,7 @@ def FCVTH_int_reg_reg_W : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15490,6 +15695,7 @@ def FCVTH_int_reg_reg_L : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15505,6 +15711,7 @@ def FCVTH_int_reg_reg_Q : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15520,6 +15727,7 @@ def FCVTH_reg_reg_S : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15535,6 +15743,7 @@ def FCVTH_reg_reg_D : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15550,6 +15759,7 @@ def FCVTH_s_reg_ea : BedrockForm<"FCVTH", 4, (outs), (ins FPR64:$src, mem_2:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15565,6 +15775,7 @@ def FCVTL_d_reg_ea : BedrockForm<"FCVTL", 4, (outs), (ins FPR64:$src, mem_4:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15578,6 +15789,7 @@ def FCVTL_d_reg_reg : BedrockForm<"FCVTL", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15593,6 +15805,7 @@ def FCVTL_h_reg_ea : BedrockForm<"FCVTL", 4, (outs), (ins FPR64:$src, mem_4:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15606,6 +15819,7 @@ def FCVTL_h_reg_reg : BedrockForm<"FCVTL", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15621,6 +15835,7 @@ def FCVTL_s_reg_ea : BedrockForm<"FCVTL", 4, (outs), (ins FPR64:$src, mem_4:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15634,6 +15849,7 @@ def FCVTL_s_reg_reg : BedrockForm<"FCVTL", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15649,6 +15865,7 @@ def FCVTQ_d_reg_ea : BedrockForm<"FCVTQ", 4, (outs), (ins FPR64:$src, mem_8:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15662,6 +15879,7 @@ def FCVTQ_d_reg_reg : BedrockForm<"FCVTQ", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15677,6 +15895,7 @@ def FCVTQ_h_reg_ea : BedrockForm<"FCVTQ", 4, (outs), (ins FPR64:$src, mem_8:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15690,6 +15909,7 @@ def FCVTQ_h_reg_reg : BedrockForm<"FCVTQ", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15705,6 +15925,7 @@ def FCVTQ_s_reg_ea : BedrockForm<"FCVTQ", 4, (outs), (ins FPR64:$src, mem_8:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15718,6 +15939,7 @@ def FCVTQ_s_reg_reg : BedrockForm<"FCVTQ", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15733,6 +15955,7 @@ def FCVTS_d_ea_reg : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins mem_8:$src)
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15746,6 +15969,7 @@ def FCVTS_d_general_reg : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15761,6 +15985,7 @@ def FCVTS_d_reg_ea : BedrockForm<"FCVTS", 4, (outs), (ins FPR64:$src, mem_4:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15774,6 +15999,7 @@ def FCVTS_d_reg_reg : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15789,6 +16015,7 @@ def FCVTS_h_ea_reg : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins mem_2:$src)
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15802,6 +16029,7 @@ def FCVTS_h_general_reg : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15817,6 +16045,7 @@ def FCVTS_h_reg_ea : BedrockForm<"FCVTS", 4, (outs), (ins FPR64:$src, mem_4:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15830,6 +16059,7 @@ def FCVTS_h_reg_reg : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15847,6 +16077,7 @@ def FCVTS_int_ea_reg_B : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins mem_1:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15864,6 +16095,7 @@ def FCVTS_int_ea_reg_W : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins mem_2:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15881,6 +16113,7 @@ def FCVTS_int_ea_reg_L : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins mem_4:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15898,6 +16131,7 @@ def FCVTS_int_ea_reg_Q : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins mem_8:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15913,6 +16147,7 @@ def FCVTS_int_reg_reg_B : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15928,6 +16163,7 @@ def FCVTS_int_reg_reg_W : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15943,6 +16179,7 @@ def FCVTS_int_reg_reg_L : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15958,6 +16195,7 @@ def FCVTS_int_reg_reg_Q : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15973,6 +16211,7 @@ def FCVTUB_d_reg_ea : BedrockForm<"FCVTUB", 4, (outs), (ins FPR64:$src, mem_1:$d
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -15986,6 +16225,7 @@ def FCVTUB_d_reg_reg : BedrockForm<"FCVTUB", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16001,6 +16241,7 @@ def FCVTUB_h_reg_ea : BedrockForm<"FCVTUB", 4, (outs), (ins FPR64:$src, mem_1:$d
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16014,6 +16255,7 @@ def FCVTUB_h_reg_reg : BedrockForm<"FCVTUB", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16029,6 +16271,7 @@ def FCVTUB_s_reg_ea : BedrockForm<"FCVTUB", 4, (outs), (ins FPR64:$src, mem_1:$d
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16042,6 +16285,7 @@ def FCVTUB_s_reg_reg : BedrockForm<"FCVTUB", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16059,6 +16303,7 @@ def FCVTUD_ea_reg_B : BedrockForm<"FCVTUD", 4, (outs FPR64:$dst), (ins mem_1:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16076,6 +16321,7 @@ def FCVTUD_ea_reg_W : BedrockForm<"FCVTUD", 4, (outs FPR64:$dst), (ins mem_2:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16093,6 +16339,7 @@ def FCVTUD_ea_reg_L : BedrockForm<"FCVTUD", 4, (outs FPR64:$dst), (ins mem_4:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16110,6 +16357,7 @@ def FCVTUD_ea_reg_Q : BedrockForm<"FCVTUD", 4, (outs FPR64:$dst), (ins mem_8:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16125,6 +16373,7 @@ def FCVTUD_reg_reg_B : BedrockForm<"FCVTUD", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16140,6 +16389,7 @@ def FCVTUD_reg_reg_W : BedrockForm<"FCVTUD", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16155,6 +16405,7 @@ def FCVTUD_reg_reg_L : BedrockForm<"FCVTUD", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16170,6 +16421,7 @@ def FCVTUD_reg_reg_Q : BedrockForm<"FCVTUD", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16187,6 +16439,7 @@ def FCVTUH_ea_reg_B : BedrockForm<"FCVTUH", 4, (outs FPR64:$dst), (ins mem_1:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16204,6 +16457,7 @@ def FCVTUH_ea_reg_W : BedrockForm<"FCVTUH", 4, (outs FPR64:$dst), (ins mem_2:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16221,6 +16475,7 @@ def FCVTUH_ea_reg_L : BedrockForm<"FCVTUH", 4, (outs FPR64:$dst), (ins mem_4:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16238,6 +16493,7 @@ def FCVTUH_ea_reg_Q : BedrockForm<"FCVTUH", 4, (outs FPR64:$dst), (ins mem_8:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16253,6 +16509,7 @@ def FCVTUH_reg_reg_B : BedrockForm<"FCVTUH", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16268,6 +16525,7 @@ def FCVTUH_reg_reg_W : BedrockForm<"FCVTUH", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16283,6 +16541,7 @@ def FCVTUH_reg_reg_L : BedrockForm<"FCVTUH", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16298,6 +16557,7 @@ def FCVTUH_reg_reg_Q : BedrockForm<"FCVTUH", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16313,6 +16573,7 @@ def FCVTUL_d_reg_ea : BedrockForm<"FCVTUL", 4, (outs), (ins FPR64:$src, mem_4:$d
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16326,6 +16587,7 @@ def FCVTUL_d_reg_reg : BedrockForm<"FCVTUL", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16341,6 +16603,7 @@ def FCVTUL_h_reg_ea : BedrockForm<"FCVTUL", 4, (outs), (ins FPR64:$src, mem_4:$d
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16354,6 +16617,7 @@ def FCVTUL_h_reg_reg : BedrockForm<"FCVTUL", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16369,6 +16633,7 @@ def FCVTUL_s_reg_ea : BedrockForm<"FCVTUL", 4, (outs), (ins FPR64:$src, mem_4:$d
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16382,6 +16647,7 @@ def FCVTUL_s_reg_reg : BedrockForm<"FCVTUL", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16397,6 +16663,7 @@ def FCVTUQ_d_reg_ea : BedrockForm<"FCVTUQ", 4, (outs), (ins FPR64:$src, mem_8:$d
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16410,6 +16677,7 @@ def FCVTUQ_d_reg_reg : BedrockForm<"FCVTUQ", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16425,6 +16693,7 @@ def FCVTUQ_h_reg_ea : BedrockForm<"FCVTUQ", 4, (outs), (ins FPR64:$src, mem_8:$d
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16438,6 +16707,7 @@ def FCVTUQ_h_reg_reg : BedrockForm<"FCVTUQ", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16453,6 +16723,7 @@ def FCVTUQ_s_reg_ea : BedrockForm<"FCVTUQ", 4, (outs), (ins FPR64:$src, mem_8:$d
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16466,6 +16737,7 @@ def FCVTUQ_s_reg_reg : BedrockForm<"FCVTUQ", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16483,6 +16755,7 @@ def FCVTUS_ea_reg_B : BedrockForm<"FCVTUS", 4, (outs FPR64:$dst), (ins mem_1:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16500,6 +16773,7 @@ def FCVTUS_ea_reg_W : BedrockForm<"FCVTUS", 4, (outs FPR64:$dst), (ins mem_2:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16517,6 +16791,7 @@ def FCVTUS_ea_reg_L : BedrockForm<"FCVTUS", 4, (outs FPR64:$dst), (ins mem_4:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16534,6 +16809,7 @@ def FCVTUS_ea_reg_Q : BedrockForm<"FCVTUS", 4, (outs FPR64:$dst), (ins mem_8:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16549,6 +16825,7 @@ def FCVTUS_reg_reg_B : BedrockForm<"FCVTUS", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16564,6 +16841,7 @@ def FCVTUS_reg_reg_W : BedrockForm<"FCVTUS", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16579,6 +16857,7 @@ def FCVTUS_reg_reg_L : BedrockForm<"FCVTUS", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16594,6 +16873,7 @@ def FCVTUS_reg_reg_Q : BedrockForm<"FCVTUS", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16609,6 +16889,7 @@ def FCVTUW_d_reg_ea : BedrockForm<"FCVTUW", 4, (outs), (ins FPR64:$src, mem_2:$d
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16622,6 +16903,7 @@ def FCVTUW_d_reg_reg : BedrockForm<"FCVTUW", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16637,6 +16919,7 @@ def FCVTUW_h_reg_ea : BedrockForm<"FCVTUW", 4, (outs), (ins FPR64:$src, mem_2:$d
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16650,6 +16933,7 @@ def FCVTUW_h_reg_reg : BedrockForm<"FCVTUW", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16665,6 +16949,7 @@ def FCVTUW_s_reg_ea : BedrockForm<"FCVTUW", 4, (outs), (ins FPR64:$src, mem_2:$d
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16678,6 +16963,7 @@ def FCVTUW_s_reg_reg : BedrockForm<"FCVTUW", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16693,6 +16979,7 @@ def FCVTW_d_reg_ea : BedrockForm<"FCVTW", 4, (outs), (ins FPR64:$src, mem_2:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16706,6 +16993,7 @@ def FCVTW_d_reg_reg : BedrockForm<"FCVTW", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16721,6 +17009,7 @@ def FCVTW_h_reg_ea : BedrockForm<"FCVTW", 4, (outs), (ins FPR64:$src, mem_2:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16734,6 +17023,7 @@ def FCVTW_h_reg_reg : BedrockForm<"FCVTW", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16749,6 +17039,7 @@ def FCVTW_s_reg_ea : BedrockForm<"FCVTW", 4, (outs), (ins FPR64:$src, mem_2:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16762,6 +17053,7 @@ def FCVTW_s_reg_reg : BedrockForm<"FCVTW", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16777,6 +17069,7 @@ def FDIV_d_imm_reg_I16 : BedrockForm<"FDIV", 4, (outs FPR64:$dst), (ins fimm_i16
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16792,6 +17085,7 @@ def FDIV_d_imm_reg_I32 : BedrockForm<"FDIV", 4, (outs FPR64:$dst), (ins fimm_i32
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16807,6 +17101,7 @@ def FDIV_d_imm_reg_I64 : BedrockForm<"FDIV", 4, (outs FPR64:$dst), (ins fimm_i64
   let Payload0Bytes = 8;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16824,6 +17119,7 @@ def FDIV_ea_reg_S : BedrockForm<"FDIV", 4, (outs FPR64:$dst), (ins mem_4:$src, F
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16841,6 +17137,7 @@ def FDIV_ea_reg_D : BedrockForm<"FDIV", 4, (outs FPR64:$dst), (ins mem_8:$src, F
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16856,6 +17153,7 @@ def FDIV_general_reg_S : BedrockForm<"FDIV", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16871,6 +17169,7 @@ def FDIV_general_reg_D : BedrockForm<"FDIV", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16886,6 +17185,7 @@ def FDIV_reg_reg_S : BedrockForm<"FDIV", 3, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16901,6 +17201,7 @@ def FDIV_reg_reg_D : BedrockForm<"FDIV", 3, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16916,6 +17217,7 @@ def FDIV_s_imm_reg_I16 : BedrockForm<"FDIV", 4, (outs FPR64:$dst), (ins fimm_i16
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -16931,6 +17233,7 @@ def FDIV_s_imm_reg_I32 : BedrockForm<"FDIV", 4, (outs FPR64:$dst), (ins fimm_i32
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -17738,6 +18041,7 @@ def FETOXA_reg_reg_S : BedrockForm<"FETOXA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -17753,6 +18057,7 @@ def FETOXA_reg_reg_D : BedrockForm<"FETOXA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -17768,6 +18073,7 @@ def FETOXM1A_reg_reg_S : BedrockForm<"FETOXM1A", 4, (outs FPR64:$dst), (ins FPR6
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -17783,6 +18089,7 @@ def FETOXM1A_reg_reg_D : BedrockForm<"FETOXM1A", 4, (outs FPR64:$dst), (ins FPR6
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -17800,6 +18107,7 @@ def FFLOOR_ea_reg_S : BedrockForm<"FFLOOR", 4, (outs FPR64:$dst), (ins mem_4:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -17817,6 +18125,7 @@ def FFLOOR_ea_reg_D : BedrockForm<"FFLOOR", 4, (outs FPR64:$dst), (ins mem_8:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -17832,6 +18141,7 @@ def FFLOOR_general_reg_S : BedrockForm<"FFLOOR", 4, (outs FPR64:$dst), (ins GPR6
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -17847,6 +18157,7 @@ def FFLOOR_general_reg_D : BedrockForm<"FFLOOR", 4, (outs FPR64:$dst), (ins GPR6
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -17864,6 +18175,7 @@ def FFLOOR_reg_ea_S : BedrockForm<"FFLOOR", 4, (outs), (ins FPR64:$src, mem_4:$d
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -17881,6 +18193,7 @@ def FFLOOR_reg_ea_D : BedrockForm<"FFLOOR", 4, (outs), (ins FPR64:$src, mem_8:$d
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -17896,6 +18209,7 @@ def FFLOOR_reg_reg_S : BedrockForm<"FFLOOR", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -17911,6 +18225,7 @@ def FFLOOR_reg_reg_D : BedrockForm<"FFLOOR", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -17928,6 +18243,7 @@ def FGETEXP_ea_general_S : BedrockForm<"FGETEXP", 4, (outs GPR64:$dst), (ins mem
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -17945,6 +18261,7 @@ def FGETEXP_ea_general_D : BedrockForm<"FGETEXP", 4, (outs GPR64:$dst), (ins mem
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -17962,6 +18279,7 @@ def FGETEXP_ea_reg_S : BedrockForm<"FGETEXP", 4, (outs FPR64:$dst), (ins mem_4:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -17979,6 +18297,7 @@ def FGETEXP_ea_reg_D : BedrockForm<"FGETEXP", 4, (outs FPR64:$dst), (ins mem_8:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -17994,6 +18313,7 @@ def FGETEXP_general_general_S : BedrockForm<"FGETEXP", 4, (outs GPR64:$dst), (in
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18009,6 +18329,7 @@ def FGETEXP_general_general_D : BedrockForm<"FGETEXP", 4, (outs GPR64:$dst), (in
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18024,6 +18345,7 @@ def FGETEXP_general_reg_S : BedrockForm<"FGETEXP", 4, (outs FPR64:$dst), (ins GP
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18039,6 +18361,7 @@ def FGETEXP_general_reg_D : BedrockForm<"FGETEXP", 4, (outs FPR64:$dst), (ins GP
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18054,6 +18377,7 @@ def FGETEXP_reg_general_S : BedrockForm<"FGETEXP", 4, (outs GPR64:$dst), (ins FP
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18069,6 +18393,7 @@ def FGETEXP_reg_general_D : BedrockForm<"FGETEXP", 4, (outs GPR64:$dst), (ins FP
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18084,6 +18409,7 @@ def FGETEXP_reg_reg_S : BedrockForm<"FGETEXP", 4, (outs FPR64:$dst), (ins FPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18099,6 +18425,7 @@ def FGETEXP_reg_reg_D : BedrockForm<"FGETEXP", 4, (outs FPR64:$dst), (ins FPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18116,6 +18443,7 @@ def FGETMAN_ea_general_S : BedrockForm<"FGETMAN", 4, (outs GPR64:$dst), (ins mem
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18133,6 +18461,7 @@ def FGETMAN_ea_general_D : BedrockForm<"FGETMAN", 4, (outs GPR64:$dst), (ins mem
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18150,6 +18479,7 @@ def FGETMAN_ea_reg_S : BedrockForm<"FGETMAN", 4, (outs FPR64:$dst), (ins mem_4:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18167,6 +18497,7 @@ def FGETMAN_ea_reg_D : BedrockForm<"FGETMAN", 4, (outs FPR64:$dst), (ins mem_8:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18182,6 +18513,7 @@ def FGETMAN_general_general_S : BedrockForm<"FGETMAN", 4, (outs GPR64:$dst), (in
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18197,6 +18529,7 @@ def FGETMAN_general_general_D : BedrockForm<"FGETMAN", 4, (outs GPR64:$dst), (in
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18212,6 +18545,7 @@ def FGETMAN_general_reg_S : BedrockForm<"FGETMAN", 4, (outs FPR64:$dst), (ins GP
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18227,6 +18561,7 @@ def FGETMAN_general_reg_D : BedrockForm<"FGETMAN", 4, (outs FPR64:$dst), (ins GP
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18242,6 +18577,7 @@ def FGETMAN_reg_general_S : BedrockForm<"FGETMAN", 4, (outs GPR64:$dst), (ins FP
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18257,6 +18593,7 @@ def FGETMAN_reg_general_D : BedrockForm<"FGETMAN", 4, (outs GPR64:$dst), (ins FP
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18272,6 +18609,7 @@ def FGETMAN_reg_reg_S : BedrockForm<"FGETMAN", 4, (outs FPR64:$dst), (ins FPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18287,6 +18625,7 @@ def FGETMAN_reg_reg_D : BedrockForm<"FGETMAN", 4, (outs FPR64:$dst), (ins FPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18304,6 +18643,7 @@ def FINT_ea_reg_S : BedrockForm<"FINT", 4, (outs FPR64:$dst), (ins mem_4:$src),
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18321,6 +18661,7 @@ def FINT_ea_reg_D : BedrockForm<"FINT", 4, (outs FPR64:$dst), (ins mem_8:$src),
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18336,6 +18677,7 @@ def FINT_general_reg_S : BedrockForm<"FINT", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18351,6 +18693,7 @@ def FINT_general_reg_D : BedrockForm<"FINT", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18368,6 +18711,7 @@ def FINT_reg_ea_S : BedrockForm<"FINT", 4, (outs), (ins FPR64:$src, mem_4:$dst),
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18385,6 +18729,7 @@ def FINT_reg_ea_D : BedrockForm<"FINT", 4, (outs), (ins FPR64:$src, mem_8:$dst),
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18400,6 +18745,7 @@ def FINT_reg_reg_S : BedrockForm<"FINT", 4, (outs FPR64:$dst), (ins FPR64:$src),
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18415,6 +18761,7 @@ def FINT_reg_reg_D : BedrockForm<"FINT", 4, (outs FPR64:$dst), (ins FPR64:$src),
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18430,6 +18777,7 @@ def FLOG10A_reg_reg_S : BedrockForm<"FLOG10A", 4, (outs FPR64:$dst), (ins FPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18445,6 +18793,7 @@ def FLOG10A_reg_reg_D : BedrockForm<"FLOG10A", 4, (outs FPR64:$dst), (ins FPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18460,6 +18809,7 @@ def FLOG2A_reg_reg_S : BedrockForm<"FLOG2A", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18475,6 +18825,7 @@ def FLOG2A_reg_reg_D : BedrockForm<"FLOG2A", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18490,6 +18841,7 @@ def FLOGNA_reg_reg_S : BedrockForm<"FLOGNA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18505,6 +18857,7 @@ def FLOGNA_reg_reg_D : BedrockForm<"FLOGNA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18520,6 +18873,7 @@ def FLOGNP1A_reg_reg_S : BedrockForm<"FLOGNP1A", 4, (outs FPR64:$dst), (ins FPR6
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18535,6 +18889,7 @@ def FLOGNP1A_reg_reg_D : BedrockForm<"FLOGNP1A", 4, (outs FPR64:$dst), (ins FPR6
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18562,6 +18917,7 @@ def FMADD_d_imm_reg_reg_I16 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins fi
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18579,6 +18935,7 @@ def FMADD_d_imm_reg_reg_I32 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins fi
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18596,6 +18953,7 @@ def FMADD_d_imm_reg_reg_I64 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins fi
   let Payload0Bytes = 8;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18613,6 +18971,7 @@ def FMADD_d_reg_imm_reg_I16 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins FP
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18630,6 +18989,7 @@ def FMADD_d_reg_imm_reg_I32 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins FP
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18647,6 +19007,7 @@ def FMADD_d_reg_imm_reg_I64 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins FP
   let Payload0Bytes = 8;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18666,6 +19027,7 @@ def FMADD_ea_reg_reg_S : BedrockForm<"FMADD", 5, (outs FPR64:$dst), (ins mem_4:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18685,6 +19047,7 @@ def FMADD_ea_reg_reg_D : BedrockForm<"FMADD", 5, (outs FPR64:$dst), (ins mem_8:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18702,6 +19065,7 @@ def FMADD_general_reg_reg_S : BedrockForm<"FMADD", 5, (outs FPR64:$dst), (ins GP
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18719,6 +19083,7 @@ def FMADD_general_reg_reg_D : BedrockForm<"FMADD", 5, (outs FPR64:$dst), (ins GP
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18738,6 +19103,7 @@ def FMADD_reg_ea_reg_S : BedrockForm<"FMADD", 5, (outs FPR64:$dst), (ins FPR64:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18757,6 +19123,7 @@ def FMADD_reg_ea_reg_D : BedrockForm<"FMADD", 5, (outs FPR64:$dst), (ins FPR64:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18774,6 +19141,7 @@ def FMADD_reg_general_reg_S : BedrockForm<"FMADD", 5, (outs FPR64:$dst), (ins FP
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18791,6 +19159,7 @@ def FMADD_reg_general_reg_D : BedrockForm<"FMADD", 5, (outs FPR64:$dst), (ins FP
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18808,6 +19177,7 @@ def FMADD_regs_S : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins FPR64:$lhs, F
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18825,6 +19195,7 @@ def FMADD_regs_D : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins FPR64:$lhs, F
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18842,6 +19213,7 @@ def FMADD_s_imm_reg_reg_I16 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins fi
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18859,6 +19231,7 @@ def FMADD_s_imm_reg_reg_I32 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins fi
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18876,6 +19249,7 @@ def FMADD_s_reg_imm_reg_I16 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins FP
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18893,6 +19267,7 @@ def FMADD_s_reg_imm_reg_I32 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins FP
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18908,6 +19283,7 @@ def FMAX_d_imm_reg_I16 : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins fimm_i16
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18923,6 +19299,7 @@ def FMAX_d_imm_reg_I32 : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins fimm_i32
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18938,6 +19315,7 @@ def FMAX_d_imm_reg_I64 : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins fimm_i64
   let Payload0Bytes = 8;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18955,6 +19333,7 @@ def FMAX_ea_reg_S : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins mem_4:$src, F
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18972,6 +19351,7 @@ def FMAX_ea_reg_D : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins mem_8:$src, F
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -18987,6 +19367,7 @@ def FMAX_general_reg_S : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19002,6 +19383,7 @@ def FMAX_general_reg_D : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19017,6 +19399,7 @@ def FMAX_reg_reg_S : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19032,6 +19415,7 @@ def FMAX_reg_reg_D : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19047,6 +19431,7 @@ def FMAX_s_imm_reg_I16 : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins fimm_i16
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19062,6 +19447,7 @@ def FMAX_s_imm_reg_I32 : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins fimm_i32
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19077,6 +19463,7 @@ def FMIN_d_imm_reg_I16 : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins fimm_i16
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19092,6 +19479,7 @@ def FMIN_d_imm_reg_I32 : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins fimm_i32
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19107,6 +19495,7 @@ def FMIN_d_imm_reg_I64 : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins fimm_i64
   let Payload0Bytes = 8;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19124,6 +19513,7 @@ def FMIN_ea_reg_S : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins mem_4:$src, F
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19141,6 +19531,7 @@ def FMIN_ea_reg_D : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins mem_8:$src, F
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19156,6 +19547,7 @@ def FMIN_general_reg_S : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19171,6 +19563,7 @@ def FMIN_general_reg_D : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19186,6 +19579,7 @@ def FMIN_reg_reg_S : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19201,6 +19595,7 @@ def FMIN_reg_reg_D : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19216,6 +19611,7 @@ def FMIN_s_imm_reg_I16 : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins fimm_i16
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19231,6 +19627,7 @@ def FMIN_s_imm_reg_I32 : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins fimm_i32
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19246,6 +19643,7 @@ def FMOD_d_imm_reg_I16 : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins fimm_i16
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19261,6 +19659,7 @@ def FMOD_d_imm_reg_I32 : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins fimm_i32
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19276,6 +19675,7 @@ def FMOD_d_imm_reg_I64 : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins fimm_i64
   let Payload0Bytes = 8;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19293,6 +19693,7 @@ def FMOD_ea_reg_S : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins mem_4:$src, F
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19310,6 +19711,7 @@ def FMOD_ea_reg_D : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins mem_8:$src, F
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19325,6 +19727,7 @@ def FMOD_general_reg_S : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19340,6 +19743,7 @@ def FMOD_general_reg_D : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19355,6 +19759,7 @@ def FMOD_reg_reg_S : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19370,6 +19775,7 @@ def FMOD_reg_reg_D : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19385,6 +19791,7 @@ def FMOD_s_imm_reg_I16 : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins fimm_i16
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19400,6 +19807,7 @@ def FMOD_s_imm_reg_I32 : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins fimm_i32
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19414,6 +19822,7 @@ def FMOVCR_reg_S : BedrockForm<"FMOVCR", 4, (outs FPR64:$dst), (ins uimm_i8:$fco
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19428,6 +19837,7 @@ def FMOVCR_reg_D : BedrockForm<"FMOVCR", 4, (outs FPR64:$dst), (ins uimm_i8:$fco
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19441,6 +19851,7 @@ def FMOV_d_imm_reg_I16 : BedrockForm<"FMOV", 4, (outs FPR64:$dst), (ins fimm_i16
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19454,6 +19865,7 @@ def FMOV_d_imm_reg_I32 : BedrockForm<"FMOV", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19467,6 +19879,7 @@ def FMOV_d_imm_reg_I64 : BedrockForm<"FMOV", 4, (outs FPR64:$dst), (ins fimm_i64
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 8;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19477,6 +19890,7 @@ def FMOV_d_reg_reg : BedrockForm<"FMOV", 2, (outs FPR64:$dst), (ins FPR64:$src),
   let Inst{15-8} = 0b10010111;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19491,6 +19905,7 @@ def FMOV_ea_reg_S : BedrockForm<"FMOV", 3, (outs FPR64:$dst), (ins mem_4:$src),
   let Inst{6-0} = src{6-0};
   let EALow = 1;
   let mayLoad = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19505,6 +19920,7 @@ def FMOV_ea_reg_D : BedrockForm<"FMOV", 3, (outs FPR64:$dst), (ins mem_8:$src),
   let Inst{6-0} = src{6-0};
   let EALow = 1;
   let mayLoad = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19518,6 +19934,7 @@ def FMOV_general_reg_S : BedrockForm<"FMOV", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b000001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19531,6 +19948,7 @@ def FMOV_general_reg_D : BedrockForm<"FMOV", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b000001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19545,6 +19963,7 @@ def FMOV_reg_ea_S : BedrockForm<"FMOV", 3, (outs), (ins FPR64:$src, mem_4:$dst),
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
   let mayStore = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19559,6 +19978,7 @@ def FMOV_reg_ea_D : BedrockForm<"FMOV", 3, (outs), (ins FPR64:$src, mem_8:$dst),
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
   let mayStore = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19572,6 +19992,7 @@ def FMOV_reg_general_S : BedrockForm<"FMOV", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{13-8} = 0b000010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19585,6 +20006,7 @@ def FMOV_reg_general_D : BedrockForm<"FMOV", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{13-8} = 0b000010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19598,6 +20020,7 @@ def FMOV_s_imm_reg_I16 : BedrockForm<"FMOV", 4, (outs FPR64:$dst), (ins fimm_i16
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19611,6 +20034,7 @@ def FMOV_s_imm_reg_I32 : BedrockForm<"FMOV", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19622,6 +20046,7 @@ def FMOV_s_reg_reg : BedrockForm<"FMOV", 4, (outs FPR64:$dst), (ins FPR64:$src),
   let Inst{25-8} = 0b111101111100000000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19638,6 +20063,7 @@ def FMOVcc_d_imm_reg_I16 : BedrockForm<"FMOVcc", 4, (outs FPR64:$dst), (ins cc_f
   let Payload0 = 2;
   let Payload0Bytes = 2;
   let Uses = [FLAGS];
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19654,6 +20080,7 @@ def FMOVcc_d_imm_reg_I32 : BedrockForm<"FMOVcc", 4, (outs FPR64:$dst), (ins cc_f
   let Payload0 = 2;
   let Payload0Bytes = 4;
   let Uses = [FLAGS];
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19670,6 +20097,7 @@ def FMOVcc_d_imm_reg_I64 : BedrockForm<"FMOVcc", 4, (outs FPR64:$dst), (ins cc_f
   let Payload0 = 2;
   let Payload0Bytes = 8;
   let Uses = [FLAGS];
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19688,6 +20116,7 @@ def FMOVcc_ea_reg_S : BedrockForm<"FMOVcc", 5, (outs FPR64:$dst), (ins cc_ffff:$
   let EALow = 2;
   let Uses = [FLAGS];
   let mayLoad = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19706,6 +20135,7 @@ def FMOVcc_ea_reg_D : BedrockForm<"FMOVcc", 5, (outs FPR64:$dst), (ins cc_ffff:$
   let EALow = 2;
   let Uses = [FLAGS];
   let mayLoad = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19722,6 +20152,7 @@ def FMOVcc_general_reg_S : BedrockForm<"FMOVcc", 5, (outs FPR64:$dst), (ins cc_f
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Uses = [FLAGS];
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19738,6 +20169,7 @@ def FMOVcc_general_reg_D : BedrockForm<"FMOVcc", 5, (outs FPR64:$dst), (ins cc_f
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Uses = [FLAGS];
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19756,6 +20188,7 @@ def FMOVcc_reg_ea_S : BedrockForm<"FMOVcc", 5, (outs), (ins cc_ffff:$cc, FPR64:$
   let EALow = 2;
   let Uses = [FLAGS];
   let mayStore = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19774,6 +20207,7 @@ def FMOVcc_reg_ea_D : BedrockForm<"FMOVcc", 5, (outs), (ins cc_ffff:$cc, FPR64:$
   let EALow = 2;
   let Uses = [FLAGS];
   let mayStore = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19788,6 +20222,7 @@ def FMOVcc_reg_reg : BedrockForm<"FMOVcc", 4, (outs FPR64:$dst), (ins cc_ffff:$c
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let Uses = [FLAGS];
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19804,6 +20239,7 @@ def FMOVcc_s_imm_reg_I16 : BedrockForm<"FMOVcc", 4, (outs FPR64:$dst), (ins cc_f
   let Payload0 = 2;
   let Payload0Bytes = 2;
   let Uses = [FLAGS];
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19820,6 +20256,7 @@ def FMOVcc_s_imm_reg_I32 : BedrockForm<"FMOVcc", 4, (outs FPR64:$dst), (ins cc_f
   let Payload0 = 2;
   let Payload0Bytes = 4;
   let Uses = [FLAGS];
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19837,6 +20274,7 @@ def FMSUB_d_imm_reg_reg_I16 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins fi
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19854,6 +20292,7 @@ def FMSUB_d_imm_reg_reg_I32 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins fi
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19871,6 +20310,7 @@ def FMSUB_d_imm_reg_reg_I64 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins fi
   let Payload0Bytes = 8;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19888,6 +20328,7 @@ def FMSUB_d_reg_imm_reg_I16 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins FP
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19905,6 +20346,7 @@ def FMSUB_d_reg_imm_reg_I32 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins FP
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19922,6 +20364,7 @@ def FMSUB_d_reg_imm_reg_I64 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins FP
   let Payload0Bytes = 8;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19941,6 +20384,7 @@ def FMSUB_ea_reg_reg_S : BedrockForm<"FMSUB", 5, (outs FPR64:$dst), (ins mem_4:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19960,6 +20404,7 @@ def FMSUB_ea_reg_reg_D : BedrockForm<"FMSUB", 5, (outs FPR64:$dst), (ins mem_8:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19977,6 +20422,7 @@ def FMSUB_general_reg_reg_S : BedrockForm<"FMSUB", 5, (outs FPR64:$dst), (ins GP
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -19994,6 +20440,7 @@ def FMSUB_general_reg_reg_D : BedrockForm<"FMSUB", 5, (outs FPR64:$dst), (ins GP
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20013,6 +20460,7 @@ def FMSUB_reg_ea_reg_S : BedrockForm<"FMSUB", 5, (outs FPR64:$dst), (ins FPR64:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20032,6 +20480,7 @@ def FMSUB_reg_ea_reg_D : BedrockForm<"FMSUB", 5, (outs FPR64:$dst), (ins FPR64:$
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20049,6 +20498,7 @@ def FMSUB_reg_general_reg_S : BedrockForm<"FMSUB", 5, (outs FPR64:$dst), (ins FP
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20066,6 +20516,7 @@ def FMSUB_reg_general_reg_D : BedrockForm<"FMSUB", 5, (outs FPR64:$dst), (ins FP
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20083,6 +20534,7 @@ def FMSUB_regs_S : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins FPR64:$lhs, F
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20100,6 +20552,7 @@ def FMSUB_regs_D : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins FPR64:$lhs, F
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20117,6 +20570,7 @@ def FMSUB_s_imm_reg_reg_I16 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins fi
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20134,6 +20588,7 @@ def FMSUB_s_imm_reg_reg_I32 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins fi
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20151,6 +20606,7 @@ def FMSUB_s_reg_imm_reg_I16 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins FP
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20168,6 +20624,7 @@ def FMSUB_s_reg_imm_reg_I32 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins FP
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20183,6 +20640,7 @@ def FMUL_d_imm_reg_I16 : BedrockForm<"FMUL", 4, (outs FPR64:$dst), (ins fimm_i16
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20198,6 +20656,7 @@ def FMUL_d_imm_reg_I32 : BedrockForm<"FMUL", 4, (outs FPR64:$dst), (ins fimm_i32
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20213,6 +20672,7 @@ def FMUL_d_imm_reg_I64 : BedrockForm<"FMUL", 4, (outs FPR64:$dst), (ins fimm_i64
   let Payload0Bytes = 8;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20230,6 +20690,7 @@ def FMUL_ea_reg_S : BedrockForm<"FMUL", 4, (outs FPR64:$dst), (ins mem_4:$src, F
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20247,6 +20708,7 @@ def FMUL_ea_reg_D : BedrockForm<"FMUL", 4, (outs FPR64:$dst), (ins mem_8:$src, F
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20262,6 +20724,7 @@ def FMUL_general_reg_S : BedrockForm<"FMUL", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20277,6 +20740,7 @@ def FMUL_general_reg_D : BedrockForm<"FMUL", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20292,6 +20756,7 @@ def FMUL_reg_reg_S : BedrockForm<"FMUL", 3, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20307,6 +20772,7 @@ def FMUL_reg_reg_D : BedrockForm<"FMUL", 3, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20322,6 +20788,7 @@ def FMUL_s_imm_reg_I16 : BedrockForm<"FMUL", 4, (outs FPR64:$dst), (ins fimm_i16
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20337,6 +20804,7 @@ def FMUL_s_imm_reg_I32 : BedrockForm<"FMUL", 4, (outs FPR64:$dst), (ins fimm_i32
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20352,6 +20820,7 @@ def FNEG_ea_reg_S : BedrockForm<"FNEG", 4, (outs FPR64:$dst), (ins mem_4:$src),
   let Inst{6-0} = src{6-0};
   let EALow = 1;
   let mayLoad = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20367,6 +20836,7 @@ def FNEG_ea_reg_D : BedrockForm<"FNEG", 4, (outs FPR64:$dst), (ins mem_8:$src),
   let Inst{6-0} = src{6-0};
   let EALow = 1;
   let mayLoad = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20380,6 +20850,7 @@ def FNEG_general_reg_S : BedrockForm<"FNEG", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b010001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20393,6 +20864,7 @@ def FNEG_general_reg_D : BedrockForm<"FNEG", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b010001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20408,6 +20880,7 @@ def FNEG_reg_ea_S : BedrockForm<"FNEG", 4, (outs), (ins FPR64:$src, mem_4:$dst),
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
   let mayStore = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20423,6 +20896,7 @@ def FNEG_reg_ea_D : BedrockForm<"FNEG", 4, (outs), (ins FPR64:$src, mem_8:$dst),
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
   let mayStore = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20436,6 +20910,7 @@ def FNEG_reg_reg_S : BedrockForm<"FNEG", 4, (outs FPR64:$dst), (ins FPR64:$src),
   let Inst{13-8} = 0b010000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20449,6 +20924,7 @@ def FNEG_reg_reg_D : BedrockForm<"FNEG", 4, (outs FPR64:$dst), (ins FPR64:$src),
   let Inst{13-8} = 0b010000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20466,6 +20942,7 @@ def FNMADD_d_imm_reg_reg_I16 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20483,6 +20960,7 @@ def FNMADD_d_imm_reg_reg_I32 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20500,6 +20978,7 @@ def FNMADD_d_imm_reg_reg_I64 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 8;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20517,6 +20996,7 @@ def FNMADD_d_reg_imm_reg_I16 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20534,6 +21014,7 @@ def FNMADD_d_reg_imm_reg_I32 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20551,6 +21032,7 @@ def FNMADD_d_reg_imm_reg_I64 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 8;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20570,6 +21052,7 @@ def FNMADD_ea_reg_reg_S : BedrockForm<"FNMADD", 5, (outs FPR64:$dst), (ins mem_4
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20589,6 +21072,7 @@ def FNMADD_ea_reg_reg_D : BedrockForm<"FNMADD", 5, (outs FPR64:$dst), (ins mem_8
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20606,6 +21090,7 @@ def FNMADD_general_reg_reg_S : BedrockForm<"FNMADD", 5, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20623,6 +21108,7 @@ def FNMADD_general_reg_reg_D : BedrockForm<"FNMADD", 5, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20642,6 +21128,7 @@ def FNMADD_reg_ea_reg_S : BedrockForm<"FNMADD", 5, (outs FPR64:$dst), (ins FPR64
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20661,6 +21148,7 @@ def FNMADD_reg_ea_reg_D : BedrockForm<"FNMADD", 5, (outs FPR64:$dst), (ins FPR64
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20678,6 +21166,7 @@ def FNMADD_reg_general_reg_S : BedrockForm<"FNMADD", 5, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20695,6 +21184,7 @@ def FNMADD_reg_general_reg_D : BedrockForm<"FNMADD", 5, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20712,6 +21202,7 @@ def FNMADD_regs_S : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins FPR64:$lhs,
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20729,6 +21220,7 @@ def FNMADD_regs_D : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins FPR64:$lhs,
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20746,6 +21238,7 @@ def FNMADD_s_imm_reg_reg_I16 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20763,6 +21256,7 @@ def FNMADD_s_imm_reg_reg_I32 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20780,6 +21274,7 @@ def FNMADD_s_reg_imm_reg_I16 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20797,6 +21292,7 @@ def FNMADD_s_reg_imm_reg_I32 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20814,6 +21310,7 @@ def FNMSUB_d_imm_reg_reg_I16 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20831,6 +21328,7 @@ def FNMSUB_d_imm_reg_reg_I32 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20848,6 +21346,7 @@ def FNMSUB_d_imm_reg_reg_I64 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 8;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20865,6 +21364,7 @@ def FNMSUB_d_reg_imm_reg_I16 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20882,6 +21382,7 @@ def FNMSUB_d_reg_imm_reg_I32 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20899,6 +21400,7 @@ def FNMSUB_d_reg_imm_reg_I64 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 8;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20918,6 +21420,7 @@ def FNMSUB_ea_reg_reg_S : BedrockForm<"FNMSUB", 5, (outs FPR64:$dst), (ins mem_4
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20937,6 +21440,7 @@ def FNMSUB_ea_reg_reg_D : BedrockForm<"FNMSUB", 5, (outs FPR64:$dst), (ins mem_8
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20954,6 +21458,7 @@ def FNMSUB_general_reg_reg_S : BedrockForm<"FNMSUB", 5, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20971,6 +21476,7 @@ def FNMSUB_general_reg_reg_D : BedrockForm<"FNMSUB", 5, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -20990,6 +21496,7 @@ def FNMSUB_reg_ea_reg_S : BedrockForm<"FNMSUB", 5, (outs FPR64:$dst), (ins FPR64
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21009,6 +21516,7 @@ def FNMSUB_reg_ea_reg_D : BedrockForm<"FNMSUB", 5, (outs FPR64:$dst), (ins FPR64
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21026,6 +21534,7 @@ def FNMSUB_reg_general_reg_S : BedrockForm<"FNMSUB", 5, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21043,6 +21552,7 @@ def FNMSUB_reg_general_reg_D : BedrockForm<"FNMSUB", 5, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21060,6 +21570,7 @@ def FNMSUB_regs_S : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins FPR64:$lhs,
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21077,6 +21588,7 @@ def FNMSUB_regs_D : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins FPR64:$lhs,
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21094,6 +21606,7 @@ def FNMSUB_s_imm_reg_reg_I16 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21111,6 +21624,7 @@ def FNMSUB_s_imm_reg_reg_I32 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21128,6 +21642,7 @@ def FNMSUB_s_reg_imm_reg_I16 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21145,6 +21660,7 @@ def FNMSUB_s_reg_imm_reg_I32 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21159,6 +21675,7 @@ def FPCALL_ea : BedrockForm<"FPCALL", 4, (outs), (ins mem_8:$target),
   let Uses = [SP];
   let mayLoad = 1;
   let isCall = 1;
+  let Extension = Extension_CFI;
 }
 
 def FPCALL_reg : BedrockForm<"FPCALL", 4, (outs), (ins GPR64:$target),
@@ -21170,6 +21687,7 @@ def FPCALL_reg : BedrockForm<"FPCALL", 4, (outs), (ins GPR64:$target),
   let Defs = [SP];
   let Uses = [SP];
   let isCall = 1;
+  let Extension = Extension_CFI;
 }
 
 def FPCALL_rel_I16 : BedrockForm<"FPCALL", 3, (outs), (ins rel_i16:$target),
@@ -21184,6 +21702,7 @@ def FPCALL_rel_I16 : BedrockForm<"FPCALL", 3, (outs), (ins rel_i16:$target),
   let Defs = [SP];
   let Uses = [SP];
   let isCall = 1;
+  let Extension = Extension_CFI;
 }
 
 def FPCALL_rel_I32 : BedrockForm<"FPCALL", 3, (outs), (ins rel_i32:$target),
@@ -21198,6 +21717,7 @@ def FPCALL_rel_I32 : BedrockForm<"FPCALL", 3, (outs), (ins rel_i32:$target),
   let Defs = [SP];
   let Uses = [SP];
   let isCall = 1;
+  let Extension = Extension_CFI;
 }
 
 def FPOPP_pair : BedrockForm<"FPOPP", 2, (outs FPRPairOp:$dst), (ins),
@@ -21208,6 +21728,7 @@ def FPOPP_pair : BedrockForm<"FPOPP", 2, (outs FPRPairOp:$dst), (ins),
   let Defs = [SP];
   let Uses = [SP];
   let mayLoad = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21219,6 +21740,7 @@ def FPUSHP_pair : BedrockForm<"FPUSHP", 2, (outs), (ins FPRPairOp:$src),
   let Defs = [SP];
   let Uses = [SP];
   let mayStore = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21235,6 +21757,7 @@ def FQCMP_d_imm_reg_I16 : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, fimm_
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21251,6 +21774,7 @@ def FQCMP_d_imm_reg_I32 : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, fimm_
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21267,6 +21791,7 @@ def FQCMP_d_imm_reg_I64 : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, fimm_
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21285,6 +21810,7 @@ def FQCMP_ea_reg_S : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, mem_4:$rhs
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21303,6 +21829,7 @@ def FQCMP_ea_reg_D : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, mem_8:$rhs
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21319,6 +21846,7 @@ def FQCMP_general_reg_S : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, GPR64
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21335,6 +21863,7 @@ def FQCMP_general_reg_D : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, GPR64
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21351,6 +21880,7 @@ def FQCMP_reg_reg_S : BedrockForm<"FQCMP", 3, (outs), (ins FPR64:$lhs, FPR64:$rh
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21367,6 +21897,7 @@ def FQCMP_reg_reg_D : BedrockForm<"FQCMP", 3, (outs), (ins FPR64:$lhs, FPR64:$rh
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21383,6 +21914,7 @@ def FQCMP_s_imm_reg_I16 : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, fimm_
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21399,6 +21931,7 @@ def FQCMP_s_imm_reg_I32 : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, fimm_
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21414,6 +21947,7 @@ def FREM_d_imm_reg_I16 : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins fimm_i16
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21429,6 +21963,7 @@ def FREM_d_imm_reg_I32 : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins fimm_i32
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21444,6 +21979,7 @@ def FREM_d_imm_reg_I64 : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins fimm_i64
   let Payload0Bytes = 8;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21461,6 +21997,7 @@ def FREM_ea_reg_S : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins mem_4:$src, F
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21478,6 +22015,7 @@ def FREM_ea_reg_D : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins mem_8:$src, F
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21493,6 +22031,7 @@ def FREM_general_reg_S : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21508,6 +22047,7 @@ def FREM_general_reg_D : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21523,6 +22063,7 @@ def FREM_reg_reg_S : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21538,6 +22079,7 @@ def FREM_reg_reg_D : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21553,6 +22095,7 @@ def FREM_s_imm_reg_I16 : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins fimm_i16
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21568,6 +22111,7 @@ def FREM_s_imm_reg_I32 : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins fimm_i32
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21578,6 +22122,7 @@ def FRESTORE_reg : BedrockForm<"FRESTORE", 4, (outs), (ins GPR64:$record),
   let Inst{25-4} = 0b1111010011011100100111;
   let Inst{3-0} = record{3-0};
   let hasSideEffects = 1;
+  let Extension = Extension_FP;
 }
 
 def FROUND_ea_reg_S : BedrockForm<"FROUND", 4, (outs FPR64:$dst), (ins mem_4:$src),
@@ -21594,6 +22139,7 @@ def FROUND_ea_reg_S : BedrockForm<"FROUND", 4, (outs FPR64:$dst), (ins mem_4:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21611,6 +22157,7 @@ def FROUND_ea_reg_D : BedrockForm<"FROUND", 4, (outs FPR64:$dst), (ins mem_8:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21626,6 +22173,7 @@ def FROUND_general_reg_S : BedrockForm<"FROUND", 4, (outs FPR64:$dst), (ins GPR6
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21641,6 +22189,7 @@ def FROUND_general_reg_D : BedrockForm<"FROUND", 4, (outs FPR64:$dst), (ins GPR6
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21658,6 +22207,7 @@ def FROUND_reg_ea_S : BedrockForm<"FROUND", 4, (outs), (ins FPR64:$src, mem_4:$d
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21675,6 +22225,7 @@ def FROUND_reg_ea_D : BedrockForm<"FROUND", 4, (outs), (ins FPR64:$src, mem_8:$d
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21690,6 +22241,7 @@ def FROUND_reg_reg_S : BedrockForm<"FROUND", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21705,6 +22257,7 @@ def FROUND_reg_reg_D : BedrockForm<"FROUND", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21715,6 +22268,7 @@ def FSAVE_reg : BedrockForm<"FSAVE", 4, (outs), (ins GPR64:$record),
   let Inst{25-4} = 0b1111010011011100100110;
   let Inst{3-0} = record{3-0};
   let hasSideEffects = 1;
+  let Extension = Extension_FP;
 }
 
 def FSCALE_d_imm_reg_I16 : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins fimm_i16_d:$src, FPR64:$dst_in),
@@ -21729,6 +22283,7 @@ def FSCALE_d_imm_reg_I16 : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins fimm
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21744,6 +22299,7 @@ def FSCALE_d_imm_reg_I32 : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins fimm
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21759,6 +22315,7 @@ def FSCALE_d_imm_reg_I64 : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins fimm
   let Payload0Bytes = 8;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21776,6 +22333,7 @@ def FSCALE_ea_reg_S : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins mem_4:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21793,6 +22351,7 @@ def FSCALE_ea_reg_D : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins mem_8:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21808,6 +22367,7 @@ def FSCALE_general_reg_S : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins GPR6
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21823,6 +22383,7 @@ def FSCALE_general_reg_D : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins GPR6
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21838,6 +22399,7 @@ def FSCALE_reg_reg_S : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21853,6 +22415,7 @@ def FSCALE_reg_reg_D : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21868,6 +22431,7 @@ def FSCALE_s_imm_reg_I16 : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins fimm
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21883,6 +22447,7 @@ def FSCALE_s_imm_reg_I32 : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins fimm
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21898,6 +22463,7 @@ def FSINA_reg_reg_S : BedrockForm<"FSINA", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21913,6 +22479,7 @@ def FSINA_reg_reg_D : BedrockForm<"FSINA", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21930,6 +22497,7 @@ def FSINCOSA_regs_S : BedrockForm<"FSINCOSA", 4, (outs FPR64:$sin, FPR64:$cos), 
   let Inst{3-0} = cos{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21947,6 +22515,7 @@ def FSINCOSA_regs_D : BedrockForm<"FSINCOSA", 4, (outs FPR64:$sin, FPR64:$cos), 
   let Inst{3-0} = cos{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21962,6 +22531,7 @@ def FSINHA_reg_reg_S : BedrockForm<"FSINHA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21977,6 +22547,7 @@ def FSINHA_reg_reg_D : BedrockForm<"FSINHA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -21994,6 +22565,7 @@ def FSQRT_ea_reg_S : BedrockForm<"FSQRT", 4, (outs FPR64:$dst), (ins mem_4:$src)
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22011,6 +22583,7 @@ def FSQRT_ea_reg_D : BedrockForm<"FSQRT", 4, (outs FPR64:$dst), (ins mem_8:$src)
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22026,6 +22599,7 @@ def FSQRT_general_reg_S : BedrockForm<"FSQRT", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22041,6 +22615,7 @@ def FSQRT_general_reg_D : BedrockForm<"FSQRT", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22058,6 +22633,7 @@ def FSQRT_reg_ea_S : BedrockForm<"FSQRT", 4, (outs), (ins FPR64:$src, mem_4:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22075,6 +22651,7 @@ def FSQRT_reg_ea_D : BedrockForm<"FSQRT", 4, (outs), (ins FPR64:$src, mem_8:$dst
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22090,6 +22667,7 @@ def FSQRT_reg_reg_S : BedrockForm<"FSQRT", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22105,6 +22683,7 @@ def FSQRT_reg_reg_D : BedrockForm<"FSQRT", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22120,6 +22699,7 @@ def FSUB_d_imm_reg_I16 : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins fimm_i16
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22135,6 +22715,7 @@ def FSUB_d_imm_reg_I32 : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins fimm_i32
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22150,6 +22731,7 @@ def FSUB_d_imm_reg_I64 : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins fimm_i64
   let Payload0Bytes = 8;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22167,6 +22749,7 @@ def FSUB_ea_reg_S : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins mem_4:$src, F
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22184,6 +22767,7 @@ def FSUB_ea_reg_D : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins mem_8:$src, F
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22199,6 +22783,7 @@ def FSUB_general_reg_S : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22214,6 +22799,7 @@ def FSUB_general_reg_D : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22227,6 +22813,7 @@ def FSUB_reg_reg_S : BedrockForm<"FSUB", 2, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22240,6 +22827,7 @@ def FSUB_reg_reg_D : BedrockForm<"FSUB", 2, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22255,6 +22843,7 @@ def FSUB_s_imm_reg_I16 : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins fimm_i16
   let Payload0Bytes = 2;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22270,6 +22859,7 @@ def FSUB_s_imm_reg_I32 : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins fimm_i32
   let Payload0Bytes = 4;
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22285,6 +22875,7 @@ def FTANA_reg_reg_S : BedrockForm<"FTANA", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22300,6 +22891,7 @@ def FTANA_reg_reg_D : BedrockForm<"FTANA", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22315,6 +22907,7 @@ def FTANHA_reg_reg_S : BedrockForm<"FTANHA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22330,6 +22923,7 @@ def FTANHA_reg_reg_D : BedrockForm<"FTANHA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22345,6 +22939,7 @@ def FTENTOXA_reg_reg_S : BedrockForm<"FTENTOXA", 4, (outs FPR64:$dst), (ins FPR6
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22360,6 +22955,7 @@ def FTENTOXA_reg_reg_D : BedrockForm<"FTENTOXA", 4, (outs FPR64:$dst), (ins FPR6
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22376,6 +22972,7 @@ def FTEST_ea_S : BedrockForm<"FTEST", 4, (outs), (ins mem_4:$src),
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22392,6 +22989,7 @@ def FTEST_ea_D : BedrockForm<"FTEST", 4, (outs), (ins mem_8:$src),
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22406,6 +23004,7 @@ def FTEST_general_S : BedrockForm<"FTEST", 4, (outs), (ins GPR64:$src),
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22420,6 +23019,7 @@ def FTEST_general_D : BedrockForm<"FTEST", 4, (outs), (ins GPR64:$src),
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22433,6 +23033,7 @@ def FTEST_reg_S : BedrockForm<"FTEST", 2, (outs), (ins FPR64:$src),
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22446,6 +23047,7 @@ def FTEST_reg_D : BedrockForm<"FTEST", 2, (outs), (ins FPR64:$src),
   let Defs = [FLAGS];
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22463,6 +23065,7 @@ def FTRUNC_ea_reg_S : BedrockForm<"FTRUNC", 4, (outs FPR64:$dst), (ins mem_4:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22480,6 +23083,7 @@ def FTRUNC_ea_reg_D : BedrockForm<"FTRUNC", 4, (outs FPR64:$dst), (ins mem_8:$sr
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22495,6 +23099,7 @@ def FTRUNC_general_reg_S : BedrockForm<"FTRUNC", 4, (outs FPR64:$dst), (ins GPR6
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22510,6 +23115,7 @@ def FTRUNC_general_reg_D : BedrockForm<"FTRUNC", 4, (outs FPR64:$dst), (ins GPR6
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22527,6 +23133,7 @@ def FTRUNC_reg_ea_S : BedrockForm<"FTRUNC", 4, (outs), (ins FPR64:$src, mem_4:$d
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22544,6 +23151,7 @@ def FTRUNC_reg_ea_D : BedrockForm<"FTRUNC", 4, (outs), (ins FPR64:$src, mem_8:$d
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22559,6 +23167,7 @@ def FTRUNC_reg_reg_S : BedrockForm<"FTRUNC", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22574,6 +23183,7 @@ def FTRUNC_reg_reg_D : BedrockForm<"FTRUNC", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22589,6 +23199,7 @@ def FTWOTOXA_reg_reg_S : BedrockForm<"FTWOTOXA", 4, (outs FPR64:$dst), (ins FPR6
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22604,6 +23215,7 @@ def FTWOTOXA_reg_reg_D : BedrockForm<"FTWOTOXA", 4, (outs FPR64:$dst), (ins FPR6
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -22615,6 +23227,7 @@ def FXCHG_reg_reg : BedrockForm<"FXCHG", 4, (outs FPR64:$first, FPR64:$second), 
   let Inst{25-8} = 0b111101011111000000;
   let Inst{7-4} = first{3-0};
   let Inst{3-0} = second{3-0};
+  let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
 }
 
@@ -28907,6 +29520,7 @@ def PAND_reg_reg : BedrockForm<"PAND", 4, (outs PR:$dst), (ins PR:$src, PR:$dst_
   let Inst{25-8} = 0b111110111000000000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PARITY_ea_reg_B : BedrockForm<"PARITY", 4, (outs GPR64:$dst), (ins mem_1:$src),
@@ -29033,6 +29647,7 @@ def PCALL_ea : BedrockForm<"PCALL", 4, (outs), (ins mem_8:$target),
   let mayLoad = 1;
   let mayStore = 1;
   let isCall = 1;
+  let Extension = Extension_CFI;
 }
 
 def PCALL_reg : BedrockForm<"PCALL", 4, (outs), (ins GPR64:$target),
@@ -29045,6 +29660,7 @@ def PCALL_reg : BedrockForm<"PCALL", 4, (outs), (ins GPR64:$target),
   let Uses = [SP];
   let mayStore = 1;
   let isCall = 1;
+  let Extension = Extension_CFI;
 }
 
 def PCALL_rel_I16 : BedrockForm<"PCALL", 3, (outs), (ins rel_i16:$target),
@@ -29060,6 +29676,7 @@ def PCALL_rel_I16 : BedrockForm<"PCALL", 3, (outs), (ins rel_i16:$target),
   let Uses = [SP];
   let mayStore = 1;
   let isCall = 1;
+  let Extension = Extension_CFI;
 }
 
 def PCALL_rel_I32 : BedrockForm<"PCALL", 3, (outs), (ins rel_i32:$target),
@@ -29075,6 +29692,7 @@ def PCALL_rel_I32 : BedrockForm<"PCALL", 3, (outs), (ins rel_i32:$target),
   let Uses = [SP];
   let mayStore = 1;
   let isCall = 1;
+  let Extension = Extension_CFI;
 }
 
 def PCOUNT_reg_reg_B : BedrockForm<"PCOUNT", 4, (outs GPR64:$dst), (ins PR:$src),
@@ -29087,6 +29705,7 @@ def PCOUNT_reg_reg_B : BedrockForm<"PCOUNT", 4, (outs GPR64:$dst), (ins PR:$src)
   let Inst{13-8} = 0b010010;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PCOUNT_reg_reg_W : BedrockForm<"PCOUNT", 4, (outs GPR64:$dst), (ins PR:$src),
@@ -29099,6 +29718,7 @@ def PCOUNT_reg_reg_W : BedrockForm<"PCOUNT", 4, (outs GPR64:$dst), (ins PR:$src)
   let Inst{13-8} = 0b010010;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PCOUNT_reg_reg_L : BedrockForm<"PCOUNT", 4, (outs GPR64:$dst), (ins PR:$src),
@@ -29111,6 +29731,7 @@ def PCOUNT_reg_reg_L : BedrockForm<"PCOUNT", 4, (outs GPR64:$dst), (ins PR:$src)
   let Inst{13-8} = 0b010010;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PCOUNT_reg_reg_Q : BedrockForm<"PCOUNT", 4, (outs GPR64:$dst), (ins PR:$src),
@@ -29123,6 +29744,7 @@ def PCOUNT_reg_reg_Q : BedrockForm<"PCOUNT", 4, (outs GPR64:$dst), (ins PR:$src)
   let Inst{13-8} = 0b010010;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PFALSE_reg : BedrockForm<"PFALSE", 4, (outs PR:$dst), (ins),
@@ -29131,6 +29753,7 @@ def PFALSE_reg : BedrockForm<"PFALSE", 4, (outs PR:$dst), (ins),
   let Inst{31-30} = 0b11;
   let Inst{25-4} = 0b1111101110000000110010;
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PFIRST_reg_reg_B : BedrockForm<"PFIRST", 4, (outs GPR64:$dst), (ins PR:$src),
@@ -29143,6 +29766,7 @@ def PFIRST_reg_reg_B : BedrockForm<"PFIRST", 4, (outs GPR64:$dst), (ins PR:$src)
   let Inst{13-8} = 0b001000;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PFIRST_reg_reg_W : BedrockForm<"PFIRST", 4, (outs GPR64:$dst), (ins PR:$src),
@@ -29155,6 +29779,7 @@ def PFIRST_reg_reg_W : BedrockForm<"PFIRST", 4, (outs GPR64:$dst), (ins PR:$src)
   let Inst{13-8} = 0b001000;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PFIRST_reg_reg_L : BedrockForm<"PFIRST", 4, (outs GPR64:$dst), (ins PR:$src),
@@ -29167,6 +29792,7 @@ def PFIRST_reg_reg_L : BedrockForm<"PFIRST", 4, (outs GPR64:$dst), (ins PR:$src)
   let Inst{13-8} = 0b001000;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PFIRST_reg_reg_Q : BedrockForm<"PFIRST", 4, (outs GPR64:$dst), (ins PR:$src),
@@ -29179,6 +29805,7 @@ def PFIRST_reg_reg_Q : BedrockForm<"PFIRST", 4, (outs GPR64:$dst), (ins PR:$src)
   let Inst{13-8} = 0b001000;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PHEAD_reg_reg_B : BedrockForm<"PHEAD", 4, (outs PR:$dst), (ins GPR64:$count),
@@ -29191,6 +29818,7 @@ def PHEAD_reg_reg_B : BedrockForm<"PHEAD", 4, (outs PR:$dst), (ins GPR64:$count)
   let Inst{13-8} = 0b001010;
   let Inst{7-4} = count{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PHEAD_reg_reg_W : BedrockForm<"PHEAD", 4, (outs PR:$dst), (ins GPR64:$count),
@@ -29203,6 +29831,7 @@ def PHEAD_reg_reg_W : BedrockForm<"PHEAD", 4, (outs PR:$dst), (ins GPR64:$count)
   let Inst{13-8} = 0b001010;
   let Inst{7-4} = count{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PHEAD_reg_reg_L : BedrockForm<"PHEAD", 4, (outs PR:$dst), (ins GPR64:$count),
@@ -29215,6 +29844,7 @@ def PHEAD_reg_reg_L : BedrockForm<"PHEAD", 4, (outs PR:$dst), (ins GPR64:$count)
   let Inst{13-8} = 0b001010;
   let Inst{7-4} = count{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PHEAD_reg_reg_Q : BedrockForm<"PHEAD", 4, (outs PR:$dst), (ins GPR64:$count),
@@ -29227,6 +29857,7 @@ def PHEAD_reg_reg_Q : BedrockForm<"PHEAD", 4, (outs PR:$dst), (ins GPR64:$count)
   let Inst{13-8} = 0b001010;
   let Inst{7-4} = count{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PLAST_reg_reg_B : BedrockForm<"PLAST", 4, (outs GPR64:$dst), (ins PR:$src),
@@ -29239,6 +29870,7 @@ def PLAST_reg_reg_B : BedrockForm<"PLAST", 4, (outs GPR64:$dst), (ins PR:$src),
   let Inst{13-8} = 0b001001;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PLAST_reg_reg_W : BedrockForm<"PLAST", 4, (outs GPR64:$dst), (ins PR:$src),
@@ -29251,6 +29883,7 @@ def PLAST_reg_reg_W : BedrockForm<"PLAST", 4, (outs GPR64:$dst), (ins PR:$src),
   let Inst{13-8} = 0b001001;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PLAST_reg_reg_L : BedrockForm<"PLAST", 4, (outs GPR64:$dst), (ins PR:$src),
@@ -29263,6 +29896,7 @@ def PLAST_reg_reg_L : BedrockForm<"PLAST", 4, (outs GPR64:$dst), (ins PR:$src),
   let Inst{13-8} = 0b001001;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PLAST_reg_reg_Q : BedrockForm<"PLAST", 4, (outs GPR64:$dst), (ins PR:$src),
@@ -29275,6 +29909,7 @@ def PLAST_reg_reg_Q : BedrockForm<"PLAST", 4, (outs GPR64:$dst), (ins PR:$src),
   let Inst{13-8} = 0b001001;
   let Inst{7-4} = dst{3-0};
   let Inst{3-0} = src{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PLCALL_ea : BedrockForm<"PLCALL", 4, (outs), (ins GPR64:$segment, mem_8:$target),
@@ -29291,6 +29926,7 @@ def PLCALL_ea : BedrockForm<"PLCALL", 4, (outs), (ins GPR64:$segment, mem_8:$tar
   let mayLoad = 1;
   let mayStore = 1;
   let isCall = 1;
+  let Extension = Extension_CFI;
 }
 
 def PLCALL_reg : BedrockForm<"PLCALL", 4, (outs), (ins GPR64:$segment, GPR64:$target),
@@ -29305,6 +29941,7 @@ def PLCALL_reg : BedrockForm<"PLCALL", 4, (outs), (ins GPR64:$segment, GPR64:$ta
   let Uses = [SP];
   let mayStore = 1;
   let isCall = 1;
+  let Extension = Extension_CFI;
 }
 
 def PLOOP_rel_B_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i8:$target),
@@ -29325,6 +29962,7 @@ def PLOOP_rel_B_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offs
   let Payload0Bytes = 1;
   let isBranch = 1;
   let isTerminator = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def PLOOP_rel_B_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i16:$target),
@@ -29345,6 +29983,7 @@ def PLOOP_rel_B_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$off
   let Payload0Bytes = 2;
   let isBranch = 1;
   let isTerminator = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def PLOOP_rel_W_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i8:$target),
@@ -29365,6 +30004,7 @@ def PLOOP_rel_W_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offs
   let Payload0Bytes = 1;
   let isBranch = 1;
   let isTerminator = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def PLOOP_rel_W_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i16:$target),
@@ -29385,6 +30025,7 @@ def PLOOP_rel_W_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$off
   let Payload0Bytes = 2;
   let isBranch = 1;
   let isTerminator = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def PLOOP_rel_L_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i8:$target),
@@ -29405,6 +30046,7 @@ def PLOOP_rel_L_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offs
   let Payload0Bytes = 1;
   let isBranch = 1;
   let isTerminator = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def PLOOP_rel_L_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i16:$target),
@@ -29425,6 +30067,7 @@ def PLOOP_rel_L_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$off
   let Payload0Bytes = 2;
   let isBranch = 1;
   let isTerminator = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def PLOOP_rel_Q_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i8:$target),
@@ -29445,6 +30088,7 @@ def PLOOP_rel_Q_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offs
   let Payload0Bytes = 1;
   let isBranch = 1;
   let isTerminator = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def PLOOP_rel_Q_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i16:$target),
@@ -29465,6 +30109,7 @@ def PLOOP_rel_Q_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$off
   let Payload0Bytes = 2;
   let isBranch = 1;
   let isTerminator = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def PLRET_ret : BedrockForm<"PLRET", 2, (outs), (ins),
@@ -29476,6 +30121,7 @@ def PLRET_ret : BedrockForm<"PLRET", 2, (outs), (ins),
   let isReturn = 1;
   let isTerminator = 1;
   let isBarrier = 1;
+  let Extension = Extension_CFI;
 }
 
 def PMOV_ea_reg : BedrockForm<"PMOV", 6, (outs PR:$dst), (ins mem_PBYTES:$src),
@@ -29488,6 +30134,7 @@ def PMOV_ea_reg : BedrockForm<"PMOV", 6, (outs PR:$dst), (ins mem_PBYTES:$src),
   let Inst{6-0} = src{6-0};
   let EALow = 1;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def PMOV_reg_ea : BedrockForm<"PMOV", 6, (outs), (ins PR:$src, mem_PBYTES:$dst),
@@ -29500,6 +30147,7 @@ def PMOV_reg_ea : BedrockForm<"PMOV", 6, (outs), (ins PR:$src, mem_PBYTES:$dst),
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def PNOT_reg : BedrockForm<"PNOT", 4, (outs PR:$dst), (ins PR:$dst_in),
@@ -29508,6 +30156,7 @@ def PNOT_reg : BedrockForm<"PNOT", 4, (outs PR:$dst), (ins PR:$dst_in),
   let Inst{31-30} = 0b11;
   let Inst{25-4} = 0b1111101110000000110011;
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def POPCNT_ea_reg_B : BedrockForm<"POPCNT", 4, (outs GPR64:$dst), (ins mem_1:$src),
@@ -29664,6 +30313,7 @@ def POR_reg_reg : BedrockForm<"POR", 4, (outs PR:$dst), (ins PR:$src, PR:$dst_in
   let Inst{25-8} = 0b111110111000000001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PPACKHI_reg_reg_W : BedrockForm<"PPACKHI", 4, (outs PR:$dst), (ins PR:$src),
@@ -29676,6 +30326,7 @@ def PPACKHI_reg_reg_W : BedrockForm<"PPACKHI", 4, (outs PR:$dst), (ins PR:$src),
   let Inst{13-8} = 0b001101;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PPACKHI_reg_reg_L : BedrockForm<"PPACKHI", 4, (outs PR:$dst), (ins PR:$src),
@@ -29688,6 +30339,7 @@ def PPACKHI_reg_reg_L : BedrockForm<"PPACKHI", 4, (outs PR:$dst), (ins PR:$src),
   let Inst{13-8} = 0b001101;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PPACKHI_reg_reg_Q : BedrockForm<"PPACKHI", 4, (outs PR:$dst), (ins PR:$src),
@@ -29700,6 +30352,7 @@ def PPACKHI_reg_reg_Q : BedrockForm<"PPACKHI", 4, (outs PR:$dst), (ins PR:$src),
   let Inst{13-8} = 0b001101;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PPACKLO_reg_reg_W : BedrockForm<"PPACKLO", 4, (outs PR:$dst), (ins PR:$src),
@@ -29712,6 +30365,7 @@ def PPACKLO_reg_reg_W : BedrockForm<"PPACKLO", 4, (outs PR:$dst), (ins PR:$src),
   let Inst{13-8} = 0b001100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PPACKLO_reg_reg_L : BedrockForm<"PPACKLO", 4, (outs PR:$dst), (ins PR:$src),
@@ -29724,6 +30378,7 @@ def PPACKLO_reg_reg_L : BedrockForm<"PPACKLO", 4, (outs PR:$dst), (ins PR:$src),
   let Inst{13-8} = 0b001100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PPACKLO_reg_reg_Q : BedrockForm<"PPACKLO", 4, (outs PR:$dst), (ins PR:$src),
@@ -29736,6 +30391,7 @@ def PPACKLO_reg_reg_Q : BedrockForm<"PPACKLO", 4, (outs PR:$dst), (ins PR:$src),
   let Inst{13-8} = 0b001100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PPERM_reg_reg_B : BedrockForm<"PPERM", 4, (outs PR:$dst), (ins VR:$index, PR:$dst_in),
@@ -29748,6 +30404,7 @@ def PPERM_reg_reg_B : BedrockForm<"PPERM", 4, (outs PR:$dst), (ins VR:$index, PR
   let Inst{13-9} = 0b00111;
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = index{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PPERM_reg_reg_W : BedrockForm<"PPERM", 4, (outs PR:$dst), (ins VR:$index, PR:$dst_in),
@@ -29760,6 +30417,7 @@ def PPERM_reg_reg_W : BedrockForm<"PPERM", 4, (outs PR:$dst), (ins VR:$index, PR
   let Inst{13-9} = 0b00111;
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = index{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PPERM_reg_reg_L : BedrockForm<"PPERM", 4, (outs PR:$dst), (ins VR:$index, PR:$dst_in),
@@ -29772,6 +30430,7 @@ def PPERM_reg_reg_L : BedrockForm<"PPERM", 4, (outs PR:$dst), (ins VR:$index, PR
   let Inst{13-9} = 0b00111;
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = index{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PPERM_reg_reg_Q : BedrockForm<"PPERM", 4, (outs PR:$dst), (ins VR:$index, PR:$dst_in),
@@ -29784,6 +30443,7 @@ def PPERM_reg_reg_Q : BedrockForm<"PPERM", 4, (outs PR:$dst), (ins VR:$index, PR
   let Inst{13-9} = 0b00111;
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = index{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PREFETCHNT_ea : BedrockForm<"PREFETCHNT", 4, (outs), (ins mem_1:$address),
@@ -29817,6 +30477,7 @@ def PRET_ret : BedrockForm<"PRET", 2, (outs), (ins),
   let isReturn = 1;
   let isTerminator = 1;
   let isBarrier = 1;
+  let Extension = Extension_CFI;
 }
 
 def PSEL_regs : BedrockForm<"PSEL", 5, (outs PR:$dst), (ins PR:$control, PR:$src, PR:$dst_in),
@@ -29829,6 +30490,7 @@ def PSEL_regs : BedrockForm<"PSEL", 5, (outs PR:$dst), (ins PR:$control, PR:$src
   let Inst{11-8} = control{3-0};
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PSLICE_imm_reg_B : BedrockForm<"PSLICE", 5, (outs PR:$dst), (ins PR:$src, uimm6:$count, PR:$dst_in),
@@ -29843,6 +30505,7 @@ def PSLICE_imm_reg_B : BedrockForm<"PSLICE", 5, (outs PR:$dst), (ins PR:$src, ui
   let Inst{13-10} = src{3-0};
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PSLICE_imm_reg_W : BedrockForm<"PSLICE", 5, (outs PR:$dst), (ins PR:$src, uimm6:$count, PR:$dst_in),
@@ -29857,6 +30520,7 @@ def PSLICE_imm_reg_W : BedrockForm<"PSLICE", 5, (outs PR:$dst), (ins PR:$src, ui
   let Inst{13-10} = src{3-0};
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PSLICE_imm_reg_L : BedrockForm<"PSLICE", 5, (outs PR:$dst), (ins PR:$src, uimm6:$count, PR:$dst_in),
@@ -29871,6 +30535,7 @@ def PSLICE_imm_reg_L : BedrockForm<"PSLICE", 5, (outs PR:$dst), (ins PR:$src, ui
   let Inst{13-10} = src{3-0};
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PSLICE_imm_reg_Q : BedrockForm<"PSLICE", 5, (outs PR:$dst), (ins PR:$src, uimm6:$count, PR:$dst_in),
@@ -29885,6 +30550,7 @@ def PSLICE_imm_reg_Q : BedrockForm<"PSLICE", 5, (outs PR:$dst), (ins PR:$src, ui
   let Inst{13-10} = src{3-0};
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PSLIDEDN_imm_reg_B : BedrockForm<"PSLIDEDN", 4, (outs PR:$dst), (ins uimm6:$count, PR:$dst_in),
@@ -29897,6 +30563,7 @@ def PSLIDEDN_imm_reg_B : BedrockForm<"PSLIDEDN", 4, (outs PR:$dst), (ins uimm6:$
   let Inst{13-10} = 0b0001;
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PSLIDEDN_imm_reg_W : BedrockForm<"PSLIDEDN", 4, (outs PR:$dst), (ins uimm6:$count, PR:$dst_in),
@@ -29909,6 +30576,7 @@ def PSLIDEDN_imm_reg_W : BedrockForm<"PSLIDEDN", 4, (outs PR:$dst), (ins uimm6:$
   let Inst{13-10} = 0b0001;
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PSLIDEDN_imm_reg_L : BedrockForm<"PSLIDEDN", 4, (outs PR:$dst), (ins uimm6:$count, PR:$dst_in),
@@ -29921,6 +30589,7 @@ def PSLIDEDN_imm_reg_L : BedrockForm<"PSLIDEDN", 4, (outs PR:$dst), (ins uimm6:$
   let Inst{13-10} = 0b0001;
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PSLIDEDN_imm_reg_Q : BedrockForm<"PSLIDEDN", 4, (outs PR:$dst), (ins uimm6:$count, PR:$dst_in),
@@ -29933,6 +30602,7 @@ def PSLIDEDN_imm_reg_Q : BedrockForm<"PSLIDEDN", 4, (outs PR:$dst), (ins uimm6:$
   let Inst{13-10} = 0b0001;
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PSLIDEUP_imm_reg_B : BedrockForm<"PSLIDEUP", 4, (outs PR:$dst), (ins uimm6:$count, PR:$dst_in),
@@ -29945,6 +30615,7 @@ def PSLIDEUP_imm_reg_B : BedrockForm<"PSLIDEUP", 4, (outs PR:$dst), (ins uimm6:$
   let Inst{13-10} = 0b0000;
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PSLIDEUP_imm_reg_W : BedrockForm<"PSLIDEUP", 4, (outs PR:$dst), (ins uimm6:$count, PR:$dst_in),
@@ -29957,6 +30628,7 @@ def PSLIDEUP_imm_reg_W : BedrockForm<"PSLIDEUP", 4, (outs PR:$dst), (ins uimm6:$
   let Inst{13-10} = 0b0000;
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PSLIDEUP_imm_reg_L : BedrockForm<"PSLIDEUP", 4, (outs PR:$dst), (ins uimm6:$count, PR:$dst_in),
@@ -29969,6 +30641,7 @@ def PSLIDEUP_imm_reg_L : BedrockForm<"PSLIDEUP", 4, (outs PR:$dst), (ins uimm6:$
   let Inst{13-10} = 0b0000;
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PSLIDEUP_imm_reg_Q : BedrockForm<"PSLIDEUP", 4, (outs PR:$dst), (ins uimm6:$count, PR:$dst_in),
@@ -29981,6 +30654,7 @@ def PSLIDEUP_imm_reg_Q : BedrockForm<"PSLIDEUP", 4, (outs PR:$dst), (ins uimm6:$
   let Inst{13-10} = 0b0000;
   let Inst{9-6} = dst{3-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PTAIL_reg_reg_B : BedrockForm<"PTAIL", 4, (outs PR:$dst), (ins GPR64:$count),
@@ -29993,6 +30667,7 @@ def PTAIL_reg_reg_B : BedrockForm<"PTAIL", 4, (outs PR:$dst), (ins GPR64:$count)
   let Inst{13-8} = 0b001011;
   let Inst{7-4} = count{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PTAIL_reg_reg_W : BedrockForm<"PTAIL", 4, (outs PR:$dst), (ins GPR64:$count),
@@ -30005,6 +30680,7 @@ def PTAIL_reg_reg_W : BedrockForm<"PTAIL", 4, (outs PR:$dst), (ins GPR64:$count)
   let Inst{13-8} = 0b001011;
   let Inst{7-4} = count{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PTAIL_reg_reg_L : BedrockForm<"PTAIL", 4, (outs PR:$dst), (ins GPR64:$count),
@@ -30017,6 +30693,7 @@ def PTAIL_reg_reg_L : BedrockForm<"PTAIL", 4, (outs PR:$dst), (ins GPR64:$count)
   let Inst{13-8} = 0b001011;
   let Inst{7-4} = count{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PTAIL_reg_reg_Q : BedrockForm<"PTAIL", 4, (outs PR:$dst), (ins GPR64:$count),
@@ -30029,6 +30706,7 @@ def PTAIL_reg_reg_Q : BedrockForm<"PTAIL", 4, (outs PR:$dst), (ins GPR64:$count)
   let Inst{13-8} = 0b001011;
   let Inst{7-4} = count{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PTQUERY_level_ea_reg : BedrockForm<"PTQUERY", 4, (outs GPR64:$dst), (ins page_level:$pt_level, mem_1:$address),
@@ -30072,6 +30750,7 @@ def PTRNHI_regs_B : BedrockForm<"PTRNHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PTRNHI_regs_W : BedrockForm<"PTRNHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30086,6 +30765,7 @@ def PTRNHI_regs_W : BedrockForm<"PTRNHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PTRNHI_regs_L : BedrockForm<"PTRNHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30100,6 +30780,7 @@ def PTRNHI_regs_L : BedrockForm<"PTRNHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PTRNHI_regs_Q : BedrockForm<"PTRNHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30114,6 +30795,7 @@ def PTRNHI_regs_Q : BedrockForm<"PTRNHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PTRNLO_regs_B : BedrockForm<"PTRNLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30128,6 +30810,7 @@ def PTRNLO_regs_B : BedrockForm<"PTRNLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PTRNLO_regs_W : BedrockForm<"PTRNLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30142,6 +30825,7 @@ def PTRNLO_regs_W : BedrockForm<"PTRNLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PTRNLO_regs_L : BedrockForm<"PTRNLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30156,6 +30840,7 @@ def PTRNLO_regs_L : BedrockForm<"PTRNLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PTRNLO_regs_Q : BedrockForm<"PTRNLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30170,6 +30855,7 @@ def PTRNLO_regs_Q : BedrockForm<"PTRNLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PTRUE_reg_B : BedrockForm<"PTRUE", 4, (outs PR:$dst), (ins),
@@ -30180,6 +30866,7 @@ def PTRUE_reg_B : BedrockForm<"PTRUE", 4, (outs PR:$dst), (ins),
   let Inst{15-14} = 0b00;
   let Inst{13-4} = 0b0100110001;
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PTRUE_reg_W : BedrockForm<"PTRUE", 4, (outs PR:$dst), (ins),
@@ -30190,6 +30877,7 @@ def PTRUE_reg_W : BedrockForm<"PTRUE", 4, (outs PR:$dst), (ins),
   let Inst{15-14} = 0b01;
   let Inst{13-4} = 0b0100110001;
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PTRUE_reg_L : BedrockForm<"PTRUE", 4, (outs PR:$dst), (ins),
@@ -30200,6 +30888,7 @@ def PTRUE_reg_L : BedrockForm<"PTRUE", 4, (outs PR:$dst), (ins),
   let Inst{15-14} = 0b10;
   let Inst{13-4} = 0b0100110001;
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PTRUE_reg_Q : BedrockForm<"PTRUE", 4, (outs PR:$dst), (ins),
@@ -30210,6 +30899,7 @@ def PTRUE_reg_Q : BedrockForm<"PTRUE", 4, (outs PR:$dst), (ins),
   let Inst{15-14} = 0b11;
   let Inst{13-4} = 0b0100110001;
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PUNPKHI_reg_reg_B : BedrockForm<"PUNPKHI", 4, (outs PR:$dst), (ins PR:$src),
@@ -30222,6 +30912,7 @@ def PUNPKHI_reg_reg_B : BedrockForm<"PUNPKHI", 4, (outs PR:$dst), (ins PR:$src),
   let Inst{13-8} = 0b010001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PUNPKHI_reg_reg_W : BedrockForm<"PUNPKHI", 4, (outs PR:$dst), (ins PR:$src),
@@ -30234,6 +30925,7 @@ def PUNPKHI_reg_reg_W : BedrockForm<"PUNPKHI", 4, (outs PR:$dst), (ins PR:$src),
   let Inst{13-8} = 0b010001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PUNPKHI_reg_reg_L : BedrockForm<"PUNPKHI", 4, (outs PR:$dst), (ins PR:$src),
@@ -30246,6 +30938,7 @@ def PUNPKHI_reg_reg_L : BedrockForm<"PUNPKHI", 4, (outs PR:$dst), (ins PR:$src),
   let Inst{13-8} = 0b010001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PUNPKLO_reg_reg_B : BedrockForm<"PUNPKLO", 4, (outs PR:$dst), (ins PR:$src),
@@ -30258,6 +30951,7 @@ def PUNPKLO_reg_reg_B : BedrockForm<"PUNPKLO", 4, (outs PR:$dst), (ins PR:$src),
   let Inst{13-8} = 0b010000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PUNPKLO_reg_reg_W : BedrockForm<"PUNPKLO", 4, (outs PR:$dst), (ins PR:$src),
@@ -30270,6 +30964,7 @@ def PUNPKLO_reg_reg_W : BedrockForm<"PUNPKLO", 4, (outs PR:$dst), (ins PR:$src),
   let Inst{13-8} = 0b010000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PUNPKLO_reg_reg_L : BedrockForm<"PUNPKLO", 4, (outs PR:$dst), (ins PR:$src),
@@ -30282,6 +30977,7 @@ def PUNPKLO_reg_reg_L : BedrockForm<"PUNPKLO", 4, (outs PR:$dst), (ins PR:$src),
   let Inst{13-8} = 0b010000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PUSHP_pair : BedrockForm<"PUSHP", 1, (outs), (ins GPRPairOp:$src),
@@ -30339,6 +31035,7 @@ def PUZIPHI_regs_B : BedrockForm<"PUZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PUZIPHI_regs_W : BedrockForm<"PUZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30353,6 +31050,7 @@ def PUZIPHI_regs_W : BedrockForm<"PUZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PUZIPHI_regs_L : BedrockForm<"PUZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30367,6 +31065,7 @@ def PUZIPHI_regs_L : BedrockForm<"PUZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PUZIPHI_regs_Q : BedrockForm<"PUZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30381,6 +31080,7 @@ def PUZIPHI_regs_Q : BedrockForm<"PUZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PUZIPLO_regs_B : BedrockForm<"PUZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30395,6 +31095,7 @@ def PUZIPLO_regs_B : BedrockForm<"PUZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PUZIPLO_regs_W : BedrockForm<"PUZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30409,6 +31110,7 @@ def PUZIPLO_regs_W : BedrockForm<"PUZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PUZIPLO_regs_L : BedrockForm<"PUZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30423,6 +31125,7 @@ def PUZIPLO_regs_L : BedrockForm<"PUZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PUZIPLO_regs_Q : BedrockForm<"PUZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30437,6 +31140,7 @@ def PUZIPLO_regs_Q : BedrockForm<"PUZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PXOR_reg_reg : BedrockForm<"PXOR", 4, (outs PR:$dst), (ins PR:$src, PR:$dst_in),
@@ -30447,6 +31151,7 @@ def PXOR_reg_reg : BedrockForm<"PXOR", 4, (outs PR:$dst), (ins PR:$src, PR:$dst_
   let Inst{25-8} = 0b111110111000000010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PZIPHI_regs_B : BedrockForm<"PZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30461,6 +31166,7 @@ def PZIPHI_regs_B : BedrockForm<"PZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PZIPHI_regs_W : BedrockForm<"PZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30475,6 +31181,7 @@ def PZIPHI_regs_W : BedrockForm<"PZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PZIPHI_regs_L : BedrockForm<"PZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30489,6 +31196,7 @@ def PZIPHI_regs_L : BedrockForm<"PZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PZIPHI_regs_Q : BedrockForm<"PZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30503,6 +31211,7 @@ def PZIPHI_regs_Q : BedrockForm<"PZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PZIPLO_regs_B : BedrockForm<"PZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30517,6 +31226,7 @@ def PZIPLO_regs_B : BedrockForm<"PZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PZIPLO_regs_W : BedrockForm<"PZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30531,6 +31241,7 @@ def PZIPLO_regs_W : BedrockForm<"PZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PZIPLO_regs_L : BedrockForm<"PZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30545,6 +31256,7 @@ def PZIPLO_regs_L : BedrockForm<"PZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def PZIPLO_regs_Q : BedrockForm<"PZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
@@ -30559,6 +31271,7 @@ def PZIPLO_regs_Q : BedrockForm<"PZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$r
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def RDCR_selector_reg : BedrockForm<"RDCR", 5, (outs GPR64:$dst), (ins selector16:$src),
@@ -30579,6 +31292,7 @@ def RDFFLAGS_reg : BedrockForm<"RDFFLAGS", 4, (outs GPR64:$dst), (ins),
   let Inst{25-4} = 0b1111010011001100100110;
   let Inst{3-0} = dst{3-0};
   let hasSideEffects = 1;
+  let Extension = Extension_FP;
 }
 
 def RDFLAGS_reg : BedrockForm<"RDFLAGS", 4, (outs GPR64:$dst), (ins),
@@ -30598,6 +31312,7 @@ def RDFSTATUS_reg : BedrockForm<"RDFSTATUS", 4, (outs GPR64:$dst), (ins),
   let Inst{3-0} = dst{3-0};
   let Uses = [FSTATUS];
   let hasSideEffects = 1;
+  let Extension = Extension_FP;
 }
 
 def RDPMC_imm16_reg : BedrockForm<"RDPMC", 4, (outs GPR64:$dst), (ins uimm_i16:$counter_id),
@@ -30656,6 +31371,7 @@ def RDVSTATUS_reg : BedrockForm<"RDVSTATUS", 5, (outs GPR64:$dst), (ins),
   let Inst{33-4} = 0b111111011101000000000000000000;
   let Inst{3-0} = dst{3-0};
   let hasSideEffects = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def RELAX_relax : BedrockForm<"RELAX", 2, (outs), (ins),
@@ -34003,6 +34719,7 @@ def VABS_ea_reg_B : BedrockForm<"VABS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VABS_ea_reg_W : BedrockForm<"VABS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34019,6 +34736,7 @@ def VABS_ea_reg_W : BedrockForm<"VABS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VABS_ea_reg_L : BedrockForm<"VABS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34035,6 +34753,7 @@ def VABS_ea_reg_L : BedrockForm<"VABS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VABS_ea_reg_Q : BedrockForm<"VABS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34051,6 +34770,7 @@ def VABS_ea_reg_Q : BedrockForm<"VABS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VABS_reg_B : BedrockForm<"VABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -34063,6 +34783,7 @@ def VABS_reg_B : BedrockForm<"VABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{19-9} = 0b00001100000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VABS_reg_W : BedrockForm<"VABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -34075,6 +34796,7 @@ def VABS_reg_W : BedrockForm<"VABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{19-9} = 0b00001100000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VABS_reg_L : BedrockForm<"VABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -34087,6 +34809,7 @@ def VABS_reg_L : BedrockForm<"VABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{19-9} = 0b00001100000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VABS_reg_Q : BedrockForm<"VABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -34099,6 +34822,7 @@ def VABS_reg_Q : BedrockForm<"VABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{19-9} = 0b00001100000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VABS_reg_ea_B : BedrockForm<"VABS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34115,6 +34839,7 @@ def VABS_reg_ea_B : BedrockForm<"VABS", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VABS_reg_ea_W : BedrockForm<"VABS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34131,6 +34856,7 @@ def VABS_reg_ea_W : BedrockForm<"VABS", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VABS_reg_ea_L : BedrockForm<"VABS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34147,6 +34873,7 @@ def VABS_reg_ea_L : BedrockForm<"VABS", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VABS_reg_ea_Q : BedrockForm<"VABS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34163,6 +34890,7 @@ def VABS_reg_ea_Q : BedrockForm<"VABS", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VADD_ea_reg_B : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34179,6 +34907,7 @@ def VADD_ea_reg_B : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VADD_ea_reg_W : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34195,6 +34924,7 @@ def VADD_ea_reg_W : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VADD_ea_reg_L : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34211,6 +34941,7 @@ def VADD_ea_reg_L : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VADD_ea_reg_Q : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34227,6 +34958,7 @@ def VADD_ea_reg_Q : BedrockForm<"VADD", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VADD_reg_ea_B : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34244,6 +34976,7 @@ def VADD_reg_ea_B : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VADD_reg_ea_W : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34261,6 +34994,7 @@ def VADD_reg_ea_W : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VADD_reg_ea_L : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34278,6 +35012,7 @@ def VADD_reg_ea_L : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VADD_reg_ea_Q : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34295,6 +35030,7 @@ def VADD_reg_ea_Q : BedrockForm<"VADD", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VADD_reg_reg_B : BedrockForm<"VADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -34309,6 +35045,7 @@ def VADD_reg_reg_B : BedrockForm<"VADD", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VADD_reg_reg_W : BedrockForm<"VADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -34323,6 +35060,7 @@ def VADD_reg_reg_W : BedrockForm<"VADD", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VADD_reg_reg_L : BedrockForm<"VADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -34337,6 +35075,7 @@ def VADD_reg_reg_L : BedrockForm<"VADD", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VADD_reg_reg_Q : BedrockForm<"VADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -34351,6 +35090,7 @@ def VADD_reg_reg_Q : BedrockForm<"VADD", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VAND_ea_reg_B : BedrockForm<"VAND", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34367,6 +35107,7 @@ def VAND_ea_reg_B : BedrockForm<"VAND", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VAND_ea_reg_W : BedrockForm<"VAND", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34383,6 +35124,7 @@ def VAND_ea_reg_W : BedrockForm<"VAND", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VAND_ea_reg_L : BedrockForm<"VAND", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34399,6 +35141,7 @@ def VAND_ea_reg_L : BedrockForm<"VAND", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VAND_ea_reg_Q : BedrockForm<"VAND", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34415,6 +35158,7 @@ def VAND_ea_reg_Q : BedrockForm<"VAND", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VAND_reg_ea_B : BedrockForm<"VAND", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34432,6 +35176,7 @@ def VAND_reg_ea_B : BedrockForm<"VAND", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VAND_reg_ea_W : BedrockForm<"VAND", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34449,6 +35194,7 @@ def VAND_reg_ea_W : BedrockForm<"VAND", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VAND_reg_ea_L : BedrockForm<"VAND", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34466,6 +35212,7 @@ def VAND_reg_ea_L : BedrockForm<"VAND", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VAND_reg_ea_Q : BedrockForm<"VAND", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34483,6 +35230,7 @@ def VAND_reg_ea_Q : BedrockForm<"VAND", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VAND_reg_reg_B : BedrockForm<"VAND", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -34497,6 +35245,7 @@ def VAND_reg_reg_B : BedrockForm<"VAND", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VAND_reg_reg_W : BedrockForm<"VAND", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -34511,6 +35260,7 @@ def VAND_reg_reg_W : BedrockForm<"VAND", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VAND_reg_reg_L : BedrockForm<"VAND", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -34525,6 +35275,7 @@ def VAND_reg_reg_L : BedrockForm<"VAND", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VAND_reg_reg_Q : BedrockForm<"VAND", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -34539,6 +35290,7 @@ def VAND_reg_reg_Q : BedrockForm<"VAND", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCLR_reg : BedrockForm<"VCLR", 4, (outs VR:$dst), (ins),
@@ -34547,6 +35299,7 @@ def VCLR_reg : BedrockForm<"VCLR", 4, (outs VR:$dst), (ins),
   let Inst{31-30} = 0b11;
   let Inst{25-5} = 0b111110111000001000000;
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCLS_ea_reg_B : BedrockForm<"VCLS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34563,6 +35316,7 @@ def VCLS_ea_reg_B : BedrockForm<"VCLS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCLS_ea_reg_W : BedrockForm<"VCLS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34579,6 +35333,7 @@ def VCLS_ea_reg_W : BedrockForm<"VCLS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCLS_ea_reg_L : BedrockForm<"VCLS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34595,6 +35350,7 @@ def VCLS_ea_reg_L : BedrockForm<"VCLS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCLS_ea_reg_Q : BedrockForm<"VCLS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34611,6 +35367,7 @@ def VCLS_ea_reg_Q : BedrockForm<"VCLS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCLS_reg_B : BedrockForm<"VCLS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -34623,6 +35380,7 @@ def VCLS_reg_B : BedrockForm<"VCLS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b10010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCLS_reg_W : BedrockForm<"VCLS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -34635,6 +35393,7 @@ def VCLS_reg_W : BedrockForm<"VCLS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b10010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCLS_reg_L : BedrockForm<"VCLS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -34647,6 +35406,7 @@ def VCLS_reg_L : BedrockForm<"VCLS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b10010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCLS_reg_Q : BedrockForm<"VCLS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -34659,6 +35419,7 @@ def VCLS_reg_Q : BedrockForm<"VCLS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b10010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCLS_reg_ea_B : BedrockForm<"VCLS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34675,6 +35436,7 @@ def VCLS_reg_ea_B : BedrockForm<"VCLS", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCLS_reg_ea_W : BedrockForm<"VCLS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34691,6 +35453,7 @@ def VCLS_reg_ea_W : BedrockForm<"VCLS", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCLS_reg_ea_L : BedrockForm<"VCLS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34707,6 +35470,7 @@ def VCLS_reg_ea_L : BedrockForm<"VCLS", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCLS_reg_ea_Q : BedrockForm<"VCLS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34723,6 +35487,7 @@ def VCLS_reg_ea_Q : BedrockForm<"VCLS", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCLZ_ea_reg_B : BedrockForm<"VCLZ", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34739,6 +35504,7 @@ def VCLZ_ea_reg_B : BedrockForm<"VCLZ", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCLZ_ea_reg_W : BedrockForm<"VCLZ", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34755,6 +35521,7 @@ def VCLZ_ea_reg_W : BedrockForm<"VCLZ", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCLZ_ea_reg_L : BedrockForm<"VCLZ", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34771,6 +35538,7 @@ def VCLZ_ea_reg_L : BedrockForm<"VCLZ", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCLZ_ea_reg_Q : BedrockForm<"VCLZ", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -34787,6 +35555,7 @@ def VCLZ_ea_reg_Q : BedrockForm<"VCLZ", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCLZ_reg_B : BedrockForm<"VCLZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -34799,6 +35568,7 @@ def VCLZ_reg_B : BedrockForm<"VCLZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b10000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCLZ_reg_W : BedrockForm<"VCLZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -34811,6 +35581,7 @@ def VCLZ_reg_W : BedrockForm<"VCLZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b10000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCLZ_reg_L : BedrockForm<"VCLZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -34823,6 +35594,7 @@ def VCLZ_reg_L : BedrockForm<"VCLZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b10000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCLZ_reg_Q : BedrockForm<"VCLZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -34835,6 +35607,7 @@ def VCLZ_reg_Q : BedrockForm<"VCLZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b10000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCLZ_reg_ea_B : BedrockForm<"VCLZ", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34851,6 +35624,7 @@ def VCLZ_reg_ea_B : BedrockForm<"VCLZ", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCLZ_reg_ea_W : BedrockForm<"VCLZ", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34867,6 +35641,7 @@ def VCLZ_reg_ea_W : BedrockForm<"VCLZ", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCLZ_reg_ea_L : BedrockForm<"VCLZ", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34883,6 +35658,7 @@ def VCLZ_reg_ea_L : BedrockForm<"VCLZ", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCLZ_reg_ea_Q : BedrockForm<"VCLZ", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -34899,6 +35675,7 @@ def VCLZ_reg_ea_Q : BedrockForm<"VCLZ", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCMPcc_reg_ea_reg_B : BedrockForm<"VCMPcc", 6, (outs PR:$dst), (ins cc_ffff:$cc, PR:$govern, VR:$lhs, mem_VBYTES:$rhs),
@@ -34918,6 +35695,7 @@ def VCMPcc_reg_ea_reg_B : BedrockForm<"VCMPcc", 6, (outs PR:$dst), (ins cc_ffff:
   let Inst{6-0} = rhs{6-0};
   let EALow = 4;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCMPcc_reg_ea_reg_W : BedrockForm<"VCMPcc", 6, (outs PR:$dst), (ins cc_ffff:$cc, PR:$govern, VR:$lhs, mem_VBYTES:$rhs),
@@ -34937,6 +35715,7 @@ def VCMPcc_reg_ea_reg_W : BedrockForm<"VCMPcc", 6, (outs PR:$dst), (ins cc_ffff:
   let Inst{6-0} = rhs{6-0};
   let EALow = 4;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCMPcc_reg_ea_reg_L : BedrockForm<"VCMPcc", 6, (outs PR:$dst), (ins cc_ffff:$cc, PR:$govern, VR:$lhs, mem_VBYTES:$rhs),
@@ -34956,6 +35735,7 @@ def VCMPcc_reg_ea_reg_L : BedrockForm<"VCMPcc", 6, (outs PR:$dst), (ins cc_ffff:
   let Inst{6-0} = rhs{6-0};
   let EALow = 4;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCMPcc_reg_ea_reg_Q : BedrockForm<"VCMPcc", 6, (outs PR:$dst), (ins cc_ffff:$cc, PR:$govern, VR:$lhs, mem_VBYTES:$rhs),
@@ -34975,6 +35755,7 @@ def VCMPcc_reg_ea_reg_Q : BedrockForm<"VCMPcc", 6, (outs PR:$dst), (ins cc_ffff:
   let Inst{6-0} = rhs{6-0};
   let EALow = 4;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCMPcc_regs_B : BedrockForm<"VCMPcc", 5, (outs PR:$dst), (ins cc_ffff:$cc, PR:$govern, VR:$lhs, VR:$rhs),
@@ -34992,6 +35773,7 @@ def VCMPcc_regs_B : BedrockForm<"VCMPcc", 5, (outs PR:$dst), (ins cc_ffff:$cc, P
   let Inst{13-10} = dst{3-0};
   let Inst{9-5} = lhs{4-0};
   let Inst{4-0} = rhs{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCMPcc_regs_W : BedrockForm<"VCMPcc", 5, (outs PR:$dst), (ins cc_ffff:$cc, PR:$govern, VR:$lhs, VR:$rhs),
@@ -35009,6 +35791,7 @@ def VCMPcc_regs_W : BedrockForm<"VCMPcc", 5, (outs PR:$dst), (ins cc_ffff:$cc, P
   let Inst{13-10} = dst{3-0};
   let Inst{9-5} = lhs{4-0};
   let Inst{4-0} = rhs{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCMPcc_regs_L : BedrockForm<"VCMPcc", 5, (outs PR:$dst), (ins cc_ffff:$cc, PR:$govern, VR:$lhs, VR:$rhs),
@@ -35026,6 +35809,7 @@ def VCMPcc_regs_L : BedrockForm<"VCMPcc", 5, (outs PR:$dst), (ins cc_ffff:$cc, P
   let Inst{13-10} = dst{3-0};
   let Inst{9-5} = lhs{4-0};
   let Inst{4-0} = rhs{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCMPcc_regs_Q : BedrockForm<"VCMPcc", 5, (outs PR:$dst), (ins cc_ffff:$cc, PR:$govern, VR:$lhs, VR:$rhs),
@@ -35043,6 +35827,7 @@ def VCMPcc_regs_Q : BedrockForm<"VCMPcc", 5, (outs PR:$dst), (ins cc_ffff:$cc, P
   let Inst{13-10} = dst{3-0};
   let Inst{9-5} = lhs{4-0};
   let Inst{4-0} = rhs{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCTS_ea_reg_B : BedrockForm<"VCTS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -35059,6 +35844,7 @@ def VCTS_ea_reg_B : BedrockForm<"VCTS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCTS_ea_reg_W : BedrockForm<"VCTS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -35075,6 +35861,7 @@ def VCTS_ea_reg_W : BedrockForm<"VCTS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCTS_ea_reg_L : BedrockForm<"VCTS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -35091,6 +35878,7 @@ def VCTS_ea_reg_L : BedrockForm<"VCTS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCTS_ea_reg_Q : BedrockForm<"VCTS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -35107,6 +35895,7 @@ def VCTS_ea_reg_Q : BedrockForm<"VCTS", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCTS_reg_B : BedrockForm<"VCTS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -35119,6 +35908,7 @@ def VCTS_reg_B : BedrockForm<"VCTS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b10011;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCTS_reg_W : BedrockForm<"VCTS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -35131,6 +35921,7 @@ def VCTS_reg_W : BedrockForm<"VCTS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b10011;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCTS_reg_L : BedrockForm<"VCTS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -35143,6 +35934,7 @@ def VCTS_reg_L : BedrockForm<"VCTS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b10011;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCTS_reg_Q : BedrockForm<"VCTS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -35155,6 +35947,7 @@ def VCTS_reg_Q : BedrockForm<"VCTS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b10011;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCTS_reg_ea_B : BedrockForm<"VCTS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -35171,6 +35964,7 @@ def VCTS_reg_ea_B : BedrockForm<"VCTS", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCTS_reg_ea_W : BedrockForm<"VCTS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -35187,6 +35981,7 @@ def VCTS_reg_ea_W : BedrockForm<"VCTS", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCTS_reg_ea_L : BedrockForm<"VCTS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -35203,6 +35998,7 @@ def VCTS_reg_ea_L : BedrockForm<"VCTS", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCTS_reg_ea_Q : BedrockForm<"VCTS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -35219,6 +36015,7 @@ def VCTS_reg_ea_Q : BedrockForm<"VCTS", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCTZ_ea_reg_B : BedrockForm<"VCTZ", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -35235,6 +36032,7 @@ def VCTZ_ea_reg_B : BedrockForm<"VCTZ", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCTZ_ea_reg_W : BedrockForm<"VCTZ", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -35251,6 +36049,7 @@ def VCTZ_ea_reg_W : BedrockForm<"VCTZ", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCTZ_ea_reg_L : BedrockForm<"VCTZ", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -35267,6 +36066,7 @@ def VCTZ_ea_reg_L : BedrockForm<"VCTZ", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCTZ_ea_reg_Q : BedrockForm<"VCTZ", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -35283,6 +36083,7 @@ def VCTZ_ea_reg_Q : BedrockForm<"VCTZ", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCTZ_reg_B : BedrockForm<"VCTZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -35295,6 +36096,7 @@ def VCTZ_reg_B : BedrockForm<"VCTZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b10001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCTZ_reg_W : BedrockForm<"VCTZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -35307,6 +36109,7 @@ def VCTZ_reg_W : BedrockForm<"VCTZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b10001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCTZ_reg_L : BedrockForm<"VCTZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -35319,6 +36122,7 @@ def VCTZ_reg_L : BedrockForm<"VCTZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b10001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCTZ_reg_Q : BedrockForm<"VCTZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -35331,6 +36135,7 @@ def VCTZ_reg_Q : BedrockForm<"VCTZ", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b10001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VCTZ_reg_ea_B : BedrockForm<"VCTZ", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -35347,6 +36152,7 @@ def VCTZ_reg_ea_B : BedrockForm<"VCTZ", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCTZ_reg_ea_W : BedrockForm<"VCTZ", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -35363,6 +36169,7 @@ def VCTZ_reg_ea_W : BedrockForm<"VCTZ", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCTZ_reg_ea_L : BedrockForm<"VCTZ", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -35379,6 +36186,7 @@ def VCTZ_reg_ea_L : BedrockForm<"VCTZ", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VCTZ_reg_ea_Q : BedrockForm<"VCTZ", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -35395,6 +36203,7 @@ def VCTZ_reg_ea_Q : BedrockForm<"VCTZ", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VDUP_imm_reg_I8 : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins imm_i8_w8:$src),
@@ -35408,6 +36217,7 @@ def VDUP_imm_reg_I8 : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins imm_i8_w8:$src
   let Inst{4-0} = dst{4-0};
   let Payload0 = 1;
   let Payload0Bytes = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VDUP_imm_reg_I16 : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins imm_i16_w16:$src),
@@ -35421,6 +36231,7 @@ def VDUP_imm_reg_I16 : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins imm_i16_w16:$
   let Inst{4-0} = dst{4-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
+  let Extension = Extension_VECTOR;
 }
 
 def VDUP_imm_reg_I32 : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins imm_i32_w32:$src),
@@ -35434,6 +36245,7 @@ def VDUP_imm_reg_I32 : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins imm_i32_w32:$
   let Inst{4-0} = dst{4-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
+  let Extension = Extension_VECTOR;
 }
 
 def VDUP_imm_reg_I64 : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins imm_i64_w64:$src),
@@ -35447,6 +36259,7 @@ def VDUP_imm_reg_I64 : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins imm_i64_w64:$
   let Inst{4-0} = dst{4-0};
   let Payload0 = 1;
   let Payload0Bytes = 8;
+  let Extension = Extension_VECTOR;
 }
 
 def VDUP_reg_reg_B : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins GPR64:$src),
@@ -35459,6 +36272,7 @@ def VDUP_reg_reg_B : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins GPR64:$src),
   let Inst{13-9} = 0b01010;
   let Inst{8-5} = src{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VDUP_reg_reg_W : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins GPR64:$src),
@@ -35471,6 +36285,7 @@ def VDUP_reg_reg_W : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins GPR64:$src),
   let Inst{13-9} = 0b01010;
   let Inst{8-5} = src{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VDUP_reg_reg_L : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins GPR64:$src),
@@ -35483,6 +36298,7 @@ def VDUP_reg_reg_L : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins GPR64:$src),
   let Inst{13-9} = 0b01010;
   let Inst{8-5} = src{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VDUP_reg_reg_Q : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins GPR64:$src),
@@ -35495,6 +36311,7 @@ def VDUP_reg_reg_Q : BedrockForm<"VDUP", 4, (outs VR:$dst), (ins GPR64:$src),
   let Inst{13-9} = 0b01010;
   let Inst{8-5} = src{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VECADD_imm_reg_B : BedrockForm<"VECADD", 4, (outs GPR64:$dst), (ins imm_i8_w64:$src, GPR64:$dst_in),
@@ -35508,6 +36325,7 @@ def VECADD_imm_reg_B : BedrockForm<"VECADD", 4, (outs GPR64:$dst), (ins imm_i8_w
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VECADD_imm_reg_W : BedrockForm<"VECADD", 4, (outs GPR64:$dst), (ins imm_i8_w64:$src, GPR64:$dst_in),
@@ -35521,6 +36339,7 @@ def VECADD_imm_reg_W : BedrockForm<"VECADD", 4, (outs GPR64:$dst), (ins imm_i8_w
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VECADD_imm_reg_L : BedrockForm<"VECADD", 4, (outs GPR64:$dst), (ins imm_i8_w64:$src, GPR64:$dst_in),
@@ -35534,6 +36353,7 @@ def VECADD_imm_reg_L : BedrockForm<"VECADD", 4, (outs GPR64:$dst), (ins imm_i8_w
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VECADD_imm_reg_Q : BedrockForm<"VECADD", 4, (outs GPR64:$dst), (ins imm_i8_w64:$src, GPR64:$dst_in),
@@ -35547,6 +36367,7 @@ def VECADD_imm_reg_Q : BedrockForm<"VECADD", 4, (outs GPR64:$dst), (ins imm_i8_w
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VECNT_reg_B : BedrockForm<"VECNT", 4, (outs GPR64:$dst), (ins),
@@ -35557,6 +36378,7 @@ def VECNT_reg_B : BedrockForm<"VECNT", 4, (outs GPR64:$dst), (ins),
   let Inst{15-14} = 0b00;
   let Inst{13-4} = 0b0110000101;
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VECNT_reg_W : BedrockForm<"VECNT", 4, (outs GPR64:$dst), (ins),
@@ -35567,6 +36389,7 @@ def VECNT_reg_W : BedrockForm<"VECNT", 4, (outs GPR64:$dst), (ins),
   let Inst{15-14} = 0b01;
   let Inst{13-4} = 0b0110000101;
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VECNT_reg_L : BedrockForm<"VECNT", 4, (outs GPR64:$dst), (ins),
@@ -35577,6 +36400,7 @@ def VECNT_reg_L : BedrockForm<"VECNT", 4, (outs GPR64:$dst), (ins),
   let Inst{15-14} = 0b10;
   let Inst{13-4} = 0b0110000101;
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VECNT_reg_Q : BedrockForm<"VECNT", 4, (outs GPR64:$dst), (ins),
@@ -35587,6 +36411,7 @@ def VECNT_reg_Q : BedrockForm<"VECNT", 4, (outs GPR64:$dst), (ins),
   let Inst{15-14} = 0b11;
   let Inst{13-4} = 0b0110000101;
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VEXTRACT_regs_B : BedrockForm<"VEXTRACT", 5, (outs GPR64:$dst), (ins VR:$src, GPR64:$index),
@@ -35601,6 +36426,7 @@ def VEXTRACT_regs_B : BedrockForm<"VEXTRACT", 5, (outs GPR64:$dst), (ins VR:$src
   let Inst{12-9} = index{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VEXTRACT_regs_W : BedrockForm<"VEXTRACT", 5, (outs GPR64:$dst), (ins VR:$src, GPR64:$index),
@@ -35615,6 +36441,7 @@ def VEXTRACT_regs_W : BedrockForm<"VEXTRACT", 5, (outs GPR64:$dst), (ins VR:$src
   let Inst{12-9} = index{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VEXTRACT_regs_L : BedrockForm<"VEXTRACT", 5, (outs GPR64:$dst), (ins VR:$src, GPR64:$index),
@@ -35629,6 +36456,7 @@ def VEXTRACT_regs_L : BedrockForm<"VEXTRACT", 5, (outs GPR64:$dst), (ins VR:$src
   let Inst{12-9} = index{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VEXTRACT_regs_Q : BedrockForm<"VEXTRACT", 5, (outs GPR64:$dst), (ins VR:$src, GPR64:$index),
@@ -35643,6 +36471,7 @@ def VEXTRACT_regs_Q : BedrockForm<"VEXTRACT", 5, (outs GPR64:$dst), (ins VR:$src
   let Inst{12-9} = index{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VEXTSL_reg_reg_B : BedrockForm<"VEXTSL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -35657,6 +36486,7 @@ def VEXTSL_reg_reg_B : BedrockForm<"VEXTSL", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VEXTSL_reg_reg_W : BedrockForm<"VEXTSL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -35671,6 +36501,7 @@ def VEXTSL_reg_reg_W : BedrockForm<"VEXTSL", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VEXTSQ_reg_reg_B : BedrockForm<"VEXTSQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -35685,6 +36516,7 @@ def VEXTSQ_reg_reg_B : BedrockForm<"VEXTSQ", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VEXTSQ_reg_reg_W : BedrockForm<"VEXTSQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -35699,6 +36531,7 @@ def VEXTSQ_reg_reg_W : BedrockForm<"VEXTSQ", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VEXTSQ_reg_reg_L : BedrockForm<"VEXTSQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -35713,6 +36546,7 @@ def VEXTSQ_reg_reg_L : BedrockForm<"VEXTSQ", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VEXTSW_reg_reg_B : BedrockForm<"VEXTSW", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -35727,6 +36561,7 @@ def VEXTSW_reg_reg_B : BedrockForm<"VEXTSW", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VEXTZL_reg_reg_B : BedrockForm<"VEXTZL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -35741,6 +36576,7 @@ def VEXTZL_reg_reg_B : BedrockForm<"VEXTZL", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VEXTZL_reg_reg_W : BedrockForm<"VEXTZL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -35755,6 +36591,7 @@ def VEXTZL_reg_reg_W : BedrockForm<"VEXTZL", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VEXTZQ_reg_reg_B : BedrockForm<"VEXTZQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -35769,6 +36606,7 @@ def VEXTZQ_reg_reg_B : BedrockForm<"VEXTZQ", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VEXTZQ_reg_reg_W : BedrockForm<"VEXTZQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -35783,6 +36621,7 @@ def VEXTZQ_reg_reg_W : BedrockForm<"VEXTZQ", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VEXTZQ_reg_reg_L : BedrockForm<"VEXTZQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -35797,6 +36636,7 @@ def VEXTZQ_reg_reg_L : BedrockForm<"VEXTZQ", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VEXTZW_reg_reg_B : BedrockForm<"VEXTZW", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -35811,6 +36651,7 @@ def VEXTZW_reg_reg_B : BedrockForm<"VEXTZW", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VFABS_ea_reg_H : BedrockForm<"VFABS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -35827,6 +36668,7 @@ def VFABS_ea_reg_H : BedrockForm<"VFABS", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFABS_ea_reg_S : BedrockForm<"VFABS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -35843,6 +36685,7 @@ def VFABS_ea_reg_S : BedrockForm<"VFABS", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFABS_ea_reg_D : BedrockForm<"VFABS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -35859,6 +36702,7 @@ def VFABS_ea_reg_D : BedrockForm<"VFABS", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFABS_reg_H : BedrockForm<"VFABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -35871,6 +36715,7 @@ def VFABS_reg_H : BedrockForm<"VFABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$d
   let Inst{19-9} = 0b00001100010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFABS_reg_S : BedrockForm<"VFABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -35883,6 +36728,7 @@ def VFABS_reg_S : BedrockForm<"VFABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$d
   let Inst{19-9} = 0b00001100010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFABS_reg_D : BedrockForm<"VFABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -35895,6 +36741,7 @@ def VFABS_reg_D : BedrockForm<"VFABS", 5, (outs VR:$dst), (ins PR:$govern, VR:$d
   let Inst{19-9} = 0b00001100010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFABS_reg_ea_H : BedrockForm<"VFABS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -35911,6 +36758,7 @@ def VFABS_reg_ea_H : BedrockForm<"VFABS", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFABS_reg_ea_S : BedrockForm<"VFABS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -35927,6 +36775,7 @@ def VFABS_reg_ea_S : BedrockForm<"VFABS", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFABS_reg_ea_D : BedrockForm<"VFABS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -35943,6 +36792,7 @@ def VFABS_reg_ea_D : BedrockForm<"VFABS", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFADD_ea_reg_H : BedrockForm<"VFADD", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -35961,6 +36811,7 @@ def VFADD_ea_reg_H : BedrockForm<"VFADD", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFADD_ea_reg_S : BedrockForm<"VFADD", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -35979,6 +36830,7 @@ def VFADD_ea_reg_S : BedrockForm<"VFADD", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFADD_ea_reg_D : BedrockForm<"VFADD", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -35997,6 +36849,7 @@ def VFADD_ea_reg_D : BedrockForm<"VFADD", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFADD_reg_ea_H : BedrockForm<"VFADD", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -36016,6 +36869,7 @@ def VFADD_reg_ea_H : BedrockForm<"VFADD", 6, (outs), (ins PR:$govern, VR:$src, m
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFADD_reg_ea_S : BedrockForm<"VFADD", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -36035,6 +36889,7 @@ def VFADD_reg_ea_S : BedrockForm<"VFADD", 6, (outs), (ins PR:$govern, VR:$src, m
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFADD_reg_ea_D : BedrockForm<"VFADD", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -36054,6 +36909,7 @@ def VFADD_reg_ea_D : BedrockForm<"VFADD", 6, (outs), (ins PR:$govern, VR:$src, m
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFADD_reg_reg_H : BedrockForm<"VFADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36070,6 +36926,7 @@ def VFADD_reg_reg_H : BedrockForm<"VFADD", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFADD_reg_reg_S : BedrockForm<"VFADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36086,6 +36943,7 @@ def VFADD_reg_reg_S : BedrockForm<"VFADD", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFADD_reg_reg_D : BedrockForm<"VFADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36102,6 +36960,7 @@ def VFADD_reg_reg_D : BedrockForm<"VFADD", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCEIL_ea_reg_H : BedrockForm<"VFCEIL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -36120,6 +36979,7 @@ def VFCEIL_ea_reg_H : BedrockForm<"VFCEIL", 6, (outs VR:$dst), (ins PR:$govern, 
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCEIL_ea_reg_S : BedrockForm<"VFCEIL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -36138,6 +36998,7 @@ def VFCEIL_ea_reg_S : BedrockForm<"VFCEIL", 6, (outs VR:$dst), (ins PR:$govern, 
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCEIL_ea_reg_D : BedrockForm<"VFCEIL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -36156,6 +37017,7 @@ def VFCEIL_ea_reg_D : BedrockForm<"VFCEIL", 6, (outs VR:$dst), (ins PR:$govern, 
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCEIL_reg_H : BedrockForm<"VFCEIL", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -36170,6 +37032,7 @@ def VFCEIL_reg_H : BedrockForm<"VFCEIL", 4, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCEIL_reg_S : BedrockForm<"VFCEIL", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -36184,6 +37047,7 @@ def VFCEIL_reg_S : BedrockForm<"VFCEIL", 4, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCEIL_reg_D : BedrockForm<"VFCEIL", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -36198,6 +37062,7 @@ def VFCEIL_reg_D : BedrockForm<"VFCEIL", 4, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCEIL_reg_ea_H : BedrockForm<"VFCEIL", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -36216,6 +37081,7 @@ def VFCEIL_reg_ea_H : BedrockForm<"VFCEIL", 6, (outs), (ins PR:$govern, VR:$src,
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCEIL_reg_ea_S : BedrockForm<"VFCEIL", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -36234,6 +37100,7 @@ def VFCEIL_reg_ea_S : BedrockForm<"VFCEIL", 6, (outs), (ins PR:$govern, VR:$src,
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCEIL_reg_ea_D : BedrockForm<"VFCEIL", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -36252,6 +37119,7 @@ def VFCEIL_reg_ea_D : BedrockForm<"VFCEIL", 6, (outs), (ins PR:$govern, VR:$src,
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCLASS_ea_reg_H : BedrockForm<"VFCLASS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -36268,6 +37136,7 @@ def VFCLASS_ea_reg_H : BedrockForm<"VFCLASS", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCLASS_ea_reg_S : BedrockForm<"VFCLASS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -36284,6 +37153,7 @@ def VFCLASS_ea_reg_S : BedrockForm<"VFCLASS", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCLASS_ea_reg_D : BedrockForm<"VFCLASS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -36300,6 +37170,7 @@ def VFCLASS_ea_reg_D : BedrockForm<"VFCLASS", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCLASS_reg_H : BedrockForm<"VFCLASS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -36312,6 +37183,7 @@ def VFCLASS_reg_H : BedrockForm<"VFCLASS", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-9} = 0b10100;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCLASS_reg_S : BedrockForm<"VFCLASS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -36324,6 +37196,7 @@ def VFCLASS_reg_S : BedrockForm<"VFCLASS", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-9} = 0b10100;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCLASS_reg_D : BedrockForm<"VFCLASS", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -36336,6 +37209,7 @@ def VFCLASS_reg_D : BedrockForm<"VFCLASS", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-9} = 0b10100;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCLASS_reg_ea_H : BedrockForm<"VFCLASS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -36352,6 +37226,7 @@ def VFCLASS_reg_ea_H : BedrockForm<"VFCLASS", 6, (outs), (ins PR:$govern, VR:$sr
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCLASS_reg_ea_S : BedrockForm<"VFCLASS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -36368,6 +37243,7 @@ def VFCLASS_reg_ea_S : BedrockForm<"VFCLASS", 6, (outs), (ins PR:$govern, VR:$sr
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCLASS_reg_ea_D : BedrockForm<"VFCLASS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -36384,6 +37260,7 @@ def VFCLASS_reg_ea_D : BedrockForm<"VFCLASS", 6, (outs), (ins PR:$govern, VR:$sr
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCMPcc_reg_ea_reg_H : BedrockForm<"VFCMPcc", 6, (outs PR:$dst), (ins cc_float:$cc, PR:$govern, VR:$lhs, mem_VBYTES:$rhs),
@@ -36405,6 +37282,7 @@ def VFCMPcc_reg_ea_reg_H : BedrockForm<"VFCMPcc", 6, (outs PR:$dst), (ins cc_flo
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCMPcc_reg_ea_reg_S : BedrockForm<"VFCMPcc", 6, (outs PR:$dst), (ins cc_float:$cc, PR:$govern, VR:$lhs, mem_VBYTES:$rhs),
@@ -36426,6 +37304,7 @@ def VFCMPcc_reg_ea_reg_S : BedrockForm<"VFCMPcc", 6, (outs PR:$dst), (ins cc_flo
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCMPcc_reg_ea_reg_D : BedrockForm<"VFCMPcc", 6, (outs PR:$dst), (ins cc_float:$cc, PR:$govern, VR:$lhs, mem_VBYTES:$rhs),
@@ -36447,6 +37326,7 @@ def VFCMPcc_reg_ea_reg_D : BedrockForm<"VFCMPcc", 6, (outs PR:$dst), (ins cc_flo
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCMPcc_regs_H : BedrockForm<"VFCMPcc", 5, (outs PR:$dst), (ins cc_float:$cc, PR:$govern, VR:$lhs, VR:$rhs),
@@ -36466,6 +37346,7 @@ def VFCMPcc_regs_H : BedrockForm<"VFCMPcc", 5, (outs PR:$dst), (ins cc_float:$cc
   let Inst{4-0} = rhs{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCMPcc_regs_S : BedrockForm<"VFCMPcc", 5, (outs PR:$dst), (ins cc_float:$cc, PR:$govern, VR:$lhs, VR:$rhs),
@@ -36485,6 +37366,7 @@ def VFCMPcc_regs_S : BedrockForm<"VFCMPcc", 5, (outs PR:$dst), (ins cc_float:$cc
   let Inst{4-0} = rhs{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCMPcc_regs_D : BedrockForm<"VFCMPcc", 5, (outs PR:$dst), (ins cc_float:$cc, PR:$govern, VR:$lhs, VR:$rhs),
@@ -36504,6 +37386,7 @@ def VFCMPcc_regs_D : BedrockForm<"VFCMPcc", 5, (outs PR:$dst), (ins cc_float:$cc
   let Inst{4-0} = rhs{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCOPYSIGN_ea_reg_H : BedrockForm<"VFCOPYSIGN", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -36520,6 +37403,7 @@ def VFCOPYSIGN_ea_reg_H : BedrockForm<"VFCOPYSIGN", 6, (outs VR:$dst), (ins PR:$
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCOPYSIGN_ea_reg_S : BedrockForm<"VFCOPYSIGN", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -36536,6 +37420,7 @@ def VFCOPYSIGN_ea_reg_S : BedrockForm<"VFCOPYSIGN", 6, (outs VR:$dst), (ins PR:$
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCOPYSIGN_ea_reg_D : BedrockForm<"VFCOPYSIGN", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -36552,6 +37437,7 @@ def VFCOPYSIGN_ea_reg_D : BedrockForm<"VFCOPYSIGN", 6, (outs VR:$dst), (ins PR:$
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCOPYSIGN_reg_ea_H : BedrockForm<"VFCOPYSIGN", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -36569,6 +37455,7 @@ def VFCOPYSIGN_reg_ea_H : BedrockForm<"VFCOPYSIGN", 6, (outs), (ins PR:$govern, 
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCOPYSIGN_reg_ea_S : BedrockForm<"VFCOPYSIGN", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -36586,6 +37473,7 @@ def VFCOPYSIGN_reg_ea_S : BedrockForm<"VFCOPYSIGN", 6, (outs), (ins PR:$govern, 
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCOPYSIGN_reg_ea_D : BedrockForm<"VFCOPYSIGN", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -36603,6 +37491,7 @@ def VFCOPYSIGN_reg_ea_D : BedrockForm<"VFCOPYSIGN", 6, (outs), (ins PR:$govern, 
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCOPYSIGN_reg_reg_H : BedrockForm<"VFCOPYSIGN", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36617,6 +37506,7 @@ def VFCOPYSIGN_reg_reg_H : BedrockForm<"VFCOPYSIGN", 5, (outs VR:$dst), (ins PR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCOPYSIGN_reg_reg_S : BedrockForm<"VFCOPYSIGN", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36631,6 +37521,7 @@ def VFCOPYSIGN_reg_reg_S : BedrockForm<"VFCOPYSIGN", 5, (outs VR:$dst), (ins PR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCOPYSIGN_reg_reg_D : BedrockForm<"VFCOPYSIGN", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36645,6 +37536,7 @@ def VFCOPYSIGN_reg_reg_D : BedrockForm<"VFCOPYSIGN", 5, (outs VR:$dst), (ins PR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTD_int_reg_reg_L : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36661,6 +37553,7 @@ def VFCVTD_int_reg_reg_L : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTD_int_reg_reg_Q : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36677,6 +37570,7 @@ def VFCVTD_int_reg_reg_Q : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTD_reg_reg_H : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36693,6 +37587,7 @@ def VFCVTD_reg_reg_H : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTD_reg_reg_S : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36709,6 +37604,7 @@ def VFCVTD_reg_reg_S : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTH_int_reg_reg_L : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36725,6 +37621,7 @@ def VFCVTH_int_reg_reg_L : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTH_int_reg_reg_Q : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36741,6 +37638,7 @@ def VFCVTH_int_reg_reg_Q : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTH_reg_reg_S : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36757,6 +37655,7 @@ def VFCVTH_reg_reg_S : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTH_reg_reg_D : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36773,6 +37672,7 @@ def VFCVTH_reg_reg_D : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTL_reg_reg_H : BedrockForm<"VFCVTL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36789,6 +37689,7 @@ def VFCVTL_reg_reg_H : BedrockForm<"VFCVTL", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTL_reg_reg_S : BedrockForm<"VFCVTL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36805,6 +37706,7 @@ def VFCVTL_reg_reg_S : BedrockForm<"VFCVTL", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTL_reg_reg_D : BedrockForm<"VFCVTL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36821,6 +37723,7 @@ def VFCVTL_reg_reg_D : BedrockForm<"VFCVTL", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTQ_reg_reg_H : BedrockForm<"VFCVTQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36837,6 +37740,7 @@ def VFCVTQ_reg_reg_H : BedrockForm<"VFCVTQ", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTQ_reg_reg_S : BedrockForm<"VFCVTQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36853,6 +37757,7 @@ def VFCVTQ_reg_reg_S : BedrockForm<"VFCVTQ", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTQ_reg_reg_D : BedrockForm<"VFCVTQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36869,6 +37774,7 @@ def VFCVTQ_reg_reg_D : BedrockForm<"VFCVTQ", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTS_int_reg_reg_L : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36885,6 +37791,7 @@ def VFCVTS_int_reg_reg_L : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTS_int_reg_reg_Q : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36901,6 +37808,7 @@ def VFCVTS_int_reg_reg_Q : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTS_reg_reg_H : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36917,6 +37825,7 @@ def VFCVTS_reg_reg_H : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTS_reg_reg_D : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36933,6 +37842,7 @@ def VFCVTS_reg_reg_D : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTUD_reg_reg_L : BedrockForm<"VFCVTUD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36949,6 +37859,7 @@ def VFCVTUD_reg_reg_L : BedrockForm<"VFCVTUD", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTUD_reg_reg_Q : BedrockForm<"VFCVTUD", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36965,6 +37876,7 @@ def VFCVTUD_reg_reg_Q : BedrockForm<"VFCVTUD", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTUH_reg_reg_L : BedrockForm<"VFCVTUH", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36981,6 +37893,7 @@ def VFCVTUH_reg_reg_L : BedrockForm<"VFCVTUH", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTUH_reg_reg_Q : BedrockForm<"VFCVTUH", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -36997,6 +37910,7 @@ def VFCVTUH_reg_reg_Q : BedrockForm<"VFCVTUH", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTUL_reg_reg_H : BedrockForm<"VFCVTUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -37013,6 +37927,7 @@ def VFCVTUL_reg_reg_H : BedrockForm<"VFCVTUL", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTUL_reg_reg_S : BedrockForm<"VFCVTUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -37029,6 +37944,7 @@ def VFCVTUL_reg_reg_S : BedrockForm<"VFCVTUL", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTUL_reg_reg_D : BedrockForm<"VFCVTUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -37045,6 +37961,7 @@ def VFCVTUL_reg_reg_D : BedrockForm<"VFCVTUL", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTUQ_reg_reg_H : BedrockForm<"VFCVTUQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -37061,6 +37978,7 @@ def VFCVTUQ_reg_reg_H : BedrockForm<"VFCVTUQ", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTUQ_reg_reg_S : BedrockForm<"VFCVTUQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -37077,6 +37995,7 @@ def VFCVTUQ_reg_reg_S : BedrockForm<"VFCVTUQ", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTUQ_reg_reg_D : BedrockForm<"VFCVTUQ", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -37093,6 +38012,7 @@ def VFCVTUQ_reg_reg_D : BedrockForm<"VFCVTUQ", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTUS_reg_reg_L : BedrockForm<"VFCVTUS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -37109,6 +38029,7 @@ def VFCVTUS_reg_reg_L : BedrockForm<"VFCVTUS", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFCVTUS_reg_reg_Q : BedrockForm<"VFCVTUS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -37125,6 +38046,7 @@ def VFCVTUS_reg_reg_Q : BedrockForm<"VFCVTUS", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFDIV_ea_reg_H : BedrockForm<"VFDIV", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -37143,6 +38065,7 @@ def VFDIV_ea_reg_H : BedrockForm<"VFDIV", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFDIV_ea_reg_S : BedrockForm<"VFDIV", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -37161,6 +38084,7 @@ def VFDIV_ea_reg_S : BedrockForm<"VFDIV", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFDIV_ea_reg_D : BedrockForm<"VFDIV", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -37179,6 +38103,7 @@ def VFDIV_ea_reg_D : BedrockForm<"VFDIV", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFDIV_reg_ea_H : BedrockForm<"VFDIV", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -37198,6 +38123,7 @@ def VFDIV_reg_ea_H : BedrockForm<"VFDIV", 6, (outs), (ins PR:$govern, VR:$src, m
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFDIV_reg_ea_S : BedrockForm<"VFDIV", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -37217,6 +38143,7 @@ def VFDIV_reg_ea_S : BedrockForm<"VFDIV", 6, (outs), (ins PR:$govern, VR:$src, m
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFDIV_reg_ea_D : BedrockForm<"VFDIV", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -37236,6 +38163,7 @@ def VFDIV_reg_ea_D : BedrockForm<"VFDIV", 6, (outs), (ins PR:$govern, VR:$src, m
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFDIV_reg_reg_H : BedrockForm<"VFDIV", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -37252,6 +38180,7 @@ def VFDIV_reg_reg_H : BedrockForm<"VFDIV", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFDIV_reg_reg_S : BedrockForm<"VFDIV", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -37268,6 +38197,7 @@ def VFDIV_reg_reg_S : BedrockForm<"VFDIV", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFDIV_reg_reg_D : BedrockForm<"VFDIV", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -37284,6 +38214,7 @@ def VFDIV_reg_reg_D : BedrockForm<"VFDIV", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFDUP_reg_reg_H : BedrockForm<"VFDUP", 4, (outs VR:$dst), (ins FPR64:$src),
@@ -37296,6 +38227,7 @@ def VFDUP_reg_reg_H : BedrockForm<"VFDUP", 4, (outs VR:$dst), (ins FPR64:$src),
   let Inst{13-9} = 0b01011;
   let Inst{8-5} = src{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFDUP_reg_reg_S : BedrockForm<"VFDUP", 4, (outs VR:$dst), (ins FPR64:$src),
@@ -37308,6 +38240,7 @@ def VFDUP_reg_reg_S : BedrockForm<"VFDUP", 4, (outs VR:$dst), (ins FPR64:$src),
   let Inst{13-9} = 0b01011;
   let Inst{8-5} = src{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFDUP_reg_reg_D : BedrockForm<"VFDUP", 4, (outs VR:$dst), (ins FPR64:$src),
@@ -37320,6 +38253,7 @@ def VFDUP_reg_reg_D : BedrockForm<"VFDUP", 4, (outs VR:$dst), (ins FPR64:$src),
   let Inst{13-9} = 0b01011;
   let Inst{8-5} = src{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFEXTRACT_regs_H : BedrockForm<"VFEXTRACT", 5, (outs FPR64:$dst), (ins VR:$src, GPR64:$index),
@@ -37334,6 +38268,7 @@ def VFEXTRACT_regs_H : BedrockForm<"VFEXTRACT", 5, (outs FPR64:$dst), (ins VR:$s
   let Inst{12-9} = index{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFEXTRACT_regs_S : BedrockForm<"VFEXTRACT", 5, (outs FPR64:$dst), (ins VR:$src, GPR64:$index),
@@ -37348,6 +38283,7 @@ def VFEXTRACT_regs_S : BedrockForm<"VFEXTRACT", 5, (outs FPR64:$dst), (ins VR:$s
   let Inst{12-9} = index{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFEXTRACT_regs_D : BedrockForm<"VFEXTRACT", 5, (outs FPR64:$dst), (ins VR:$src, GPR64:$index),
@@ -37362,6 +38298,7 @@ def VFEXTRACT_regs_D : BedrockForm<"VFEXTRACT", 5, (outs FPR64:$dst), (ins VR:$s
   let Inst{12-9} = index{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFFLOOR_ea_reg_H : BedrockForm<"VFFLOOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -37380,6 +38317,7 @@ def VFFLOOR_ea_reg_H : BedrockForm<"VFFLOOR", 6, (outs VR:$dst), (ins PR:$govern
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFFLOOR_ea_reg_S : BedrockForm<"VFFLOOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -37398,6 +38336,7 @@ def VFFLOOR_ea_reg_S : BedrockForm<"VFFLOOR", 6, (outs VR:$dst), (ins PR:$govern
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFFLOOR_ea_reg_D : BedrockForm<"VFFLOOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -37416,6 +38355,7 @@ def VFFLOOR_ea_reg_D : BedrockForm<"VFFLOOR", 6, (outs VR:$dst), (ins PR:$govern
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFFLOOR_reg_H : BedrockForm<"VFFLOOR", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -37430,6 +38370,7 @@ def VFFLOOR_reg_H : BedrockForm<"VFFLOOR", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFFLOOR_reg_S : BedrockForm<"VFFLOOR", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -37444,6 +38385,7 @@ def VFFLOOR_reg_S : BedrockForm<"VFFLOOR", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFFLOOR_reg_D : BedrockForm<"VFFLOOR", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -37458,6 +38400,7 @@ def VFFLOOR_reg_D : BedrockForm<"VFFLOOR", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFFLOOR_reg_ea_H : BedrockForm<"VFFLOOR", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -37476,6 +38419,7 @@ def VFFLOOR_reg_ea_H : BedrockForm<"VFFLOOR", 6, (outs), (ins PR:$govern, VR:$sr
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFFLOOR_reg_ea_S : BedrockForm<"VFFLOOR", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -37494,6 +38438,7 @@ def VFFLOOR_reg_ea_S : BedrockForm<"VFFLOOR", 6, (outs), (ins PR:$govern, VR:$sr
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFFLOOR_reg_ea_D : BedrockForm<"VFFLOOR", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -37512,6 +38457,7 @@ def VFFLOOR_reg_ea_D : BedrockForm<"VFFLOOR", 6, (outs), (ins PR:$govern, VR:$sr
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFINSERT_regs_H : BedrockForm<"VFINSERT", 5, (outs VR:$dst), (ins FPR64:$src, GPR64:$index, VR:$dst_in),
@@ -37526,6 +38472,7 @@ def VFINSERT_regs_H : BedrockForm<"VFINSERT", 5, (outs VR:$dst), (ins FPR64:$src
   let Inst{12-9} = src{3-0};
   let Inst{8-5} = index{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFINSERT_regs_S : BedrockForm<"VFINSERT", 5, (outs VR:$dst), (ins FPR64:$src, GPR64:$index, VR:$dst_in),
@@ -37540,6 +38487,7 @@ def VFINSERT_regs_S : BedrockForm<"VFINSERT", 5, (outs VR:$dst), (ins FPR64:$src
   let Inst{12-9} = src{3-0};
   let Inst{8-5} = index{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFINSERT_regs_D : BedrockForm<"VFINSERT", 5, (outs VR:$dst), (ins FPR64:$src, GPR64:$index, VR:$dst_in),
@@ -37554,6 +38502,7 @@ def VFINSERT_regs_D : BedrockForm<"VFINSERT", 5, (outs VR:$dst), (ins FPR64:$src
   let Inst{12-9} = src{3-0};
   let Inst{8-5} = index{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFINT_ea_reg_H : BedrockForm<"VFINT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -37572,6 +38521,7 @@ def VFINT_ea_reg_H : BedrockForm<"VFINT", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFINT_ea_reg_S : BedrockForm<"VFINT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -37590,6 +38540,7 @@ def VFINT_ea_reg_S : BedrockForm<"VFINT", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFINT_ea_reg_D : BedrockForm<"VFINT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -37608,6 +38559,7 @@ def VFINT_ea_reg_D : BedrockForm<"VFINT", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFINT_reg_H : BedrockForm<"VFINT", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -37622,6 +38574,7 @@ def VFINT_reg_H : BedrockForm<"VFINT", 5, (outs VR:$dst), (ins PR:$govern, VR:$d
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFINT_reg_S : BedrockForm<"VFINT", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -37636,6 +38589,7 @@ def VFINT_reg_S : BedrockForm<"VFINT", 5, (outs VR:$dst), (ins PR:$govern, VR:$d
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFINT_reg_D : BedrockForm<"VFINT", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -37650,6 +38604,7 @@ def VFINT_reg_D : BedrockForm<"VFINT", 5, (outs VR:$dst), (ins PR:$govern, VR:$d
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFINT_reg_ea_H : BedrockForm<"VFINT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -37668,6 +38623,7 @@ def VFINT_reg_ea_H : BedrockForm<"VFINT", 6, (outs), (ins PR:$govern, VR:$src, m
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFINT_reg_ea_S : BedrockForm<"VFINT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -37686,6 +38642,7 @@ def VFINT_reg_ea_S : BedrockForm<"VFINT", 6, (outs), (ins PR:$govern, VR:$src, m
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFINT_reg_ea_D : BedrockForm<"VFINT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -37704,6 +38661,7 @@ def VFINT_reg_ea_D : BedrockForm<"VFINT", 6, (outs), (ins PR:$govern, VR:$src, m
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMADD_regs_H : BedrockForm<"VFMADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
@@ -37722,6 +38680,7 @@ def VFMADD_regs_H : BedrockForm<"VFMADD", 5, (outs VR:$dst), (ins PR:$govern, VR
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMADD_regs_S : BedrockForm<"VFMADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
@@ -37740,6 +38699,7 @@ def VFMADD_regs_S : BedrockForm<"VFMADD", 5, (outs VR:$dst), (ins PR:$govern, VR
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMADD_regs_D : BedrockForm<"VFMADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
@@ -37758,6 +38718,7 @@ def VFMADD_regs_D : BedrockForm<"VFMADD", 5, (outs VR:$dst), (ins PR:$govern, VR
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMAX_ea_reg_H : BedrockForm<"VFMAX", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -37776,6 +38737,7 @@ def VFMAX_ea_reg_H : BedrockForm<"VFMAX", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMAX_ea_reg_S : BedrockForm<"VFMAX", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -37794,6 +38756,7 @@ def VFMAX_ea_reg_S : BedrockForm<"VFMAX", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMAX_ea_reg_D : BedrockForm<"VFMAX", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -37812,6 +38775,7 @@ def VFMAX_ea_reg_D : BedrockForm<"VFMAX", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMAX_reg_ea_H : BedrockForm<"VFMAX", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -37831,6 +38795,7 @@ def VFMAX_reg_ea_H : BedrockForm<"VFMAX", 6, (outs), (ins PR:$govern, VR:$src, m
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMAX_reg_ea_S : BedrockForm<"VFMAX", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -37850,6 +38815,7 @@ def VFMAX_reg_ea_S : BedrockForm<"VFMAX", 6, (outs), (ins PR:$govern, VR:$src, m
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMAX_reg_ea_D : BedrockForm<"VFMAX", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -37869,6 +38835,7 @@ def VFMAX_reg_ea_D : BedrockForm<"VFMAX", 6, (outs), (ins PR:$govern, VR:$src, m
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMAX_reg_reg_H : BedrockForm<"VFMAX", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -37885,6 +38852,7 @@ def VFMAX_reg_reg_H : BedrockForm<"VFMAX", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMAX_reg_reg_S : BedrockForm<"VFMAX", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -37901,6 +38869,7 @@ def VFMAX_reg_reg_S : BedrockForm<"VFMAX", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMAX_reg_reg_D : BedrockForm<"VFMAX", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -37917,6 +38886,7 @@ def VFMAX_reg_reg_D : BedrockForm<"VFMAX", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMIN_ea_reg_H : BedrockForm<"VFMIN", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -37935,6 +38905,7 @@ def VFMIN_ea_reg_H : BedrockForm<"VFMIN", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMIN_ea_reg_S : BedrockForm<"VFMIN", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -37953,6 +38924,7 @@ def VFMIN_ea_reg_S : BedrockForm<"VFMIN", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMIN_ea_reg_D : BedrockForm<"VFMIN", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -37971,6 +38943,7 @@ def VFMIN_ea_reg_D : BedrockForm<"VFMIN", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMIN_reg_ea_H : BedrockForm<"VFMIN", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -37990,6 +38963,7 @@ def VFMIN_reg_ea_H : BedrockForm<"VFMIN", 6, (outs), (ins PR:$govern, VR:$src, m
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMIN_reg_ea_S : BedrockForm<"VFMIN", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -38009,6 +38983,7 @@ def VFMIN_reg_ea_S : BedrockForm<"VFMIN", 6, (outs), (ins PR:$govern, VR:$src, m
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMIN_reg_ea_D : BedrockForm<"VFMIN", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -38028,6 +39003,7 @@ def VFMIN_reg_ea_D : BedrockForm<"VFMIN", 6, (outs), (ins PR:$govern, VR:$src, m
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMIN_reg_reg_H : BedrockForm<"VFMIN", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -38044,6 +39020,7 @@ def VFMIN_reg_reg_H : BedrockForm<"VFMIN", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMIN_reg_reg_S : BedrockForm<"VFMIN", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -38060,6 +39037,7 @@ def VFMIN_reg_reg_S : BedrockForm<"VFMIN", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMIN_reg_reg_D : BedrockForm<"VFMIN", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -38076,6 +39054,7 @@ def VFMIN_reg_reg_D : BedrockForm<"VFMIN", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMSUB_regs_H : BedrockForm<"VFMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
@@ -38094,6 +39073,7 @@ def VFMSUB_regs_H : BedrockForm<"VFMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMSUB_regs_S : BedrockForm<"VFMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
@@ -38112,6 +39092,7 @@ def VFMSUB_regs_S : BedrockForm<"VFMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMSUB_regs_D : BedrockForm<"VFMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
@@ -38130,6 +39111,7 @@ def VFMSUB_regs_D : BedrockForm<"VFMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMUL_ea_reg_H : BedrockForm<"VFMUL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -38148,6 +39130,7 @@ def VFMUL_ea_reg_H : BedrockForm<"VFMUL", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMUL_ea_reg_S : BedrockForm<"VFMUL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -38166,6 +39149,7 @@ def VFMUL_ea_reg_S : BedrockForm<"VFMUL", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMUL_ea_reg_D : BedrockForm<"VFMUL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -38184,6 +39168,7 @@ def VFMUL_ea_reg_D : BedrockForm<"VFMUL", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMUL_reg_ea_H : BedrockForm<"VFMUL", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -38203,6 +39188,7 @@ def VFMUL_reg_ea_H : BedrockForm<"VFMUL", 6, (outs), (ins PR:$govern, VR:$src, m
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMUL_reg_ea_S : BedrockForm<"VFMUL", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -38222,6 +39208,7 @@ def VFMUL_reg_ea_S : BedrockForm<"VFMUL", 6, (outs), (ins PR:$govern, VR:$src, m
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMUL_reg_ea_D : BedrockForm<"VFMUL", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -38241,6 +39228,7 @@ def VFMUL_reg_ea_D : BedrockForm<"VFMUL", 6, (outs), (ins PR:$govern, VR:$src, m
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMUL_reg_reg_H : BedrockForm<"VFMUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -38257,6 +39245,7 @@ def VFMUL_reg_reg_H : BedrockForm<"VFMUL", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMUL_reg_reg_S : BedrockForm<"VFMUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -38273,6 +39262,7 @@ def VFMUL_reg_reg_S : BedrockForm<"VFMUL", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFMUL_reg_reg_D : BedrockForm<"VFMUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -38289,6 +39279,7 @@ def VFMUL_reg_reg_D : BedrockForm<"VFMUL", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFNEG_ea_reg_H : BedrockForm<"VFNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -38305,6 +39296,7 @@ def VFNEG_ea_reg_H : BedrockForm<"VFNEG", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFNEG_ea_reg_S : BedrockForm<"VFNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -38321,6 +39313,7 @@ def VFNEG_ea_reg_S : BedrockForm<"VFNEG", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFNEG_ea_reg_D : BedrockForm<"VFNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -38337,6 +39330,7 @@ def VFNEG_ea_reg_D : BedrockForm<"VFNEG", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFNEG_reg_H : BedrockForm<"VFNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -38349,6 +39343,7 @@ def VFNEG_reg_H : BedrockForm<"VFNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$d
   let Inst{19-9} = 0b00001100011;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFNEG_reg_S : BedrockForm<"VFNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -38361,6 +39356,7 @@ def VFNEG_reg_S : BedrockForm<"VFNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$d
   let Inst{19-9} = 0b00001100011;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFNEG_reg_D : BedrockForm<"VFNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -38373,6 +39369,7 @@ def VFNEG_reg_D : BedrockForm<"VFNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$d
   let Inst{19-9} = 0b00001100011;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTORFP;
 }
 
 def VFNEG_reg_ea_H : BedrockForm<"VFNEG", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -38389,6 +39386,7 @@ def VFNEG_reg_ea_H : BedrockForm<"VFNEG", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFNEG_reg_ea_S : BedrockForm<"VFNEG", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -38405,6 +39403,7 @@ def VFNEG_reg_ea_S : BedrockForm<"VFNEG", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFNEG_reg_ea_D : BedrockForm<"VFNEG", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -38421,6 +39420,7 @@ def VFNEG_reg_ea_D : BedrockForm<"VFNEG", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFNMADD_regs_H : BedrockForm<"VFNMADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
@@ -38439,6 +39439,7 @@ def VFNMADD_regs_H : BedrockForm<"VFNMADD", 5, (outs VR:$dst), (ins PR:$govern, 
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFNMADD_regs_S : BedrockForm<"VFNMADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
@@ -38457,6 +39458,7 @@ def VFNMADD_regs_S : BedrockForm<"VFNMADD", 5, (outs VR:$dst), (ins PR:$govern, 
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFNMADD_regs_D : BedrockForm<"VFNMADD", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
@@ -38475,6 +39477,7 @@ def VFNMADD_regs_D : BedrockForm<"VFNMADD", 5, (outs VR:$dst), (ins PR:$govern, 
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFNMSUB_regs_H : BedrockForm<"VFNMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
@@ -38493,6 +39496,7 @@ def VFNMSUB_regs_H : BedrockForm<"VFNMSUB", 5, (outs VR:$dst), (ins PR:$govern, 
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFNMSUB_regs_S : BedrockForm<"VFNMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
@@ -38511,6 +39515,7 @@ def VFNMSUB_regs_S : BedrockForm<"VFNMSUB", 5, (outs VR:$dst), (ins PR:$govern, 
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFNMSUB_regs_D : BedrockForm<"VFNMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs, VR:$dst_in),
@@ -38529,6 +39534,7 @@ def VFNMSUB_regs_D : BedrockForm<"VFNMSUB", 5, (outs VR:$dst), (ins PR:$govern, 
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFREDADD_ea_reg_H : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -38547,6 +39553,7 @@ def VFREDADD_ea_reg_H : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$g
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFREDADD_ea_reg_S : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -38565,6 +39572,7 @@ def VFREDADD_ea_reg_S : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$g
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFREDADD_ea_reg_D : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -38583,6 +39591,7 @@ def VFREDADD_ea_reg_D : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$g
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFREDADD_reg_reg_H : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
@@ -38599,6 +39608,7 @@ def VFREDADD_reg_reg_H : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$
   let Inst{4-0} = src{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFREDADD_reg_reg_S : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
@@ -38615,6 +39625,7 @@ def VFREDADD_reg_reg_S : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$
   let Inst{4-0} = src{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFREDADD_reg_reg_D : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
@@ -38631,6 +39642,7 @@ def VFREDADD_reg_reg_D : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$
   let Inst{4-0} = src{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFREDMAX_ea_reg_H : BedrockForm<"VFREDMAX", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -38649,6 +39661,7 @@ def VFREDMAX_ea_reg_H : BedrockForm<"VFREDMAX", 6, (outs FPR64:$dst), (ins PR:$g
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFREDMAX_ea_reg_S : BedrockForm<"VFREDMAX", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -38667,6 +39680,7 @@ def VFREDMAX_ea_reg_S : BedrockForm<"VFREDMAX", 6, (outs FPR64:$dst), (ins PR:$g
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFREDMAX_ea_reg_D : BedrockForm<"VFREDMAX", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -38685,6 +39699,7 @@ def VFREDMAX_ea_reg_D : BedrockForm<"VFREDMAX", 6, (outs FPR64:$dst), (ins PR:$g
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFREDMAX_reg_reg_H : BedrockForm<"VFREDMAX", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
@@ -38701,6 +39716,7 @@ def VFREDMAX_reg_reg_H : BedrockForm<"VFREDMAX", 5, (outs FPR64:$dst), (ins PR:$
   let Inst{4-0} = src{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFREDMAX_reg_reg_S : BedrockForm<"VFREDMAX", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
@@ -38717,6 +39733,7 @@ def VFREDMAX_reg_reg_S : BedrockForm<"VFREDMAX", 5, (outs FPR64:$dst), (ins PR:$
   let Inst{4-0} = src{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFREDMAX_reg_reg_D : BedrockForm<"VFREDMAX", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
@@ -38733,6 +39750,7 @@ def VFREDMAX_reg_reg_D : BedrockForm<"VFREDMAX", 5, (outs FPR64:$dst), (ins PR:$
   let Inst{4-0} = src{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFREDMIN_ea_reg_H : BedrockForm<"VFREDMIN", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -38751,6 +39769,7 @@ def VFREDMIN_ea_reg_H : BedrockForm<"VFREDMIN", 6, (outs FPR64:$dst), (ins PR:$g
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFREDMIN_ea_reg_S : BedrockForm<"VFREDMIN", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -38769,6 +39788,7 @@ def VFREDMIN_ea_reg_S : BedrockForm<"VFREDMIN", 6, (outs FPR64:$dst), (ins PR:$g
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFREDMIN_ea_reg_D : BedrockForm<"VFREDMIN", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -38787,6 +39807,7 @@ def VFREDMIN_ea_reg_D : BedrockForm<"VFREDMIN", 6, (outs FPR64:$dst), (ins PR:$g
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFREDMIN_reg_reg_H : BedrockForm<"VFREDMIN", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
@@ -38803,6 +39824,7 @@ def VFREDMIN_reg_reg_H : BedrockForm<"VFREDMIN", 5, (outs FPR64:$dst), (ins PR:$
   let Inst{4-0} = src{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFREDMIN_reg_reg_S : BedrockForm<"VFREDMIN", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
@@ -38819,6 +39841,7 @@ def VFREDMIN_reg_reg_S : BedrockForm<"VFREDMIN", 5, (outs FPR64:$dst), (ins PR:$
   let Inst{4-0} = src{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFREDMIN_reg_reg_D : BedrockForm<"VFREDMIN", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
@@ -38835,6 +39858,7 @@ def VFREDMIN_reg_reg_D : BedrockForm<"VFREDMIN", 5, (outs FPR64:$dst), (ins PR:$
   let Inst{4-0} = src{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFROUND_ea_reg_H : BedrockForm<"VFROUND", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -38853,6 +39877,7 @@ def VFROUND_ea_reg_H : BedrockForm<"VFROUND", 6, (outs VR:$dst), (ins PR:$govern
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFROUND_ea_reg_S : BedrockForm<"VFROUND", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -38871,6 +39896,7 @@ def VFROUND_ea_reg_S : BedrockForm<"VFROUND", 6, (outs VR:$dst), (ins PR:$govern
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFROUND_ea_reg_D : BedrockForm<"VFROUND", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -38889,6 +39915,7 @@ def VFROUND_ea_reg_D : BedrockForm<"VFROUND", 6, (outs VR:$dst), (ins PR:$govern
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFROUND_reg_H : BedrockForm<"VFROUND", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -38903,6 +39930,7 @@ def VFROUND_reg_H : BedrockForm<"VFROUND", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFROUND_reg_S : BedrockForm<"VFROUND", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -38917,6 +39945,7 @@ def VFROUND_reg_S : BedrockForm<"VFROUND", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFROUND_reg_D : BedrockForm<"VFROUND", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -38931,6 +39960,7 @@ def VFROUND_reg_D : BedrockForm<"VFROUND", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFROUND_reg_ea_H : BedrockForm<"VFROUND", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -38949,6 +39979,7 @@ def VFROUND_reg_ea_H : BedrockForm<"VFROUND", 6, (outs), (ins PR:$govern, VR:$sr
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFROUND_reg_ea_S : BedrockForm<"VFROUND", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -38967,6 +39998,7 @@ def VFROUND_reg_ea_S : BedrockForm<"VFROUND", 6, (outs), (ins PR:$govern, VR:$sr
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFROUND_reg_ea_D : BedrockForm<"VFROUND", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -38985,6 +40017,7 @@ def VFROUND_reg_ea_D : BedrockForm<"VFROUND", 6, (outs), (ins PR:$govern, VR:$sr
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFSQRT_ea_reg_H : BedrockForm<"VFSQRT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -39003,6 +40036,7 @@ def VFSQRT_ea_reg_H : BedrockForm<"VFSQRT", 6, (outs VR:$dst), (ins PR:$govern, 
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFSQRT_ea_reg_S : BedrockForm<"VFSQRT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -39021,6 +40055,7 @@ def VFSQRT_ea_reg_S : BedrockForm<"VFSQRT", 6, (outs VR:$dst), (ins PR:$govern, 
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFSQRT_ea_reg_D : BedrockForm<"VFSQRT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -39039,6 +40074,7 @@ def VFSQRT_ea_reg_D : BedrockForm<"VFSQRT", 6, (outs VR:$dst), (ins PR:$govern, 
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFSQRT_reg_H : BedrockForm<"VFSQRT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -39053,6 +40089,7 @@ def VFSQRT_reg_H : BedrockForm<"VFSQRT", 4, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFSQRT_reg_S : BedrockForm<"VFSQRT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -39067,6 +40104,7 @@ def VFSQRT_reg_S : BedrockForm<"VFSQRT", 4, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFSQRT_reg_D : BedrockForm<"VFSQRT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -39081,6 +40119,7 @@ def VFSQRT_reg_D : BedrockForm<"VFSQRT", 4, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFSQRT_reg_ea_H : BedrockForm<"VFSQRT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -39099,6 +40138,7 @@ def VFSQRT_reg_ea_H : BedrockForm<"VFSQRT", 6, (outs), (ins PR:$govern, VR:$src,
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFSQRT_reg_ea_S : BedrockForm<"VFSQRT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -39117,6 +40157,7 @@ def VFSQRT_reg_ea_S : BedrockForm<"VFSQRT", 6, (outs), (ins PR:$govern, VR:$src,
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFSQRT_reg_ea_D : BedrockForm<"VFSQRT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -39135,6 +40176,7 @@ def VFSQRT_reg_ea_D : BedrockForm<"VFSQRT", 6, (outs), (ins PR:$govern, VR:$src,
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFSUB_ea_reg_H : BedrockForm<"VFSUB", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -39153,6 +40195,7 @@ def VFSUB_ea_reg_H : BedrockForm<"VFSUB", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFSUB_ea_reg_S : BedrockForm<"VFSUB", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -39171,6 +40214,7 @@ def VFSUB_ea_reg_S : BedrockForm<"VFSUB", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFSUB_ea_reg_D : BedrockForm<"VFSUB", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -39189,6 +40233,7 @@ def VFSUB_ea_reg_D : BedrockForm<"VFSUB", 6, (outs VR:$dst), (ins PR:$govern, me
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFSUB_reg_ea_H : BedrockForm<"VFSUB", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -39208,6 +40253,7 @@ def VFSUB_reg_ea_H : BedrockForm<"VFSUB", 6, (outs), (ins PR:$govern, VR:$src, m
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFSUB_reg_ea_S : BedrockForm<"VFSUB", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -39227,6 +40273,7 @@ def VFSUB_reg_ea_S : BedrockForm<"VFSUB", 6, (outs), (ins PR:$govern, VR:$src, m
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFSUB_reg_ea_D : BedrockForm<"VFSUB", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -39246,6 +40293,7 @@ def VFSUB_reg_ea_D : BedrockForm<"VFSUB", 6, (outs), (ins PR:$govern, VR:$src, m
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFSUB_reg_reg_H : BedrockForm<"VFSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -39262,6 +40310,7 @@ def VFSUB_reg_reg_H : BedrockForm<"VFSUB", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFSUB_reg_reg_S : BedrockForm<"VFSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -39278,6 +40327,7 @@ def VFSUB_reg_reg_S : BedrockForm<"VFSUB", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFSUB_reg_reg_D : BedrockForm<"VFSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -39294,6 +40344,7 @@ def VFSUB_reg_reg_D : BedrockForm<"VFSUB", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFTRUNC_ea_reg_H : BedrockForm<"VFTRUNC", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -39312,6 +40363,7 @@ def VFTRUNC_ea_reg_H : BedrockForm<"VFTRUNC", 6, (outs VR:$dst), (ins PR:$govern
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFTRUNC_ea_reg_S : BedrockForm<"VFTRUNC", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -39330,6 +40382,7 @@ def VFTRUNC_ea_reg_S : BedrockForm<"VFTRUNC", 6, (outs VR:$dst), (ins PR:$govern
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFTRUNC_ea_reg_D : BedrockForm<"VFTRUNC", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -39348,6 +40401,7 @@ def VFTRUNC_ea_reg_D : BedrockForm<"VFTRUNC", 6, (outs VR:$dst), (ins PR:$govern
   let Uses = [FSTATUS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFTRUNC_reg_H : BedrockForm<"VFTRUNC", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -39362,6 +40416,7 @@ def VFTRUNC_reg_H : BedrockForm<"VFTRUNC", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFTRUNC_reg_S : BedrockForm<"VFTRUNC", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -39376,6 +40431,7 @@ def VFTRUNC_reg_S : BedrockForm<"VFTRUNC", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFTRUNC_reg_D : BedrockForm<"VFTRUNC", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -39390,6 +40446,7 @@ def VFTRUNC_reg_D : BedrockForm<"VFTRUNC", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{4-0} = dst{4-0};
   let Uses = [FSTATUS];
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFTRUNC_reg_ea_H : BedrockForm<"VFTRUNC", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -39408,6 +40465,7 @@ def VFTRUNC_reg_ea_H : BedrockForm<"VFTRUNC", 6, (outs), (ins PR:$govern, VR:$sr
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFTRUNC_reg_ea_S : BedrockForm<"VFTRUNC", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -39426,6 +40484,7 @@ def VFTRUNC_reg_ea_S : BedrockForm<"VFTRUNC", 6, (outs), (ins PR:$govern, VR:$sr
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VFTRUNC_reg_ea_D : BedrockForm<"VFTRUNC", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -39444,6 +40503,7 @@ def VFTRUNC_reg_ea_D : BedrockForm<"VFTRUNC", 6, (outs), (ins PR:$govern, VR:$sr
   let Uses = [FSTATUS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
+  let Extension = Extension_VECTORFP;
 }
 
 def VGATHER_base_index_B : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, VR:$dst_in),
@@ -39462,6 +40522,7 @@ def VGATHER_base_index_B : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$d
   let Inst{9-5} = dst{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_base_index_W : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, VR:$dst_in),
@@ -39480,6 +40541,7 @@ def VGATHER_base_index_W : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$d
   let Inst{9-5} = dst{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_base_index_L : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, VR:$dst_in),
@@ -39498,6 +40560,7 @@ def VGATHER_base_index_L : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$d
   let Inst{9-5} = dst{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_base_index_Q : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, VR:$dst_in),
@@ -39516,6 +40579,7 @@ def VGATHER_base_index_Q : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$d
   let Inst{9-5} = dst{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_index_L : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, VR:$address_index, VR:$dst_in),
@@ -39533,6 +40597,7 @@ def VGATHER_index_L : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), 
   let Inst{9-5} = dst{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_index_Q : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, VR:$address_index, VR:$dst_in),
@@ -39550,6 +40615,7 @@ def VGATHER_index_Q : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), 
   let Inst{9-5} = dst{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_B : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, VR:$dst_in),
@@ -39568,6 +40634,7 @@ def VGATHER_scaled_B : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst),
   let Inst{9-5} = dst{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_W : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, VR:$dst_in),
@@ -39586,6 +40653,7 @@ def VGATHER_scaled_W : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst),
   let Inst{9-5} = dst{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_L : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, VR:$dst_in),
@@ -39604,6 +40672,7 @@ def VGATHER_scaled_L : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst),
   let Inst{9-5} = dst{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_Q : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, VR:$dst_in),
@@ -39622,6 +40691,7 @@ def VGATHER_scaled_Q : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst),
   let Inst{9-5} = dst{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_disp_B_I8 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i8:$address_disp, VR:$dst_in),
@@ -39644,6 +40714,7 @@ def VGATHER_scaled_disp_B_I8 : BedrockForm<"VGATHER", 6, (outs PR:$completion, V
   let Payload0 = 6;
   let Payload0Bytes = 1;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_disp_B_I16 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i16:$address_disp, VR:$dst_in),
@@ -39666,6 +40737,7 @@ def VGATHER_scaled_disp_B_I16 : BedrockForm<"VGATHER", 6, (outs PR:$completion, 
   let Payload0 = 6;
   let Payload0Bytes = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_disp_B_I32 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i32:$address_disp, VR:$dst_in),
@@ -39688,6 +40760,7 @@ def VGATHER_scaled_disp_B_I32 : BedrockForm<"VGATHER", 6, (outs PR:$completion, 
   let Payload0 = 6;
   let Payload0Bytes = 4;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_disp_B_I64 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i64:$address_disp, VR:$dst_in),
@@ -39710,6 +40783,7 @@ def VGATHER_scaled_disp_B_I64 : BedrockForm<"VGATHER", 6, (outs PR:$completion, 
   let Payload0 = 6;
   let Payload0Bytes = 8;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_disp_W_I8 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i8:$address_disp, VR:$dst_in),
@@ -39732,6 +40806,7 @@ def VGATHER_scaled_disp_W_I8 : BedrockForm<"VGATHER", 6, (outs PR:$completion, V
   let Payload0 = 6;
   let Payload0Bytes = 1;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_disp_W_I16 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i16:$address_disp, VR:$dst_in),
@@ -39754,6 +40829,7 @@ def VGATHER_scaled_disp_W_I16 : BedrockForm<"VGATHER", 6, (outs PR:$completion, 
   let Payload0 = 6;
   let Payload0Bytes = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_disp_W_I32 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i32:$address_disp, VR:$dst_in),
@@ -39776,6 +40852,7 @@ def VGATHER_scaled_disp_W_I32 : BedrockForm<"VGATHER", 6, (outs PR:$completion, 
   let Payload0 = 6;
   let Payload0Bytes = 4;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_disp_W_I64 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i64:$address_disp, VR:$dst_in),
@@ -39798,6 +40875,7 @@ def VGATHER_scaled_disp_W_I64 : BedrockForm<"VGATHER", 6, (outs PR:$completion, 
   let Payload0 = 6;
   let Payload0Bytes = 8;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_disp_L_I8 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i8:$address_disp, VR:$dst_in),
@@ -39820,6 +40898,7 @@ def VGATHER_scaled_disp_L_I8 : BedrockForm<"VGATHER", 6, (outs PR:$completion, V
   let Payload0 = 6;
   let Payload0Bytes = 1;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_disp_L_I16 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i16:$address_disp, VR:$dst_in),
@@ -39842,6 +40921,7 @@ def VGATHER_scaled_disp_L_I16 : BedrockForm<"VGATHER", 6, (outs PR:$completion, 
   let Payload0 = 6;
   let Payload0Bytes = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_disp_L_I32 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i32:$address_disp, VR:$dst_in),
@@ -39864,6 +40944,7 @@ def VGATHER_scaled_disp_L_I32 : BedrockForm<"VGATHER", 6, (outs PR:$completion, 
   let Payload0 = 6;
   let Payload0Bytes = 4;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_disp_L_I64 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i64:$address_disp, VR:$dst_in),
@@ -39886,6 +40967,7 @@ def VGATHER_scaled_disp_L_I64 : BedrockForm<"VGATHER", 6, (outs PR:$completion, 
   let Payload0 = 6;
   let Payload0Bytes = 8;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_disp_Q_I8 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i8:$address_disp, VR:$dst_in),
@@ -39908,6 +40990,7 @@ def VGATHER_scaled_disp_Q_I8 : BedrockForm<"VGATHER", 6, (outs PR:$completion, V
   let Payload0 = 6;
   let Payload0Bytes = 1;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_disp_Q_I16 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i16:$address_disp, VR:$dst_in),
@@ -39930,6 +41013,7 @@ def VGATHER_scaled_disp_Q_I16 : BedrockForm<"VGATHER", 6, (outs PR:$completion, 
   let Payload0 = 6;
   let Payload0Bytes = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_disp_Q_I32 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i32:$address_disp, VR:$dst_in),
@@ -39952,6 +41036,7 @@ def VGATHER_scaled_disp_Q_I32 : BedrockForm<"VGATHER", 6, (outs PR:$completion, 
   let Payload0 = 6;
   let Payload0Bytes = 4;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_scaled_disp_Q_I64 : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, VR:$address_index, elem_disp_i64:$address_disp, VR:$dst_in),
@@ -39974,6 +41059,7 @@ def VGATHER_scaled_disp_Q_I64 : BedrockForm<"VGATHER", 6, (outs PR:$completion, 
   let Payload0 = 6;
   let Payload0Bytes = 8;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_stride_B : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, GPR64:$address_stride, VR:$dst_in),
@@ -39993,6 +41079,7 @@ def VGATHER_stride_B : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst),
   let Inst{8-5} = address_stride{3-0};
   let Inst{4-0} = dst{4-0};
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_stride_W : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, GPR64:$address_stride, VR:$dst_in),
@@ -40012,6 +41099,7 @@ def VGATHER_stride_W : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst),
   let Inst{8-5} = address_stride{3-0};
   let Inst{4-0} = dst{4-0};
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_stride_L : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, GPR64:$address_stride, VR:$dst_in),
@@ -40031,6 +41119,7 @@ def VGATHER_stride_L : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst),
   let Inst{8-5} = address_stride{3-0};
   let Inst{4-0} = dst{4-0};
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VGATHER_stride_Q : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst), (ins PR:$govern, PR:$completion_in, GPR64:$address_base, GPR64:$address_stride, VR:$dst_in),
@@ -40050,6 +41139,7 @@ def VGATHER_stride_Q : BedrockForm<"VGATHER", 6, (outs PR:$completion, VR:$dst),
   let Inst{8-5} = address_stride{3-0};
   let Inst{4-0} = dst{4-0};
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VINDEX_reg_B : BedrockForm<"VINDEX", 4, (outs VR:$dst), (ins),
@@ -40060,6 +41150,7 @@ def VINDEX_reg_B : BedrockForm<"VINDEX", 4, (outs VR:$dst), (ins),
   let Inst{15-14} = 0b00;
   let Inst{13-5} = 0b011000001;
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VINDEX_reg_W : BedrockForm<"VINDEX", 4, (outs VR:$dst), (ins),
@@ -40070,6 +41161,7 @@ def VINDEX_reg_W : BedrockForm<"VINDEX", 4, (outs VR:$dst), (ins),
   let Inst{15-14} = 0b01;
   let Inst{13-5} = 0b011000001;
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VINDEX_reg_L : BedrockForm<"VINDEX", 4, (outs VR:$dst), (ins),
@@ -40080,6 +41172,7 @@ def VINDEX_reg_L : BedrockForm<"VINDEX", 4, (outs VR:$dst), (ins),
   let Inst{15-14} = 0b10;
   let Inst{13-5} = 0b011000001;
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VINDEX_reg_Q : BedrockForm<"VINDEX", 4, (outs VR:$dst), (ins),
@@ -40090,6 +41183,7 @@ def VINDEX_reg_Q : BedrockForm<"VINDEX", 4, (outs VR:$dst), (ins),
   let Inst{15-14} = 0b11;
   let Inst{13-5} = 0b011000001;
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VINSERT_regs_B : BedrockForm<"VINSERT", 5, (outs VR:$dst), (ins GPR64:$src, GPR64:$index, VR:$dst_in),
@@ -40104,6 +41198,7 @@ def VINSERT_regs_B : BedrockForm<"VINSERT", 5, (outs VR:$dst), (ins GPR64:$src, 
   let Inst{12-9} = src{3-0};
   let Inst{8-5} = index{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VINSERT_regs_W : BedrockForm<"VINSERT", 5, (outs VR:$dst), (ins GPR64:$src, GPR64:$index, VR:$dst_in),
@@ -40118,6 +41213,7 @@ def VINSERT_regs_W : BedrockForm<"VINSERT", 5, (outs VR:$dst), (ins GPR64:$src, 
   let Inst{12-9} = src{3-0};
   let Inst{8-5} = index{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VINSERT_regs_L : BedrockForm<"VINSERT", 5, (outs VR:$dst), (ins GPR64:$src, GPR64:$index, VR:$dst_in),
@@ -40132,6 +41228,7 @@ def VINSERT_regs_L : BedrockForm<"VINSERT", 5, (outs VR:$dst), (ins GPR64:$src, 
   let Inst{12-9} = src{3-0};
   let Inst{8-5} = index{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VINSERT_regs_Q : BedrockForm<"VINSERT", 5, (outs VR:$dst), (ins GPR64:$src, GPR64:$index, VR:$dst_in),
@@ -40146,6 +41243,7 @@ def VINSERT_regs_Q : BedrockForm<"VINSERT", 5, (outs VR:$dst), (ins GPR64:$src, 
   let Inst{12-9} = src{3-0};
   let Inst{8-5} = index{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXS_ea_reg_B : BedrockForm<"VMAXS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -40162,6 +41260,7 @@ def VMAXS_ea_reg_B : BedrockForm<"VMAXS", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXS_ea_reg_W : BedrockForm<"VMAXS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -40178,6 +41277,7 @@ def VMAXS_ea_reg_W : BedrockForm<"VMAXS", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXS_ea_reg_L : BedrockForm<"VMAXS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -40194,6 +41294,7 @@ def VMAXS_ea_reg_L : BedrockForm<"VMAXS", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXS_ea_reg_Q : BedrockForm<"VMAXS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -40210,6 +41311,7 @@ def VMAXS_ea_reg_Q : BedrockForm<"VMAXS", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXS_reg_ea_B : BedrockForm<"VMAXS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -40227,6 +41329,7 @@ def VMAXS_reg_ea_B : BedrockForm<"VMAXS", 6, (outs), (ins PR:$govern, VR:$src, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXS_reg_ea_W : BedrockForm<"VMAXS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -40244,6 +41347,7 @@ def VMAXS_reg_ea_W : BedrockForm<"VMAXS", 6, (outs), (ins PR:$govern, VR:$src, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXS_reg_ea_L : BedrockForm<"VMAXS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -40261,6 +41365,7 @@ def VMAXS_reg_ea_L : BedrockForm<"VMAXS", 6, (outs), (ins PR:$govern, VR:$src, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXS_reg_ea_Q : BedrockForm<"VMAXS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -40278,6 +41383,7 @@ def VMAXS_reg_ea_Q : BedrockForm<"VMAXS", 6, (outs), (ins PR:$govern, VR:$src, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXS_reg_reg_B : BedrockForm<"VMAXS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -40292,6 +41398,7 @@ def VMAXS_reg_reg_B : BedrockForm<"VMAXS", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXS_reg_reg_W : BedrockForm<"VMAXS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -40306,6 +41413,7 @@ def VMAXS_reg_reg_W : BedrockForm<"VMAXS", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXS_reg_reg_L : BedrockForm<"VMAXS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -40320,6 +41428,7 @@ def VMAXS_reg_reg_L : BedrockForm<"VMAXS", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXS_reg_reg_Q : BedrockForm<"VMAXS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -40334,6 +41443,7 @@ def VMAXS_reg_reg_Q : BedrockForm<"VMAXS", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXU_ea_reg_B : BedrockForm<"VMAXU", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -40350,6 +41460,7 @@ def VMAXU_ea_reg_B : BedrockForm<"VMAXU", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXU_ea_reg_W : BedrockForm<"VMAXU", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -40366,6 +41477,7 @@ def VMAXU_ea_reg_W : BedrockForm<"VMAXU", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXU_ea_reg_L : BedrockForm<"VMAXU", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -40382,6 +41494,7 @@ def VMAXU_ea_reg_L : BedrockForm<"VMAXU", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXU_ea_reg_Q : BedrockForm<"VMAXU", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -40398,6 +41511,7 @@ def VMAXU_ea_reg_Q : BedrockForm<"VMAXU", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXU_reg_ea_B : BedrockForm<"VMAXU", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -40415,6 +41529,7 @@ def VMAXU_reg_ea_B : BedrockForm<"VMAXU", 6, (outs), (ins PR:$govern, VR:$src, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXU_reg_ea_W : BedrockForm<"VMAXU", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -40432,6 +41547,7 @@ def VMAXU_reg_ea_W : BedrockForm<"VMAXU", 6, (outs), (ins PR:$govern, VR:$src, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXU_reg_ea_L : BedrockForm<"VMAXU", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -40449,6 +41565,7 @@ def VMAXU_reg_ea_L : BedrockForm<"VMAXU", 6, (outs), (ins PR:$govern, VR:$src, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXU_reg_ea_Q : BedrockForm<"VMAXU", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -40466,6 +41583,7 @@ def VMAXU_reg_ea_Q : BedrockForm<"VMAXU", 6, (outs), (ins PR:$govern, VR:$src, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXU_reg_reg_B : BedrockForm<"VMAXU", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -40480,6 +41598,7 @@ def VMAXU_reg_reg_B : BedrockForm<"VMAXU", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXU_reg_reg_W : BedrockForm<"VMAXU", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -40494,6 +41613,7 @@ def VMAXU_reg_reg_W : BedrockForm<"VMAXU", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXU_reg_reg_L : BedrockForm<"VMAXU", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -40508,6 +41628,7 @@ def VMAXU_reg_reg_L : BedrockForm<"VMAXU", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMAXU_reg_reg_Q : BedrockForm<"VMAXU", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -40522,6 +41643,7 @@ def VMAXU_reg_reg_Q : BedrockForm<"VMAXU", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMINS_ea_reg_B : BedrockForm<"VMINS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -40538,6 +41660,7 @@ def VMINS_ea_reg_B : BedrockForm<"VMINS", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMINS_ea_reg_W : BedrockForm<"VMINS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -40554,6 +41677,7 @@ def VMINS_ea_reg_W : BedrockForm<"VMINS", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMINS_ea_reg_L : BedrockForm<"VMINS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -40570,6 +41694,7 @@ def VMINS_ea_reg_L : BedrockForm<"VMINS", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMINS_ea_reg_Q : BedrockForm<"VMINS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -40586,6 +41711,7 @@ def VMINS_ea_reg_Q : BedrockForm<"VMINS", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMINS_reg_ea_B : BedrockForm<"VMINS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -40603,6 +41729,7 @@ def VMINS_reg_ea_B : BedrockForm<"VMINS", 6, (outs), (ins PR:$govern, VR:$src, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMINS_reg_ea_W : BedrockForm<"VMINS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -40620,6 +41747,7 @@ def VMINS_reg_ea_W : BedrockForm<"VMINS", 6, (outs), (ins PR:$govern, VR:$src, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMINS_reg_ea_L : BedrockForm<"VMINS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -40637,6 +41765,7 @@ def VMINS_reg_ea_L : BedrockForm<"VMINS", 6, (outs), (ins PR:$govern, VR:$src, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMINS_reg_ea_Q : BedrockForm<"VMINS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -40654,6 +41783,7 @@ def VMINS_reg_ea_Q : BedrockForm<"VMINS", 6, (outs), (ins PR:$govern, VR:$src, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMINS_reg_reg_B : BedrockForm<"VMINS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -40668,6 +41798,7 @@ def VMINS_reg_reg_B : BedrockForm<"VMINS", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMINS_reg_reg_W : BedrockForm<"VMINS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -40682,6 +41813,7 @@ def VMINS_reg_reg_W : BedrockForm<"VMINS", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMINS_reg_reg_L : BedrockForm<"VMINS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -40696,6 +41828,7 @@ def VMINS_reg_reg_L : BedrockForm<"VMINS", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMINS_reg_reg_Q : BedrockForm<"VMINS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -40710,6 +41843,7 @@ def VMINS_reg_reg_Q : BedrockForm<"VMINS", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMINU_ea_reg_B : BedrockForm<"VMINU", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -40726,6 +41860,7 @@ def VMINU_ea_reg_B : BedrockForm<"VMINU", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMINU_ea_reg_W : BedrockForm<"VMINU", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -40742,6 +41877,7 @@ def VMINU_ea_reg_W : BedrockForm<"VMINU", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMINU_ea_reg_L : BedrockForm<"VMINU", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -40758,6 +41894,7 @@ def VMINU_ea_reg_L : BedrockForm<"VMINU", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMINU_ea_reg_Q : BedrockForm<"VMINU", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -40774,6 +41911,7 @@ def VMINU_ea_reg_Q : BedrockForm<"VMINU", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMINU_reg_ea_B : BedrockForm<"VMINU", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -40791,6 +41929,7 @@ def VMINU_reg_ea_B : BedrockForm<"VMINU", 6, (outs), (ins PR:$govern, VR:$src, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMINU_reg_ea_W : BedrockForm<"VMINU", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -40808,6 +41947,7 @@ def VMINU_reg_ea_W : BedrockForm<"VMINU", 6, (outs), (ins PR:$govern, VR:$src, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMINU_reg_ea_L : BedrockForm<"VMINU", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -40825,6 +41965,7 @@ def VMINU_reg_ea_L : BedrockForm<"VMINU", 6, (outs), (ins PR:$govern, VR:$src, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMINU_reg_ea_Q : BedrockForm<"VMINU", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -40842,6 +41983,7 @@ def VMINU_reg_ea_Q : BedrockForm<"VMINU", 6, (outs), (ins PR:$govern, VR:$src, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMINU_reg_reg_B : BedrockForm<"VMINU", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -40856,6 +41998,7 @@ def VMINU_reg_reg_B : BedrockForm<"VMINU", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMINU_reg_reg_W : BedrockForm<"VMINU", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -40870,6 +42013,7 @@ def VMINU_reg_reg_W : BedrockForm<"VMINU", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMINU_reg_reg_L : BedrockForm<"VMINU", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -40884,6 +42028,7 @@ def VMINU_reg_reg_L : BedrockForm<"VMINU", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMINU_reg_reg_Q : BedrockForm<"VMINU", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -40898,6 +42043,7 @@ def VMINU_reg_reg_Q : BedrockForm<"VMINU", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMOVZ_ea_reg_B : BedrockForm<"VMOVZ", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -40914,6 +42060,7 @@ def VMOVZ_ea_reg_B : BedrockForm<"VMOVZ", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMOVZ_ea_reg_W : BedrockForm<"VMOVZ", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -40930,6 +42077,7 @@ def VMOVZ_ea_reg_W : BedrockForm<"VMOVZ", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMOVZ_ea_reg_L : BedrockForm<"VMOVZ", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -40946,6 +42094,7 @@ def VMOVZ_ea_reg_L : BedrockForm<"VMOVZ", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMOVZ_ea_reg_Q : BedrockForm<"VMOVZ", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -40962,6 +42111,7 @@ def VMOVZ_ea_reg_Q : BedrockForm<"VMOVZ", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMOV_ea_reg_B : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -40978,6 +42128,7 @@ def VMOV_ea_reg_B : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMOV_ea_reg_W : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -40994,6 +42145,7 @@ def VMOV_ea_reg_W : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMOV_ea_reg_L : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41010,6 +42162,7 @@ def VMOV_ea_reg_L : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMOV_ea_reg_Q : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41026,6 +42179,7 @@ def VMOV_ea_reg_Q : BedrockForm<"VMOV", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMOV_governed_reg_reg_B : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41040,6 +42194,7 @@ def VMOV_governed_reg_reg_B : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$go
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMOV_governed_reg_reg_W : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41054,6 +42209,7 @@ def VMOV_governed_reg_reg_W : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$go
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMOV_governed_reg_reg_L : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41068,6 +42224,7 @@ def VMOV_governed_reg_reg_L : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$go
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMOV_governed_reg_reg_Q : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41082,6 +42239,7 @@ def VMOV_governed_reg_reg_Q : BedrockForm<"VMOV", 5, (outs VR:$dst), (ins PR:$go
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMOV_reg_ea_B : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41098,6 +42256,7 @@ def VMOV_reg_ea_B : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMOV_reg_ea_W : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41114,6 +42273,7 @@ def VMOV_reg_ea_W : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMOV_reg_ea_L : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41130,6 +42290,7 @@ def VMOV_reg_ea_L : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMOV_reg_ea_Q : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41146,6 +42307,7 @@ def VMOV_reg_ea_Q : BedrockForm<"VMOV", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMOV_reg_reg : BedrockForm<"VMOV", 4, (outs VR:$dst), (ins VR:$src),
@@ -41156,6 +42318,7 @@ def VMOV_reg_reg : BedrockForm<"VMOV", 4, (outs VR:$dst), (ins VR:$src),
   let Inst{25-10} = 0b1111101110000001;
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHSU_ea_reg_B : BedrockForm<"VMULHSU", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41172,6 +42335,7 @@ def VMULHSU_ea_reg_B : BedrockForm<"VMULHSU", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHSU_ea_reg_W : BedrockForm<"VMULHSU", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41188,6 +42352,7 @@ def VMULHSU_ea_reg_W : BedrockForm<"VMULHSU", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHSU_ea_reg_L : BedrockForm<"VMULHSU", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41204,6 +42369,7 @@ def VMULHSU_ea_reg_L : BedrockForm<"VMULHSU", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHSU_ea_reg_Q : BedrockForm<"VMULHSU", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41220,6 +42386,7 @@ def VMULHSU_ea_reg_Q : BedrockForm<"VMULHSU", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHSU_reg_ea_B : BedrockForm<"VMULHSU", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41237,6 +42404,7 @@ def VMULHSU_reg_ea_B : BedrockForm<"VMULHSU", 6, (outs), (ins PR:$govern, VR:$sr
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHSU_reg_ea_W : BedrockForm<"VMULHSU", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41254,6 +42422,7 @@ def VMULHSU_reg_ea_W : BedrockForm<"VMULHSU", 6, (outs), (ins PR:$govern, VR:$sr
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHSU_reg_ea_L : BedrockForm<"VMULHSU", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41271,6 +42440,7 @@ def VMULHSU_reg_ea_L : BedrockForm<"VMULHSU", 6, (outs), (ins PR:$govern, VR:$sr
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHSU_reg_ea_Q : BedrockForm<"VMULHSU", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41288,6 +42458,7 @@ def VMULHSU_reg_ea_Q : BedrockForm<"VMULHSU", 6, (outs), (ins PR:$govern, VR:$sr
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHSU_reg_reg_B : BedrockForm<"VMULHSU", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41302,6 +42473,7 @@ def VMULHSU_reg_reg_B : BedrockForm<"VMULHSU", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHSU_reg_reg_W : BedrockForm<"VMULHSU", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41316,6 +42488,7 @@ def VMULHSU_reg_reg_W : BedrockForm<"VMULHSU", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHSU_reg_reg_L : BedrockForm<"VMULHSU", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41330,6 +42503,7 @@ def VMULHSU_reg_reg_L : BedrockForm<"VMULHSU", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHSU_reg_reg_Q : BedrockForm<"VMULHSU", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41344,6 +42518,7 @@ def VMULHSU_reg_reg_Q : BedrockForm<"VMULHSU", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHS_ea_reg_B : BedrockForm<"VMULHS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41360,6 +42535,7 @@ def VMULHS_ea_reg_B : BedrockForm<"VMULHS", 6, (outs VR:$dst), (ins PR:$govern, 
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHS_ea_reg_W : BedrockForm<"VMULHS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41376,6 +42552,7 @@ def VMULHS_ea_reg_W : BedrockForm<"VMULHS", 6, (outs VR:$dst), (ins PR:$govern, 
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHS_ea_reg_L : BedrockForm<"VMULHS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41392,6 +42569,7 @@ def VMULHS_ea_reg_L : BedrockForm<"VMULHS", 6, (outs VR:$dst), (ins PR:$govern, 
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHS_ea_reg_Q : BedrockForm<"VMULHS", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41408,6 +42586,7 @@ def VMULHS_ea_reg_Q : BedrockForm<"VMULHS", 6, (outs VR:$dst), (ins PR:$govern, 
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHS_reg_ea_B : BedrockForm<"VMULHS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41425,6 +42604,7 @@ def VMULHS_reg_ea_B : BedrockForm<"VMULHS", 6, (outs), (ins PR:$govern, VR:$src,
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHS_reg_ea_W : BedrockForm<"VMULHS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41442,6 +42622,7 @@ def VMULHS_reg_ea_W : BedrockForm<"VMULHS", 6, (outs), (ins PR:$govern, VR:$src,
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHS_reg_ea_L : BedrockForm<"VMULHS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41459,6 +42640,7 @@ def VMULHS_reg_ea_L : BedrockForm<"VMULHS", 6, (outs), (ins PR:$govern, VR:$src,
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHS_reg_ea_Q : BedrockForm<"VMULHS", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41476,6 +42658,7 @@ def VMULHS_reg_ea_Q : BedrockForm<"VMULHS", 6, (outs), (ins PR:$govern, VR:$src,
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHS_reg_reg_B : BedrockForm<"VMULHS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41490,6 +42673,7 @@ def VMULHS_reg_reg_B : BedrockForm<"VMULHS", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHS_reg_reg_W : BedrockForm<"VMULHS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41504,6 +42688,7 @@ def VMULHS_reg_reg_W : BedrockForm<"VMULHS", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHS_reg_reg_L : BedrockForm<"VMULHS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41518,6 +42703,7 @@ def VMULHS_reg_reg_L : BedrockForm<"VMULHS", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHS_reg_reg_Q : BedrockForm<"VMULHS", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41532,6 +42718,7 @@ def VMULHS_reg_reg_Q : BedrockForm<"VMULHS", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHU_ea_reg_B : BedrockForm<"VMULHU", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41548,6 +42735,7 @@ def VMULHU_ea_reg_B : BedrockForm<"VMULHU", 6, (outs VR:$dst), (ins PR:$govern, 
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHU_ea_reg_W : BedrockForm<"VMULHU", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41564,6 +42752,7 @@ def VMULHU_ea_reg_W : BedrockForm<"VMULHU", 6, (outs VR:$dst), (ins PR:$govern, 
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHU_ea_reg_L : BedrockForm<"VMULHU", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41580,6 +42769,7 @@ def VMULHU_ea_reg_L : BedrockForm<"VMULHU", 6, (outs VR:$dst), (ins PR:$govern, 
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHU_ea_reg_Q : BedrockForm<"VMULHU", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41596,6 +42786,7 @@ def VMULHU_ea_reg_Q : BedrockForm<"VMULHU", 6, (outs VR:$dst), (ins PR:$govern, 
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHU_reg_ea_B : BedrockForm<"VMULHU", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41613,6 +42804,7 @@ def VMULHU_reg_ea_B : BedrockForm<"VMULHU", 6, (outs), (ins PR:$govern, VR:$src,
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHU_reg_ea_W : BedrockForm<"VMULHU", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41630,6 +42822,7 @@ def VMULHU_reg_ea_W : BedrockForm<"VMULHU", 6, (outs), (ins PR:$govern, VR:$src,
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHU_reg_ea_L : BedrockForm<"VMULHU", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41647,6 +42840,7 @@ def VMULHU_reg_ea_L : BedrockForm<"VMULHU", 6, (outs), (ins PR:$govern, VR:$src,
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHU_reg_ea_Q : BedrockForm<"VMULHU", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41664,6 +42858,7 @@ def VMULHU_reg_ea_Q : BedrockForm<"VMULHU", 6, (outs), (ins PR:$govern, VR:$src,
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHU_reg_reg_B : BedrockForm<"VMULHU", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41678,6 +42873,7 @@ def VMULHU_reg_reg_B : BedrockForm<"VMULHU", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHU_reg_reg_W : BedrockForm<"VMULHU", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41692,6 +42888,7 @@ def VMULHU_reg_reg_W : BedrockForm<"VMULHU", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHU_reg_reg_L : BedrockForm<"VMULHU", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41706,6 +42903,7 @@ def VMULHU_reg_reg_L : BedrockForm<"VMULHU", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMULHU_reg_reg_Q : BedrockForm<"VMULHU", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41720,6 +42918,7 @@ def VMULHU_reg_reg_Q : BedrockForm<"VMULHU", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMUL_ea_reg_B : BedrockForm<"VMUL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41736,6 +42935,7 @@ def VMUL_ea_reg_B : BedrockForm<"VMUL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMUL_ea_reg_W : BedrockForm<"VMUL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41752,6 +42952,7 @@ def VMUL_ea_reg_W : BedrockForm<"VMUL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMUL_ea_reg_L : BedrockForm<"VMUL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41768,6 +42969,7 @@ def VMUL_ea_reg_L : BedrockForm<"VMUL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMUL_ea_reg_Q : BedrockForm<"VMUL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41784,6 +42986,7 @@ def VMUL_ea_reg_Q : BedrockForm<"VMUL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMUL_reg_ea_B : BedrockForm<"VMUL", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41801,6 +43004,7 @@ def VMUL_reg_ea_B : BedrockForm<"VMUL", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMUL_reg_ea_W : BedrockForm<"VMUL", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41818,6 +43022,7 @@ def VMUL_reg_ea_W : BedrockForm<"VMUL", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMUL_reg_ea_L : BedrockForm<"VMUL", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41835,6 +43040,7 @@ def VMUL_reg_ea_L : BedrockForm<"VMUL", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMUL_reg_ea_Q : BedrockForm<"VMUL", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -41852,6 +43058,7 @@ def VMUL_reg_ea_Q : BedrockForm<"VMUL", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VMUL_reg_reg_B : BedrockForm<"VMUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41866,6 +43073,7 @@ def VMUL_reg_reg_B : BedrockForm<"VMUL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMUL_reg_reg_W : BedrockForm<"VMUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41880,6 +43088,7 @@ def VMUL_reg_reg_W : BedrockForm<"VMUL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMUL_reg_reg_L : BedrockForm<"VMUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41894,6 +43103,7 @@ def VMUL_reg_reg_L : BedrockForm<"VMUL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VMUL_reg_reg_Q : BedrockForm<"VMUL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -41908,6 +43118,7 @@ def VMUL_reg_reg_Q : BedrockForm<"VMUL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VNEG_ea_reg_B : BedrockForm<"VNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41924,6 +43135,7 @@ def VNEG_ea_reg_B : BedrockForm<"VNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VNEG_ea_reg_W : BedrockForm<"VNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41940,6 +43152,7 @@ def VNEG_ea_reg_W : BedrockForm<"VNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VNEG_ea_reg_L : BedrockForm<"VNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41956,6 +43169,7 @@ def VNEG_ea_reg_L : BedrockForm<"VNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VNEG_ea_reg_Q : BedrockForm<"VNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -41972,6 +43186,7 @@ def VNEG_ea_reg_Q : BedrockForm<"VNEG", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VNEG_reg_B : BedrockForm<"VNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -41984,6 +43199,7 @@ def VNEG_reg_B : BedrockForm<"VNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{19-9} = 0b00001100001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VNEG_reg_W : BedrockForm<"VNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -41996,6 +43212,7 @@ def VNEG_reg_W : BedrockForm<"VNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{19-9} = 0b00001100001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VNEG_reg_L : BedrockForm<"VNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -42008,6 +43225,7 @@ def VNEG_reg_L : BedrockForm<"VNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{19-9} = 0b00001100001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VNEG_reg_Q : BedrockForm<"VNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -42020,6 +43238,7 @@ def VNEG_reg_Q : BedrockForm<"VNEG", 5, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{19-9} = 0b00001100001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VNEG_reg_ea_B : BedrockForm<"VNEG", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -42036,6 +43255,7 @@ def VNEG_reg_ea_B : BedrockForm<"VNEG", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VNEG_reg_ea_W : BedrockForm<"VNEG", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -42052,6 +43272,7 @@ def VNEG_reg_ea_W : BedrockForm<"VNEG", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VNEG_reg_ea_L : BedrockForm<"VNEG", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -42068,6 +43289,7 @@ def VNEG_reg_ea_L : BedrockForm<"VNEG", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VNEG_reg_ea_Q : BedrockForm<"VNEG", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -42084,6 +43306,7 @@ def VNEG_reg_ea_Q : BedrockForm<"VNEG", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VNOT_ea_reg_B : BedrockForm<"VNOT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -42100,6 +43323,7 @@ def VNOT_ea_reg_B : BedrockForm<"VNOT", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VNOT_ea_reg_W : BedrockForm<"VNOT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -42116,6 +43340,7 @@ def VNOT_ea_reg_W : BedrockForm<"VNOT", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VNOT_ea_reg_L : BedrockForm<"VNOT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -42132,6 +43357,7 @@ def VNOT_ea_reg_L : BedrockForm<"VNOT", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VNOT_ea_reg_Q : BedrockForm<"VNOT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -42148,6 +43374,7 @@ def VNOT_ea_reg_Q : BedrockForm<"VNOT", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VNOT_reg_B : BedrockForm<"VNOT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -42160,6 +43387,7 @@ def VNOT_reg_B : BedrockForm<"VNOT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b11000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VNOT_reg_W : BedrockForm<"VNOT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -42172,6 +43400,7 @@ def VNOT_reg_W : BedrockForm<"VNOT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b11000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VNOT_reg_L : BedrockForm<"VNOT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -42184,6 +43413,7 @@ def VNOT_reg_L : BedrockForm<"VNOT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b11000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VNOT_reg_Q : BedrockForm<"VNOT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -42196,6 +43426,7 @@ def VNOT_reg_Q : BedrockForm<"VNOT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst
   let Inst{13-9} = 0b11000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VNOT_reg_ea_B : BedrockForm<"VNOT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -42212,6 +43443,7 @@ def VNOT_reg_ea_B : BedrockForm<"VNOT", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VNOT_reg_ea_W : BedrockForm<"VNOT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -42228,6 +43460,7 @@ def VNOT_reg_ea_W : BedrockForm<"VNOT", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VNOT_reg_ea_L : BedrockForm<"VNOT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -42244,6 +43477,7 @@ def VNOT_reg_ea_L : BedrockForm<"VNOT", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VNOT_reg_ea_Q : BedrockForm<"VNOT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -42260,6 +43494,7 @@ def VNOT_reg_ea_Q : BedrockForm<"VNOT", 6, (outs), (ins PR:$govern, VR:$src, mem
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VOR_ea_reg_B : BedrockForm<"VOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -42276,6 +43511,7 @@ def VOR_ea_reg_B : BedrockForm<"VOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VB
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VOR_ea_reg_W : BedrockForm<"VOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -42292,6 +43528,7 @@ def VOR_ea_reg_W : BedrockForm<"VOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VB
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VOR_ea_reg_L : BedrockForm<"VOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -42308,6 +43545,7 @@ def VOR_ea_reg_L : BedrockForm<"VOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VB
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VOR_ea_reg_Q : BedrockForm<"VOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -42324,6 +43562,7 @@ def VOR_ea_reg_Q : BedrockForm<"VOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VB
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VOR_reg_ea_B : BedrockForm<"VOR", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -42341,6 +43580,7 @@ def VOR_reg_ea_B : BedrockForm<"VOR", 6, (outs), (ins PR:$govern, VR:$src, mem_V
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VOR_reg_ea_W : BedrockForm<"VOR", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -42358,6 +43598,7 @@ def VOR_reg_ea_W : BedrockForm<"VOR", 6, (outs), (ins PR:$govern, VR:$src, mem_V
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VOR_reg_ea_L : BedrockForm<"VOR", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -42375,6 +43616,7 @@ def VOR_reg_ea_L : BedrockForm<"VOR", 6, (outs), (ins PR:$govern, VR:$src, mem_V
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VOR_reg_ea_Q : BedrockForm<"VOR", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -42392,6 +43634,7 @@ def VOR_reg_ea_Q : BedrockForm<"VOR", 6, (outs), (ins PR:$govern, VR:$src, mem_V
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VOR_reg_reg_B : BedrockForm<"VOR", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -42406,6 +43649,7 @@ def VOR_reg_reg_B : BedrockForm<"VOR", 5, (outs VR:$dst), (ins PR:$govern, VR:$s
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VOR_reg_reg_W : BedrockForm<"VOR", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -42420,6 +43664,7 @@ def VOR_reg_reg_W : BedrockForm<"VOR", 5, (outs VR:$dst), (ins PR:$govern, VR:$s
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VOR_reg_reg_L : BedrockForm<"VOR", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -42434,6 +43679,7 @@ def VOR_reg_reg_L : BedrockForm<"VOR", 5, (outs VR:$dst), (ins PR:$govern, VR:$s
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VOR_reg_reg_Q : BedrockForm<"VOR", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -42448,6 +43694,7 @@ def VOR_reg_reg_Q : BedrockForm<"VOR", 5, (outs VR:$dst), (ins PR:$govern, VR:$s
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VPERM_reg_reg_B : BedrockForm<"VPERM", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -42462,6 +43709,7 @@ def VPERM_reg_reg_B : BedrockForm<"VPERM", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VPERM_reg_reg_W : BedrockForm<"VPERM", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -42476,6 +43724,7 @@ def VPERM_reg_reg_W : BedrockForm<"VPERM", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VPERM_reg_reg_L : BedrockForm<"VPERM", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -42490,6 +43739,7 @@ def VPERM_reg_reg_L : BedrockForm<"VPERM", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VPERM_reg_reg_Q : BedrockForm<"VPERM", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -42504,6 +43754,7 @@ def VPERM_reg_reg_Q : BedrockForm<"VPERM", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VPOPCNT_ea_reg_B : BedrockForm<"VPOPCNT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -42520,6 +43771,7 @@ def VPOPCNT_ea_reg_B : BedrockForm<"VPOPCNT", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VPOPCNT_ea_reg_W : BedrockForm<"VPOPCNT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -42536,6 +43788,7 @@ def VPOPCNT_ea_reg_W : BedrockForm<"VPOPCNT", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VPOPCNT_ea_reg_L : BedrockForm<"VPOPCNT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -42552,6 +43805,7 @@ def VPOPCNT_ea_reg_L : BedrockForm<"VPOPCNT", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VPOPCNT_ea_reg_Q : BedrockForm<"VPOPCNT", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -42568,6 +43822,7 @@ def VPOPCNT_ea_reg_Q : BedrockForm<"VPOPCNT", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VPOPCNT_reg_B : BedrockForm<"VPOPCNT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -42580,6 +43835,7 @@ def VPOPCNT_reg_B : BedrockForm<"VPOPCNT", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-9} = 0b11001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VPOPCNT_reg_W : BedrockForm<"VPOPCNT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -42592,6 +43848,7 @@ def VPOPCNT_reg_W : BedrockForm<"VPOPCNT", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-9} = 0b11001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VPOPCNT_reg_L : BedrockForm<"VPOPCNT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -42604,6 +43861,7 @@ def VPOPCNT_reg_L : BedrockForm<"VPOPCNT", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-9} = 0b11001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VPOPCNT_reg_Q : BedrockForm<"VPOPCNT", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -42616,6 +43874,7 @@ def VPOPCNT_reg_Q : BedrockForm<"VPOPCNT", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-9} = 0b11001;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VPOPCNT_reg_ea_B : BedrockForm<"VPOPCNT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -42632,6 +43891,7 @@ def VPOPCNT_reg_ea_B : BedrockForm<"VPOPCNT", 6, (outs), (ins PR:$govern, VR:$sr
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VPOPCNT_reg_ea_W : BedrockForm<"VPOPCNT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -42648,6 +43908,7 @@ def VPOPCNT_reg_ea_W : BedrockForm<"VPOPCNT", 6, (outs), (ins PR:$govern, VR:$sr
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VPOPCNT_reg_ea_L : BedrockForm<"VPOPCNT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -42664,6 +43925,7 @@ def VPOPCNT_reg_ea_L : BedrockForm<"VPOPCNT", 6, (outs), (ins PR:$govern, VR:$sr
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VPOPCNT_reg_ea_Q : BedrockForm<"VPOPCNT", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -42680,6 +43942,7 @@ def VPOPCNT_reg_ea_Q : BedrockForm<"VPOPCNT", 6, (outs), (ins PR:$govern, VR:$sr
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDADD_ea_reg_B : BedrockForm<"VREDADD", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -42696,6 +43959,7 @@ def VREDADD_ea_reg_B : BedrockForm<"VREDADD", 6, (outs GPR64:$dst), (ins PR:$gov
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDADD_ea_reg_W : BedrockForm<"VREDADD", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -42712,6 +43976,7 @@ def VREDADD_ea_reg_W : BedrockForm<"VREDADD", 6, (outs GPR64:$dst), (ins PR:$gov
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDADD_ea_reg_L : BedrockForm<"VREDADD", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -42728,6 +43993,7 @@ def VREDADD_ea_reg_L : BedrockForm<"VREDADD", 6, (outs GPR64:$dst), (ins PR:$gov
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDADD_ea_reg_Q : BedrockForm<"VREDADD", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -42744,6 +44010,7 @@ def VREDADD_ea_reg_Q : BedrockForm<"VREDADD", 6, (outs GPR64:$dst), (ins PR:$gov
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDADD_reg_reg_B : BedrockForm<"VREDADD", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -42758,6 +44025,7 @@ def VREDADD_reg_reg_B : BedrockForm<"VREDADD", 5, (outs GPR64:$dst), (ins PR:$go
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDADD_reg_reg_W : BedrockForm<"VREDADD", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -42772,6 +44040,7 @@ def VREDADD_reg_reg_W : BedrockForm<"VREDADD", 5, (outs GPR64:$dst), (ins PR:$go
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDADD_reg_reg_L : BedrockForm<"VREDADD", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -42786,6 +44055,7 @@ def VREDADD_reg_reg_L : BedrockForm<"VREDADD", 5, (outs GPR64:$dst), (ins PR:$go
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDADD_reg_reg_Q : BedrockForm<"VREDADD", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -42800,6 +44070,7 @@ def VREDADD_reg_reg_Q : BedrockForm<"VREDADD", 5, (outs GPR64:$dst), (ins PR:$go
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDAND_ea_reg_B : BedrockForm<"VREDAND", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -42816,6 +44087,7 @@ def VREDAND_ea_reg_B : BedrockForm<"VREDAND", 6, (outs GPR64:$dst), (ins PR:$gov
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDAND_ea_reg_W : BedrockForm<"VREDAND", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -42832,6 +44104,7 @@ def VREDAND_ea_reg_W : BedrockForm<"VREDAND", 6, (outs GPR64:$dst), (ins PR:$gov
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDAND_ea_reg_L : BedrockForm<"VREDAND", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -42848,6 +44121,7 @@ def VREDAND_ea_reg_L : BedrockForm<"VREDAND", 6, (outs GPR64:$dst), (ins PR:$gov
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDAND_ea_reg_Q : BedrockForm<"VREDAND", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -42864,6 +44138,7 @@ def VREDAND_ea_reg_Q : BedrockForm<"VREDAND", 6, (outs GPR64:$dst), (ins PR:$gov
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDAND_reg_reg_B : BedrockForm<"VREDAND", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -42878,6 +44153,7 @@ def VREDAND_reg_reg_B : BedrockForm<"VREDAND", 5, (outs GPR64:$dst), (ins PR:$go
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDAND_reg_reg_W : BedrockForm<"VREDAND", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -42892,6 +44168,7 @@ def VREDAND_reg_reg_W : BedrockForm<"VREDAND", 5, (outs GPR64:$dst), (ins PR:$go
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDAND_reg_reg_L : BedrockForm<"VREDAND", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -42906,6 +44183,7 @@ def VREDAND_reg_reg_L : BedrockForm<"VREDAND", 5, (outs GPR64:$dst), (ins PR:$go
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDAND_reg_reg_Q : BedrockForm<"VREDAND", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -42920,6 +44198,7 @@ def VREDAND_reg_reg_Q : BedrockForm<"VREDAND", 5, (outs GPR64:$dst), (ins PR:$go
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMAXS_ea_reg_B : BedrockForm<"VREDMAXS", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -42936,6 +44215,7 @@ def VREDMAXS_ea_reg_B : BedrockForm<"VREDMAXS", 6, (outs GPR64:$dst), (ins PR:$g
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMAXS_ea_reg_W : BedrockForm<"VREDMAXS", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -42952,6 +44232,7 @@ def VREDMAXS_ea_reg_W : BedrockForm<"VREDMAXS", 6, (outs GPR64:$dst), (ins PR:$g
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMAXS_ea_reg_L : BedrockForm<"VREDMAXS", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -42968,6 +44249,7 @@ def VREDMAXS_ea_reg_L : BedrockForm<"VREDMAXS", 6, (outs GPR64:$dst), (ins PR:$g
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMAXS_ea_reg_Q : BedrockForm<"VREDMAXS", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -42984,6 +44266,7 @@ def VREDMAXS_ea_reg_Q : BedrockForm<"VREDMAXS", 6, (outs GPR64:$dst), (ins PR:$g
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMAXS_reg_reg_B : BedrockForm<"VREDMAXS", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -42998,6 +44281,7 @@ def VREDMAXS_reg_reg_B : BedrockForm<"VREDMAXS", 5, (outs GPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMAXS_reg_reg_W : BedrockForm<"VREDMAXS", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43012,6 +44296,7 @@ def VREDMAXS_reg_reg_W : BedrockForm<"VREDMAXS", 5, (outs GPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMAXS_reg_reg_L : BedrockForm<"VREDMAXS", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43026,6 +44311,7 @@ def VREDMAXS_reg_reg_L : BedrockForm<"VREDMAXS", 5, (outs GPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMAXS_reg_reg_Q : BedrockForm<"VREDMAXS", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43040,6 +44326,7 @@ def VREDMAXS_reg_reg_Q : BedrockForm<"VREDMAXS", 5, (outs GPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMAXU_ea_reg_B : BedrockForm<"VREDMAXU", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43056,6 +44343,7 @@ def VREDMAXU_ea_reg_B : BedrockForm<"VREDMAXU", 6, (outs GPR64:$dst), (ins PR:$g
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMAXU_ea_reg_W : BedrockForm<"VREDMAXU", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43072,6 +44360,7 @@ def VREDMAXU_ea_reg_W : BedrockForm<"VREDMAXU", 6, (outs GPR64:$dst), (ins PR:$g
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMAXU_ea_reg_L : BedrockForm<"VREDMAXU", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43088,6 +44377,7 @@ def VREDMAXU_ea_reg_L : BedrockForm<"VREDMAXU", 6, (outs GPR64:$dst), (ins PR:$g
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMAXU_ea_reg_Q : BedrockForm<"VREDMAXU", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43104,6 +44394,7 @@ def VREDMAXU_ea_reg_Q : BedrockForm<"VREDMAXU", 6, (outs GPR64:$dst), (ins PR:$g
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMAXU_reg_reg_B : BedrockForm<"VREDMAXU", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43118,6 +44409,7 @@ def VREDMAXU_reg_reg_B : BedrockForm<"VREDMAXU", 5, (outs GPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMAXU_reg_reg_W : BedrockForm<"VREDMAXU", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43132,6 +44424,7 @@ def VREDMAXU_reg_reg_W : BedrockForm<"VREDMAXU", 5, (outs GPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMAXU_reg_reg_L : BedrockForm<"VREDMAXU", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43146,6 +44439,7 @@ def VREDMAXU_reg_reg_L : BedrockForm<"VREDMAXU", 5, (outs GPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMAXU_reg_reg_Q : BedrockForm<"VREDMAXU", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43160,6 +44454,7 @@ def VREDMAXU_reg_reg_Q : BedrockForm<"VREDMAXU", 5, (outs GPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMINS_ea_reg_B : BedrockForm<"VREDMINS", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43176,6 +44471,7 @@ def VREDMINS_ea_reg_B : BedrockForm<"VREDMINS", 6, (outs GPR64:$dst), (ins PR:$g
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMINS_ea_reg_W : BedrockForm<"VREDMINS", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43192,6 +44488,7 @@ def VREDMINS_ea_reg_W : BedrockForm<"VREDMINS", 6, (outs GPR64:$dst), (ins PR:$g
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMINS_ea_reg_L : BedrockForm<"VREDMINS", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43208,6 +44505,7 @@ def VREDMINS_ea_reg_L : BedrockForm<"VREDMINS", 6, (outs GPR64:$dst), (ins PR:$g
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMINS_ea_reg_Q : BedrockForm<"VREDMINS", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43224,6 +44522,7 @@ def VREDMINS_ea_reg_Q : BedrockForm<"VREDMINS", 6, (outs GPR64:$dst), (ins PR:$g
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMINS_reg_reg_B : BedrockForm<"VREDMINS", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43238,6 +44537,7 @@ def VREDMINS_reg_reg_B : BedrockForm<"VREDMINS", 5, (outs GPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMINS_reg_reg_W : BedrockForm<"VREDMINS", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43252,6 +44552,7 @@ def VREDMINS_reg_reg_W : BedrockForm<"VREDMINS", 5, (outs GPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMINS_reg_reg_L : BedrockForm<"VREDMINS", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43266,6 +44567,7 @@ def VREDMINS_reg_reg_L : BedrockForm<"VREDMINS", 5, (outs GPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMINS_reg_reg_Q : BedrockForm<"VREDMINS", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43280,6 +44582,7 @@ def VREDMINS_reg_reg_Q : BedrockForm<"VREDMINS", 5, (outs GPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMINU_ea_reg_B : BedrockForm<"VREDMINU", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43296,6 +44599,7 @@ def VREDMINU_ea_reg_B : BedrockForm<"VREDMINU", 6, (outs GPR64:$dst), (ins PR:$g
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMINU_ea_reg_W : BedrockForm<"VREDMINU", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43312,6 +44616,7 @@ def VREDMINU_ea_reg_W : BedrockForm<"VREDMINU", 6, (outs GPR64:$dst), (ins PR:$g
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMINU_ea_reg_L : BedrockForm<"VREDMINU", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43328,6 +44633,7 @@ def VREDMINU_ea_reg_L : BedrockForm<"VREDMINU", 6, (outs GPR64:$dst), (ins PR:$g
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMINU_ea_reg_Q : BedrockForm<"VREDMINU", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43344,6 +44650,7 @@ def VREDMINU_ea_reg_Q : BedrockForm<"VREDMINU", 6, (outs GPR64:$dst), (ins PR:$g
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMINU_reg_reg_B : BedrockForm<"VREDMINU", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43358,6 +44665,7 @@ def VREDMINU_reg_reg_B : BedrockForm<"VREDMINU", 5, (outs GPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMINU_reg_reg_W : BedrockForm<"VREDMINU", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43372,6 +44680,7 @@ def VREDMINU_reg_reg_W : BedrockForm<"VREDMINU", 5, (outs GPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMINU_reg_reg_L : BedrockForm<"VREDMINU", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43386,6 +44695,7 @@ def VREDMINU_reg_reg_L : BedrockForm<"VREDMINU", 5, (outs GPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDMINU_reg_reg_Q : BedrockForm<"VREDMINU", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43400,6 +44710,7 @@ def VREDMINU_reg_reg_Q : BedrockForm<"VREDMINU", 5, (outs GPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDOR_ea_reg_B : BedrockForm<"VREDOR", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43416,6 +44727,7 @@ def VREDOR_ea_reg_B : BedrockForm<"VREDOR", 6, (outs GPR64:$dst), (ins PR:$gover
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDOR_ea_reg_W : BedrockForm<"VREDOR", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43432,6 +44744,7 @@ def VREDOR_ea_reg_W : BedrockForm<"VREDOR", 6, (outs GPR64:$dst), (ins PR:$gover
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDOR_ea_reg_L : BedrockForm<"VREDOR", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43448,6 +44761,7 @@ def VREDOR_ea_reg_L : BedrockForm<"VREDOR", 6, (outs GPR64:$dst), (ins PR:$gover
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDOR_ea_reg_Q : BedrockForm<"VREDOR", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43464,6 +44778,7 @@ def VREDOR_ea_reg_Q : BedrockForm<"VREDOR", 6, (outs GPR64:$dst), (ins PR:$gover
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDOR_reg_reg_B : BedrockForm<"VREDOR", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43478,6 +44793,7 @@ def VREDOR_reg_reg_B : BedrockForm<"VREDOR", 5, (outs GPR64:$dst), (ins PR:$gove
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDOR_reg_reg_W : BedrockForm<"VREDOR", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43492,6 +44808,7 @@ def VREDOR_reg_reg_W : BedrockForm<"VREDOR", 5, (outs GPR64:$dst), (ins PR:$gove
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDOR_reg_reg_L : BedrockForm<"VREDOR", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43506,6 +44823,7 @@ def VREDOR_reg_reg_L : BedrockForm<"VREDOR", 5, (outs GPR64:$dst), (ins PR:$gove
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDOR_reg_reg_Q : BedrockForm<"VREDOR", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43520,6 +44838,7 @@ def VREDOR_reg_reg_Q : BedrockForm<"VREDOR", 5, (outs GPR64:$dst), (ins PR:$gove
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDXOR_ea_reg_B : BedrockForm<"VREDXOR", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43536,6 +44855,7 @@ def VREDXOR_ea_reg_B : BedrockForm<"VREDXOR", 6, (outs GPR64:$dst), (ins PR:$gov
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDXOR_ea_reg_W : BedrockForm<"VREDXOR", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43552,6 +44872,7 @@ def VREDXOR_ea_reg_W : BedrockForm<"VREDXOR", 6, (outs GPR64:$dst), (ins PR:$gov
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDXOR_ea_reg_L : BedrockForm<"VREDXOR", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43568,6 +44889,7 @@ def VREDXOR_ea_reg_L : BedrockForm<"VREDXOR", 6, (outs GPR64:$dst), (ins PR:$gov
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDXOR_ea_reg_Q : BedrockForm<"VREDXOR", 6, (outs GPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
@@ -43584,6 +44906,7 @@ def VREDXOR_ea_reg_Q : BedrockForm<"VREDXOR", 6, (outs GPR64:$dst), (ins PR:$gov
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREDXOR_reg_reg_B : BedrockForm<"VREDXOR", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43598,6 +44921,7 @@ def VREDXOR_reg_reg_B : BedrockForm<"VREDXOR", 5, (outs GPR64:$dst), (ins PR:$go
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDXOR_reg_reg_W : BedrockForm<"VREDXOR", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43612,6 +44936,7 @@ def VREDXOR_reg_reg_W : BedrockForm<"VREDXOR", 5, (outs GPR64:$dst), (ins PR:$go
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDXOR_reg_reg_L : BedrockForm<"VREDXOR", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43626,6 +44951,7 @@ def VREDXOR_reg_reg_L : BedrockForm<"VREDXOR", 5, (outs GPR64:$dst), (ins PR:$go
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREDXOR_reg_reg_Q : BedrockForm<"VREDXOR", 5, (outs GPR64:$dst), (ins PR:$govern, VR:$src),
@@ -43640,6 +44966,7 @@ def VREDXOR_reg_reg_Q : BedrockForm<"VREDXOR", 5, (outs GPR64:$dst), (ins PR:$go
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VRESTORE_reg : BedrockForm<"VRESTORE", 4, (outs), (ins GPR64:$record),
@@ -43649,6 +44976,7 @@ def VRESTORE_reg : BedrockForm<"VRESTORE", 4, (outs), (ins GPR64:$record),
   let Inst{25-4} = 0b1111010011011100101001;
   let Inst{3-0} = record{3-0};
   let hasSideEffects = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREVBYTE_ea_reg_W : BedrockForm<"VREVBYTE", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -43665,6 +44993,7 @@ def VREVBYTE_ea_reg_W : BedrockForm<"VREVBYTE", 6, (outs VR:$dst), (ins PR:$gove
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREVBYTE_ea_reg_L : BedrockForm<"VREVBYTE", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -43681,6 +45010,7 @@ def VREVBYTE_ea_reg_L : BedrockForm<"VREVBYTE", 6, (outs VR:$dst), (ins PR:$gove
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREVBYTE_ea_reg_Q : BedrockForm<"VREVBYTE", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -43697,6 +45027,7 @@ def VREVBYTE_ea_reg_Q : BedrockForm<"VREVBYTE", 6, (outs VR:$dst), (ins PR:$gove
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREVBYTE_reg_W : BedrockForm<"VREVBYTE", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -43709,6 +45040,7 @@ def VREVBYTE_reg_W : BedrockForm<"VREVBYTE", 4, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-9} = 0b11010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREVBYTE_reg_L : BedrockForm<"VREVBYTE", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -43721,6 +45053,7 @@ def VREVBYTE_reg_L : BedrockForm<"VREVBYTE", 4, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-9} = 0b11010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREVBYTE_reg_Q : BedrockForm<"VREVBYTE", 4, (outs VR:$dst), (ins PR:$govern, VR:$dst_in),
@@ -43733,6 +45066,7 @@ def VREVBYTE_reg_Q : BedrockForm<"VREVBYTE", 4, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-9} = 0b11010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VREVBYTE_reg_ea_W : BedrockForm<"VREVBYTE", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -43749,6 +45083,7 @@ def VREVBYTE_reg_ea_W : BedrockForm<"VREVBYTE", 6, (outs), (ins PR:$govern, VR:$
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREVBYTE_reg_ea_L : BedrockForm<"VREVBYTE", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -43765,6 +45100,7 @@ def VREVBYTE_reg_ea_L : BedrockForm<"VREVBYTE", 6, (outs), (ins PR:$govern, VR:$
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VREVBYTE_reg_ea_Q : BedrockForm<"VREVBYTE", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -43781,6 +45117,7 @@ def VREVBYTE_reg_ea_Q : BedrockForm<"VREVBYTE", 6, (outs), (ins PR:$govern, VR:$
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_ea_reg_B : BedrockForm<"VROL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -43797,6 +45134,7 @@ def VROL_ea_reg_B : BedrockForm<"VROL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_ea_reg_W : BedrockForm<"VROL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -43813,6 +45151,7 @@ def VROL_ea_reg_W : BedrockForm<"VROL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_ea_reg_L : BedrockForm<"VROL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -43829,6 +45168,7 @@ def VROL_ea_reg_L : BedrockForm<"VROL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_ea_reg_Q : BedrockForm<"VROL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -43845,6 +45185,7 @@ def VROL_ea_reg_Q : BedrockForm<"VROL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_imm_ea_B : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -43862,6 +45203,7 @@ def VROL_imm_ea_B : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_imm_ea_W : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -43879,6 +45221,7 @@ def VROL_imm_ea_W : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_imm_ea_L : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -43896,6 +45239,7 @@ def VROL_imm_ea_L : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_imm_ea_Q : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -43913,6 +45257,7 @@ def VROL_imm_ea_Q : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_imm_reg_B : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -43927,6 +45272,7 @@ def VROL_imm_reg_B : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_imm_reg_W : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -43941,6 +45287,7 @@ def VROL_imm_reg_W : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_imm_reg_L : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -43955,6 +45302,7 @@ def VROL_imm_reg_L : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_imm_reg_Q : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -43969,6 +45317,7 @@ def VROL_imm_reg_Q : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_reg_ea_B : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -43986,6 +45335,7 @@ def VROL_reg_ea_B : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_reg_ea_W : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -44003,6 +45353,7 @@ def VROL_reg_ea_W : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_reg_ea_L : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -44020,6 +45371,7 @@ def VROL_reg_ea_L : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_reg_ea_Q : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -44037,6 +45389,7 @@ def VROL_reg_ea_Q : BedrockForm<"VROL", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_reg_reg_B : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -44051,6 +45404,7 @@ def VROL_reg_reg_B : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_reg_reg_W : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -44065,6 +45419,7 @@ def VROL_reg_reg_W : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_reg_reg_L : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -44079,6 +45434,7 @@ def VROL_reg_reg_L : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VROL_reg_reg_Q : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -44093,6 +45449,7 @@ def VROL_reg_reg_Q : BedrockForm<"VROL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_ea_reg_B : BedrockForm<"VROR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -44109,6 +45466,7 @@ def VROR_ea_reg_B : BedrockForm<"VROR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_ea_reg_W : BedrockForm<"VROR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -44125,6 +45483,7 @@ def VROR_ea_reg_W : BedrockForm<"VROR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_ea_reg_L : BedrockForm<"VROR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -44141,6 +45500,7 @@ def VROR_ea_reg_L : BedrockForm<"VROR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_ea_reg_Q : BedrockForm<"VROR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -44157,6 +45517,7 @@ def VROR_ea_reg_Q : BedrockForm<"VROR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_imm_ea_B : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -44174,6 +45535,7 @@ def VROR_imm_ea_B : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_imm_ea_W : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -44191,6 +45553,7 @@ def VROR_imm_ea_W : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_imm_ea_L : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -44208,6 +45571,7 @@ def VROR_imm_ea_L : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_imm_ea_Q : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -44225,6 +45589,7 @@ def VROR_imm_ea_Q : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_imm_reg_B : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -44239,6 +45604,7 @@ def VROR_imm_reg_B : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_imm_reg_W : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -44253,6 +45619,7 @@ def VROR_imm_reg_W : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_imm_reg_L : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -44267,6 +45634,7 @@ def VROR_imm_reg_L : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_imm_reg_Q : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -44281,6 +45649,7 @@ def VROR_imm_reg_Q : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_reg_ea_B : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -44298,6 +45667,7 @@ def VROR_reg_ea_B : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_reg_ea_W : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -44315,6 +45685,7 @@ def VROR_reg_ea_W : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_reg_ea_L : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -44332,6 +45703,7 @@ def VROR_reg_ea_L : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_reg_ea_Q : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -44349,6 +45721,7 @@ def VROR_reg_ea_Q : BedrockForm<"VROR", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_reg_reg_B : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -44363,6 +45736,7 @@ def VROR_reg_reg_B : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_reg_reg_W : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -44377,6 +45751,7 @@ def VROR_reg_reg_W : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_reg_reg_L : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -44391,6 +45766,7 @@ def VROR_reg_reg_L : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VROR_reg_reg_Q : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -44405,6 +45781,7 @@ def VROR_reg_reg_Q : BedrockForm<"VROR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_ea_reg_B : BedrockForm<"VSAR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -44421,6 +45798,7 @@ def VSAR_ea_reg_B : BedrockForm<"VSAR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_ea_reg_W : BedrockForm<"VSAR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -44437,6 +45815,7 @@ def VSAR_ea_reg_W : BedrockForm<"VSAR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_ea_reg_L : BedrockForm<"VSAR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -44453,6 +45832,7 @@ def VSAR_ea_reg_L : BedrockForm<"VSAR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_ea_reg_Q : BedrockForm<"VSAR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -44469,6 +45849,7 @@ def VSAR_ea_reg_Q : BedrockForm<"VSAR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_imm_ea_B : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -44486,6 +45867,7 @@ def VSAR_imm_ea_B : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_imm_ea_W : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -44503,6 +45885,7 @@ def VSAR_imm_ea_W : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_imm_ea_L : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -44520,6 +45903,7 @@ def VSAR_imm_ea_L : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_imm_ea_Q : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -44537,6 +45921,7 @@ def VSAR_imm_ea_Q : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_imm_reg_B : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -44551,6 +45936,7 @@ def VSAR_imm_reg_B : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_imm_reg_W : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -44565,6 +45951,7 @@ def VSAR_imm_reg_W : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_imm_reg_L : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -44579,6 +45966,7 @@ def VSAR_imm_reg_L : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_imm_reg_Q : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -44593,6 +45981,7 @@ def VSAR_imm_reg_Q : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_reg_ea_B : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -44610,6 +45999,7 @@ def VSAR_reg_ea_B : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_reg_ea_W : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -44627,6 +46017,7 @@ def VSAR_reg_ea_W : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_reg_ea_L : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -44644,6 +46035,7 @@ def VSAR_reg_ea_L : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_reg_ea_Q : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -44661,6 +46053,7 @@ def VSAR_reg_ea_Q : BedrockForm<"VSAR", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_reg_reg_B : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -44675,6 +46068,7 @@ def VSAR_reg_reg_B : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_reg_reg_W : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -44689,6 +46083,7 @@ def VSAR_reg_reg_W : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_reg_reg_L : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -44703,6 +46098,7 @@ def VSAR_reg_reg_L : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSAR_reg_reg_Q : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -44717,6 +46113,7 @@ def VSAR_reg_reg_Q : BedrockForm<"VSAR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSAVE_reg : BedrockForm<"VSAVE", 4, (outs), (ins GPR64:$record),
@@ -44726,6 +46123,7 @@ def VSAVE_reg : BedrockForm<"VSAVE", 4, (outs), (ins GPR64:$record),
   let Inst{25-4} = 0b1111010011011100101000;
   let Inst{3-0} = record{3-0};
   let hasSideEffects = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_base_index_B : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index),
@@ -44744,6 +46142,7 @@ def VSCATTER_base_index_B : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (i
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_base_index_W : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index),
@@ -44762,6 +46161,7 @@ def VSCATTER_base_index_W : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (i
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_base_index_L : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index),
@@ -44780,6 +46180,7 @@ def VSCATTER_base_index_L : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (i
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_base_index_Q : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index),
@@ -44798,6 +46199,7 @@ def VSCATTER_base_index_Q : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (i
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_index_L : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, VR:$address_index),
@@ -44815,6 +46217,7 @@ def VSCATTER_index_L : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_index_Q : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, VR:$address_index),
@@ -44832,6 +46235,7 @@ def VSCATTER_index_Q : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_B : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index),
@@ -44850,6 +46254,7 @@ def VSCATTER_scaled_B : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins P
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_W : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index),
@@ -44868,6 +46273,7 @@ def VSCATTER_scaled_W : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins P
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_L : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index),
@@ -44886,6 +46292,7 @@ def VSCATTER_scaled_L : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins P
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_Q : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index),
@@ -44904,6 +46311,7 @@ def VSCATTER_scaled_Q : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins P
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = address_index{4-0};
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_disp_B_I8 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i8:$address_disp),
@@ -44926,6 +46334,7 @@ def VSCATTER_scaled_disp_B_I8 : BedrockForm<"VSCATTER", 6, (outs PR:$completion)
   let Payload0 = 6;
   let Payload0Bytes = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_disp_B_I16 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i16:$address_disp),
@@ -44948,6 +46357,7 @@ def VSCATTER_scaled_disp_B_I16 : BedrockForm<"VSCATTER", 6, (outs PR:$completion
   let Payload0 = 6;
   let Payload0Bytes = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_disp_B_I32 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i32:$address_disp),
@@ -44970,6 +46380,7 @@ def VSCATTER_scaled_disp_B_I32 : BedrockForm<"VSCATTER", 6, (outs PR:$completion
   let Payload0 = 6;
   let Payload0Bytes = 4;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_disp_B_I64 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i64:$address_disp),
@@ -44992,6 +46403,7 @@ def VSCATTER_scaled_disp_B_I64 : BedrockForm<"VSCATTER", 6, (outs PR:$completion
   let Payload0 = 6;
   let Payload0Bytes = 8;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_disp_W_I8 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i8:$address_disp),
@@ -45014,6 +46426,7 @@ def VSCATTER_scaled_disp_W_I8 : BedrockForm<"VSCATTER", 6, (outs PR:$completion)
   let Payload0 = 6;
   let Payload0Bytes = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_disp_W_I16 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i16:$address_disp),
@@ -45036,6 +46449,7 @@ def VSCATTER_scaled_disp_W_I16 : BedrockForm<"VSCATTER", 6, (outs PR:$completion
   let Payload0 = 6;
   let Payload0Bytes = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_disp_W_I32 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i32:$address_disp),
@@ -45058,6 +46472,7 @@ def VSCATTER_scaled_disp_W_I32 : BedrockForm<"VSCATTER", 6, (outs PR:$completion
   let Payload0 = 6;
   let Payload0Bytes = 4;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_disp_W_I64 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i64:$address_disp),
@@ -45080,6 +46495,7 @@ def VSCATTER_scaled_disp_W_I64 : BedrockForm<"VSCATTER", 6, (outs PR:$completion
   let Payload0 = 6;
   let Payload0Bytes = 8;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_disp_L_I8 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i8:$address_disp),
@@ -45102,6 +46518,7 @@ def VSCATTER_scaled_disp_L_I8 : BedrockForm<"VSCATTER", 6, (outs PR:$completion)
   let Payload0 = 6;
   let Payload0Bytes = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_disp_L_I16 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i16:$address_disp),
@@ -45124,6 +46541,7 @@ def VSCATTER_scaled_disp_L_I16 : BedrockForm<"VSCATTER", 6, (outs PR:$completion
   let Payload0 = 6;
   let Payload0Bytes = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_disp_L_I32 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i32:$address_disp),
@@ -45146,6 +46564,7 @@ def VSCATTER_scaled_disp_L_I32 : BedrockForm<"VSCATTER", 6, (outs PR:$completion
   let Payload0 = 6;
   let Payload0Bytes = 4;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_disp_L_I64 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i64:$address_disp),
@@ -45168,6 +46587,7 @@ def VSCATTER_scaled_disp_L_I64 : BedrockForm<"VSCATTER", 6, (outs PR:$completion
   let Payload0 = 6;
   let Payload0Bytes = 8;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_disp_Q_I8 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i8:$address_disp),
@@ -45190,6 +46610,7 @@ def VSCATTER_scaled_disp_Q_I8 : BedrockForm<"VSCATTER", 6, (outs PR:$completion)
   let Payload0 = 6;
   let Payload0Bytes = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_disp_Q_I16 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i16:$address_disp),
@@ -45212,6 +46633,7 @@ def VSCATTER_scaled_disp_Q_I16 : BedrockForm<"VSCATTER", 6, (outs PR:$completion
   let Payload0 = 6;
   let Payload0Bytes = 2;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_disp_Q_I32 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i32:$address_disp),
@@ -45234,6 +46656,7 @@ def VSCATTER_scaled_disp_Q_I32 : BedrockForm<"VSCATTER", 6, (outs PR:$completion
   let Payload0 = 6;
   let Payload0Bytes = 4;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_scaled_disp_Q_I64 : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, VR:$address_index, elem_disp_i64:$address_disp),
@@ -45256,6 +46679,7 @@ def VSCATTER_scaled_disp_Q_I64 : BedrockForm<"VSCATTER", 6, (outs PR:$completion
   let Payload0 = 6;
   let Payload0Bytes = 8;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_stride_B : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, GPR64:$address_stride),
@@ -45275,6 +46699,7 @@ def VSCATTER_stride_B : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins P
   let Inst{8-5} = address_stride{3-0};
   let Inst{4-0} = src{4-0};
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_stride_W : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, GPR64:$address_stride),
@@ -45294,6 +46719,7 @@ def VSCATTER_stride_W : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins P
   let Inst{8-5} = address_stride{3-0};
   let Inst{4-0} = src{4-0};
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_stride_L : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, GPR64:$address_stride),
@@ -45313,6 +46739,7 @@ def VSCATTER_stride_L : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins P
   let Inst{8-5} = address_stride{3-0};
   let Inst{4-0} = src{4-0};
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSCATTER_stride_Q : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins PR:$govern, PR:$completion_in, VR:$src, GPR64:$address_base, GPR64:$address_stride),
@@ -45332,6 +46759,7 @@ def VSCATTER_stride_Q : BedrockForm<"VSCATTER", 6, (outs PR:$completion), (ins P
   let Inst{8-5} = address_stride{3-0};
   let Inst{4-0} = src{4-0};
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_ea_reg_B : BedrockForm<"VSHL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -45348,6 +46776,7 @@ def VSHL_ea_reg_B : BedrockForm<"VSHL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_ea_reg_W : BedrockForm<"VSHL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -45364,6 +46793,7 @@ def VSHL_ea_reg_W : BedrockForm<"VSHL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_ea_reg_L : BedrockForm<"VSHL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -45380,6 +46810,7 @@ def VSHL_ea_reg_L : BedrockForm<"VSHL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_ea_reg_Q : BedrockForm<"VSHL", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -45396,6 +46827,7 @@ def VSHL_ea_reg_Q : BedrockForm<"VSHL", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_imm_ea_B : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -45413,6 +46845,7 @@ def VSHL_imm_ea_B : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_imm_ea_W : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -45430,6 +46863,7 @@ def VSHL_imm_ea_W : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_imm_ea_L : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -45447,6 +46881,7 @@ def VSHL_imm_ea_L : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_imm_ea_Q : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -45464,6 +46899,7 @@ def VSHL_imm_ea_Q : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_imm_reg_B : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -45478,6 +46914,7 @@ def VSHL_imm_reg_B : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_imm_reg_W : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -45492,6 +46929,7 @@ def VSHL_imm_reg_W : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_imm_reg_L : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -45506,6 +46944,7 @@ def VSHL_imm_reg_L : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_imm_reg_Q : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -45520,6 +46959,7 @@ def VSHL_imm_reg_Q : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_reg_ea_B : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -45537,6 +46977,7 @@ def VSHL_reg_ea_B : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_reg_ea_W : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -45554,6 +46995,7 @@ def VSHL_reg_ea_W : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_reg_ea_L : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -45571,6 +47013,7 @@ def VSHL_reg_ea_L : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_reg_ea_Q : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -45588,6 +47031,7 @@ def VSHL_reg_ea_Q : BedrockForm<"VSHL", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_reg_reg_B : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -45602,6 +47046,7 @@ def VSHL_reg_reg_B : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_reg_reg_W : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -45616,6 +47061,7 @@ def VSHL_reg_reg_W : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_reg_reg_L : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -45630,6 +47076,7 @@ def VSHL_reg_reg_L : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSHL_reg_reg_Q : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -45644,6 +47091,7 @@ def VSHL_reg_reg_Q : BedrockForm<"VSHL", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_ea_reg_B : BedrockForm<"VSHR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -45660,6 +47108,7 @@ def VSHR_ea_reg_B : BedrockForm<"VSHR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_ea_reg_W : BedrockForm<"VSHR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -45676,6 +47125,7 @@ def VSHR_ea_reg_W : BedrockForm<"VSHR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_ea_reg_L : BedrockForm<"VSHR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -45692,6 +47142,7 @@ def VSHR_ea_reg_L : BedrockForm<"VSHR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_ea_reg_Q : BedrockForm<"VSHR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$count, VR:$dst_in),
@@ -45708,6 +47159,7 @@ def VSHR_ea_reg_Q : BedrockForm<"VSHR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = count{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_imm_ea_B : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -45725,6 +47177,7 @@ def VSHR_imm_ea_B : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_imm_ea_W : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -45742,6 +47195,7 @@ def VSHR_imm_ea_W : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_imm_ea_L : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -45759,6 +47213,7 @@ def VSHR_imm_ea_L : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_imm_ea_Q : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, uimm6:$count, mem_VBYTES:$dst),
@@ -45776,6 +47231,7 @@ def VSHR_imm_ea_Q : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, uimm6:$count
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_imm_reg_B : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -45790,6 +47246,7 @@ def VSHR_imm_reg_B : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_imm_reg_W : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -45804,6 +47261,7 @@ def VSHR_imm_reg_W : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_imm_reg_L : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -45818,6 +47276,7 @@ def VSHR_imm_reg_L : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_imm_reg_Q : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -45832,6 +47291,7 @@ def VSHR_imm_reg_Q : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, uim
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_reg_ea_B : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -45849,6 +47309,7 @@ def VSHR_reg_ea_B : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_reg_ea_W : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -45866,6 +47327,7 @@ def VSHR_reg_ea_W : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_reg_ea_L : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -45883,6 +47345,7 @@ def VSHR_reg_ea_L : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_reg_ea_Q : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, VR:$count, mem_VBYTES:$dst),
@@ -45900,6 +47363,7 @@ def VSHR_reg_ea_Q : BedrockForm<"VSHR", 6, (outs), (ins PR:$govern, VR:$count, m
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_reg_reg_B : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -45914,6 +47378,7 @@ def VSHR_reg_reg_B : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_reg_reg_W : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -45928,6 +47393,7 @@ def VSHR_reg_reg_W : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_reg_reg_L : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -45942,6 +47408,7 @@ def VSHR_reg_reg_L : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSHR_reg_reg_Q : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, VR:$count, VR:$dst_in),
@@ -45956,6 +47423,7 @@ def VSHR_reg_reg_Q : BedrockForm<"VSHR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = count{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSLICE_reg_imm_reg_B : BedrockForm<"VSLICE", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, uimm6:$count, VR:$dst_in),
@@ -45971,6 +47439,7 @@ def VSLICE_reg_imm_reg_B : BedrockForm<"VSLICE", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{15-11} = src{4-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSLICE_reg_imm_reg_W : BedrockForm<"VSLICE", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, uimm6:$count, VR:$dst_in),
@@ -45986,6 +47455,7 @@ def VSLICE_reg_imm_reg_W : BedrockForm<"VSLICE", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{15-11} = src{4-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSLICE_reg_imm_reg_L : BedrockForm<"VSLICE", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, uimm6:$count, VR:$dst_in),
@@ -46001,6 +47471,7 @@ def VSLICE_reg_imm_reg_L : BedrockForm<"VSLICE", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{15-11} = src{4-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSLICE_reg_imm_reg_Q : BedrockForm<"VSLICE", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, uimm6:$count, VR:$dst_in),
@@ -46016,6 +47487,7 @@ def VSLICE_reg_imm_reg_Q : BedrockForm<"VSLICE", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{15-11} = src{4-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSLIDEDN_imm_reg_B : BedrockForm<"VSLIDEDN", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -46030,6 +47502,7 @@ def VSLIDEDN_imm_reg_B : BedrockForm<"VSLIDEDN", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSLIDEDN_imm_reg_W : BedrockForm<"VSLIDEDN", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -46044,6 +47517,7 @@ def VSLIDEDN_imm_reg_W : BedrockForm<"VSLIDEDN", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSLIDEDN_imm_reg_L : BedrockForm<"VSLIDEDN", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -46058,6 +47532,7 @@ def VSLIDEDN_imm_reg_L : BedrockForm<"VSLIDEDN", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSLIDEDN_imm_reg_Q : BedrockForm<"VSLIDEDN", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -46072,6 +47547,7 @@ def VSLIDEDN_imm_reg_Q : BedrockForm<"VSLIDEDN", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSLIDEUP_imm_reg_B : BedrockForm<"VSLIDEUP", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -46086,6 +47562,7 @@ def VSLIDEUP_imm_reg_B : BedrockForm<"VSLIDEUP", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSLIDEUP_imm_reg_W : BedrockForm<"VSLIDEUP", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -46100,6 +47577,7 @@ def VSLIDEUP_imm_reg_W : BedrockForm<"VSLIDEUP", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSLIDEUP_imm_reg_L : BedrockForm<"VSLIDEUP", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -46114,6 +47592,7 @@ def VSLIDEUP_imm_reg_L : BedrockForm<"VSLIDEUP", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSLIDEUP_imm_reg_Q : BedrockForm<"VSLIDEUP", 5, (outs VR:$dst), (ins PR:$govern, uimm6:$count, VR:$dst_in),
@@ -46128,6 +47607,7 @@ def VSLIDEUP_imm_reg_Q : BedrockForm<"VSLIDEUP", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{14-11} = govern{3-0};
   let Inst{10-6} = dst{4-0};
   let Inst{5-0} = count{5-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSUB_ea_reg_B : BedrockForm<"VSUB", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -46144,6 +47624,7 @@ def VSUB_ea_reg_B : BedrockForm<"VSUB", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSUB_ea_reg_W : BedrockForm<"VSUB", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -46160,6 +47641,7 @@ def VSUB_ea_reg_W : BedrockForm<"VSUB", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSUB_ea_reg_L : BedrockForm<"VSUB", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -46176,6 +47658,7 @@ def VSUB_ea_reg_L : BedrockForm<"VSUB", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSUB_ea_reg_Q : BedrockForm<"VSUB", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -46192,6 +47675,7 @@ def VSUB_ea_reg_Q : BedrockForm<"VSUB", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSUB_reg_ea_B : BedrockForm<"VSUB", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -46209,6 +47693,7 @@ def VSUB_reg_ea_B : BedrockForm<"VSUB", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSUB_reg_ea_W : BedrockForm<"VSUB", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -46226,6 +47711,7 @@ def VSUB_reg_ea_W : BedrockForm<"VSUB", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSUB_reg_ea_L : BedrockForm<"VSUB", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -46243,6 +47729,7 @@ def VSUB_reg_ea_L : BedrockForm<"VSUB", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSUB_reg_ea_Q : BedrockForm<"VSUB", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -46260,6 +47747,7 @@ def VSUB_reg_ea_Q : BedrockForm<"VSUB", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VSUB_reg_reg_B : BedrockForm<"VSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46274,6 +47762,7 @@ def VSUB_reg_reg_B : BedrockForm<"VSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSUB_reg_reg_W : BedrockForm<"VSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46288,6 +47777,7 @@ def VSUB_reg_reg_W : BedrockForm<"VSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSUB_reg_reg_L : BedrockForm<"VSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46302,6 +47792,7 @@ def VSUB_reg_reg_L : BedrockForm<"VSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VSUB_reg_reg_Q : BedrockForm<"VSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46316,6 +47807,7 @@ def VSUB_reg_reg_Q : BedrockForm<"VSUB", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTESTNZ_reg_ea_reg_B : BedrockForm<"VTESTNZ", 6, (outs PR:$dst), (ins PR:$govern, VR:$lhs, mem_VBYTES:$rhs),
@@ -46334,6 +47826,7 @@ def VTESTNZ_reg_ea_reg_B : BedrockForm<"VTESTNZ", 6, (outs PR:$dst), (ins PR:$go
   let Inst{6-0} = rhs{6-0};
   let EALow = 3;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VTESTNZ_reg_ea_reg_W : BedrockForm<"VTESTNZ", 6, (outs PR:$dst), (ins PR:$govern, VR:$lhs, mem_VBYTES:$rhs),
@@ -46352,6 +47845,7 @@ def VTESTNZ_reg_ea_reg_W : BedrockForm<"VTESTNZ", 6, (outs PR:$dst), (ins PR:$go
   let Inst{6-0} = rhs{6-0};
   let EALow = 3;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VTESTNZ_reg_ea_reg_L : BedrockForm<"VTESTNZ", 6, (outs PR:$dst), (ins PR:$govern, VR:$lhs, mem_VBYTES:$rhs),
@@ -46370,6 +47864,7 @@ def VTESTNZ_reg_ea_reg_L : BedrockForm<"VTESTNZ", 6, (outs PR:$dst), (ins PR:$go
   let Inst{6-0} = rhs{6-0};
   let EALow = 3;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VTESTNZ_reg_ea_reg_Q : BedrockForm<"VTESTNZ", 6, (outs PR:$dst), (ins PR:$govern, VR:$lhs, mem_VBYTES:$rhs),
@@ -46388,6 +47883,7 @@ def VTESTNZ_reg_ea_reg_Q : BedrockForm<"VTESTNZ", 6, (outs PR:$dst), (ins PR:$go
   let Inst{6-0} = rhs{6-0};
   let EALow = 3;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VTESTNZ_regs_B : BedrockForm<"VTESTNZ", 5, (outs PR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs),
@@ -46404,6 +47900,7 @@ def VTESTNZ_regs_B : BedrockForm<"VTESTNZ", 5, (outs PR:$dst), (ins PR:$govern, 
   let Inst{13-10} = dst{3-0};
   let Inst{9-5} = lhs{4-0};
   let Inst{4-0} = rhs{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTESTNZ_regs_W : BedrockForm<"VTESTNZ", 5, (outs PR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs),
@@ -46420,6 +47917,7 @@ def VTESTNZ_regs_W : BedrockForm<"VTESTNZ", 5, (outs PR:$dst), (ins PR:$govern, 
   let Inst{13-10} = dst{3-0};
   let Inst{9-5} = lhs{4-0};
   let Inst{4-0} = rhs{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTESTNZ_regs_L : BedrockForm<"VTESTNZ", 5, (outs PR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs),
@@ -46436,6 +47934,7 @@ def VTESTNZ_regs_L : BedrockForm<"VTESTNZ", 5, (outs PR:$dst), (ins PR:$govern, 
   let Inst{13-10} = dst{3-0};
   let Inst{9-5} = lhs{4-0};
   let Inst{4-0} = rhs{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTESTNZ_regs_Q : BedrockForm<"VTESTNZ", 5, (outs PR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs),
@@ -46452,6 +47951,7 @@ def VTESTNZ_regs_Q : BedrockForm<"VTESTNZ", 5, (outs PR:$dst), (ins PR:$govern, 
   let Inst{13-10} = dst{3-0};
   let Inst{9-5} = lhs{4-0};
   let Inst{4-0} = rhs{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTESTZ_reg_ea_reg_B : BedrockForm<"VTESTZ", 6, (outs PR:$dst), (ins PR:$govern, VR:$lhs, mem_VBYTES:$rhs),
@@ -46470,6 +47970,7 @@ def VTESTZ_reg_ea_reg_B : BedrockForm<"VTESTZ", 6, (outs PR:$dst), (ins PR:$gove
   let Inst{6-0} = rhs{6-0};
   let EALow = 3;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VTESTZ_reg_ea_reg_W : BedrockForm<"VTESTZ", 6, (outs PR:$dst), (ins PR:$govern, VR:$lhs, mem_VBYTES:$rhs),
@@ -46488,6 +47989,7 @@ def VTESTZ_reg_ea_reg_W : BedrockForm<"VTESTZ", 6, (outs PR:$dst), (ins PR:$gove
   let Inst{6-0} = rhs{6-0};
   let EALow = 3;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VTESTZ_reg_ea_reg_L : BedrockForm<"VTESTZ", 6, (outs PR:$dst), (ins PR:$govern, VR:$lhs, mem_VBYTES:$rhs),
@@ -46506,6 +48008,7 @@ def VTESTZ_reg_ea_reg_L : BedrockForm<"VTESTZ", 6, (outs PR:$dst), (ins PR:$gove
   let Inst{6-0} = rhs{6-0};
   let EALow = 3;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VTESTZ_reg_ea_reg_Q : BedrockForm<"VTESTZ", 6, (outs PR:$dst), (ins PR:$govern, VR:$lhs, mem_VBYTES:$rhs),
@@ -46524,6 +48027,7 @@ def VTESTZ_reg_ea_reg_Q : BedrockForm<"VTESTZ", 6, (outs PR:$dst), (ins PR:$gove
   let Inst{6-0} = rhs{6-0};
   let EALow = 3;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VTESTZ_regs_B : BedrockForm<"VTESTZ", 5, (outs PR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs),
@@ -46540,6 +48044,7 @@ def VTESTZ_regs_B : BedrockForm<"VTESTZ", 5, (outs PR:$dst), (ins PR:$govern, VR
   let Inst{13-10} = dst{3-0};
   let Inst{9-5} = lhs{4-0};
   let Inst{4-0} = rhs{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTESTZ_regs_W : BedrockForm<"VTESTZ", 5, (outs PR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs),
@@ -46556,6 +48061,7 @@ def VTESTZ_regs_W : BedrockForm<"VTESTZ", 5, (outs PR:$dst), (ins PR:$govern, VR
   let Inst{13-10} = dst{3-0};
   let Inst{9-5} = lhs{4-0};
   let Inst{4-0} = rhs{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTESTZ_regs_L : BedrockForm<"VTESTZ", 5, (outs PR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs),
@@ -46572,6 +48078,7 @@ def VTESTZ_regs_L : BedrockForm<"VTESTZ", 5, (outs PR:$dst), (ins PR:$govern, VR
   let Inst{13-10} = dst{3-0};
   let Inst{9-5} = lhs{4-0};
   let Inst{4-0} = rhs{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTESTZ_regs_Q : BedrockForm<"VTESTZ", 5, (outs PR:$dst), (ins PR:$govern, VR:$lhs, VR:$rhs),
@@ -46588,6 +48095,7 @@ def VTESTZ_regs_Q : BedrockForm<"VTESTZ", 5, (outs PR:$dst), (ins PR:$govern, VR
   let Inst{13-10} = dst{3-0};
   let Inst{9-5} = lhs{4-0};
   let Inst{4-0} = rhs{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTOP_reg_reg : BedrockForm<"VTOP", 4, (outs GPR64:$dst), (ins GPR64:$src),
@@ -46614,6 +48122,7 @@ def VTRNHI_reg_reg_B : BedrockForm<"VTRNHI", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTRNHI_reg_reg_W : BedrockForm<"VTRNHI", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46628,6 +48137,7 @@ def VTRNHI_reg_reg_W : BedrockForm<"VTRNHI", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTRNHI_reg_reg_L : BedrockForm<"VTRNHI", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46642,6 +48152,7 @@ def VTRNHI_reg_reg_L : BedrockForm<"VTRNHI", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTRNHI_reg_reg_Q : BedrockForm<"VTRNHI", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46656,6 +48167,7 @@ def VTRNHI_reg_reg_Q : BedrockForm<"VTRNHI", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTRNLO_reg_reg_B : BedrockForm<"VTRNLO", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46670,6 +48182,7 @@ def VTRNLO_reg_reg_B : BedrockForm<"VTRNLO", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTRNLO_reg_reg_W : BedrockForm<"VTRNLO", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46684,6 +48197,7 @@ def VTRNLO_reg_reg_W : BedrockForm<"VTRNLO", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTRNLO_reg_reg_L : BedrockForm<"VTRNLO", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46698,6 +48212,7 @@ def VTRNLO_reg_reg_L : BedrockForm<"VTRNLO", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTRNLO_reg_reg_Q : BedrockForm<"VTRNLO", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46712,6 +48227,7 @@ def VTRNLO_reg_reg_Q : BedrockForm<"VTRNLO", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTRUNCB_reg_reg_W : BedrockForm<"VTRUNCB", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46726,6 +48242,7 @@ def VTRUNCB_reg_reg_W : BedrockForm<"VTRUNCB", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTRUNCB_reg_reg_L : BedrockForm<"VTRUNCB", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46740,6 +48257,7 @@ def VTRUNCB_reg_reg_L : BedrockForm<"VTRUNCB", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTRUNCB_reg_reg_Q : BedrockForm<"VTRUNCB", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46754,6 +48272,7 @@ def VTRUNCB_reg_reg_Q : BedrockForm<"VTRUNCB", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTRUNCL_reg_reg_Q : BedrockForm<"VTRUNCL", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46768,6 +48287,7 @@ def VTRUNCL_reg_reg_Q : BedrockForm<"VTRUNCL", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTRUNCW_reg_reg_L : BedrockForm<"VTRUNCW", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46782,6 +48302,7 @@ def VTRUNCW_reg_reg_L : BedrockForm<"VTRUNCW", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VTRUNCW_reg_reg_Q : BedrockForm<"VTRUNCW", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46796,6 +48317,7 @@ def VTRUNCW_reg_reg_Q : BedrockForm<"VTRUNCW", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VUZIPHI_reg_reg_B : BedrockForm<"VUZIPHI", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46810,6 +48332,7 @@ def VUZIPHI_reg_reg_B : BedrockForm<"VUZIPHI", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VUZIPHI_reg_reg_W : BedrockForm<"VUZIPHI", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46824,6 +48347,7 @@ def VUZIPHI_reg_reg_W : BedrockForm<"VUZIPHI", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VUZIPHI_reg_reg_L : BedrockForm<"VUZIPHI", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46838,6 +48362,7 @@ def VUZIPHI_reg_reg_L : BedrockForm<"VUZIPHI", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VUZIPHI_reg_reg_Q : BedrockForm<"VUZIPHI", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46852,6 +48377,7 @@ def VUZIPHI_reg_reg_Q : BedrockForm<"VUZIPHI", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VUZIPLO_reg_reg_B : BedrockForm<"VUZIPLO", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46866,6 +48392,7 @@ def VUZIPLO_reg_reg_B : BedrockForm<"VUZIPLO", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VUZIPLO_reg_reg_W : BedrockForm<"VUZIPLO", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46880,6 +48407,7 @@ def VUZIPLO_reg_reg_W : BedrockForm<"VUZIPLO", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VUZIPLO_reg_reg_L : BedrockForm<"VUZIPLO", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46894,6 +48422,7 @@ def VUZIPLO_reg_reg_L : BedrockForm<"VUZIPLO", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VUZIPLO_reg_reg_Q : BedrockForm<"VUZIPLO", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -46908,6 +48437,7 @@ def VUZIPLO_reg_reg_Q : BedrockForm<"VUZIPLO", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VXOR_ea_reg_B : BedrockForm<"VXOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -46924,6 +48454,7 @@ def VXOR_ea_reg_B : BedrockForm<"VXOR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VXOR_ea_reg_W : BedrockForm<"VXOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -46940,6 +48471,7 @@ def VXOR_ea_reg_W : BedrockForm<"VXOR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VXOR_ea_reg_L : BedrockForm<"VXOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -46956,6 +48488,7 @@ def VXOR_ea_reg_L : BedrockForm<"VXOR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VXOR_ea_reg_Q : BedrockForm<"VXOR", 6, (outs VR:$dst), (ins PR:$govern, mem_VBYTES:$src, VR:$dst_in),
@@ -46972,6 +48505,7 @@ def VXOR_ea_reg_Q : BedrockForm<"VXOR", 6, (outs VR:$dst), (ins PR:$govern, mem_
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VXOR_reg_ea_B : BedrockForm<"VXOR", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -46989,6 +48523,7 @@ def VXOR_reg_ea_B : BedrockForm<"VXOR", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VXOR_reg_ea_W : BedrockForm<"VXOR", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -47006,6 +48541,7 @@ def VXOR_reg_ea_W : BedrockForm<"VXOR", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VXOR_reg_ea_L : BedrockForm<"VXOR", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -47023,6 +48559,7 @@ def VXOR_reg_ea_L : BedrockForm<"VXOR", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VXOR_reg_ea_Q : BedrockForm<"VXOR", 6, (outs), (ins PR:$govern, VR:$src, mem_VBYTES:$dst),
@@ -47040,6 +48577,7 @@ def VXOR_reg_ea_Q : BedrockForm<"VXOR", 6, (outs), (ins PR:$govern, VR:$src, mem
   let EALow = 2;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def VXOR_reg_reg_B : BedrockForm<"VXOR", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -47054,6 +48592,7 @@ def VXOR_reg_reg_B : BedrockForm<"VXOR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VXOR_reg_reg_W : BedrockForm<"VXOR", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -47068,6 +48607,7 @@ def VXOR_reg_reg_W : BedrockForm<"VXOR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VXOR_reg_reg_L : BedrockForm<"VXOR", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -47082,6 +48622,7 @@ def VXOR_reg_reg_L : BedrockForm<"VXOR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VXOR_reg_reg_Q : BedrockForm<"VXOR", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -47096,6 +48637,7 @@ def VXOR_reg_reg_Q : BedrockForm<"VXOR", 5, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VZIPHI_reg_reg_B : BedrockForm<"VZIPHI", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -47110,6 +48652,7 @@ def VZIPHI_reg_reg_B : BedrockForm<"VZIPHI", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VZIPHI_reg_reg_W : BedrockForm<"VZIPHI", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -47124,6 +48667,7 @@ def VZIPHI_reg_reg_W : BedrockForm<"VZIPHI", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VZIPHI_reg_reg_L : BedrockForm<"VZIPHI", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -47138,6 +48682,7 @@ def VZIPHI_reg_reg_L : BedrockForm<"VZIPHI", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VZIPHI_reg_reg_Q : BedrockForm<"VZIPHI", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -47152,6 +48697,7 @@ def VZIPHI_reg_reg_Q : BedrockForm<"VZIPHI", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VZIPLO_reg_reg_B : BedrockForm<"VZIPLO", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -47166,6 +48712,7 @@ def VZIPLO_reg_reg_B : BedrockForm<"VZIPLO", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VZIPLO_reg_reg_W : BedrockForm<"VZIPLO", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -47180,6 +48727,7 @@ def VZIPLO_reg_reg_W : BedrockForm<"VZIPLO", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VZIPLO_reg_reg_L : BedrockForm<"VZIPLO", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -47194,6 +48742,7 @@ def VZIPLO_reg_reg_L : BedrockForm<"VZIPLO", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def VZIPLO_reg_reg_Q : BedrockForm<"VZIPLO", 5, (outs VR:$dst), (ins PR:$govern, VR:$src, VR:$dst_in),
@@ -47208,6 +48757,7 @@ def VZIPLO_reg_reg_Q : BedrockForm<"VZIPLO", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
+  let Extension = Extension_VECTOR;
 }
 
 def WAIT_reg_ea_B : BedrockForm<"WAIT", 6, (outs), (ins GPR64:$expected, mem_1:$memory),
@@ -47223,6 +48773,7 @@ def WAIT_reg_ea_B : BedrockForm<"WAIT", 6, (outs), (ins GPR64:$expected, mem_1:$
   let EALow = 1;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_WAIT;
 }
 
 def WAIT_reg_ea_W : BedrockForm<"WAIT", 6, (outs), (ins GPR64:$expected, mem_2:$memory),
@@ -47238,6 +48789,7 @@ def WAIT_reg_ea_W : BedrockForm<"WAIT", 6, (outs), (ins GPR64:$expected, mem_2:$
   let EALow = 1;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_WAIT;
 }
 
 def WAIT_reg_ea_L : BedrockForm<"WAIT", 6, (outs), (ins GPR64:$expected, mem_4:$memory),
@@ -47253,6 +48805,7 @@ def WAIT_reg_ea_L : BedrockForm<"WAIT", 6, (outs), (ins GPR64:$expected, mem_4:$
   let EALow = 1;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_WAIT;
 }
 
 def WAIT_reg_ea_Q : BedrockForm<"WAIT", 6, (outs), (ins GPR64:$expected, mem_8:$memory),
@@ -47268,6 +48821,7 @@ def WAIT_reg_ea_Q : BedrockForm<"WAIT", 6, (outs), (ins GPR64:$expected, mem_8:$
   let EALow = 1;
   let mayLoad = 1;
   let mayStore = 1;
+  let Extension = Extension_WAIT;
 }
 
 def WAKE_ea : BedrockForm<"WAKE", 6, (outs), (ins mem_1:$address),
@@ -47278,6 +48832,7 @@ def WAKE_ea : BedrockForm<"WAKE", 6, (outs), (ins mem_1:$address),
   let Inst{6-0} = address{6-0};
   let EALow = 0;
   let hasSideEffects = 1;
+  let Extension = Extension_WAIT;
 }
 
 def WFENCE_none : BedrockForm<"WFENCE", 2, (outs), (ins),
@@ -47314,6 +48869,7 @@ def WRFFLAGS_reg : BedrockForm<"WRFFLAGS", 4, (outs), (ins GPR64:$src),
   let Inst{25-4} = 0b1111010011001100100111;
   let Inst{3-0} = src{3-0};
   let hasSideEffects = 1;
+  let Extension = Extension_FP;
 }
 
 def WRFLAGS_reg : BedrockForm<"WRFLAGS", 4, (outs), (ins GPR64:$src),
@@ -47332,6 +48888,7 @@ def WRFSTATUS_reg : BedrockForm<"WRFSTATUS", 4, (outs), (ins GPR64:$src),
   let Inst{25-4} = 0b1111010011001100101001;
   let Inst{3-0} = src{3-0};
   let Defs = [FSTATUS];
+  let Extension = Extension_FP;
 }
 
 def WRSEG_reg : BedrockForm<"WRSEG", 4, (outs SREG:$dst), (ins GPR64:$src),
@@ -47361,6 +48918,7 @@ def WRVSTATUS_reg : BedrockForm<"WRVSTATUS", 5, (outs), (ins GPR64:$src),
   let Inst{33-4} = 0b111111011101000000000000000001;
   let Inst{3-0} = src{3-0};
   let hasSideEffects = 1;
+  let Extension = Extension_VECTOR;
 }
 
 def XCHG_ea_reg_B : BedrockForm<"XCHG", 4, (outs GPR64:$second), (ins mem_1:$first, GPR64:$second_in),

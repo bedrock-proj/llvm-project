@@ -885,6 +885,10 @@ void tools::getTargetFeatures(const Driver &D, const llvm::Triple &Triple,
   case llvm::Triple::x86_64:
     x86::getX86TargetFeatures(D, Triple, Args, Features);
     break;
+  case llvm::Triple::bedrock:
+    handleTargetFeaturesGroup(D, Triple, Args, Features,
+                              options::OPT_m_bedrock_Features_Group);
+    break;
   case llvm::Triple::hexagon:
     hexagon::getHexagonTargetFeatures(D, Triple, Args, Features);
     break;

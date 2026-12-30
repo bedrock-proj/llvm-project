@@ -244,6 +244,8 @@ def m_riscv_Features_Group : OptionGroup<"<riscv features group>">,
                              Group<m_Group>, DocName<"RISC-V">;
 def m_ve_Features_Group : OptionGroup<"<ve features group>">,
                           Group<m_Group>, DocName<"VE">;
+def m_bedrock_Features_Group : OptionGroup<"<bedrock features group>">,
+                               Group<m_Group>, DocName<"Bedrock">;
 def m_loongarch_Features_Group : OptionGroup<"<loongarch features group>">,
                                  Group<m_Group>, DocName<"LoongArch">,
                                  Visibility<[ClangOption, CLOption, FlangOption]>;
@@ -5844,6 +5846,23 @@ def mstack_protector_guard_reg_EQ : Joined<["-"], "mstack-protector-guard-reg=">
 def mfentry : Flag<["-"], "mfentry">, HelpText<"Insert calls to fentry at function entry (x86/SystemZ only)">,
   Visibility<[ClangOption, CC1Option]>, Group<m_Group>,
   MarshallingInfoFlag<CodeGenOpts<"CallFEntry">>;
+let Flags = [TargetSpecific] in {
+def mfptransa : Flag<["-"], "mfptransa">, Group<m_bedrock_Features_Group>,
+  HelpText<"Allow the instructions of the FPTRANSA extension.">;
+def mno_fptransa : Flag<["-"], "mno-fptransa">, Group<m_bedrock_Features_Group>;
+def mvector : Flag<["-"], "mvector">, Group<m_bedrock_Features_Group>,
+  HelpText<"Allow the instructions of the VECTOR extension.">;
+def mno_vector : Flag<["-"], "mno-vector">, Group<m_bedrock_Features_Group>;
+def mvectorfp : Flag<["-"], "mvectorfp">, Group<m_bedrock_Features_Group>,
+  HelpText<"Allow the instructions of the VECTORFP extension, and VECTOR with it.">;
+def mno_vectorfp : Flag<["-"], "mno-vectorfp">, Group<m_bedrock_Features_Group>;
+def mwait : Flag<["-"], "mwait">, Group<m_bedrock_Features_Group>,
+  HelpText<"Allow the instructions of the WAIT extension.">;
+def mno_wait : Flag<["-"], "mno-wait">, Group<m_bedrock_Features_Group>;
+def mcfi : Flag<["-"], "mcfi">, Group<m_bedrock_Features_Group>,
+  HelpText<"Allow the instructions of the CFI extension.">;
+def mno_cfi : Flag<["-"], "mno-cfi">, Group<m_bedrock_Features_Group>;
+} // let Flags = [TargetSpecific]
 def mlsx : Flag<["-"], "mlsx">, Group<m_loongarch_Features_Group>,
   HelpText<"Enable Loongson SIMD Extension (LSX).">;
 def mno_lsx : Flag<["-"], "mno-lsx">, Group<m_loongarch_Features_Group>,

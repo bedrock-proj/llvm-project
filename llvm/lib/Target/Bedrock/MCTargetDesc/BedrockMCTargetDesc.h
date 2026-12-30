@@ -22,9 +22,12 @@ class MCInstrInfo;
 class MCObjectTargetWriter;
 class MCRegisterInfo;
 class MCSubtargetInfo;
+class MCObjectWriter;
+class MCStreamer;
 class MCTargetOptions;
 class StringRef;
 class Target;
+class Triple;
 
 MCCodeEmitter *createBedrockMCCodeEmitter(const MCInstrInfo &MCII,
                                           MCContext &Ctx);
@@ -33,6 +36,11 @@ MCAsmBackend *createBedrockAsmBackend(const Target &T,
                                       const MCSubtargetInfo &STI,
                                       const MCRegisterInfo &MRI,
                                       const MCTargetOptions &Options);
+
+MCStreamer *createBedrockELFStreamer(const Triple &T, MCContext &Ctx,
+                                     std::unique_ptr<MCAsmBackend> &&TAB,
+                                     std::unique_ptr<MCObjectWriter> &&OW,
+                                     std::unique_ptr<MCCodeEmitter> &&Emitter);
 
 /// The register that a lower-case name names, or NoRegister.
 MCRegister MatchBedrockRegisterName(StringRef Name);

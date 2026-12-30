@@ -12,14 +12,17 @@ using namespace llvm;
 
 #define DEBUG_TYPE "bedrock-subtarget"
 
-#define GET_SUBTARGETINFO_ENUM
 #define GET_SUBTARGETINFO_TARGET_DESC
 #define GET_SUBTARGETINFO_CTOR
 #include "BedrockGenSubtargetInfo.inc"
 
+BedrockSubtarget &BedrockSubtarget::initializeFeatures(StringRef CPU,
+                                                       StringRef FS) {
+  ParseSubtargetFeatures(CPU, /*TuneCPU=*/CPU, FS);
+  return *this;
+}
+
 BedrockSubtarget::BedrockSubtarget(const Triple &TT, StringRef CPU,
                                    StringRef FS, const TargetMachine &TM)
-    : BedrockGenSubtargetInfo(TT, CPU, /*TuneCPU=*/CPU, FS), InstrInfo(*this),
-      TLInfo(TM, *this) {
-  ParseSubtargetFeatures(CPU, /*TuneCPU=*/CPU, FS);
-}
+    : BedrockGenSubtargetInfo(TT, CPU, /*TuneCPU=*/CPU, FS),
+      InstrInfo(initializeFeatures(CPU, FS)), TLInfo(TM, *this) {}

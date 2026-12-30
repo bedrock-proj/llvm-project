@@ -22,6 +22,13 @@
 namespace llvm {
 
 class BedrockSubtarget : public BedrockGenSubtargetInfo {
+#define GET_SUBTARGETINFO_MACRO(ATTRIBUTE, DEFAULT, GETTER)                    \
+  bool ATTRIBUTE = DEFAULT;
+#include "BedrockGenSubtargetInfo.inc"
+
+  /// Parses the features before the members that depend on them.
+  BedrockSubtarget &initializeFeatures(StringRef CPU, StringRef FS);
+
   BedrockInstrInfo InstrInfo;
   BedrockFrameLowering FrameLowering;
   BedrockTargetLowering TLInfo;
@@ -33,6 +40,10 @@ public:
 
   /// Generated.
   void ParseSubtargetFeatures(StringRef CPU, StringRef TuneCPU, StringRef FS);
+
+#define GET_SUBTARGETINFO_MACRO(ATTRIBUTE, DEFAULT, GETTER)                    \
+  bool GETTER() const { return ATTRIBUTE; }
+#include "BedrockGenSubtargetInfo.inc"
 
   const BedrockInstrInfo *getInstrInfo() const override { return &InstrInfo; }
   const BedrockFrameLowering *getFrameLowering() const override {

@@ -242,6 +242,7 @@ public:
   uint32_t andFeatures = 0;
   bool hasCommonSyms = false;
   std::optional<AArch64PauthAbiCoreInfo> aarch64PauthAbiCoreInfo;
+  BedrockProperties bedrockProperties;
 };
 
 // .o file.

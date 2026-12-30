@@ -148,6 +148,14 @@ enum class ReportPolicy { None, Warning, Error };
 // Describes the signing schema for a file using the PAuth ABI extension.
 // Two files are considered compatible when both `platform` and `version` match.
 // The pair (0, 0) is reserved to indicate incompatibility with the PAuth ABI.
+// The program properties of the Bedrock ELF ABI: the data of each type, from
+// GNU_PROPERTY_BEDROCK_FEATURE_1_AND.
+struct BedrockProperties {
+  static constexpr unsigned numTypes = 4;
+  std::array<std::optional<uint32_t>, numTypes> data;
+  size_t size() const { return numTypes - llvm::count(data, std::nullopt); }
+};
+
 struct AArch64PauthAbiCoreInfo {
   uint64_t platform;
   uint64_t version;
@@ -738,6 +746,7 @@ struct Ctx : CommonLinkerContext {
   llvm::raw_fd_ostream openAuxiliaryFile(llvm::StringRef, std::error_code &);
 
   std::optional<AArch64PauthAbiCoreInfo> aarch64PauthAbiCoreInfo;
+  BedrockProperties bedrockProperties;
 };
 
 // The first two elements of versionDefinitions represent VER_NDX_LOCAL and

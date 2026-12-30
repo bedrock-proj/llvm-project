@@ -320,6 +320,25 @@ GnuPropertySection::GnuPropertySection(Ctx &ctx)
                        ctx.arg.wordsize) {}
 
 void GnuPropertySection::writeTo(uint8_t *buf) {
+  write32(ctx, buf, 4);                          // Name size
+  write32(ctx, buf + 4, getSize() - 16);         // Content size
+  write32(ctx, buf + 8, NT_GNU_PROPERTY_TYPE_0); // Type
+  memcpy(buf + 12, "GNU", 4);                    // Name string
+
+  unsigned offset = 16;
+  if (ctx.arg.emachine == EM_BEDROCK) {
+    for (auto [i, data] : llvm::enumerate(ctx.bedrockProperties.data)) {
+      if (!data)
+        continue;
+      write32(ctx, buf + offset, GNU_PROPERTY_BEDROCK_FEATURE_1_AND + i);
+      write32(ctx, buf + offset + 4, 4);
+      write32(ctx, buf + offset + 8, *data);
+      write32(ctx, buf + offset + 12, 0); // Padding
+      offset += 16;
+    }
+    return;
+  }
+
   uint32_t featureAndType;
   switch (ctx.arg.emachine) {
   case EM_386:
@@ -337,12 +356,6 @@ void GnuPropertySection::writeTo(uint8_t *buf) {
         "target machine does not support .note.gnu.property section");
   }
 
-  write32(ctx, buf, 4);                          // Name size
-  write32(ctx, buf + 4, getSize() - 16);         // Content size
-  write32(ctx, buf + 8, NT_GNU_PROPERTY_TYPE_0); // Type
-  memcpy(buf + 12, "GNU", 4);               // Name string
-
-  unsigned offset = 16;
   if (ctx.arg.andFeatures != 0) {
     write32(ctx, buf + offset + 0, featureAndType);      // Feature type
     write32(ctx, buf + offset + 4, 4);                   // Feature size
@@ -366,6 +379,7 @@ size_t GnuPropertySection::getSize() const {
     contentSize += ctx.arg.is64 ? 16 : 12;
   if (ctx.aarch64PauthAbiCoreInfo)
     contentSize += 4 + 4 + AArch64PauthAbiCoreInfo::size();
+  contentSize += 16 * ctx.bedrockProperties.size();
   assert(contentSize != 0);
   return contentSize + 16;
 }
@@ -4913,7 +4927,8 @@ template <class ELFT> void elf::createSyntheticSections(Ctx &ctx) {
   ctx.in.iplt = std::make_unique<IpltSection>(ctx);
   add(*ctx.in.iplt);
 
-  if (ctx.arg.andFeatures || ctx.aarch64PauthAbiCoreInfo) {
+  if (ctx.arg.andFeatures || ctx.aarch64PauthAbiCoreInfo ||
+      ctx.bedrockProperties.size()) {
     ctx.in.gnuProperty = std::make_unique<GnuPropertySection>(ctx);
     add(*ctx.in.gnuProperty);
   }
