@@ -5450,6 +5450,92 @@ def BNDUXX_regs_Q : BedrockForm<"BNDUXX", 5, (outs), (ins GPR64:$lo, GPR64:$hi, 
   let RepeatBody = RepeatBody_REPcc;
 }
 
+def BPALL_rel_B : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target),
+    "bpall.b\t$src, $target", ""> {
+  bits<4> src;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-4} = 0b0100110000;
+  let Inst{3-0} = src{3-0};
+  let Payload0 = 1;
+  let Payload0Bytes = 4;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def BPALL_rel_W : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target),
+    "bpall.w\t$src, $target", ""> {
+  bits<4> src;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-4} = 0b0100110000;
+  let Inst{3-0} = src{3-0};
+  let Payload0 = 1;
+  let Payload0Bytes = 4;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def BPALL_rel_L : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target),
+    "bpall.l\t$src, $target", ""> {
+  bits<4> src;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-4} = 0b0100110000;
+  let Inst{3-0} = src{3-0};
+  let Payload0 = 1;
+  let Payload0Bytes = 4;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def BPALL_rel_Q : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target),
+    "bpall.q\t$src, $target", ""> {
+  bits<4> src;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-4} = 0b0100110000;
+  let Inst{3-0} = src{3-0};
+  let Payload0 = 1;
+  let Payload0Bytes = 4;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def BPANY_rel : BedrockForm<"BPANY", 4, (outs), (ins PR:$src, rel_i32:$target),
+    "bpany\t$src, $target", ""> {
+  bits<4> src;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-4} = 0b1111101110000000110000;
+  let Inst{3-0} = src{3-0};
+  let Payload0 = 1;
+  let Payload0Bytes = 4;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
+def BPNONE_rel : BedrockForm<"BPNONE", 4, (outs), (ins PR:$src, rel_i32:$target),
+    "bpnone\t$src, $target", ""> {
+  bits<4> src;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-4} = 0b1111101110000000110001;
+  let Inst{3-0} = src{3-0};
+  let Payload0 = 1;
+  let Payload0Bytes = 4;
+  let isBranch = 1;
+  let isTerminator = 1;
+}
+
 def BSET_imm_ea : BedrockForm<"BSET", 4, (outs), (ins uimm6:$bit_operand, mem_8:$dst),
     "bset\t$bit_operand, $dst", ""> {
   bits<6> bit_operand;
@@ -28165,6 +28251,16 @@ def OR_reg_reg_Q : BedrockForm<"OR", 2, (outs GPR64:$dst), (ins GPR64:$src, GPR6
   let RepeatBody = RepeatBody_REPcc;
 }
 
+def PAND_reg_reg : BedrockForm<"PAND", 4, (outs PR:$dst), (ins PR:$src, PR:$dst_in),
+    "pand\t$src, $dst", "$dst = $dst_in"> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-8} = 0b111110111000000000;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
 def PARITY_ea_reg_B : BedrockForm<"PARITY", 4, (outs GPR64:$dst), (ins mem_1:$src),
     "parity.b\t$src, $dst", ""> {
   bits<7> src;
@@ -28275,6 +28371,206 @@ def PARITY_reg_reg_Q : BedrockForm<"PARITY", 4, (outs GPR64:$dst), (ins GPR64:$s
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
   let RepeatBody = RepeatBody_REPcc;
+}
+
+def PCOUNT_reg_reg_B : BedrockForm<"PCOUNT", 4, (outs GPR64:$dst), (ins PR:$src),
+    "pcount.b\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-8} = 0b010010;
+  let Inst{7-4} = dst{3-0};
+  let Inst{3-0} = src{3-0};
+}
+
+def PCOUNT_reg_reg_W : BedrockForm<"PCOUNT", 4, (outs GPR64:$dst), (ins PR:$src),
+    "pcount.w\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-8} = 0b010010;
+  let Inst{7-4} = dst{3-0};
+  let Inst{3-0} = src{3-0};
+}
+
+def PCOUNT_reg_reg_L : BedrockForm<"PCOUNT", 4, (outs GPR64:$dst), (ins PR:$src),
+    "pcount.l\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-8} = 0b010010;
+  let Inst{7-4} = dst{3-0};
+  let Inst{3-0} = src{3-0};
+}
+
+def PCOUNT_reg_reg_Q : BedrockForm<"PCOUNT", 4, (outs GPR64:$dst), (ins PR:$src),
+    "pcount.q\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-8} = 0b010010;
+  let Inst{7-4} = dst{3-0};
+  let Inst{3-0} = src{3-0};
+}
+
+def PFALSE_reg : BedrockForm<"PFALSE", 4, (outs PR:$dst), (ins),
+    "pfalse\t$dst", ""> {
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-4} = 0b1111101110000000110010;
+  let Inst{3-0} = dst{3-0};
+}
+
+def PFIRST_reg_reg_B : BedrockForm<"PFIRST", 4, (outs GPR64:$dst), (ins PR:$src),
+    "pfirst.b\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-8} = 0b001000;
+  let Inst{7-4} = dst{3-0};
+  let Inst{3-0} = src{3-0};
+}
+
+def PFIRST_reg_reg_W : BedrockForm<"PFIRST", 4, (outs GPR64:$dst), (ins PR:$src),
+    "pfirst.w\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-8} = 0b001000;
+  let Inst{7-4} = dst{3-0};
+  let Inst{3-0} = src{3-0};
+}
+
+def PFIRST_reg_reg_L : BedrockForm<"PFIRST", 4, (outs GPR64:$dst), (ins PR:$src),
+    "pfirst.l\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-8} = 0b001000;
+  let Inst{7-4} = dst{3-0};
+  let Inst{3-0} = src{3-0};
+}
+
+def PFIRST_reg_reg_Q : BedrockForm<"PFIRST", 4, (outs GPR64:$dst), (ins PR:$src),
+    "pfirst.q\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-8} = 0b001000;
+  let Inst{7-4} = dst{3-0};
+  let Inst{3-0} = src{3-0};
+}
+
+def PHEAD_reg_reg_B : BedrockForm<"PHEAD", 4, (outs PR:$dst), (ins GPR64:$count),
+    "phead.b\t$count, $dst", ""> {
+  bits<4> count;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-8} = 0b001010;
+  let Inst{7-4} = count{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PHEAD_reg_reg_W : BedrockForm<"PHEAD", 4, (outs PR:$dst), (ins GPR64:$count),
+    "phead.w\t$count, $dst", ""> {
+  bits<4> count;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-8} = 0b001010;
+  let Inst{7-4} = count{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PHEAD_reg_reg_L : BedrockForm<"PHEAD", 4, (outs PR:$dst), (ins GPR64:$count),
+    "phead.l\t$count, $dst", ""> {
+  bits<4> count;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-8} = 0b001010;
+  let Inst{7-4} = count{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PHEAD_reg_reg_Q : BedrockForm<"PHEAD", 4, (outs PR:$dst), (ins GPR64:$count),
+    "phead.q\t$count, $dst", ""> {
+  bits<4> count;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-8} = 0b001010;
+  let Inst{7-4} = count{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PLAST_reg_reg_B : BedrockForm<"PLAST", 4, (outs GPR64:$dst), (ins PR:$src),
+    "plast.b\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-8} = 0b001001;
+  let Inst{7-4} = dst{3-0};
+  let Inst{3-0} = src{3-0};
+}
+
+def PLAST_reg_reg_W : BedrockForm<"PLAST", 4, (outs GPR64:$dst), (ins PR:$src),
+    "plast.w\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-8} = 0b001001;
+  let Inst{7-4} = dst{3-0};
+  let Inst{3-0} = src{3-0};
+}
+
+def PLAST_reg_reg_L : BedrockForm<"PLAST", 4, (outs GPR64:$dst), (ins PR:$src),
+    "plast.l\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-8} = 0b001001;
+  let Inst{7-4} = dst{3-0};
+  let Inst{3-0} = src{3-0};
+}
+
+def PLAST_reg_reg_Q : BedrockForm<"PLAST", 4, (outs GPR64:$dst), (ins PR:$src),
+    "plast.q\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-8} = 0b001001;
+  let Inst{7-4} = dst{3-0};
+  let Inst{3-0} = src{3-0};
 }
 
 def PLOOP_rel_B_I8 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$offset, PR:$predicate), (ins GPR64:$remaining_in, GPR64:$offset_in, PR:$predicate_in, rel_i8:$target),
@@ -28437,7 +28733,7 @@ def PLOOP_rel_Q_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$off
   let isTerminator = 1;
 }
 
-def PMOV_ea_reg : BedrockForm<"PMOV", 6, (outs), (ins mem_2:$src, PR:$dst),
+def PMOV_ea_reg : BedrockForm<"PMOV", 6, (outs PR:$dst), (ins mem_2:$src),
     "pmov\t$src, $dst", ""> {
   bits<7> src;
   bits<4> dst;
@@ -28445,8 +28741,8 @@ def PMOV_ea_reg : BedrockForm<"PMOV", 6, (outs), (ins mem_2:$src, PR:$dst),
   let Inst{41-11} = 0b1111111000000001000000000000010;
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
-  let EALow = 0;
-  let hasSideEffects = 1;
+  let EALow = 1;
+  let mayLoad = 1;
 }
 
 def PMOV_reg_ea : BedrockForm<"PMOV", 6, (outs), (ins PR:$src, mem_2:$dst),
@@ -28458,7 +28754,15 @@ def PMOV_reg_ea : BedrockForm<"PMOV", 6, (outs), (ins PR:$src, mem_2:$dst),
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let hasSideEffects = 1;
+  let mayStore = 1;
+}
+
+def PNOT_reg : BedrockForm<"PNOT", 4, (outs PR:$dst), (ins PR:$dst_in),
+    "pnot\t$dst", "$dst = $dst_in"> {
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-4} = 0b1111101110000000110011;
+  let Inst{3-0} = dst{3-0};
 }
 
 def POPCNT_ea_reg_B : BedrockForm<"POPCNT", 4, (outs GPR64:$dst), (ins mem_1:$src),
@@ -28607,6 +28911,136 @@ def POP_seg : BedrockForm<"POP", 2, (outs SREG:$dst), (ins),
   let RepeatBody = RepeatBody_REPcc;
 }
 
+def POR_reg_reg : BedrockForm<"POR", 4, (outs PR:$dst), (ins PR:$src, PR:$dst_in),
+    "por\t$src, $dst", "$dst = $dst_in"> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-8} = 0b111110111000000001;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PPACKHI_reg_reg_W : BedrockForm<"PPACKHI", 4, (outs PR:$dst), (ins PR:$src),
+    "ppackhi.w\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-8} = 0b001101;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PPACKHI_reg_reg_L : BedrockForm<"PPACKHI", 4, (outs PR:$dst), (ins PR:$src),
+    "ppackhi.l\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-8} = 0b001101;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PPACKHI_reg_reg_Q : BedrockForm<"PPACKHI", 4, (outs PR:$dst), (ins PR:$src),
+    "ppackhi.q\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-8} = 0b001101;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PPACKLO_reg_reg_W : BedrockForm<"PPACKLO", 4, (outs PR:$dst), (ins PR:$src),
+    "ppacklo.w\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-8} = 0b001100;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PPACKLO_reg_reg_L : BedrockForm<"PPACKLO", 4, (outs PR:$dst), (ins PR:$src),
+    "ppacklo.l\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-8} = 0b001100;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PPACKLO_reg_reg_Q : BedrockForm<"PPACKLO", 4, (outs PR:$dst), (ins PR:$src),
+    "ppacklo.q\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-8} = 0b001100;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PPERM_reg_reg_B : BedrockForm<"PPERM", 4, (outs PR:$dst), (ins VR:$index, PR:$dst_in),
+    "pperm.b\t$index, $dst", "$dst = $dst_in"> {
+  bits<5> index;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-9} = 0b00111;
+  let Inst{8-5} = dst{3-0};
+  let Inst{4-0} = index{4-0};
+}
+
+def PPERM_reg_reg_W : BedrockForm<"PPERM", 4, (outs PR:$dst), (ins VR:$index, PR:$dst_in),
+    "pperm.w\t$index, $dst", "$dst = $dst_in"> {
+  bits<5> index;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-9} = 0b00111;
+  let Inst{8-5} = dst{3-0};
+  let Inst{4-0} = index{4-0};
+}
+
+def PPERM_reg_reg_L : BedrockForm<"PPERM", 4, (outs PR:$dst), (ins VR:$index, PR:$dst_in),
+    "pperm.l\t$index, $dst", "$dst = $dst_in"> {
+  bits<5> index;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-9} = 0b00111;
+  let Inst{8-5} = dst{3-0};
+  let Inst{4-0} = index{4-0};
+}
+
+def PPERM_reg_reg_Q : BedrockForm<"PPERM", 4, (outs PR:$dst), (ins VR:$index, PR:$dst_in),
+    "pperm.q\t$index, $dst", "$dst = $dst_in"> {
+  bits<5> index;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-9} = 0b00111;
+  let Inst{8-5} = dst{3-0};
+  let Inst{4-0} = index{4-0};
+}
+
 def PREFETCHNT_ea : BedrockForm<"PREFETCHNT", 4, (outs), (ins mem_1:$address),
     "prefetchnt\t$address", ""> {
   bits<7> address;
@@ -28627,6 +29061,218 @@ def PREFETCH_ea : BedrockForm<"PREFETCH", 4, (outs), (ins mem_1:$address),
   let EALow = 0;
   let hasSideEffects = 1;
   let RepeatBody = RepeatBody_REP;
+}
+
+def PSEL_regs : BedrockForm<"PSEL", 5, (outs PR:$dst), (ins PR:$control, PR:$src, PR:$dst_in),
+    "psel\t$control, $src, $dst", "$dst = $dst_in"> {
+  bits<4> control;
+  bits<4> src;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-12} = 0b1111110010000000000000;
+  let Inst{11-8} = control{3-0};
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PSLICE_imm_reg_B : BedrockForm<"PSLICE", 5, (outs PR:$dst), (ins PR:$src, uimm6:$count, PR:$dst_in),
+    "pslice.b\t$src, $count, $dst", "$dst = $dst_in"> {
+  bits<4> src;
+  bits<6> count;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b00;
+  let Inst{19-14} = 0b000000;
+  let Inst{13-10} = src{3-0};
+  let Inst{9-6} = dst{3-0};
+  let Inst{5-0} = count{5-0};
+}
+
+def PSLICE_imm_reg_W : BedrockForm<"PSLICE", 5, (outs PR:$dst), (ins PR:$src, uimm6:$count, PR:$dst_in),
+    "pslice.w\t$src, $count, $dst", "$dst = $dst_in"> {
+  bits<4> src;
+  bits<6> count;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b01;
+  let Inst{19-14} = 0b000000;
+  let Inst{13-10} = src{3-0};
+  let Inst{9-6} = dst{3-0};
+  let Inst{5-0} = count{5-0};
+}
+
+def PSLICE_imm_reg_L : BedrockForm<"PSLICE", 5, (outs PR:$dst), (ins PR:$src, uimm6:$count, PR:$dst_in),
+    "pslice.l\t$src, $count, $dst", "$dst = $dst_in"> {
+  bits<4> src;
+  bits<6> count;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-14} = 0b000000;
+  let Inst{13-10} = src{3-0};
+  let Inst{9-6} = dst{3-0};
+  let Inst{5-0} = count{5-0};
+}
+
+def PSLICE_imm_reg_Q : BedrockForm<"PSLICE", 5, (outs PR:$dst), (ins PR:$src, uimm6:$count, PR:$dst_in),
+    "pslice.q\t$src, $count, $dst", "$dst = $dst_in"> {
+  bits<4> src;
+  bits<6> count;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-14} = 0b000000;
+  let Inst{13-10} = src{3-0};
+  let Inst{9-6} = dst{3-0};
+  let Inst{5-0} = count{5-0};
+}
+
+def PSLIDEDN_imm_reg_B : BedrockForm<"PSLIDEDN", 4, (outs PR:$dst), (ins uimm6:$count, PR:$dst_in),
+    "pslidedn.b\t$count, $dst", "$dst = $dst_in"> {
+  bits<6> count;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-10} = 0b0001;
+  let Inst{9-6} = dst{3-0};
+  let Inst{5-0} = count{5-0};
+}
+
+def PSLIDEDN_imm_reg_W : BedrockForm<"PSLIDEDN", 4, (outs PR:$dst), (ins uimm6:$count, PR:$dst_in),
+    "pslidedn.w\t$count, $dst", "$dst = $dst_in"> {
+  bits<6> count;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-10} = 0b0001;
+  let Inst{9-6} = dst{3-0};
+  let Inst{5-0} = count{5-0};
+}
+
+def PSLIDEDN_imm_reg_L : BedrockForm<"PSLIDEDN", 4, (outs PR:$dst), (ins uimm6:$count, PR:$dst_in),
+    "pslidedn.l\t$count, $dst", "$dst = $dst_in"> {
+  bits<6> count;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-10} = 0b0001;
+  let Inst{9-6} = dst{3-0};
+  let Inst{5-0} = count{5-0};
+}
+
+def PSLIDEDN_imm_reg_Q : BedrockForm<"PSLIDEDN", 4, (outs PR:$dst), (ins uimm6:$count, PR:$dst_in),
+    "pslidedn.q\t$count, $dst", "$dst = $dst_in"> {
+  bits<6> count;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-10} = 0b0001;
+  let Inst{9-6} = dst{3-0};
+  let Inst{5-0} = count{5-0};
+}
+
+def PSLIDEUP_imm_reg_B : BedrockForm<"PSLIDEUP", 4, (outs PR:$dst), (ins uimm6:$count, PR:$dst_in),
+    "pslideup.b\t$count, $dst", "$dst = $dst_in"> {
+  bits<6> count;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-10} = 0b0000;
+  let Inst{9-6} = dst{3-0};
+  let Inst{5-0} = count{5-0};
+}
+
+def PSLIDEUP_imm_reg_W : BedrockForm<"PSLIDEUP", 4, (outs PR:$dst), (ins uimm6:$count, PR:$dst_in),
+    "pslideup.w\t$count, $dst", "$dst = $dst_in"> {
+  bits<6> count;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-10} = 0b0000;
+  let Inst{9-6} = dst{3-0};
+  let Inst{5-0} = count{5-0};
+}
+
+def PSLIDEUP_imm_reg_L : BedrockForm<"PSLIDEUP", 4, (outs PR:$dst), (ins uimm6:$count, PR:$dst_in),
+    "pslideup.l\t$count, $dst", "$dst = $dst_in"> {
+  bits<6> count;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-10} = 0b0000;
+  let Inst{9-6} = dst{3-0};
+  let Inst{5-0} = count{5-0};
+}
+
+def PSLIDEUP_imm_reg_Q : BedrockForm<"PSLIDEUP", 4, (outs PR:$dst), (ins uimm6:$count, PR:$dst_in),
+    "pslideup.q\t$count, $dst", "$dst = $dst_in"> {
+  bits<6> count;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-10} = 0b0000;
+  let Inst{9-6} = dst{3-0};
+  let Inst{5-0} = count{5-0};
+}
+
+def PTAIL_reg_reg_B : BedrockForm<"PTAIL", 4, (outs PR:$dst), (ins GPR64:$count),
+    "ptail.b\t$count, $dst", ""> {
+  bits<4> count;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-8} = 0b001011;
+  let Inst{7-4} = count{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PTAIL_reg_reg_W : BedrockForm<"PTAIL", 4, (outs PR:$dst), (ins GPR64:$count),
+    "ptail.w\t$count, $dst", ""> {
+  bits<4> count;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-8} = 0b001011;
+  let Inst{7-4} = count{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PTAIL_reg_reg_L : BedrockForm<"PTAIL", 4, (outs PR:$dst), (ins GPR64:$count),
+    "ptail.l\t$count, $dst", ""> {
+  bits<4> count;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-8} = 0b001011;
+  let Inst{7-4} = count{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PTAIL_reg_reg_Q : BedrockForm<"PTAIL", 4, (outs PR:$dst), (ins GPR64:$count),
+    "ptail.q\t$count, $dst", ""> {
+  bits<4> count;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-8} = 0b001011;
+  let Inst{7-4} = count{3-0};
+  let Inst{3-0} = dst{3-0};
 }
 
 def PTQUERY_level_ea_reg : BedrockForm<"PTQUERY", 4, (outs GPR64:$dst), (ins page_level:$pt_level, mem_1:$address),
@@ -28656,6 +29302,230 @@ def PTQUERY_level_reg_reg : BedrockForm<"PTQUERY", 4, (outs GPR64:$dst), (ins pa
   let Inst{3-0} = dst{3-0};
   let Defs = [FLAGS];
   let hasSideEffects = 1;
+}
+
+def PTRNHI_regs_B : BedrockForm<"PTRNHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "ptrnhi.b\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b00;
+  let Inst{19-12} = 0b00000101;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PTRNHI_regs_W : BedrockForm<"PTRNHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "ptrnhi.w\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b01;
+  let Inst{19-12} = 0b00000101;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PTRNHI_regs_L : BedrockForm<"PTRNHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "ptrnhi.l\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-12} = 0b00000101;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PTRNHI_regs_Q : BedrockForm<"PTRNHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "ptrnhi.q\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-12} = 0b00000101;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PTRNLO_regs_B : BedrockForm<"PTRNLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "ptrnlo.b\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b00;
+  let Inst{19-12} = 0b00000100;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PTRNLO_regs_W : BedrockForm<"PTRNLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "ptrnlo.w\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b01;
+  let Inst{19-12} = 0b00000100;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PTRNLO_regs_L : BedrockForm<"PTRNLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "ptrnlo.l\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-12} = 0b00000100;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PTRNLO_regs_Q : BedrockForm<"PTRNLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "ptrnlo.q\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-12} = 0b00000100;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PTRUE_reg_B : BedrockForm<"PTRUE", 4, (outs PR:$dst), (ins),
+    "ptrue.b\t$dst", ""> {
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-4} = 0b0100110001;
+  let Inst{3-0} = dst{3-0};
+}
+
+def PTRUE_reg_W : BedrockForm<"PTRUE", 4, (outs PR:$dst), (ins),
+    "ptrue.w\t$dst", ""> {
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-4} = 0b0100110001;
+  let Inst{3-0} = dst{3-0};
+}
+
+def PTRUE_reg_L : BedrockForm<"PTRUE", 4, (outs PR:$dst), (ins),
+    "ptrue.l\t$dst", ""> {
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-4} = 0b0100110001;
+  let Inst{3-0} = dst{3-0};
+}
+
+def PTRUE_reg_Q : BedrockForm<"PTRUE", 4, (outs PR:$dst), (ins),
+    "ptrue.q\t$dst", ""> {
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b11;
+  let Inst{13-4} = 0b0100110001;
+  let Inst{3-0} = dst{3-0};
+}
+
+def PUNPKHI_reg_reg_B : BedrockForm<"PUNPKHI", 4, (outs PR:$dst), (ins PR:$src),
+    "punpkhi.b\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-8} = 0b010001;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PUNPKHI_reg_reg_W : BedrockForm<"PUNPKHI", 4, (outs PR:$dst), (ins PR:$src),
+    "punpkhi.w\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-8} = 0b010001;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PUNPKHI_reg_reg_L : BedrockForm<"PUNPKHI", 4, (outs PR:$dst), (ins PR:$src),
+    "punpkhi.l\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-8} = 0b010001;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PUNPKLO_reg_reg_B : BedrockForm<"PUNPKLO", 4, (outs PR:$dst), (ins PR:$src),
+    "punpklo.b\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b00;
+  let Inst{13-8} = 0b010000;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PUNPKLO_reg_reg_W : BedrockForm<"PUNPKLO", 4, (outs PR:$dst), (ins PR:$src),
+    "punpklo.w\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b01;
+  let Inst{13-8} = 0b010000;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PUNPKLO_reg_reg_L : BedrockForm<"PUNPKLO", 4, (outs PR:$dst), (ins PR:$src),
+    "punpklo.l\t$src, $dst", ""> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101111;
+  let Inst{15-14} = 0b10;
+  let Inst{13-8} = 0b010000;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
 }
 
 def PUSHP_pair : BedrockForm<"PUSHP", 1, (outs), (ins GPRPairOp:$src),
@@ -28699,6 +29569,240 @@ def PUSH_seg : BedrockForm<"PUSH", 2, (outs), (ins SREG:$src),
   let mayStore = 1;
   let hasSideEffects = 1;
   let RepeatBody = RepeatBody_REPcc;
+}
+
+def PUZIPHI_regs_B : BedrockForm<"PUZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "puziphi.b\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b00;
+  let Inst{19-12} = 0b00000111;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PUZIPHI_regs_W : BedrockForm<"PUZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "puziphi.w\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b01;
+  let Inst{19-12} = 0b00000111;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PUZIPHI_regs_L : BedrockForm<"PUZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "puziphi.l\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-12} = 0b00000111;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PUZIPHI_regs_Q : BedrockForm<"PUZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "puziphi.q\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-12} = 0b00000111;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PUZIPLO_regs_B : BedrockForm<"PUZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "puziplo.b\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b00;
+  let Inst{19-12} = 0b00000110;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PUZIPLO_regs_W : BedrockForm<"PUZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "puziplo.w\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b01;
+  let Inst{19-12} = 0b00000110;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PUZIPLO_regs_L : BedrockForm<"PUZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "puziplo.l\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-12} = 0b00000110;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PUZIPLO_regs_Q : BedrockForm<"PUZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "puziplo.q\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-12} = 0b00000110;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PXOR_reg_reg : BedrockForm<"PXOR", 4, (outs PR:$dst), (ins PR:$src, PR:$dst_in),
+    "pxor\t$src, $dst", "$dst = $dst_in"> {
+  bits<4> src;
+  bits<4> dst;
+  let Inst{31-30} = 0b11;
+  let Inst{25-8} = 0b111110111000000010;
+  let Inst{7-4} = src{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PZIPHI_regs_B : BedrockForm<"PZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "pziphi.b\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b00;
+  let Inst{19-12} = 0b00001001;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PZIPHI_regs_W : BedrockForm<"PZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "pziphi.w\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b01;
+  let Inst{19-12} = 0b00001001;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PZIPHI_regs_L : BedrockForm<"PZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "pziphi.l\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-12} = 0b00001001;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PZIPHI_regs_Q : BedrockForm<"PZIPHI", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "pziphi.q\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-12} = 0b00001001;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PZIPLO_regs_B : BedrockForm<"PZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "pziplo.b\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b00;
+  let Inst{19-12} = 0b00001000;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PZIPLO_regs_W : BedrockForm<"PZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "pziplo.w\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b01;
+  let Inst{19-12} = 0b00001000;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PZIPLO_regs_L : BedrockForm<"PZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "pziplo.l\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b10;
+  let Inst{19-12} = 0b00001000;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
+}
+
+def PZIPLO_regs_Q : BedrockForm<"PZIPLO", 5, (outs PR:$dst), (ins PR:$lhs, PR:$rhs),
+    "pziplo.q\t$lhs, $rhs, $dst", ""> {
+  bits<4> lhs;
+  bits<4> rhs;
+  bits<4> dst;
+  let Inst{39-38} = 0b11;
+  let Inst{33-22} = 0b111111001010;
+  let Inst{21-20} = 0b11;
+  let Inst{19-12} = 0b00001000;
+  let Inst{11-8} = lhs{3-0};
+  let Inst{7-4} = rhs{3-0};
+  let Inst{3-0} = dst{3-0};
 }
 
 def RDCR_selector_reg : BedrockForm<"RDCR", 5, (outs GPR64:$dst), (ins selector16:$src),
