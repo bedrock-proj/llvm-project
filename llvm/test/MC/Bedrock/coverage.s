@@ -171,6 +171,8 @@ wrcr r2, 1
 
 wrcr r2, ascr
 // CHECK-INST: wrcr	r2, 1                           ; encoding: [0xcb,0xf1,0x52,0x00,0x01]
+wrcr r1, pmc
+// CHECK-INST: wrcr	r1, 4352                        ; encoding: [0xcb,0xf1,0x51,0x11,0x00]
 
 rdflags r1
 // CHECK-INST: rdflags	r1                              ; encoding: [0xc7,0xd3,0x32,0x21]
