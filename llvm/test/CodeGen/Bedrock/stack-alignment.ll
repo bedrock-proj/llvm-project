@@ -98,8 +98,7 @@ define i64 @realigned_base_reserved(i64 %a, i64 %b, i64 %c, i64 %d,
 ; CHECK-NEXT:    add.q r11, r13
 ; CHECK-NEXT:    add.q r10, r13
 ; CHECK-NEXT:    add.q r9, r13
-; CHECK-NEXT:    mov.q [r14 + 56], r0 ; 8-byte Folded Reload
-; CHECK-NEXT:    add.q r0, r13
+; CHECK-NEXT:    add.q [r14 + 56], r13 ; 8-byte Folded Reload
 ; CHECK-NEXT:    mov.q r13, r0
 ; CHECK-NEXT:    mov.q r15, sp
 ; CHECK-NEXT:    sub.q 56, sp

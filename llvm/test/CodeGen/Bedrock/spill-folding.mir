@@ -1,0 +1,75 @@
+# RUN: llc -mtriple=bedrock -run-pass=greedy,virtregrewriter -verify-machineinstrs -o - %s | FileCheck %s
+
+# An instruction with one use of a value on the stack takes it from there.
+# CHECK-LABEL: name: source
+# CHECK:         $r0 = ADD_ea_reg_Q $noreg, %stack.0, $noreg, 0, 0, {{.*}}$r0
+# CHECK-NOT:     MOV_ea_reg
+# CHECK:         RET
+---
+name: source
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $r0, $r1
+    %0:gpr64 = COPY $r1
+    %1:gpr64 = COPY $r0
+    INLINEASM &"", 1, 12, implicit-def $r0, 12, implicit-def $r1, 12, implicit-def $r2, 12, implicit-def $r3, 12, implicit-def $r4, 12, implicit-def $r5, 12, implicit-def $r6, 12, implicit-def $r7, 12, implicit-def $r8, 12, implicit-def $r9, 12, implicit-def $r10, 12, implicit-def $r11, 12, implicit-def $r12, 12, implicit-def $r13, 12, implicit-def $r14, 12, implicit-def $r15
+    %2:gpr64 = ADD_reg_reg_Q %0, %1
+    $r0 = COPY %2
+    RET_ret implicit-def $sp, implicit $sp, implicit $r0
+...
+
+# Either side of a comparison can be there.
+# CHECK-LABEL: name: compare
+# CHECK:         CMP_ea_reg_L $noreg, %stack.0, $noreg, 0, 0, {{.*}}$r2, implicit-def $flags
+# CHECK:         CMP_reg_ea_L {{.*}}$r2, $noreg, %stack.0, $noreg, 0, 0, implicit-def $flags
+---
+name: compare
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $r1
+    %0:gpr64 = COPY $r1
+    INLINEASM &"", 1, 12, implicit-def $r0, 12, implicit-def $r1, 12, implicit-def $r2, 12, implicit-def $r3, 12, implicit-def $r4, 12, implicit-def $r5, 12, implicit-def $r6, 12, implicit-def $r7, 12, implicit-def $r8, 12, implicit-def $r9, 12, implicit-def $r10, 12, implicit-def $r11, 12, implicit-def $r12, 12, implicit-def $r13, 12, implicit-def $r14, 12, implicit-def $r15
+    CMP_reg_reg_L %0, $r2, implicit-def $flags
+    $r0 = SETcc_reg 3, implicit $flags
+    INLINEASM &"", 1, 12, implicit-def $r1, 12, implicit-def $r3, 12, implicit-def $r4, 12, implicit-def $r5, 12, implicit-def $r6, 12, implicit-def $r7, 12, implicit-def $r8, 12, implicit-def $r9, 12, implicit-def $r10, 12, implicit-def $r11, 12, implicit-def $r12, 12, implicit-def $r13, 12, implicit-def $r14, 12, implicit-def $r15
+    CMP_reg_reg_L $r2, %0, implicit-def $flags
+    $r1 = SETcc_reg 3, implicit $flags
+    RET_ret implicit-def $sp, implicit $sp, implicit $r0, implicit $r1
+...
+
+# So can the result of an instruction that changes its operand.
+# CHECK-LABEL: name: update
+# CHECK:         ADD_reg_ea_Q {{.*}}$r2, $noreg, %stack.0, $noreg, 0, 0
+---
+name: update
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $r1
+    %0:gpr64 = COPY $r1
+    INLINEASM &"", 1, 12, implicit-def $r0, 12, implicit-def $r1, 12, implicit-def $r2, 12, implicit-def $r3, 12, implicit-def $r4, 12, implicit-def $r5, 12, implicit-def $r6, 12, implicit-def $r7, 12, implicit-def $r8, 12, implicit-def $r9, 12, implicit-def $r10, 12, implicit-def $r11, 12, implicit-def $r12, 12, implicit-def $r13, 12, implicit-def $r14, 12, implicit-def $r15
+    %0:gpr64 = ADD_reg_reg_Q killed $r2, %0
+    INLINEASM &"", 1, 12, implicit-def $r0, 12, implicit-def $r1, 12, implicit-def $r2, 12, implicit-def $r3, 12, implicit-def $r4, 12, implicit-def $r5, 12, implicit-def $r6, 12, implicit-def $r7, 12, implicit-def $r8, 12, implicit-def $r9, 12, implicit-def $r10, 12, implicit-def $r11, 12, implicit-def $r12, 12, implicit-def $r13, 12, implicit-def $r14, 12, implicit-def $r15
+    $r0 = COPY %0
+    RET_ret implicit-def $sp, implicit $sp, implicit $r0
+...
+
+# A 32-bit operation in memory would leave the high half as it was.
+# CHECK-LABEL: name: narrow
+# CHECK-NOT:     ADD_reg_ea_L
+# CHECK:         RET
+---
+name: narrow
+tracksRegLiveness: true
+body: |
+  bb.0:
+    liveins: $r1
+    %0:gpr64 = COPY $r1
+    INLINEASM &"", 1, 12, implicit-def $r0, 12, implicit-def $r1, 12, implicit-def $r2, 12, implicit-def $r3, 12, implicit-def $r4, 12, implicit-def $r5, 12, implicit-def $r6, 12, implicit-def $r7, 12, implicit-def $r8, 12, implicit-def $r9, 12, implicit-def $r10, 12, implicit-def $r11, 12, implicit-def $r12, 12, implicit-def $r13, 12, implicit-def $r14, 12, implicit-def $r15
+    %0:gpr64 = ADD_reg_reg_L killed $r2, %0
+    INLINEASM &"", 1, 12, implicit-def $r0, 12, implicit-def $r1, 12, implicit-def $r2, 12, implicit-def $r3, 12, implicit-def $r4, 12, implicit-def $r5, 12, implicit-def $r6, 12, implicit-def $r7, 12, implicit-def $r8, 12, implicit-def $r9, 12, implicit-def $r10, 12, implicit-def $r11, 12, implicit-def $r12, 12, implicit-def $r13, 12, implicit-def $r14, 12, implicit-def $r15
+    $r0 = COPY %0
+    RET_ret implicit-def $sp, implicit $sp, implicit $r0
+...

@@ -21,6 +21,7 @@
 using namespace llvm;
 
 #define GET_INSTRINFO_CTOR_DTOR
+#define GET_INSTRMAP_INFO
 #include "BedrockGenInstrInfo.inc"
 
 BedrockInstrInfo::BedrockInstrInfo(const BedrockSubtarget &STI)
@@ -173,6 +174,56 @@ void BedrockInstrInfo::loadRegFromStackSlot(
   addFrameIndexEA(BuildMI(MBB, I, DebugLoc(), get(Opcodes.Load), Dst),
                   FrameIndex, MachineMemOperand::MOLoad)
       .setMIFlag(Flags);
+}
+
+/// Lets MI use, or change, a value where it is on the stack.
+MachineInstr *BedrockInstrInfo::foldMemoryOperandImpl(
+    MachineFunction &MF, MachineInstr &MI, ArrayRef<unsigned> Ops,
+    MachineBasicBlock::iterator InsertPt, int FrameIndex, LiveIntervals *LIS,
+    VirtRegMap *VRM) const {
+  if (Ops.size() != 1)
+    return nullptr;
+  const unsigned Op = Ops[0], Opcode = MI.getOpcode();
+  auto Build = [&](unsigned New, ArrayRef<unsigned> InMemory) {
+    const unsigned EA = BedrockII::getEAOperand(get(New), /*High=*/false);
+    MachineInstrBuilder MIB = BuildMI(*InsertPt->getParent(), InsertPt,
+                                      MI.getDebugLoc(), get(New));
+    unsigned Count = 0;
+    auto AddEA = [&] {
+      if (Count == EA)
+        MIB.addReg(Register())
+            .addFrameIndex(FrameIndex)
+            .addReg(Register())
+            .addImm(BedrockII::makeEAMode(BedrockISA::EAUpdate::None))
+            .addImm(0);
+    };
+    for (unsigned I = 0; I != MI.getNumExplicitOperands(); ++I) {
+      if (is_contained(InMemory, I))
+        continue;
+      AddEA();
+      MIB.add(MI.getOperand(I));
+      ++Count;
+    }
+    AddEA();
+    return MIB.setMIFlags(MI.getFlags()).getInstr();
+  };
+
+  if (Op < MI.getNumExplicitDefs()) {
+    // A narrow result has zeros above it in a register, but not in memory.
+    int New = Bedrock::getDestinationInMemory(Opcode);
+    if (New < 0 || !MI.getOperand(Op).isTied() || get(New).getNumDefs() ||
+        BedrockII::getAccessBytes(
+            get(New), BedrockII::getEAOperand(get(New), /*High=*/false)) != 8)
+      return nullptr;
+    return Build(New, {Op, MI.findTiedOperandIdx(Op)});
+  }
+  for (int New : {Bedrock::getSourceInMemory(Opcode),
+                  Bedrock::getDestinationInMemory(Opcode)})
+    if (New >= 0 &&
+        get(New).getNumDefs() == MI.getNumExplicitDefs() &&
+        BedrockII::getEAOperand(get(New), /*High=*/false) == Op)
+      return Build(New, Op);
+  return nullptr;
 }
 
 bool BedrockInstrInfo::expandPostRAPseudo(MachineInstr &MI) const {

@@ -102,6 +102,24 @@ class BedrockForm<string instruction, int headerBytes, dag outs, dag ins,
                      "MAXS MAXU MINS MINU FADD FMUL FMIN FMAX PAND POR PXOR ",
                      " "#instruction#" "), -1));
 
+  // The forms of an instruction whose operands can be in memory differ in these.
+  // BTEST and the like are not here: a register gives them the number of a bit
+  // in memory that can be outside of the value.
+  bit HasMemoryForm =
+      !ne(!find(" ADC ADD AND CLZ CLS CMP CTS CTZ DIVS DIVU EXTSQ EXTSL EXTSW "
+                "FABS FADD FCMP FCVTD FCVTS FCVTUD FCVTUS FDIV FMAX FMIN FMUL "
+                "FNEG FQCMP FSQRT FSUB MAXS MAXU MINS MINU MODS MODU MUL OR "
+                "POPCNT ROL ROR SAR SBB SHL SHR SUB TEST XOR ",
+                " "#instruction#" "), -1);
+  string FormOperands = !cond(
+      !not(HasMemoryForm): "",
+      !ne(!find(Form, "_reg_reg"), -1): "reg_reg",
+      !ne(!find(Form, "_ea_reg"), -1): "ea_reg",
+      !ne(!find(Form, "_reg_ea"), -1): "reg_ea",
+      true: "");
+  string FormFamily =
+      !if(!empty(FormOperands), "", !subst("_"#FormOperands, "_*", Form));
+
   // A constant or an address can be made again where it is used.
   let isReMaterializable =
       !or(!ne(!find(Form, "CLR_reg"), -1), !ne(!find(Form, "PFALSE_reg"), -1),
@@ -127,4 +145,20 @@ class BedrockPseudo<dag outs, dag ins, list<dag> pattern = []> : Instruction {
   let mayLoad = 0;
   let mayStore = 0;
   let hasSideEffects = 0;
+}
+
+// The form that has the source, or the other operand, in memory.
+def getSourceInMemory : InstrMapping {
+  let FilterClass = "BedrockForm";
+  let RowFields = ["FormFamily"];
+  let ColFields = ["FormOperands"];
+  let KeyCol = ["reg_reg"];
+  let ValueCols = [["ea_reg"]];
+}
+def getDestinationInMemory : InstrMapping {
+  let FilterClass = "BedrockForm";
+  let RowFields = ["FormFamily"];
+  let ColFields = ["FormOperands"];
+  let KeyCol = ["reg_reg"];
+  let ValueCols = [["reg_ea"]];
 }
