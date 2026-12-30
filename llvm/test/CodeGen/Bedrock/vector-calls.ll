@@ -43,27 +43,26 @@ define <vscale x 4 x i32> @acrosscall(<vscale x 4 x i32> %a, <vscale x 4 x i32> 
 ; CHECK-NEXT:  ; %bb.0:
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
-; CHECK-NEXT:    sub.q 8, sp
-; CHECK-NEXT:    .cfi_def_cfa_offset 16
 ; CHECK-NEXT:    mov.q sp, r1
 ; CHECK-NEXT:    vecadd.b -1, r1
 ; CHECK-NEXT:    mov.q r1, sp
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x0e, 0x80, 0x00, 0x11, 0x10, 0x22, 0x11, 0x10, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
+; CHECK-NEXT:    .cfi_escape 0x0f, 0x0e, 0x80, 0x00, 0x11, 0x08, 0x22, 0x11, 0x10, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
 ; CHECK-NEXT:    ptrue.b p7
-; CHECK-NEXT:    vmov.b p7, v16, [sp + 8] ; vscale x 16-byte Folded Spill
+; CHECK-NEXT:    vmov.b p7, v16, [r1] ; vscale x 16-byte Folded Spill
 ; CHECK-NEXT:    .cfi_escape 0x10, 0x50, 0x0c, 0x11, 0x78, 0x22, 0x11, 0x70, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
+; CHECK-NEXT:    sub.q 8, sp
+; CHECK-NEXT:    .cfi_escape 0x0f, 0x0e, 0x80, 0x00, 0x11, 0x10, 0x22, 0x11, 0x10, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
 ; CHECK-NEXT:    vmov v1, v16
 ; CHECK-NEXT:    call g
 ; CHECK-NEXT:    ptrue.b p0
 ; CHECK-NEXT:    vadd.l p0, v16, v0
-; CHECK-NEXT:    ptrue.b p7
-; CHECK-NEXT:    vmovz.b p7, [sp + 8], v16 ; vscale x 16-byte Folded Reload
-; CHECK-NEXT:    mov.q sp, r0
-; CHECK-NEXT:    vecadd.b 1, r0
-; CHECK-NEXT:    mov.q r0, sp
-; CHECK-NEXT:    .cfi_def_cfa sp, 16
 ; CHECK-NEXT:    add.q 8, sp
-; CHECK-NEXT:    .cfi_def_cfa_offset 8
+; CHECK-NEXT:    .cfi_escape 0x0f, 0x0e, 0x80, 0x00, 0x11, 0x08, 0x22, 0x11, 0x10, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
+; CHECK-NEXT:    mov.q sp, r0
+; CHECK-NEXT:    ptrue.b p7
+; CHECK-NEXT:    vmovz.b p7, [r0++], v16 ; vscale x 16-byte Folded Reload
+; CHECK-NEXT:    mov.q r0, sp
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    ret
  %c = call <vscale x 4 x i32> @g(<vscale x 4 x i32> %a, i32 %n)
  %d = add <vscale x 4 x i32> %c, %b
@@ -76,27 +75,25 @@ define <vscale x 4 x i1> @acrossp(<vscale x 4 x i1> %a, <vscale x 4 x i1> %b) {
 ; CHECK-NEXT:  ; %bb.0:
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
-; CHECK-NEXT:    sub.q 8, sp
-; CHECK-NEXT:    .cfi_def_cfa_offset 16
 ; CHECK-NEXT:    mov.q sp, r0
 ; CHECK-NEXT:    vecadd.b -1, r0
 ; CHECK-NEXT:    mov.q r0, sp
+; CHECK-NEXT:    .cfi_escape 0x0f, 0x0e, 0x80, 0x00, 0x11, 0x08, 0x22, 0x11, 0x10, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
+; CHECK-NEXT:    pmov p8, [r0] ; vscale x 2-byte Folded Spill
+; CHECK-NEXT:    .cfi_escape 0x10, 0x68, 0x0c, 0x11, 0x78, 0x22, 0x11, 0x70, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
+; CHECK-NEXT:    sub.q 8, sp
 ; CHECK-NEXT:    .cfi_escape 0x0f, 0x0e, 0x80, 0x00, 0x11, 0x10, 0x22, 0x11, 0x10, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
-; CHECK-NEXT:    mov 7, r0
-; CHECK-NEXT:    pmov p8, [sp + r0 * pbytes + 8] ; vscale x 2-byte Folded Spill
-; CHECK-NEXT:    .cfi_escape 0x10, 0x68, 0x0c, 0x11, 0x78, 0x22, 0x11, 0x7e, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
 ; CHECK-NEXT:    pfalse p8
 ; CHECK-NEXT:    por p1, p8
 ; CHECK-NEXT:    call gp
 ; CHECK-NEXT:    pand p8, p0
-; CHECK-NEXT:    mov 7, r0
-; CHECK-NEXT:    pmov [sp + r0 * pbytes + 8], p8 ; vscale x 2-byte Folded Reload
+; CHECK-NEXT:    add.q 8, sp
+; CHECK-NEXT:    .cfi_escape 0x0f, 0x0e, 0x80, 0x00, 0x11, 0x08, 0x22, 0x11, 0x10, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
 ; CHECK-NEXT:    mov.q sp, r0
+; CHECK-NEXT:    pmov [r0], p8 ; vscale x 2-byte Folded Reload
 ; CHECK-NEXT:    vecadd.b 1, r0
 ; CHECK-NEXT:    mov.q r0, sp
-; CHECK-NEXT:    .cfi_def_cfa sp, 16
-; CHECK-NEXT:    add.q 8, sp
-; CHECK-NEXT:    .cfi_def_cfa_offset 8
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    ret
  %c = call <vscale x 4 x i1> @gp(<vscale x 4 x i1> %a)
  %d = and <vscale x 4 x i1> %c, %b
@@ -109,19 +106,18 @@ define <vscale x 4 x i32> @nine(<vscale x 4 x i32> %a) {
 ; CHECK-NEXT:  ; %bb.0:
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
-; CHECK-NEXT:    sub.q 8, sp
-; CHECK-NEXT:    .cfi_def_cfa_offset 16
 ; CHECK-NEXT:    mov.q sp, r0
 ; CHECK-NEXT:    vecadd.b -3, r0
 ; CHECK-NEXT:    mov.q r0, sp
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x0e, 0x80, 0x00, 0x11, 0x10, 0x22, 0x11, 0x30, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
-; CHECK-NEXT:    mov 7, r0
-; CHECK-NEXT:    pmov p8, [sp + r0 * pbytes + 8] ; vscale x 2-byte Folded Spill
-; CHECK-NEXT:    mov 1, r0
+; CHECK-NEXT:    .cfi_escape 0x0f, 0x0e, 0x80, 0x00, 0x11, 0x08, 0x22, 0x11, 0x30, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
+; CHECK-NEXT:    pmov p8, [r0] ; vscale x 2-byte Folded Spill
+; CHECK-NEXT:    vecadd.b 1, r0
 ; CHECK-NEXT:    ptrue.b p7
-; CHECK-NEXT:    vmov.b p7, v16, [sp + r0 * vbytes + 8] ; vscale x 16-byte Folded Spill
-; CHECK-NEXT:    .cfi_escape 0x10, 0x68, 0x0c, 0x11, 0x78, 0x22, 0x11, 0x5e, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
+; CHECK-NEXT:    vmov.b p7, v16, [r0] ; vscale x 16-byte Folded Spill
+; CHECK-NEXT:    .cfi_escape 0x10, 0x68, 0x0c, 0x11, 0x78, 0x22, 0x11, 0x50, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
 ; CHECK-NEXT:    .cfi_escape 0x10, 0x50, 0x0c, 0x11, 0x78, 0x22, 0x11, 0x60, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
+; CHECK-NEXT:    sub.q 8, sp
+; CHECK-NEXT:    .cfi_escape 0x0f, 0x0e, 0x80, 0x00, 0x11, 0x10, 0x22, 0x11, 0x30, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
 ; CHECK-NEXT:    vmov v0, v16
 ; CHECK-NEXT:    ptrue.b p8
 ; CHECK-NEXT:    mov 2, r0
@@ -138,17 +134,16 @@ define <vscale x 4 x i32> @nine(<vscale x 4 x i32> %a) {
 ; CHECK-NEXT:    vmov v16, v1
 ; CHECK-NEXT:    call h
 ; CHECK-NEXT:    vadd.l p8, v16, v0
-; CHECK-NEXT:    mov 7, r0
-; CHECK-NEXT:    pmov [sp + r0 * pbytes + 8], p8 ; vscale x 2-byte Folded Reload
-; CHECK-NEXT:    mov 1, r0
-; CHECK-NEXT:    ptrue.b p7
-; CHECK-NEXT:    vmovz.b p7, [sp + r0 * vbytes + 8], v16 ; vscale x 16-byte Folded Reload
-; CHECK-NEXT:    mov.q sp, r0
-; CHECK-NEXT:    vecadd.b 3, r0
-; CHECK-NEXT:    mov.q r0, sp
-; CHECK-NEXT:    .cfi_def_cfa sp, 16
 ; CHECK-NEXT:    add.q 8, sp
-; CHECK-NEXT:    .cfi_def_cfa_offset 8
+; CHECK-NEXT:    .cfi_escape 0x0f, 0x0e, 0x80, 0x00, 0x11, 0x08, 0x22, 0x11, 0x30, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
+; CHECK-NEXT:    mov.q sp, r0
+; CHECK-NEXT:    pmov [r0], p8 ; vscale x 2-byte Folded Reload
+; CHECK-NEXT:    vecadd.b 1, r0
+; CHECK-NEXT:    ptrue.b p7
+; CHECK-NEXT:    vmovz.b p7, [r0], v16 ; vscale x 16-byte Folded Reload
+; CHECK-NEXT:    vecadd.b 2, r0
+; CHECK-NEXT:    mov.q r0, sp
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    ret
  %c = call <vscale x 4 x i32> @h(<vscale x 4 x i32> %a, <vscale x 4 x i32> %a, <vscale x 4 x i32> %a, <vscale x 4 x i32> %a, <vscale x 4 x i32> %a, <vscale x 4 x i32> %a, <vscale x 4 x i32> %a, <vscale x 4 x i32> %a, <vscale x 4 x i32> %a)
  %d = add <vscale x 4 x i32> %c, %a

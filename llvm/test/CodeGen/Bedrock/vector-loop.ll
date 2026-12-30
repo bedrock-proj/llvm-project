@@ -214,19 +214,20 @@ define void @spill(ptr %d, i64 %n) vscale_range(1,16) {
 ; CHECK-NEXT:    push r10
 ; CHECK-NEXT:    .cfi_def_cfa_offset 32
 ; CHECK-NEXT:    .cfi_offset r10, -32
-; CHECK-NEXT:    sub.q 32, sp
-; CHECK-NEXT:    .cfi_def_cfa_offset 64
+; CHECK-NEXT:    sub.q 8, sp
+; CHECK-NEXT:    .cfi_def_cfa_offset 40
 ; CHECK-NEXT:    mov.q sp, r8
 ; CHECK-NEXT:    vecadd.b -2, r8
 ; CHECK-NEXT:    mov.q r8, sp
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x0f, 0x80, 0x00, 0x11, 0xc0, 0x00, 0x22, 0x11, 0x20, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
-; CHECK-NEXT:    mov 7, r2
-; CHECK-NEXT:    pmov p8, [sp + r2 * pbytes + 24] ; vscale x 2-byte Folded Spill
-; CHECK-NEXT:    mov 1, r2
+; CHECK-NEXT:    .cfi_escape 0x0f, 0x0e, 0x80, 0x00, 0x11, 0x28, 0x22, 0x11, 0x20, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
+; CHECK-NEXT:    pmov p8, [r8] ; vscale x 2-byte Folded Spill
+; CHECK-NEXT:    vecadd.b 1, r8
 ; CHECK-NEXT:    ptrue.b p7
-; CHECK-NEXT:    vmov.b p7, v16, [sp + r2 * vbytes + 24] ; vscale x 16-byte Folded Spill
-; CHECK-NEXT:    .cfi_escape 0x10, 0x68, 0x0c, 0x11, 0x58, 0x22, 0x11, 0x6e, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
+; CHECK-NEXT:    vmov.b p7, v16, [r8] ; vscale x 16-byte Folded Spill
+; CHECK-NEXT:    .cfi_escape 0x10, 0x68, 0x0c, 0x11, 0x58, 0x22, 0x11, 0x60, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
 ; CHECK-NEXT:    .cfi_escape 0x10, 0x50, 0x0c, 0x11, 0x58, 0x22, 0x11, 0x70, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
+; CHECK-NEXT:    sub.q 24, sp
+; CHECK-NEXT:    .cfi_escape 0x0f, 0x0f, 0x80, 0x00, 0x11, 0xc0, 0x00, 0x22, 0x11, 0x20, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
 ; CHECK-NEXT:    mov.q r1, r8
 ; CHECK-NEXT:    mov.q r0, r9
 ; CHECK-NEXT:    testjeq.q r8, r8, .LBB4_4
@@ -243,16 +244,16 @@ define void @spill(ptr %d, i64 %n) vscale_range(1,16) {
 ; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
 ; CHECK-NEXT:    ploop.b r8, r10, p8, .LBB4_2
 ; CHECK-NEXT:  .LBB4_4: ; %exit
-; CHECK-NEXT:    mov 7, r0
-; CHECK-NEXT:    pmov [sp + r0 * pbytes + 24], p8 ; vscale x 2-byte Folded Reload
-; CHECK-NEXT:    mov 1, r0
-; CHECK-NEXT:    ptrue.b p7
-; CHECK-NEXT:    vmovz.b p7, [sp + r0 * vbytes + 24], v16 ; vscale x 16-byte Folded Reload
+; CHECK-NEXT:    add.q 24, sp
+; CHECK-NEXT:    .cfi_escape 0x0f, 0x0e, 0x80, 0x00, 0x11, 0x28, 0x22, 0x11, 0x20, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
 ; CHECK-NEXT:    mov.q sp, r8
-; CHECK-NEXT:    vecadd.b 2, r8
+; CHECK-NEXT:    pmov [r8], p8 ; vscale x 2-byte Folded Reload
+; CHECK-NEXT:    vecadd.b 1, r8
+; CHECK-NEXT:    ptrue.b p7
+; CHECK-NEXT:    vmovz.b p7, [r8++], v16 ; vscale x 16-byte Folded Reload
 ; CHECK-NEXT:    mov.q r8, sp
-; CHECK-NEXT:    .cfi_def_cfa sp, 64
-; CHECK-NEXT:    add.q 32, sp
+; CHECK-NEXT:    .cfi_def_cfa sp, 40
+; CHECK-NEXT:    add.q 8, sp
 ; CHECK-NEXT:    .cfi_def_cfa_offset 32
 ; CHECK-NEXT:    pop r10
 ; CHECK-NEXT:    .cfi_def_cfa_offset 24
@@ -299,28 +300,26 @@ define void @perhaps_none(ptr %d, i64 %n) vscale_range(1,16) {
 ; CHECK-NEXT:    push r12
 ; CHECK-NEXT:    .cfi_def_cfa_offset 48
 ; CHECK-NEXT:    .cfi_offset r12, -48
-; CHECK-NEXT:    sub.q 32, sp
-; CHECK-NEXT:    .cfi_def_cfa_offset 80
+; CHECK-NEXT:    sub.q 8, sp
+; CHECK-NEXT:    .cfi_def_cfa_offset 56
 ; CHECK-NEXT:    mov.q sp, r8
 ; CHECK-NEXT:    vecadd.b -4, r8
 ; CHECK-NEXT:    mov.q r8, sp
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x10, 0x80, 0x00, 0x11, 0xd0, 0x00, 0x22, 0x11, 0xc0, 0x00, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
-; CHECK-NEXT:    mov 7, r2
-; CHECK-NEXT:    pmov p8, [sp + r2 * pbytes + 24] ; vscale x 2-byte Folded Spill
-; CHECK-NEXT:    mov 6, r2
-; CHECK-NEXT:    pmov p9, [sp + r2 * pbytes + 24] ; vscale x 2-byte Folded Spill
-; CHECK-NEXT:    mov 3, r2
+; CHECK-NEXT:    .cfi_escape 0x0f, 0x0f, 0x80, 0x00, 0x11, 0x38, 0x22, 0x11, 0xc0, 0x00, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
+; CHECK-NEXT:    pmov p8, [r8++] ; vscale x 2-byte Folded Spill
+; CHECK-NEXT:    pmov p9, [r8] ; vscale x 2-byte Folded Spill
+; CHECK-NEXT:    vecadd.q 7, r8
 ; CHECK-NEXT:    ptrue.b p7
-; CHECK-NEXT:    vmov.b p7, v16, [sp + r2 * vbytes + 24] ; vscale x 16-byte Folded Spill
-; CHECK-NEXT:    mov 2, r2
-; CHECK-NEXT:    vmov.b p7, v17, [sp + r2 * vbytes + 24] ; vscale x 16-byte Folded Spill
-; CHECK-NEXT:    mov 1, r2
-; CHECK-NEXT:    vmov.b p7, v18, [sp + r2 * vbytes + 24] ; vscale x 16-byte Folded Spill
-; CHECK-NEXT:    .cfi_escape 0x10, 0x68, 0x0c, 0x11, 0x48, 0x22, 0x11, 0x4e, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
-; CHECK-NEXT:    .cfi_escape 0x10, 0x69, 0x0c, 0x11, 0x48, 0x22, 0x11, 0x4c, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
-; CHECK-NEXT:    .cfi_escape 0x10, 0x50, 0x0c, 0x11, 0x48, 0x22, 0x11, 0x70, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
+; CHECK-NEXT:    vmov.b p7, v16, [r8++] ; vscale x 16-byte Folded Spill
+; CHECK-NEXT:    vmov.b p7, v17, [r8++] ; vscale x 16-byte Folded Spill
+; CHECK-NEXT:    vmov.b p7, v18, [r8] ; vscale x 16-byte Folded Spill
+; CHECK-NEXT:    .cfi_escape 0x10, 0x68, 0x0c, 0x11, 0x48, 0x22, 0x11, 0x40, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
+; CHECK-NEXT:    .cfi_escape 0x10, 0x69, 0x0c, 0x11, 0x48, 0x22, 0x11, 0x42, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
+; CHECK-NEXT:    .cfi_escape 0x10, 0x50, 0x0c, 0x11, 0x48, 0x22, 0x11, 0x50, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
 ; CHECK-NEXT:    .cfi_escape 0x10, 0x51, 0x0c, 0x11, 0x48, 0x22, 0x11, 0x60, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
-; CHECK-NEXT:    .cfi_escape 0x10, 0x52, 0x0c, 0x11, 0x48, 0x22, 0x11, 0x50, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
+; CHECK-NEXT:    .cfi_escape 0x10, 0x52, 0x0c, 0x11, 0x48, 0x22, 0x11, 0x70, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
+; CHECK-NEXT:    sub.q 24, sp
+; CHECK-NEXT:    .cfi_escape 0x0f, 0x10, 0x80, 0x00, 0x11, 0xd0, 0x00, 0x22, 0x11, 0xc0, 0x00, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
 ; CHECK-NEXT:    mov.q r1, r8
 ; CHECK-NEXT:    mov.q r0, r9
 ; CHECK-NEXT:    vecnt.b r10
@@ -363,22 +362,19 @@ define void @perhaps_none(ptr %d, i64 %n) vscale_range(1,16) {
 ; CHECK-NEXT:    test.l 1, r0
 ; CHECK-NEXT:    jne .LBB5_1
 ; CHECK-NEXT:  ; %bb.2: ; %exit
-; CHECK-NEXT:    mov 7, r0
-; CHECK-NEXT:    pmov [sp + r0 * pbytes + 24], p8 ; vscale x 2-byte Folded Reload
-; CHECK-NEXT:    mov 6, r0
-; CHECK-NEXT:    pmov [sp + r0 * pbytes + 24], p9 ; vscale x 2-byte Folded Reload
-; CHECK-NEXT:    mov 3, r0
-; CHECK-NEXT:    ptrue.b p7
-; CHECK-NEXT:    vmovz.b p7, [sp + r0 * vbytes + 24], v16 ; vscale x 16-byte Folded Reload
-; CHECK-NEXT:    mov 2, r0
-; CHECK-NEXT:    vmovz.b p7, [sp + r0 * vbytes + 24], v17 ; vscale x 16-byte Folded Reload
-; CHECK-NEXT:    mov 1, r0
-; CHECK-NEXT:    vmovz.b p7, [sp + r0 * vbytes + 24], v18 ; vscale x 16-byte Folded Reload
+; CHECK-NEXT:    add.q 24, sp
+; CHECK-NEXT:    .cfi_escape 0x0f, 0x0f, 0x80, 0x00, 0x11, 0x38, 0x22, 0x11, 0xc0, 0x00, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
 ; CHECK-NEXT:    mov.q sp, r8
-; CHECK-NEXT:    vecadd.b 4, r8
+; CHECK-NEXT:    pmov [r8++], p8 ; vscale x 2-byte Folded Reload
+; CHECK-NEXT:    pmov [r8], p9 ; vscale x 2-byte Folded Reload
+; CHECK-NEXT:    vecadd.q 7, r8
+; CHECK-NEXT:    ptrue.b p7
+; CHECK-NEXT:    vmovz.b p7, [r8++], v16 ; vscale x 16-byte Folded Reload
+; CHECK-NEXT:    vmovz.b p7, [r8++], v17 ; vscale x 16-byte Folded Reload
+; CHECK-NEXT:    vmovz.b p7, [r8++], v18 ; vscale x 16-byte Folded Reload
 ; CHECK-NEXT:    mov.q r8, sp
-; CHECK-NEXT:    .cfi_def_cfa sp, 80
-; CHECK-NEXT:    add.q 32, sp
+; CHECK-NEXT:    .cfi_def_cfa sp, 56
+; CHECK-NEXT:    add.q 8, sp
 ; CHECK-NEXT:    .cfi_def_cfa_offset 48
 ; CHECK-NEXT:    pop r12
 ; CHECK-NEXT:    .cfi_def_cfa_offset 40
