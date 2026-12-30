@@ -83,6 +83,21 @@ public:
     return isLegalMaskedLoad(Ty, Alignment, AddressSpace, MaskKind);
   }
 
+  // BedrockGatherScatter does any of them, and the cost says which are good.
+  bool isLegalMaskedGather(Type *Ty, Align Alignment) const override {
+    return !isa<FixedVectorType>(Ty) &&
+           isElementTypeLegalForScalableVector(Ty->getScalarType());
+  }
+  bool isLegalMaskedScatter(Type *Ty, Align Alignment) const override {
+    return isLegalMaskedGather(Ty, Alignment);
+  }
+  bool enableInterleavedAccessVectorization() const override {
+    return ST->hasVECTOR();
+  }
+  bool enableMaskedInterleavedAccessVectorization() const override {
+    return ST->hasVECTOR();
+  }
+
   // PLOOP makes the mask of an iteration, so no scalar loop follows for the
   // elements that do not fill a vector.
   bool preferPredicateOverEpilogue(TailFoldingInfo *TFI) const override {
@@ -131,6 +146,10 @@ public:
   InstructionCost
   getMemIntrinsicInstrCost(const MemIntrinsicCostAttributes &MICA,
                            TTI::TargetCostKind CostKind) const override;
+  InstructionCost getInterleavedMemoryOpCost(
+      unsigned Opcode, Type *Ty, unsigned Factor, ArrayRef<unsigned> Indices,
+      Align Alignment, unsigned AddressSpace, TTI::TargetCostKind CostKind,
+      bool UseMaskForCond, bool UseMaskForGaps) const override;
   InstructionCost getCastInstrCost(unsigned Opcode, Type *Dst, Type *Src,
                                    TTI::CastContextHint CCH,
                                    TTI::TargetCostKind CostKind,

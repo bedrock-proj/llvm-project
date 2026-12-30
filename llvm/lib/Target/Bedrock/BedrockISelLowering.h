@@ -75,6 +75,9 @@ public:
            !isTypeLegal(VT);
   }
   SDValue PerformDAGCombine(SDNode *N, DAGCombinerInfo &DCI) const override;
+  bool getTgtMemIntrinsic(IntrinsicInfo &Info, const CallBase &I,
+                          MachineFunction &MF,
+                          unsigned Intrinsic) const override;
   void finalizeLowering(MachineFunction &MF) const override;
   void ReplaceNodeResults(SDNode *N, SmallVectorImpl<SDValue> &Results,
                           SelectionDAG &DAG) const override;

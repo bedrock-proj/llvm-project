@@ -10,6 +10,8 @@
 #include "llvm/Analysis/LoopInfo.h"
 #include "llvm/Analysis/ScalarEvolution.h"
 #include "llvm/Analysis/ScalarEvolutionExpressions.h"
+#include "llvm/Analysis/ValueTracking.h"
+#include "llvm/IR/GetElementPtrTypeIterator.h"
 #include "llvm/IR/PatternMatch.h"
 #include "llvm/Transforms/Utils/ScalarEvolutionExpander.h"
 
@@ -92,9 +94,8 @@ BedrockTTIImpl::getVectorRegisters(Type *Ty) const {
   auto *VT = dyn_cast<ScalableVectorType>(Ty);
   if (!VT || !isElementTypeLegalForScalableVector(VT->getElementType()))
     return std::nullopt;
-  // An integer can be in a wider element. A floating-point value cannot.
-  unsigned Bits = VT->getElementType()->isFloatTy() ? 32 : 64;
-  if (VT->getMinNumElements() * Bits < 128)
+  // A narrow value can be in a 64-bit element.
+  if (VT->getMinNumElements() < 2)
     return std::nullopt;
   return getTypeLegalizationCost(Ty).first;
 }
@@ -213,6 +214,132 @@ bool BedrockTTIImpl::isProfitableToSinkOperands(
   return false;
 }
 
+namespace {
+/// How a scalar value changes from one iteration of a loop to the next.
+struct Variation {
+  enum { Fixed, Series, Any } Form = Fixed;
+  int64_t Step = 0;  // Of a series, or 0 where it is not a constant.
+  unsigned Bits = 0; // The signed bits that hold any value.
+};
+} // end anonymous namespace
+
+/// The loop of an access is not known here. A value from another block that is
+/// no phi is taken for one from outside of it.
+static Variation getVariation(const Value *V, const Instruction &Access,
+                              unsigned Depth = 0) {
+  unsigned Width = V->getType()->isPointerTy()
+                       ? 64
+                       : V->getType()->getScalarSizeInBits();
+  auto *I = dyn_cast<Instruction>(V);
+  Variation Other{Variation::Any, 0, Width};
+  if (!I)
+    return {Variation::Fixed, 0, Width};
+  if (Depth == 8)
+    return Other;
+  const Value *X, *Y;
+  const APInt *C;
+  if (auto *Phi = dyn_cast<PHINode>(I)) {
+    BinaryOperator *Next;
+    Value *Start, *Step;
+    if (!matchSimpleRecurrence(Phi, Next, Start, Step) ||
+        Next->getOpcode() != Instruction::Add)
+      return Other;
+    return {Variation::Series,
+            match(Step, m_APInt(C)) && C->isSignedIntN(32) ? C->getSExtValue()
+                                                           : 0,
+            Width};
+  }
+  if (match(I, m_ZExtOrSExt(m_Value(X)))) {
+    Variation From = getVariation(X, Access, Depth + 1);
+    if (isa<ZExtInst>(I))
+      ++From.Bits;
+    return From;
+  }
+  if (match(I, m_Not(m_Value(X)))) {
+    Variation From = getVariation(X, Access, Depth + 1);
+    From.Step = -From.Step;
+    return From;
+  }
+  if (match(I, m_AddLike(m_Value(X), m_Value(Y))) ||
+      match(I, m_Sub(m_Value(X), m_Value(Y)))) {
+    Variation A = getVariation(X, Access, Depth + 1);
+    Variation B = getVariation(Y, Access, Depth + 1);
+    if (I->getOpcode() == Instruction::Sub)
+      B.Step = -B.Step;
+    if (A.Form == Variation::Fixed)
+      std::swap(A, B);
+    if (B.Form != Variation::Fixed)
+      return Other;
+    // Only in 64 bits, a fixed number goes to the base.
+    if (Width != 64)
+      A.Bits = std::min(std::max(A.Bits, B.Bits) + 1, Width);
+    return A;
+  }
+  if (match(I, m_Shl(m_Value(X), m_APInt(C))) && C->ult(32)) {
+    Variation From = getVariation(X, Access, Depth + 1);
+    From.Step <<= C->getZExtValue();
+    return From;
+  }
+  if (match(I, m_Mul(m_Value(X), m_Value(Y)))) {
+    Variation A = getVariation(X, Access, Depth + 1);
+    Variation B = getVariation(Y, Access, Depth + 1);
+    if (A.Form == Variation::Fixed && B.Form != Variation::Fixed) {
+      std::swap(A, B);
+      std::swap(X, Y);
+    }
+    if (B.Form != Variation::Fixed)
+      return Other;
+    A.Step = match(Y, m_APInt(C)) && C->isSignedIntN(16)
+                 ? A.Step * C->getSExtValue()
+                 : 0;
+    return A;
+  }
+  return I->getParent() == Access.getParent() ? Other
+                                              : Variation{Variation::Fixed, 0,
+                                                          Width};
+}
+
+/// If VGATHER or VSCATTER can do the access. BedrockGatherScatter tells it from
+/// the vectors, and has a loop for the others.
+static bool hasElementAddresses(const Value *Ptr, const Instruction *Access,
+                                unsigned Bits, bool IsStore,
+                                const DataLayout &DL) {
+  if (!Ptr || !Access)
+    return false;
+  Variation Whole;
+  uint64_t Size = 1;
+  while (auto *GEP = dyn_cast<GEPOperator>(Ptr)) {
+    for (gep_type_iterator It = gep_type_begin(GEP), End = gep_type_end(GEP);
+         It != End; ++It) {
+      Variation Index = getVariation(It.getOperand(), *Access);
+      TypeSize Step = It.getSequentialElementStride(DL);
+      if (Index.Form == Variation::Fixed)
+        continue;
+      if (Step.isScalable() || Whole.Form == Variation::Any ||
+          (Index.Form == Variation::Any && Whole.Form != Variation::Fixed))
+        return false;
+      Size = Step.getFixedValue();
+      Index.Step *= Size;
+      // One of two strides that is not known leaves the sum unknown.
+      if (Whole.Form == Variation::Series)
+        Index.Step = Index.Step && Whole.Step ? Index.Step + Whole.Step : 0;
+      Whole = Index;
+    }
+    Ptr = GEP->getPointerOperand();
+  }
+  Variation Base = getVariation(Ptr, *Access);
+  if (Base.Form == Variation::Any)
+    return !IsStore && Bits == 64;
+  if (Whole.Form != Variation::Any)
+    return !IsStore || uint64_t(std::abs(Whole.Step)) >= Bits / 8;
+  // The indices are as wide as the elements.
+  if (IsStore || Base.Form != Variation::Fixed)
+    return false;
+  if (Size == Bits / 8)
+    return Bits == 64 || Whole.Bits <= Bits + 1;
+  return Bits == 64 || Whole.Bits + Log2_64_Ceil(Size) <= Bits;
+}
+
 InstructionCost BedrockTTIImpl::getMemIntrinsicInstrCost(
     const MemIntrinsicCostAttributes &MICA,
     TTI::TargetCostKind CostKind) const {
@@ -229,9 +356,43 @@ InstructionCost BedrockTTIImpl::getMemIntrinsicInstrCost(
       return *Registers + (Element > Memory ? Log2_32(Element / Memory) : 0);
     }
     return InstructionCost::getInvalid();
+  // An access for each element, and the registers that they start with.
+  case Intrinsic::masked_gather:
+  case Intrinsic::masked_scatter: {
+    auto *VT = cast<ScalableVectorType>(MICA.getDataType());
+    auto Registers = getVectorRegisters(VT);
+    if (!Registers ||
+        !hasElementAddresses(MICA.getPointer(), MICA.getInst(),
+                             DL.getTypeSizeInBits(VT->getElementType()),
+                             MICA.getID() == Intrinsic::masked_scatter, DL))
+      return InstructionCost::getInvalid();
+    return VT->getMinNumElements() * *getVScaleForTuning() + *Registers * 2;
+  }
   default:
     return InstructionCost::getInvalid();
   }
+}
+
+/// The accesses to the whole group, and a zip of each register for each time
+/// that the number of its parts is halved.
+InstructionCost BedrockTTIImpl::getInterleavedMemoryOpCost(
+    unsigned Opcode, Type *Ty, unsigned Factor, ArrayRef<unsigned> Indices,
+    Align Alignment, unsigned AddressSpace, TTI::TargetCostKind CostKind,
+    bool UseMaskForCond, bool UseMaskForGaps) const {
+  auto *VT = dyn_cast<ScalableVectorType>(Ty);
+  if (!VT)
+    return BaseT::getInterleavedMemoryOpCost(Opcode, Ty, Factor, Indices,
+                                             Alignment, AddressSpace, CostKind,
+                                             UseMaskForCond, UseMaskForGaps);
+  if (!isPowerOf2_32(Factor) || Factor > 8 || UseMaskForGaps)
+    return InstructionCost::getInvalid();
+  auto Whole = getVectorRegisters(VT);
+  auto Part = getVectorRegisters(ScalableVectorType::get(
+      VT->getElementType(), VT->getMinNumElements() / Factor));
+  if (!Whole || !Part)
+    return InstructionCost::getInvalid();
+  InstructionCost Zips = *Part * Factor * Log2_32(Factor);
+  return *Whole + Zips + (UseMaskForCond ? Zips : 0);
 }
 
 /// Each step to elements of two times or half the size is one instruction for
@@ -267,11 +428,14 @@ InstructionCost BedrockTTIImpl::getCastInstrCost(unsigned Opcode, Type *Dst,
   case Instruction::SIToFP:
   case Instruction::UIToFP: {
     // An integer of another size changes to that of the floating-point type.
-    bool ToFloat = Dst->getScalarType()->isFloatingPointTy();
-    if ((ToFloat ? FromBits : ToBits) > (ToFloat ? ToBits : FromBits))
+    if (ToBits == 1)
       return InstructionCost::getInvalid();
     return Registers * (Steps + 1);
   }
+  // The elements go to 64-bit containers, or come from there.
+  case Instruction::FPExt:
+  case Instruction::FPTrunc:
+    return *From == *To ? Registers : Registers * 2;
   default:
     return InstructionCost::getInvalid();
   }
@@ -293,6 +457,10 @@ InstructionCost BedrockTTIImpl::getShuffleCost(
     return 1;
   case TTI::SK_Reverse:
     return *Registers;
+  case TTI::SK_Splice:
+    if (SrcTy->getElementType()->isIntegerTy(1))
+      return InstructionCost::getInvalid();
+    return *Registers * 3;
   default:
     return InstructionCost::getInvalid();
   }

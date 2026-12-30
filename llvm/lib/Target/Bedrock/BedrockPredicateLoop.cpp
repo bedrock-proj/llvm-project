@@ -116,14 +116,34 @@ static bool isUsedOutside(const Instruction &I, const Loop &L) {
   });
 }
 
-/// If each element of V is 0 where the one of Mask is.
+/// If V has no element where Mask has none.
 static bool isWithin(Value *V, const PHINode &Mask) {
   Value *X, *Y;
   if (match(V, m_VecReverse(m_Value(X))))
     return isWithin(X, Mask);
   if (match(V, m_LogicalAnd(m_Value(X), m_Value(Y))))
     return isWithin(X, Mask) || isWithin(Y, Mask);
+  if (auto *II = dyn_cast<IntrinsicInst>(V);
+      II && Intrinsic::getInterleaveIntrinsicID(II->arg_size()) ==
+                II->getIntrinsicID())
+    return all_of(II->args(),
+                  [&](Value *Part) { return isWithin(Part, Mask); });
   return V == &Mask;
+}
+
+/// The mask of the elements that I writes, if it writes nothing else.
+static Value *getWrittenMask(const Instruction &I) {
+  auto *II = dyn_cast<IntrinsicInst>(&I);
+  if (!II)
+    return nullptr;
+  switch (II->getIntrinsicID()) {
+  case Intrinsic::masked_store:
+    return II->getArgOperand(2);
+  case Intrinsic::bedrock_scatter_stride:
+    return II->getArgOperand(3);
+  default:
+    return nullptr;
+  }
 }
 
 /// If an iteration whose mask has no element changes nothing: it only writes
@@ -135,9 +155,8 @@ static bool doesNothingWithoutElement(const Loop &L, const PHINode &Mask) {
         return false;
       if (!I.mayHaveSideEffects())
         continue;
-      auto *Store = dyn_cast<IntrinsicInst>(&I);
-      if (!Store || Store->getIntrinsicID() != Intrinsic::masked_store ||
-          !isWithin(Store->getArgOperand(2), Mask))
+      Value *Written = getWrittenMask(I);
+      if (!Written || !isWithin(Written, Mask))
         return false;
     }
   return true;

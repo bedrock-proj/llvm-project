@@ -30,6 +30,7 @@ LLVMInitializeBedrockTarget() {
   initializeBedrockAddressUpdatePass(PR);
   initializeBedrockAsmPrinterPass(PR);
   initializeBedrockCompareJumpPass(PR);
+  initializeBedrockGatherScatterPass(PR);
   initializeBedrockLoopBoundPass(PR);
   initializeBedrockPredicateLoopPass(PR);
   initializeBedrockZeroExtensionPass(PR);
@@ -105,6 +106,7 @@ public:
 
   void addIRPasses() override {
     addPass(createAtomicExpandLegacyPass());
+    addPass(createBedrockGatherScatterPass());
     if (getOptLevel() != CodeGenOptLevel::None) {
       // Before the pass that chooses the addresses of loops.
       addPass(createBedrockPredicateLoopPass());

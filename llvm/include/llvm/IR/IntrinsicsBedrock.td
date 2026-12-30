@@ -25,6 +25,26 @@ let TargetPrefix = "bedrock" in {
       Intrinsic<[llvm_i64_ty, llvm_i64_ty, llvm_anyvector_ty],
                 [llvm_i64_ty, llvm_i64_ty, LLVMMatchType<0>], [IntrNoMem]>;
 
+  // VGATHER and VSCATTER until no element is pending. The address of element I is
+  // the base and I strides, or the base and index I, which is unsigned and
+  // counts elements when it is scaled, and signed bytes when it is not.
+  def int_bedrock_gather_stride :
+      Intrinsic<[llvm_anyvector_ty],
+                [llvm_ptr_ty, llvm_i64_ty,
+                 LLVMScalarOrSameVectorWidth<0, llvm_i1_ty>, LLVMMatchType<0>],
+                [IntrReadMem, IntrNoCallback, IntrWillReturn]>;
+  def int_bedrock_gather_index :
+      Intrinsic<[llvm_anyvector_ty],
+                [llvm_ptr_ty, LLVMVectorOfBitcastsToInt<0>, llvm_i1_ty,
+                 LLVMScalarOrSameVectorWidth<0, llvm_i1_ty>, LLVMMatchType<0>],
+                [IntrReadMem, IntrNoCallback, IntrWillReturn,
+                 ImmArg<ArgIndex<2>>]>;
+  def int_bedrock_scatter_stride :
+      Intrinsic<[],
+                [llvm_anyvector_ty, llvm_ptr_ty, llvm_i64_ty,
+                 LLVMScalarOrSameVectorWidth<0, llvm_i1_ty>],
+                [IntrWriteMem, IntrNoCallback, IntrWillReturn]>;
+
   def int_bedrock_write_status :
       Intrinsic<[], [llvm_i64_ty], [IntrNoMem, IntrHasSideEffects]>;
   def int_bedrock_read_control_register :

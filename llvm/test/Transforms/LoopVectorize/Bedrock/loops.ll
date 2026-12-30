@@ -113,9 +113,9 @@ exit:
   ret void
 }
 
-; There is no conversion between the elements of these sizes in a loop yet.
+; A float is in a 64-bit container where a double is in the loop too.
 ; CHECK-LABEL: define void @wider(
-; CHECK-NOT: <vscale
+; CHECK: fpext <vscale x 2 x float> {{.*}} to <vscale x 2 x double>
 ; CHECK: ret void
 define void @wider(ptr noalias %d, ptr noalias %a, ptr noalias %b, i64 %n) #0 {
 entry:
@@ -166,5 +166,153 @@ exit:
 }
 
 declare i32 @llvm.sshl.sat.i32(i32, i32)
+
+
+; Elements at a stride.
+; CHECK-LABEL: define void @apart(
+; CHECK: call <vscale x 4 x i32> @llvm.masked.gather
+; CHECK: call void @llvm.masked.scatter
+; CHECK: ret void
+define void @apart(ptr noalias %d, ptr noalias %a, ptr noalias %b, i64 %n) #0 {
+entry:
+  br label %loop
+
+loop:
+  %i = phi i64 [ 0, %entry ], [ %next, %loop ]
+  %j = mul nuw nsw i64 %i, 3
+  %pa = getelementptr inbounds i32, ptr %a, i64 %j
+  %x = load i32, ptr %pa
+  %pd = getelementptr inbounds i32, ptr %d, i64 %j
+  store i32 %x, ptr %pd
+  %next = add nuw nsw i64 %i, 1
+  %end = icmp eq i64 %next, %n
+  br i1 %end, label %exit, label %loop
+
+exit:
+  ret void
+}
+
+; All elements of a group come from whole vectors.
+; CHECK-LABEL: define void @pairs(
+; CHECK: call { <vscale x 4 x i32>, <vscale x 4 x i32> } @llvm.vector.deinterleave2
+; CHECK: ret void
+define void @pairs(ptr noalias %d, ptr noalias %a, ptr noalias %b, i64 %n) #0 {
+entry:
+  br label %loop
+
+loop:
+  %i = phi i64 [ 0, %entry ], [ %next, %loop ]
+  %j = shl nuw nsw i64 %i, 1
+  %pa = getelementptr inbounds i32, ptr %a, i64 %j
+  %x = load i32, ptr %pa
+  %k = or disjoint i64 %j, 1
+  %pb = getelementptr inbounds i32, ptr %a, i64 %k
+  %y = load i32, ptr %pb
+  %z = add i32 %x, %y
+  %pd = getelementptr inbounds i32, ptr %d, i64 %i
+  store i32 %z, ptr %pd
+  %next = add nuw nsw i64 %i, 1
+  %end = icmp eq i64 %next, %n
+  br i1 %end, label %exit, label %loop
+
+exit:
+  ret void
+}
+
+; An index is as wide as the elements.
+; CHECK-LABEL: define void @table(
+; CHECK: call <vscale x 4 x i32> @llvm.masked.gather
+; CHECK: ret void
+define void @table(ptr noalias %d, ptr noalias %a, ptr noalias %b, i64 %n) #0 {
+entry:
+  br label %loop
+
+loop:
+  %i = phi i64 [ 0, %entry ], [ %next, %loop ]
+  %pb = getelementptr inbounds i32, ptr %b, i64 %i
+  %x = load i32, ptr %pb
+  %j = sext i32 %x to i64
+  %pa = getelementptr inbounds i32, ptr %a, i64 %j
+  %y = load i32, ptr %pa
+  %pd = getelementptr inbounds i32, ptr %d, i64 %i
+  store i32 %y, ptr %pd
+  %next = add nuw nsw i64 %i, 1
+  %end = icmp eq i64 %next, %n
+  br i1 %end, label %exit, label %loop
+
+exit:
+  ret void
+}
+
+; An index is wider than the elements.
+; CHECK-LABEL: define void @wide_table(
+; CHECK-NOT: <vscale
+; CHECK: ret void
+define void @wide_table(ptr noalias %d, ptr noalias %a, ptr noalias %b, i64 %n) #0 {
+entry:
+  br label %loop
+
+loop:
+  %i = phi i64 [ 0, %entry ], [ %next, %loop ]
+  %pb = getelementptr inbounds i64, ptr %b, i64 %i
+  %j = load i64, ptr %pb
+  %pa = getelementptr inbounds i32, ptr %a, i64 %j
+  %y = load i32, ptr %pa
+  %pd = getelementptr inbounds i32, ptr %d, i64 %i
+  store i32 %y, ptr %pd
+  %next = add nuw nsw i64 %i, 1
+  %end = icmp eq i64 %next, %n
+  br i1 %end, label %exit, label %loop
+
+exit:
+  ret void
+}
+
+; VSCATTER has no order, and two indices can be the same.
+; CHECK-LABEL: define void @scattered(
+; CHECK-NOT: <vscale
+; CHECK: ret void
+define void @scattered(ptr noalias %d, ptr noalias %a, ptr noalias %b, i64 %n) #0 {
+entry:
+  br label %loop
+
+loop:
+  %i = phi i64 [ 0, %entry ], [ %next, %loop ]
+  %pb = getelementptr inbounds i32, ptr %b, i64 %i
+  %x = load i32, ptr %pb
+  %j = sext i32 %x to i64
+  %pd = getelementptr inbounds i32, ptr %d, i64 %j
+  store i32 %x, ptr %pd
+  %next = add nuw nsw i64 %i, 1
+  %end = icmp eq i64 %next, %n
+  br i1 %end, label %exit, label %loop
+
+exit:
+  ret void
+}
+
+; The element of the iteration before.
+; CHECK-LABEL: define void @before(
+; CHECK: call <vscale x 4 x i32> @llvm.vector.splice.right
+; CHECK: ret void
+define void @before(ptr noalias %d, ptr noalias %a, ptr noalias %b, i64 %n) #0 {
+entry:
+  br label %loop
+
+loop:
+  %i = phi i64 [ 0, %entry ], [ %next, %loop ]
+  %last = phi i32 [ 7, %entry ], [ %x, %loop ]
+  %pa = getelementptr inbounds i32, ptr %a, i64 %i
+  %x = load i32, ptr %pa
+  %y = sub i32 %x, %last
+  %pd = getelementptr inbounds i32, ptr %d, i64 %i
+  store i32 %y, ptr %pd
+  %next = add nuw nsw i64 %i, 1
+  %end = icmp eq i64 %next, %n
+  br i1 %end, label %exit, label %loop
+
+exit:
+  ret void
+}
 
 attributes #0 = { vscale_range(1,16) "target-features"="+vector,+vectorfp" }

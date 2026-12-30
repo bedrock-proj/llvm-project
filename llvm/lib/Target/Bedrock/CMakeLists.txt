@@ -21,6 +21,7 @@ add_llvm_target(BedrockCodeGen
   BedrockCallingConv.cpp
   BedrockCompareJump.cpp
   BedrockFrameLowering.cpp
+  BedrockGatherScatter.cpp
   BedrockInstrInfo.cpp
   BedrockISelDAGToDAG.cpp
   BedrockISelLowering.cpp

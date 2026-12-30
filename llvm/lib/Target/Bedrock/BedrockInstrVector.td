@@ -21,10 +21,45 @@ foreach Name = ["ZIPLO", "ZIPHI", "UZIPLO", "UZIPHI"] in
   def Bedrock#Name : SDNode<"BedrockISD::"#Name, SDTypeProfile<1, 2, [SDTCisVec<0>, SDTCisSameAs<0, 1>,
                                     SDTCisSameAs<0, 2>]>>;
 
+// The elements from a number on of two vectors that follow each other, and a
+// vector whose elements have moved up by a number, with zeros below them.
+def BedrockSLICE : SDNode<"BedrockISD::SLICE",
+                          SDTypeProfile<1, 3, [SDTCisVec<0>, SDTCisSameAs<0, 1>,
+                                               SDTCisSameAs<0, 2>, SDTCisVT<3, i64>]>>;
+def BedrockSLIDEUP : SDNode<"BedrockISD::SLIDEUP",
+                            SDTypeProfile<1, 2, [SDTCisVec<0>, SDTCisSameAs<0, 1>,
+                                                 SDTCisVT<2, i64>]>>;
+
 // Element I is the element of the first whose number is element I of the second.
 def BedrockPERM : SDNode<"BedrockISD::PERM",
                          SDTypeProfile<1, 2, [SDTCisVec<0>, SDTCisSameAs<0, 1>,
                                               SDTCisSameAs<0, 2>]>>;
+
+// The bits of a register at another type. A bitcast is that of memory, where the
+// elements have no space between them.
+def BedrockREINTERPRET : SDNode<"BedrockISD::REINTERPRET",
+                                SDTypeProfile<1, 1, [SDTCisVec<0>,
+                                                     SDTCisVec<1>]>>;
+
+// The chain, the base with the stride or the indices, the predicate and what the
+// other elements get. An index that is scaled is unsigned.
+defvar GatherFlags = [SDNPHasChain, SDNPMayLoad, SDNPMemOperand];
+def BedrockGATHER_STRIDE : SDNode<"BedrockISD::GATHER_STRIDE",
+                                  SDTypeProfile<1, 4, [SDTCisVec<0>, SDTCisVT<1, i64>,
+                                                       SDTCisVT<2, i64>, SDTCisVec<3>,
+                                                       SDTCisSameAs<0, 4>]>,
+                                  GatherFlags>;
+foreach Name = ["GATHER_SCALED", "GATHER_INDEX"] in
+  def Bedrock#Name : SDNode<"BedrockISD::"#Name,
+                            SDTypeProfile<1, 4, [SDTCisVec<0>, SDTCisVT<1, i64>,
+                                                 SDTCisSameAs<0, 2>, SDTCisVec<3>,
+                                                 SDTCisSameAs<0, 4>]>,
+                            GatherFlags>;
+// The value, the base, the stride and the predicate.
+def BedrockSCATTER_STRIDE : SDNode<"BedrockISD::SCATTER_STRIDE",
+                                   SDTypeProfile<0, 4, [SDTCisVec<0>, SDTCisVT<1, i64>,
+                                                        SDTCisVT<2, i64>, SDTCisVec<3>]>,
+                                   [SDNPHasChain, SDNPMayStore, SDNPMemOperand]>;
 
 def BedrockPPERM : SDNode<"BedrockISD::PPERM",
                           SDTypeProfile<1, 2, [SDTCisVec<0>, SDTCisSameAs<0, 1>,
@@ -59,9 +94,14 @@ def TypeVL : VectorType<nxv4i32, i32, nxv4i1, "L", 32>;
 def TypeVQ : VectorType<nxv2i64, i64, nxv2i1, "Q", 64>;
 def TypeVS : VectorType<nxv4f32, f32, nxv4i1, "S", 32>;
 def TypeVD : VectorType<nxv2f64, f64, nxv2i1, "D", 64>;
+// A float in the low half of each 64-bit container, for loops that have both
+// sizes. The other half has any value.
+def TypeVSQ : VectorType<nxv2f32, f32, nxv2i1, "S", 32>;
 defvar IntVectors = [TypeVB, TypeVW, TypeVL, TypeVQ];
 defvar FloatVectors = [TypeVS, TypeVD];
 defvar AllVectors = !listconcat(IntVectors, FloatVectors);
+// The vectors that an operation on each element can have.
+defvar FloatElements = !listconcat(FloatVectors, [TypeVSQ]);
 defvar PredicateTypes = [nxv16i1, nxv8i1, nxv4i1, nxv2i1];
 
 // The size letter of the integer instruction for an element.
@@ -77,6 +117,12 @@ foreach From = AllVectors in
   foreach To = AllVectors in
     if !ne(From.VT, To.VT) then
       def : Pat<(To.VT (bitconvert From.VT:$src)), (To.VT VR:$src)>;
+foreach T = [TypeVQ, TypeVS] in {
+  def : Pat<(T.VT (BedrockREINTERPRET nxv2f32:$src)),
+            (T.VT (COPY_TO_REGCLASS VR:$src, VR))>;
+  def : Pat<(nxv2f32 (BedrockREINTERPRET T.VT:$src)),
+            (nxv2f32 (COPY_TO_REGCLASS VR:$src, VR))>;
+}
 
 //===----------------------------------------------------------------------===//
 // Predicates.
@@ -93,6 +139,13 @@ foreach VT = PredicateTypes in {
   def : Pat<(VT (vselect VT:$control, VT:$true, VT:$false)),
             (PSEL_regs PR:$control, PR:$true, PR:$false)>;
 }
+
+foreach T = IntVectors in
+  foreach Name = ["ZIPLO", "ZIPHI", "UZIPLO", "UZIPHI"] in
+    def : Pat<(T.Predicate (!cast<SDNode>("Bedrock"#Name)
+                                T.Predicate:$first, T.Predicate:$second)),
+              (!cast<Instruction>("P"#Name#"_regs_"#T.Letter)
+                  PR:$first, PR:$second)>;
 
 foreach T = IntVectors in
   foreach Name = ["PCOUNT", "PFIRST"] in
@@ -231,13 +284,15 @@ def float_bits : SDNodeXForm<fpimm, [{
   return CurDAG->getSignedTargetConstant(Bits.getSExtValue(), SDLoc(N),
                                          MVT::i64);
 }]>;
-foreach T = FloatVectors in {
+foreach T = FloatElements in {
   let AddedComplexity = 10 in
   def : Pat<(T.VT (splat_vector (T.Element fpimm_pos_zero))), (VCLR_reg)>;
   def : Pat<(T.VT (splat_vector T.Element:$src)),
             (!cast<Instruction>("VFDUP_reg_reg_"#T.Letter) FPR64:$src)>;
   def : Pat<(T.VT (splat_vector (T.Element fpimm:$src))),
             (!cast<Instruction>("VDUP_imm_reg_I"#T.Width) (float_bits $src))>;
+}
+foreach T = FloatVectors in {
   def : Pat<(T.Element (vector_extract T.VT:$src, i64:$index)),
             (!cast<Instruction>("VFEXTRACT_regs_"#T.Letter)
                 VR:$src, GPR64:$index)>;
@@ -256,8 +311,16 @@ foreach T = AllVectors in {
             (!cast<Instruction>("VMOV_governed_reg_reg_"#L)
                 PR:$control, VR:$true, VR:$false)>;
 }
+def : Pat<(nxv2f32 (vselect nxv2i1:$control, nxv2f32:$true, nxv2f32:$false)),
+          (VMOV_governed_reg_reg_Q PR:$control, VR:$true, VR:$false)>;
 
 foreach T = IntVectors in {
+  def : Pat<(T.VT (BedrockSLICE T.VT:$first, T.VT:$second, timm:$count)),
+            (!cast<Instruction>("VSLICE_reg_imm_reg_"#T.Letter)
+                AllActive, VR:$second, timm:$count, VR:$first)>;
+  def : Pat<(T.VT (BedrockSLIDEUP T.VT:$src, timm:$count)),
+            (!cast<Instruction>("VSLIDEUP_imm_reg_"#T.Letter)
+                AllActive, timm:$count, VR:$src)>;
   def : Pat<(T.VT (BedrockPERM T.VT:$src, T.VT:$index)),
             (!cast<Instruction>("VPERM_reg_reg_"#T.Letter)
                 AllActive, VR:$index, VR:$src)>;
@@ -346,15 +409,15 @@ defm : VectorBinaryPats<srl, "VSHR", IntVectors>;
 defm : VectorBinaryPats<sra, "VSAR", IntVectors>;
 defm : VectorBinaryPats<rotl, "VROL", IntVectors>;
 defm : VectorBinaryPats<rotr, "VROR", IntVectors>;
-defm : VectorBinaryPats<fadd, "VFADD", FloatVectors>;
-defm : VectorBinaryPats<fsub, "VFSUB", FloatVectors>;
-defm : VectorBinaryPats<fmul, "VFMUL", FloatVectors>;
-defm : VectorBinaryPats<fdiv, "VFDIV", FloatVectors>;
-defm : VectorBinaryPats<fminnum, "VFMIN", FloatVectors>;
-defm : VectorBinaryPats<fmaxnum, "VFMAX", FloatVectors>;
-defm : VectorBinaryPats<fminimumnum, "VFMIN", FloatVectors>;
-defm : VectorBinaryPats<fmaximumnum, "VFMAX", FloatVectors>;
-defm : VectorBinaryPats<fcopysign, "VFCOPYSIGN", FloatVectors>;
+defm : VectorBinaryPats<fadd, "VFADD", FloatElements>;
+defm : VectorBinaryPats<fsub, "VFSUB", FloatElements>;
+defm : VectorBinaryPats<fmul, "VFMUL", FloatElements>;
+defm : VectorBinaryPats<fdiv, "VFDIV", FloatElements>;
+defm : VectorBinaryPats<fminnum, "VFMIN", FloatElements>;
+defm : VectorBinaryPats<fmaxnum, "VFMAX", FloatElements>;
+defm : VectorBinaryPats<fminimumnum, "VFMIN", FloatElements>;
+defm : VectorBinaryPats<fmaximumnum, "VFMAX", FloatElements>;
+defm : VectorBinaryPats<fcopysign, "VFCOPYSIGN", FloatElements>;
 
 def vector_neg : PatFrag<(ops node:$src), (sub immAllZerosV, node:$src)>;
 defm : VectorUnaryPats<abs, "VABS", IntVectors>;
@@ -362,14 +425,14 @@ defm : VectorUnaryPats<vector_neg, "VNEG", IntVectors>;
 defm : VectorUnaryPats<ctpop, "VPOPCNT", IntVectors>;
 defm : VectorUnaryPats<ctlz, "VCLZ", IntVectors>;
 defm : VectorUnaryPats<cttz, "VCTZ", IntVectors>;
-defm : VectorUnaryPats<fneg, "VFNEG", FloatVectors>;
-defm : VectorUnaryPats<fabs, "VFABS", FloatVectors>;
-defm : VectorUnaryPats<fsqrt, "VFSQRT", FloatVectors>;
-defm : VectorUnaryPats<ffloor, "VFFLOOR", FloatVectors>;
-defm : VectorUnaryPats<fceil, "VFCEIL", FloatVectors>;
-defm : VectorUnaryPats<ftrunc, "VFTRUNC", FloatVectors>;
-defm : VectorUnaryPats<froundeven, "VFROUND", FloatVectors>;
-defm : VectorUnaryPats<frint, "VFINT", FloatVectors>;
+defm : VectorUnaryPats<fneg, "VFNEG", FloatElements>;
+defm : VectorUnaryPats<fabs, "VFABS", FloatElements>;
+defm : VectorUnaryPats<fsqrt, "VFSQRT", FloatElements>;
+defm : VectorUnaryPats<ffloor, "VFFLOOR", FloatElements>;
+defm : VectorUnaryPats<fceil, "VFCEIL", FloatElements>;
+defm : VectorUnaryPats<ftrunc, "VFTRUNC", FloatElements>;
+defm : VectorUnaryPats<froundeven, "VFROUND", FloatElements>;
+defm : VectorUnaryPats<frint, "VFINT", FloatElements>;
 defm : VectorUnaryPats<bswap, "VREVBYTE", [TypeVW, TypeVL, TypeVQ]>;
 let AddedComplexity = 5 in
 defm : VectorUnaryPats<vnot, "VNOT", IntVectors>;
@@ -448,33 +511,33 @@ defm : VectorComparePats<SETGT, 15, "VCMPcc", IntVectors>;
 
 // The bits of a floating-point condition are greater, equal, less and
 // unordered.
-defm : VectorComparePats<SETOGT, 1, "VFCMPcc", FloatVectors>;
-defm : VectorComparePats<SETOEQ, 2, "VFCMPcc", FloatVectors>;
-defm : VectorComparePats<SETOGE, 3, "VFCMPcc", FloatVectors>;
-defm : VectorComparePats<SETOLT, 4, "VFCMPcc", FloatVectors>;
-defm : VectorComparePats<SETONE, 5, "VFCMPcc", FloatVectors>;
-defm : VectorComparePats<SETOLE, 6, "VFCMPcc", FloatVectors>;
-defm : VectorComparePats<SETO, 7, "VFCMPcc", FloatVectors>;
-defm : VectorComparePats<SETUO, 8, "VFCMPcc", FloatVectors>;
-defm : VectorComparePats<SETUGT, 9, "VFCMPcc", FloatVectors>;
-defm : VectorComparePats<SETUEQ, 10, "VFCMPcc", FloatVectors>;
-defm : VectorComparePats<SETUGE, 11, "VFCMPcc", FloatVectors>;
-defm : VectorComparePats<SETULT, 12, "VFCMPcc", FloatVectors>;
-defm : VectorComparePats<SETUNE, 13, "VFCMPcc", FloatVectors>;
-defm : VectorComparePats<SETULE, 14, "VFCMPcc", FloatVectors>;
+defm : VectorComparePats<SETOGT, 1, "VFCMPcc", FloatElements>;
+defm : VectorComparePats<SETOEQ, 2, "VFCMPcc", FloatElements>;
+defm : VectorComparePats<SETOGE, 3, "VFCMPcc", FloatElements>;
+defm : VectorComparePats<SETOLT, 4, "VFCMPcc", FloatElements>;
+defm : VectorComparePats<SETONE, 5, "VFCMPcc", FloatElements>;
+defm : VectorComparePats<SETOLE, 6, "VFCMPcc", FloatElements>;
+defm : VectorComparePats<SETO, 7, "VFCMPcc", FloatElements>;
+defm : VectorComparePats<SETUO, 8, "VFCMPcc", FloatElements>;
+defm : VectorComparePats<SETUGT, 9, "VFCMPcc", FloatElements>;
+defm : VectorComparePats<SETUEQ, 10, "VFCMPcc", FloatElements>;
+defm : VectorComparePats<SETUGE, 11, "VFCMPcc", FloatElements>;
+defm : VectorComparePats<SETULT, 12, "VFCMPcc", FloatElements>;
+defm : VectorComparePats<SETUNE, 13, "VFCMPcc", FloatElements>;
+defm : VectorComparePats<SETULE, 14, "VFCMPcc", FloatElements>;
 // A NaN gives any result.
-defm : VectorComparePats<SETGT, 1, "VFCMPcc", FloatVectors>;
-defm : VectorComparePats<SETEQ, 2, "VFCMPcc", FloatVectors>;
-defm : VectorComparePats<SETGE, 3, "VFCMPcc", FloatVectors>;
-defm : VectorComparePats<SETLT, 4, "VFCMPcc", FloatVectors>;
-defm : VectorComparePats<SETNE, 13, "VFCMPcc", FloatVectors>;
-defm : VectorComparePats<SETLE, 6, "VFCMPcc", FloatVectors>;
+defm : VectorComparePats<SETGT, 1, "VFCMPcc", FloatElements>;
+defm : VectorComparePats<SETEQ, 2, "VFCMPcc", FloatElements>;
+defm : VectorComparePats<SETGE, 3, "VFCMPcc", FloatElements>;
+defm : VectorComparePats<SETLT, 4, "VFCMPcc", FloatElements>;
+defm : VectorComparePats<SETNE, 13, "VFCMPcc", FloatElements>;
+defm : VectorComparePats<SETLE, 6, "VFCMPcc", FloatElements>;
 
 //===----------------------------------------------------------------------===//
 // Operations with three operands, conversions and reductions.
 //===----------------------------------------------------------------------===//
 
-foreach T = FloatVectors in {
+foreach T = FloatElements in {
   foreach Fused = ["FMADD", "FMSUB", "FNMADD", "FNMSUB"] in {
     defvar Inst = !cast<Instruction>("V"#Fused#"_regs_"#T.Letter);
     defvar Op = !cast<PatFrag>(!tolower(Fused));
@@ -505,6 +568,29 @@ foreach Pair = [["L", "S"], ["Q", "D"]] in {
   }
 }
 
+// A conversion to another size uses a container of the larger size.
+def : Pat<(nxv2f64 (fpextend nxv2f32:$src)),
+          (VFCVTD_reg_reg_S AllActive, VR:$src, VR:$src)>;
+def : Pat<(nxv2f32 (fpround nxv2f64:$src)),
+          (VFCVTS_reg_reg_D AllActive, VR:$src, VR:$src)>;
+def : Pat<(nxv2i64 (fp_to_sint nxv2f32:$src)),
+          (VFCVTQ_reg_reg_S AllActive, VR:$src, VR:$src)>;
+def : Pat<(nxv2i64 (fp_to_uint nxv2f32:$src)),
+          (VFCVTUQ_reg_reg_S AllActive, VR:$src, VR:$src)>;
+def : Pat<(nxv2f32 (sint_to_fp nxv2i64:$src)),
+          (VFCVTS_int_reg_reg_Q AllActive, VR:$src, VR:$src)>;
+def : Pat<(nxv2f32 (uint_to_fp nxv2i64:$src)),
+          (VFCVTUS_reg_reg_Q AllActive, VR:$src, VR:$src)>;
+// These read the low half of the container.
+let AddedComplexity = 10 in {
+  def : Pat<(nxv2f64 (sint_to_fp (sext_inreg nxv2i64:$src, nxv2i32))),
+            (VFCVTD_int_reg_reg_L AllActive, VR:$src, VR:$src)>;
+  def : Pat<(nxv2f64 (uint_to_fp (and nxv2i64:$src,
+                                      (nxv2i64 (splat_vector
+                                                    (i64 0xffffffff)))))),
+            (VFCVTUD_reg_reg_L AllActive, VR:$src, VR:$src)>;
+}
+
 foreach Name = ["and", "or", "xor"] in
   def vecreduce_#Name : SDNode<"ISD::VECREDUCE_"#!toupper(Name), SDTVecReduce>;
 multiclass VectorReducePats<SDPatternOperator op, string name,
@@ -525,6 +611,11 @@ defm : VectorReducePats<vecreduce_umax, "VREDMAXU", IntVectors>;
 defm : VectorReducePats<vecreduce_fadd, "VFREDADD", FloatVectors>;
 defm : VectorReducePats<vecreduce_fmin, "VFREDMIN", FloatVectors>;
 defm : VectorReducePats<vecreduce_fmax, "VFREDMAX", FloatVectors>;
+// The other halves of the containers are not elements.
+foreach Op = [["vecreduce_fadd", "VFREDADD"], ["vecreduce_fmin", "VFREDMIN"],
+              ["vecreduce_fmax", "VFREDMAX"]] in
+  def : Pat<(f32 (!cast<SDNode>(Op[0]) nxv2f32:$src)),
+            (!cast<Instruction>(Op[1]#"_reg_reg_S") (PTRUE_reg_Q), VR:$src)>;
 
 //===----------------------------------------------------------------------===//
 // Loops

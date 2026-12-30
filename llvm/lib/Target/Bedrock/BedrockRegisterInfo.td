@@ -63,7 +63,8 @@ def FPR64 : RegisterClass<"Bedrock", [f64, f32], 64, (sequence "F%u", 0, 15)> {
 
 // The sizes are those of the least VLEN, where vscale is 1.
 def VR : RegisterClass<"Bedrock",
-                       [nxv16i8, nxv8i16, nxv4i32, nxv2i64, nxv4f32, nxv2f64],
+                       [nxv16i8, nxv8i16, nxv4i32, nxv2i64, nxv4f32, nxv2f64,
+                        nxv2f32],
                        128, (sequence "V%u", 0, 31)> {
   let Size = 128;
 }

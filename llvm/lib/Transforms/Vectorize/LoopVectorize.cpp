@@ -5748,10 +5748,21 @@ void LoopVectorizationCostModel::setCostBasedWideningDecision(ElementCount VF) {
           InterleaveCost = getInterleaveGroupCost(&I, VF);
       }
 
-      InstructionCost GatherScatterCost =
-          isLegalGatherOrScatter(&I, VF)
-              ? getGatherScatterCost(&I, VF) * NumAccesses
-              : InstructionCost::getInvalid();
+      // The members of a group can compute their addresses in different ways, and
+      // the target can give each a cost of its own.
+      auto GetGatherScatterCost = [&](Instruction *Member) {
+        return isLegalGatherOrScatter(Member, VF)
+                   ? getGatherScatterCost(Member, VF)
+                   : InstructionCost::getInvalid();
+      };
+      InstructionCost GatherScatterCost = 0;
+      if (const auto *Group = getInterleavedAccessGroup(&I)) {
+        for (unsigned Idx = 0; Idx < Group->getFactor(); ++Idx)
+          if (Instruction *Member = Group->getMember(Idx))
+            GatherScatterCost += GetGatherScatterCost(Member);
+      } else {
+        GatherScatterCost = GetGatherScatterCost(&I);
+      }
 
       InstructionCost ScalarizationCost =
           getMemInstScalarizationCost(&I, VF) * NumAccesses;
@@ -5782,6 +5793,11 @@ void LoopVectorizationCostModel::setCostBasedWideningDecision(ElementCount VF) {
                                   getMemInstScalarizationCost(I, VF));
             }
           }
+        } else if (Decision == CM_GatherScatter) {
+          for (unsigned Idx = 0; Idx < Group->getFactor(); ++Idx)
+            if (Instruction *Member = Group->getMember(Idx))
+              setWideningDecision(Member, VF, Decision,
+                                  GetGatherScatterCost(Member));
         } else {
           setWideningDecision(Group, VF, Decision, Cost);
         }

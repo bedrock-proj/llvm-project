@@ -17,10 +17,10 @@
 #include "llvm/CodeGen/MachineJumpTableInfo.h"
 #include "llvm/CodeGen/MachineRegisterInfo.h"
 #include "llvm/CodeGen/SelectionDAG.h"
-#include "llvm/IR/IntrinsicInst.h"
 #include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/IntrinsicInst.h"
+#include "llvm/IR/IntrinsicsBedrock.h"
 #include "llvm/Support/KnownBits.h"
 #include "llvm/Target/TargetMachine.h"
 
@@ -32,7 +32,8 @@ using namespace llvm;
 
 static constexpr MVT AllVectorTypes[] = {MVT::nxv16i8, MVT::nxv8i16,
                                          MVT::nxv4i32, MVT::nxv2i64,
-                                         MVT::nxv4f32, MVT::nxv2f64};
+                                         MVT::nxv4f32, MVT::nxv2f64,
+                                         MVT::nxv2f32};
 
 BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
                                              const BedrockSubtarget &STI)
@@ -48,7 +49,7 @@ BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
       addRegisterClass(VT, &Bedrock::PRRegClass);
   }
   if (STI.hasVECTORFP())
-    for (MVT VT : {MVT::nxv4f32, MVT::nxv2f64})
+    for (MVT VT : {MVT::nxv4f32, MVT::nxv2f64, MVT::nxv2f32})
       addRegisterClass(VT, &Bedrock::VRRegClass);
   computeRegisterProperties(STI.getRegisterInfo());
   setStackPointerRegisterToSaveRestore(Bedrock::SP);
@@ -151,7 +152,7 @@ void BedrockTargetLowering::setVectorActions() {
 
   static constexpr MVT Integers[] = {MVT::nxv16i8, MVT::nxv8i16, MVT::nxv4i32,
                                      MVT::nxv2i64};
-  static constexpr MVT Floats[] = {MVT::nxv4f32, MVT::nxv2f64};
+  static constexpr MVT Floats[] = {MVT::nxv4f32, MVT::nxv2f64, MVT::nxv2f32};
   static constexpr MVT Predicates[] = {MVT::nxv16i1, MVT::nxv8i1, MVT::nxv4i1,
                                        MVT::nxv2i1};
   // Nothing that is not here has an instruction.
@@ -174,11 +175,15 @@ void BedrockTargetLowering::setVectorActions() {
       setOperationAction({ISD::LOAD, ISD::STORE}, VT, Expand);
     setOperationAction({ISD::AND, ISD::OR, ISD::XOR}, VT, Legal);
     setOperationAction({ISD::SETCC, ISD::TRUNCATE, ISD::GET_ACTIVE_LANE_MASK,
-                        ISD::VECTOR_REVERSE,
+                        ISD::VECTOR_REVERSE, ISD::VECTOR_INTERLEAVE,
+                        ISD::VECTOR_DEINTERLEAVE,
                         ISD::VECREDUCE_ADD, ISD::VECREDUCE_AND,
                         ISD::VECREDUCE_OR, ISD::VECREDUCE_XOR,
                         ISD::VECREDUCE_SMIN, ISD::VECREDUCE_SMAX,
                         ISD::VECREDUCE_UMIN, ISD::VECREDUCE_UMAX},
+                       VT, Custom);
+    setOperationAction({ISD::SINT_TO_FP, ISD::UINT_TO_FP, ISD::FP_TO_SINT,
+                        ISD::FP_TO_UINT},
                        VT, Custom);
   }
 
@@ -202,7 +207,8 @@ void BedrockTargetLowering::setVectorActions() {
     setOperationAction({ISD::SIGN_EXTEND, ISD::ZERO_EXTEND, ISD::ANY_EXTEND},
                        VT, Custom);
   }
-  setTargetDAGCombine(ISD::AND);
+  setTargetDAGCombine(
+      {ISD::AND, ISD::INTRINSIC_W_CHAIN, ISD::INTRINSIC_VOID});
   // The type is that of the elements that the extension starts from.
   setOperationAction(ISD::SIGN_EXTEND_INREG,
                      {MVT::nxv8i8, MVT::nxv4i8, MVT::nxv4i16, MVT::nxv2i8,
@@ -232,20 +238,29 @@ void BedrockTargetLowering::setVectorActions() {
       setOperationAction({ISD::SINT_TO_FP, ISD::UINT_TO_FP}, VT, Legal);
     }
     setOperationAction({ISD::SINT_TO_FP, ISD::UINT_TO_FP}, Floats, Legal);
+    setOperationAction(ISD::FP_EXTEND, MVT::nxv2f64, Legal);
+    setOperationAction(ISD::FP_ROUND, MVT::nxv2f32, Legal);
+    // Each float is in a 64-bit container, and not in memory.
+    setOperationAction({ISD::LOAD, ISD::STORE, ISD::BITCAST,
+                        ISD::EXTRACT_VECTOR_ELT, ISD::INSERT_VECTOR_ELT},
+                       MVT::nxv2f32, Custom);
+    setOperationAction(ISD::BITCAST, MVT::nxv2i32, Custom);
   }
 
   for (MVT VT : AllVectorTypes) {
     setOperationAction({ISD::MLOAD, ISD::MSTORE}, VT, Custom);
     setOperationAction({ISD::VECTOR_REVERSE, ISD::VECTOR_INTERLEAVE,
-                        ISD::VECTOR_DEINTERLEAVE},
+                        ISD::VECTOR_DEINTERLEAVE, ISD::VECTOR_SPLICE_LEFT,
+                        ISD::VECTOR_SPLICE_RIGHT},
                        VT, Custom);
     for (MVT Memory : MVT::scalable_vector_valuetypes()) {
       if (Memory.getVectorElementCount() != VT.getVectorElementCount() ||
           Memory.getScalarSizeInBits() >= VT.getScalarSizeInBits())
         continue;
       LegalizeAction Action =
-          VT.isInteger() && Memory.isInteger() &&
-                  Memory.getVectorElementType() != MVT::i1
+          (VT.isInteger() && Memory.isInteger() &&
+           Memory.getVectorElementType() != MVT::i1) ||
+                  (VT == MVT::nxv2f64 && Memory == MVT::nxv2f32)
               ? Custom
               : Expand;
       setLoadExtAction({ISD::EXTLOAD, ISD::SEXTLOAD, ISD::ZEXTLOAD}, VT, Memory,
@@ -750,6 +765,22 @@ static MVT getIntegerVector(unsigned Bytes) {
   return MVT::getScalableVectorVT(MVT::getIntegerVT(8 * Bytes), 16 / Bytes);
 }
 
+/// The integers of the containers that hold the elements of a vector.
+static SDValue toContainers(SDValue Value, const SDLoc &DL, SelectionDAG &DAG) {
+  EVT VT = Value.getValueType();
+  if (VT == MVT::nxv2f32)
+    return DAG.getNode(BedrockISD::REINTERPRET, DL, MVT::nxv2i64, Value);
+  return DAG.getBitcast(getIntegerVector(16 / VT.getVectorMinNumElements()),
+                        Value);
+}
+
+static SDValue fromContainers(SDValue Value, EVT VT, const SDLoc &DL,
+                              SelectionDAG &DAG) {
+  if (VT == MVT::nxv2f32)
+    return DAG.getNode(BedrockISD::REINTERPRET, DL, VT, Value);
+  return DAG.getBitcast(VT, Value);
+}
+
 /// One of ZIPLO, ZIPHI, UZIPLO and UZIPHI on elements of so many bytes.
 static SDValue getZip(unsigned Opcode, unsigned Bytes, SDValue First,
                       SDValue Second, const SDLoc &DL, SelectionDAG &DAG) {
@@ -803,6 +834,31 @@ SDValue BedrockTargetLowering::lowerVectorLoad(SDValue Op,
   } else {
     Extension = cast<LoadSDNode>(N)->getExtensionType();
   }
+  if (VT == MVT::nxv2f64 && Extension != ISD::NON_EXTLOAD) {
+    SDValue Load = lowerVectorLoad(
+        DAG.getMaskedLoad(
+            MVT::nxv2f32, DL, N->getChain(), N->getBasePtr(),
+            DAG.getUNDEF(MVT::i64), Mask, DAG.getUNDEF(MVT::nxv2f32),
+            MVT::nxv2f32, N->getMemOperand(), ISD::UNINDEXED,
+            ISD::NON_EXTLOAD),
+        DAG);
+    SDValue Value = DAG.getNode(ISD::FP_EXTEND, DL, VT, Load);
+    if (Rest)
+      Value = DAG.getNode(ISD::VSELECT, DL, VT, Mask, Value, Rest);
+    return DAG.getMergeValues({Value, Load.getValue(1)}, DL);
+  }
+  if (VT == MVT::nxv2f32) {
+    SDValue Load = lowerVectorLoad(
+        DAG.getMaskedLoad(
+            MVT::nxv2i64, DL, N->getChain(), N->getBasePtr(),
+            DAG.getUNDEF(MVT::i64), Mask, DAG.getUNDEF(MVT::nxv2i64),
+            MVT::nxv2i32, N->getMemOperand(), ISD::UNINDEXED, ISD::EXTLOAD),
+        DAG);
+    SDValue Value = fromContainers(Load, VT, DL, DAG);
+    if (Rest)
+      Value = DAG.getNode(ISD::VSELECT, DL, VT, Mask, Value, Rest);
+    return DAG.getMergeValues({Value, Load.getValue(1)}, DL);
+  }
   if (Extension == ISD::NON_EXTLOAD)
     return Op;
 
@@ -844,7 +900,12 @@ SDValue BedrockTargetLowering::lowerVectorStore(SDValue Op,
     Mask = DAG.getConstant(1, DL, getPredicateType(Value.getValueType(), DAG));
     IsTruncating = cast<StoreSDNode>(N)->isTruncatingStore();
   }
-  if (!IsTruncating)
+  if (IsTruncating && Value.getValueType() == MVT::nxv2f64)
+    Value = DAG.getNode(ISD::FP_ROUND, DL, MVT::nxv2f32, Value,
+                        DAG.getIntPtrConstant(0, DL, /*isTarget=*/true));
+  if (Value.getValueType() == MVT::nxv2f32)
+    Value = toContainers(Value, DL, DAG);
+  else if (!IsTruncating)
     return Op;
 
   unsigned Bytes = N->getMemoryVT().getScalarSizeInBits() / 8;
@@ -855,6 +916,58 @@ SDValue BedrockTargetLowering::lowerVectorStore(SDValue Op,
       N->getChain(), DL, Value, N->getBasePtr(), DAG.getUNDEF(MVT::i64),
       packPredicate(Mask, Bytes, DL, DAG), Value.getValueType(),
       getMemoryOfElements(N, DAG), ISD::UNINDEXED);
+}
+
+/// One of ZIPLO, ZIPHI, UZIPLO and UZIPHI on vectors or predicates of any type.
+static SDValue getZipOfElements(unsigned Opcode, SDValue First, SDValue Second,
+                                const SDLoc &DL, SelectionDAG &DAG) {
+  EVT VT = First.getValueType();
+  if (VT.getVectorElementType() == MVT::i1)
+    return DAG.getNode(Opcode, DL, VT, First, Second);
+  return fromContainers(getZip(Opcode, 16 / VT.getVectorMinNumElements(),
+                               toContainers(First, DL, DAG),
+                               toContainers(Second, DL, DAG), DL, DAG),
+                        VT, DL, DAG);
+}
+
+/// The first elements of all vectors, then the second ones, and so on. The
+/// vectors with even numbers and those with odd ones go together first.
+static SmallVector<SDValue> interleaveParts(ArrayRef<SDValue> Parts, const SDLoc &DL,
+                                       SelectionDAG &DAG) {
+  if (Parts.size() == 1)
+    return {Parts[0]};
+  SmallVector<SDValue> Even, Odd, Result;
+  for (unsigned I = 0; I != Parts.size(); I += 2) {
+    Even.push_back(Parts[I]);
+    Odd.push_back(Parts[I + 1]);
+  }
+  Even = interleaveParts(Even, DL, DAG);
+  Odd = interleaveParts(Odd, DL, DAG);
+  for (auto [First, Second] : zip(Even, Odd))
+    for (unsigned Opcode : {BedrockISD::ZIPLO, BedrockISD::ZIPHI})
+      Result.push_back(getZipOfElements(Opcode, First, Second, DL, DAG));
+  return Result;
+}
+
+/// The inverse of interleaveParts.
+static SmallVector<SDValue> deinterleaveParts(ArrayRef<SDValue> Parts,
+                                         const SDLoc &DL, SelectionDAG &DAG) {
+  if (Parts.size() == 1)
+    return {Parts[0]};
+  SmallVector<SDValue> Even, Odd, Result;
+  for (unsigned I = 0; I != Parts.size(); I += 2) {
+    Even.push_back(getZipOfElements(BedrockISD::UZIPLO, Parts[I], Parts[I + 1],
+                                    DL, DAG));
+    Odd.push_back(getZipOfElements(BedrockISD::UZIPHI, Parts[I], Parts[I + 1],
+                                   DL, DAG));
+  }
+  Even = deinterleaveParts(Even, DL, DAG);
+  Odd = deinterleaveParts(Odd, DL, DAG);
+  for (auto [First, Second] : zip(Even, Odd)) {
+    Result.push_back(First);
+    Result.push_back(Second);
+  }
+  return Result;
 }
 
 SDValue BedrockTargetLowering::lowerVector(SDValue Op,
@@ -869,6 +982,44 @@ SDValue BedrockTargetLowering::lowerVector(SDValue Op,
   case ISD::STORE:
   case ISD::MSTORE:
     return lowerVectorStore(Op, DAG);
+
+  // The other type has 32-bit integers, and becomes 64-bit integers.
+  case ISD::BITCAST: {
+    SDValue Value = Op.getOperand(0);
+    if (VT != MVT::nxv2f32 || Value.getValueType() != MVT::nxv2i32)
+      return SDValue();
+    return fromContainers(
+        DAG.getNode(ISD::ANY_EXTEND, DL, MVT::nxv2i64, Value), VT, DL, DAG);
+  }
+  case ISD::SINT_TO_FP:
+  case ISD::UINT_TO_FP:
+    if (Op.getOperand(0).getValueType().getScalarType() != MVT::i1)
+      return Op;
+    return DAG.getNode(
+        ISD::VSELECT, DL, VT, Op.getOperand(0),
+        DAG.getConstantFP(Op.getOpcode() == ISD::SINT_TO_FP ? -1.0 : 1.0, DL,
+                          VT),
+        DAG.getConstantFP(0.0, DL, VT));
+  case ISD::FP_TO_SINT:
+  case ISD::FP_TO_UINT:
+    if (!IsPredicate)
+      return Op;
+    return DAG.getNode(
+        ISD::TRUNCATE, DL, VT,
+        DAG.getNode(Op.getOpcode(), DL,
+                    getIntegerVector(16 / VT.getVectorMinNumElements()),
+                    Op.getOperand(0)));
+  case ISD::INSERT_VECTOR_ELT: {
+    if (VT != MVT::nxv2f32)
+      return Op;
+    SDValue Index = DAG.getNode(ISD::SHL, DL, MVT::i64, Op.getOperand(2),
+                                DAG.getConstant(1, DL, MVT::i64));
+    SDValue Vector = DAG.getNode(BedrockISD::REINTERPRET, DL, MVT::nxv4f32,
+                                 Op.getOperand(0));
+    return DAG.getNode(BedrockISD::REINTERPRET, DL, VT,
+                       DAG.getNode(ISD::INSERT_VECTOR_ELT, DL, MVT::nxv4f32,
+                                   Vector, Op.getOperand(1), Index));
+  }
 
   case ISD::SPLAT_VECTOR: {
     if (!IsPredicate || isa<ConstantSDNode>(Op.getOperand(0)))
@@ -998,6 +1149,13 @@ SDValue BedrockTargetLowering::lowerVector(SDValue Op,
 
   case ISD::EXTRACT_VECTOR_ELT: {
     EVT From = Op.getOperand(0).getValueType();
+    if (From == MVT::nxv2f32)
+      return DAG.getNode(
+          ISD::EXTRACT_VECTOR_ELT, DL, VT,
+          DAG.getNode(BedrockISD::REINTERPRET, DL, MVT::nxv4f32,
+                      Op.getOperand(0)),
+          DAG.getNode(ISD::SHL, DL, MVT::i64, Op.getOperand(1),
+                      DAG.getConstant(1, DL, MVT::i64)));
     if (From.getScalarType() != MVT::i1)
       return Op;
     MVT IntVT = getIntegerVector(16 / From.getVectorMinNumElements());
@@ -1015,6 +1173,13 @@ SDValue BedrockTargetLowering::lowerVector(SDValue Op,
     if (IsPredicate && From.getVectorMinNumElements() ==
                            2 * VT.getVectorMinNumElements())
       return Op;
+    if (VT == MVT::nxv2f32 && From == MVT::nxv4f32) {
+      SDValue Value = Op.getOperand(0);
+      SDValue Zip = getZip(Op.getConstantOperandVal(1) == 0 ? BedrockISD::ZIPLO
+                                                            : BedrockISD::ZIPHI,
+                           4, Value, Value, DL, DAG);
+      return fromContainers(DAG.getBitcast(MVT::nxv2i64, Zip), VT, DL, DAG);
+    }
     return SDValue();
   }
   case ISD::CONCAT_VECTORS: {
@@ -1031,6 +1196,11 @@ SDValue BedrockTargetLowering::lowerVector(SDValue Op,
     if (IsPredicate)
       return Op;
     EVT HalfVT = Op.getOperand(0).getValueType();
+    if (HalfVT == MVT::nxv2f32)
+      return DAG.getBitcast(
+          VT, getZip(BedrockISD::UZIPLO, 4,
+                     toContainers(Op.getOperand(0), DL, DAG),
+                     toContainers(Op.getOperand(1), DL, DAG), DL, DAG));
     if (!HalfVT.isInteger() || !isTypeLegal(VT))
       return SDValue();
     MVT WideVT = getIntegerVector(VT.getScalarSizeInBits() / 4);
@@ -1056,28 +1226,222 @@ SDValue BedrockTargetLowering::lowerVector(SDValue Op,
         DAG.getStepVector(DL, IntVT));
     if (VT.getVectorElementType() == MVT::i1)
       return DAG.getNode(BedrockISD::PPERM, DL, VT, Op.getOperand(0), Index);
-    return DAG.getBitcast(
-        VT, DAG.getNode(BedrockISD::PERM, DL, IntVT,
-                        DAG.getBitcast(IntVT, Op.getOperand(0)), Index));
+    return fromContainers(
+        DAG.getNode(BedrockISD::PERM, DL, IntVT,
+                    toContainers(Op.getOperand(0), DL, DAG), Index),
+        VT, DL, DAG);
   }
+  // The first elements come from the end of the first vector, whose length is not
+  // a constant, and the others are the second one moved up.
+  case ISD::VECTOR_SPLICE_RIGHT: {
+    auto *Count = dyn_cast<ConstantSDNode>(Op.getOperand(2));
+    if (!Count || Count->getZExtValue() > 63 || IsPredicate)
+      return SDValue();
+    MVT IntVT = getIntegerVector(16 / VT.getVectorMinNumElements());
+    MVT Element = IntVT == MVT::nxv2i64 ? MVT::i64 : MVT::i32;
+    SDValue Step = DAG.getStepVector(DL, IntVT);
+    SDValue First = DAG.getNode(
+        ISD::SUB, DL, MVT::i64,
+        DAG.getElementCount(DL, MVT::i64, VT.getVectorElementCount()),
+        DAG.getConstant(Count->getZExtValue(), DL, MVT::i64));
+    SDValue Index = DAG.getNode(
+        ISD::ADD, DL, IntVT, Step,
+        DAG.getNode(ISD::SPLAT_VECTOR, DL, IntVT,
+                    DAG.getAnyExtOrTrunc(First, DL, Element)));
+    SDValue Low = DAG.getNode(BedrockISD::PERM, DL, IntVT,
+                              toContainers(Op.getOperand(0), DL, DAG), Index);
+    SDValue High = DAG.getNode(
+        BedrockISD::SLIDEUP, DL, IntVT, toContainers(Op.getOperand(1), DL, DAG),
+        DAG.getTargetConstant(Count->getZExtValue(), DL, MVT::i64));
+    SDValue IsLow =
+        DAG.getSetCC(DL, getPredicateType(VT, DAG), Step,
+                     DAG.getConstant(Count->getZExtValue(), DL, IntVT),
+                     ISD::SETULT);
+    return fromContainers(
+        DAG.getNode(ISD::VSELECT, DL, IntVT, IsLow, Low, High), VT, DL, DAG);
+  }
+  case ISD::VECTOR_SPLICE_LEFT: {
+    auto *Count = dyn_cast<ConstantSDNode>(Op.getOperand(2));
+    if (!Count || Count->getZExtValue() > 63 || IsPredicate)
+      return SDValue();
+    MVT IntVT = getIntegerVector(16 / VT.getVectorMinNumElements());
+    return fromContainers(
+        DAG.getNode(BedrockISD::SLICE, DL, IntVT,
+                    toContainers(Op.getOperand(0), DL, DAG),
+                    toContainers(Op.getOperand(1), DL, DAG),
+                    DAG.getTargetConstant(Count->getZExtValue(), DL, MVT::i64)),
+        VT, DL, DAG);
+  }
+
   case ISD::VECTOR_INTERLEAVE:
   case ISD::VECTOR_DEINTERLEAVE: {
-    if (Op.getNumOperands() != 2)
+    SmallVector<SDValue> Parts(Op->op_values());
+    if (!isPowerOf2_32(Parts.size()))
       return SDValue();
-    bool IsZip = Op.getOpcode() == ISD::VECTOR_INTERLEAVE;
-    auto Part = [&](unsigned Opcode) {
-      return DAG.getBitcast(VT, getZip(Opcode, VT.getScalarSizeInBits() / 8,
-                                       Op.getOperand(0), Op.getOperand(1), DL,
-                                       DAG));
-    };
-    return DAG.getMergeValues(
-        {Part(IsZip ? BedrockISD::ZIPLO : BedrockISD::UZIPLO),
-         Part(IsZip ? BedrockISD::ZIPHI : BedrockISD::UZIPHI)},
-        DL);
+    if (Op.getOpcode() == ISD::VECTOR_INTERLEAVE)
+      Parts = interleaveParts(Parts, DL, DAG);
+    else
+      Parts = deinterleaveParts(Parts, DL, DAG);
+    return DAG.getMergeValues(Parts, DL);
   }
   default:
     return SDValue();
   }
+}
+
+/// The addresses of the elements of a gather or scatter.
+struct ElementAddresses {
+  unsigned Opcode;
+  SDValue Base;
+  SDValue Offset; // The stride, or the vector of the indices.
+
+  ElementAddresses getUpperHalf(EVT HalfVT, const SDLoc &DL, SelectionDAG &DAG) {
+    ElementAddresses Upper = *this;
+    if (Offset.getValueType().isVector()) {
+      std::tie(Offset, Upper.Offset) = DAG.SplitVector(Offset, DL);
+      return Upper;
+    }
+    SDValue Count = DAG.getElementCount(DL, MVT::i64,
+                                        HalfVT.getVectorElementCount());
+    Upper.Base =
+        DAG.getNode(ISD::ADD, DL, MVT::i64, Base,
+                    DAG.getNode(ISD::MUL, DL, MVT::i64, Offset, Count));
+    return Upper;
+  }
+};
+
+/// The integers of a vector, with no space between them.
+static SDValue packElements(SDValue Value, const SDLoc &DL, SelectionDAG &DAG) {
+  EVT VT = Value.getValueType();
+  unsigned Bytes = VT.getScalarSizeInBits() / 8;
+  unsigned Container = 16 / VT.getVectorMinNumElements();
+  if (VT.isInteger() && Container != Bytes)
+    Value = DAG.getNode(ISD::ANY_EXTEND, DL, getIntegerVector(Container), Value);
+  Value = toContainers(Value, DL, DAG);
+  for (unsigned Step = Container / 2; Step >= Bytes; Step /= 2)
+    Value = getZip(BedrockISD::UZIPLO, Step, Value, Value, DL, DAG);
+  return DAG.getBitcast(getIntegerVector(Bytes), Value);
+}
+
+/// Gathers a vector of any type. Returns it with the chain.
+static std::pair<SDValue, SDValue>
+gatherElements(EVT VT, ElementAddresses Addresses, SDValue Mask, SDValue Rest,
+               SDValue Chain, const MemSDNode *N, const SDLoc &DL,
+               SelectionDAG &DAG) {
+  unsigned Bytes = VT.getScalarSizeInBits() / 8;
+  if (VT.getVectorMinNumElements() * Bytes > 16) {
+    EVT HalfVT = VT.getHalfNumVectorElementsVT(*DAG.getContext());
+    ElementAddresses Upper = Addresses.getUpperHalf(HalfVT, DL, DAG);
+    auto [LowMask, HighMask] = DAG.SplitVector(Mask, DL);
+    auto [LowRest, HighRest] = DAG.SplitVector(Rest, DL);
+    auto [Low, LowChain] = gatherElements(HalfVT, Addresses, LowMask, LowRest,
+                                          Chain, N, DL, DAG);
+    auto [High, HighChain] =
+        gatherElements(HalfVT, Upper, HighMask, HighRest, Chain, N, DL, DAG);
+    return {DAG.getNode(ISD::CONCAT_VECTORS, DL, VT, Low, High),
+            DAG.getNode(ISD::TokenFactor, DL, MVT::Other, LowChain, HighChain)};
+  }
+
+  // The predicate, the indices and the result of VGATHER are three registers.
+  if (ISD::isConstantSplatVectorAllZeros(Mask.getNode()))
+    return {Rest, Chain};
+  MVT PackedVT = getIntegerVector(Bytes);
+  unsigned Container = 16 / VT.getVectorMinNumElements();
+  bool IsIndexed = Addresses.Offset.getValueType().isVector();
+  SDValue Offset = Addresses.Offset;
+  if (IsIndexed)
+    Offset = packElements(Offset, DL, DAG);
+  bool KeepsRest = Container == Bytes && !Rest.isUndef() && !IsIndexed;
+  SDValue Other = KeepsRest ? DAG.getBitcast(PackedVT, Rest)
+                            : DAG.getConstant(0, DL, PackedVT);
+  SDValue Ops[] = {Chain, Addresses.Base, Offset,
+                   packPredicate(Mask, Bytes, DL, DAG), Other};
+  SDValue Value = DAG.getMemIntrinsicNode(
+      Addresses.Opcode, DL, DAG.getVTList(PackedVT, MVT::Other), Ops, PackedVT,
+      getMemoryOfElements(N, DAG));
+  Chain = Value.getValue(1);
+  for (unsigned Step = Bytes; Step != Container; Step *= 2)
+    Value = getZip(BedrockISD::ZIPLO, Step, Value,
+                   DAG.getConstant(0, DL, getIntegerVector(Step)), DL, DAG);
+  Value = DAG.getBitcast(getIntegerVector(Container), Value);
+  if (VT.isInteger())
+    Value = DAG.getNode(ISD::TRUNCATE, DL, VT, Value);
+  else
+    Value = fromContainers(Value, VT, DL, DAG);
+  if (!KeepsRest && !Rest.isUndef())
+    Value = DAG.getNode(ISD::VSELECT, DL, VT, Mask, Value, Rest);
+  return {Value, Chain};
+}
+
+static SDValue scatterElements(SDValue Value, ElementAddresses Addresses,
+                               SDValue Mask, SDValue Chain, const MemSDNode *N,
+                               const SDLoc &DL, SelectionDAG &DAG) {
+  EVT VT = Value.getValueType();
+  unsigned Bytes = VT.getScalarSizeInBits() / 8;
+  if (VT.getVectorMinNumElements() * Bytes > 16) {
+    EVT HalfVT = VT.getHalfNumVectorElementsVT(*DAG.getContext());
+    ElementAddresses Upper = Addresses.getUpperHalf(HalfVT, DL, DAG);
+    auto [LowMask, HighMask] = DAG.SplitVector(Mask, DL);
+    auto [Low, High] = DAG.SplitVector(Value, DL);
+    return DAG.getNode(
+        ISD::TokenFactor, DL, MVT::Other,
+        scatterElements(Low, Addresses, LowMask, Chain, N, DL, DAG),
+        scatterElements(High, Upper, HighMask, Chain, N, DL, DAG));
+  }
+  if (ISD::isConstantSplatVectorAllZeros(Mask.getNode()))
+    return Chain;
+  SDValue Ops[] = {Chain, packElements(Value, DL, DAG), Addresses.Base,
+                   Addresses.Offset, packPredicate(Mask, Bytes, DL, DAG)};
+  return DAG.getMemIntrinsicNode(
+      Addresses.Opcode, DL, DAG.getVTList(MVT::Other), Ops,
+      getIntegerVector(Bytes), getMemoryOfElements(N, DAG));
+}
+
+/// A gather or scatter of any type becomes ones of a register each, before the
+/// types change.
+static SDValue combineIntrinsic(SDNode *N, SelectionDAG &DAG) {
+  SDLoc DL(N);
+  switch (N->getConstantOperandVal(1)) {
+  case Intrinsic::bedrock_gather_stride:
+  case Intrinsic::bedrock_gather_index: {
+    bool IsIndexed =
+        N->getConstantOperandVal(1) == Intrinsic::bedrock_gather_index;
+    unsigned Opcode = !IsIndexed ? BedrockISD::GATHER_STRIDE
+                      : N->getConstantOperandVal(4) ? BedrockISD::GATHER_SCALED
+                                                    : BedrockISD::GATHER_INDEX;
+    unsigned Mask = IsIndexed ? 5 : 4;
+    auto [Value, Chain] = gatherElements(
+        N->getValueType(0), {Opcode, N->getOperand(2), N->getOperand(3)},
+        N->getOperand(Mask), N->getOperand(Mask + 1), N->getOperand(0),
+        cast<MemSDNode>(N), DL, DAG);
+    return DAG.getMergeValues({Value, Chain}, DL);
+  }
+  case Intrinsic::bedrock_scatter_stride:
+    return scatterElements(
+        N->getOperand(2),
+        {BedrockISD::SCATTER_STRIDE, N->getOperand(3), N->getOperand(4)},
+        N->getOperand(5), N->getOperand(0), cast<MemSDNode>(N), DL, DAG);
+  default:
+    return SDValue();
+  }
+}
+
+bool BedrockTargetLowering::getTgtMemIntrinsic(IntrinsicInfo &Info,
+                                               const CallBase &I,
+                                               MachineFunction &MF,
+                                               unsigned Intrinsic) const {
+  bool IsScatter = Intrinsic == Intrinsic::bedrock_scatter_stride;
+  if (!IsScatter && Intrinsic != Intrinsic::bedrock_gather_stride &&
+      Intrinsic != Intrinsic::bedrock_gather_index)
+    return false;
+  Type *Ty = IsScatter ? I.getArgOperand(0)->getType() : I.getType();
+  Info.opc = IsScatter ? ISD::INTRINSIC_VOID : ISD::INTRINSIC_W_CHAIN;
+  Info.memVT = getValueType(I.getDataLayout(), Ty);
+  Info.size = MemoryLocation::UnknownSize;
+  Info.align = Align(1);
+  Info.flags =
+      IsScatter ? MachineMemOperand::MOStore : MachineMemOperand::MOLoad;
+  return true;
 }
 
 /// The elements of a zip with zeros already have zeros in their upper halves.
@@ -1101,11 +1465,27 @@ static SDValue combineVectorAnd(SDNode *N) {
 
 SDValue BedrockTargetLowering::PerformDAGCombine(SDNode *N,
                                                  DAGCombinerInfo &DCI) const {
-  return N->getOpcode() == ISD::AND ? combineVectorAnd(N) : SDValue();
+  switch (N->getOpcode()) {
+  case ISD::AND:
+    return combineVectorAnd(N);
+  case ISD::INTRINSIC_W_CHAIN:
+  case ISD::INTRINSIC_VOID:
+    return combineIntrinsic(N, DCI.DAG);
+  default:
+    return SDValue();
+  }
 }
 
 void BedrockTargetLowering::ReplaceNodeResults(
     SDNode *N, SmallVectorImpl<SDValue> &Results, SelectionDAG &DAG) const {
+  if (N->getOpcode() == ISD::BITCAST) {
+    if (N->getValueType(0) == MVT::nxv2i32 &&
+        N->getOperand(0).getValueType() == MVT::nxv2f32)
+      Results.push_back(
+          DAG.getNode(ISD::TRUNCATE, SDLoc(N), MVT::nxv2i32,
+                      toContainers(N->getOperand(0), SDLoc(N), DAG)));
+    return;
+  }
   if (N->getOpcode() != ISD::EXTRACT_SUBVECTOR)
     return;
   // The elements of a half, each with the bits of its neighbor above it.
