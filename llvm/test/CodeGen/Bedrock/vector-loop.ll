@@ -161,7 +161,8 @@ define void @short(ptr %d) vscale_range(1,16) {
 ; CHECK-NEXT:    vclr v0
 ; CHECK-NEXT:    vecnt.q r2
 ; CHECK-NEXT:    vindex.q v1
-; CHECK-NEXT:    vdup.q 1!q, v2
+; CHECK-NEXT:    mov 1, r3
+; CHECK-NEXT:    vdup.q r3, v2
 ; CHECK-NEXT:    clr.q r3
 ; CHECK-NEXT:    pfalse p1
 ; CHECK-NEXT:    por p0, p1

@@ -268,12 +268,17 @@ foreach T = IntVectors in {
                 AllActive, Index, VR:$src)>;
 }
 
+// A 64-bit constant that a register gets from a shorter payload comes from there.
+def splat_imm_64 : ImmLeaf<i64, [{
+  return !isInt<32>(Imm) && !isUInt<32>(Imm);
+}]>;
 foreach T = IntVectors in {
   let AddedComplexity = 10 in
   def : Pat<(T.VT immAllZerosV), (VCLR_reg)>;
   def : Pat<(T.VT (splat_vector T.Element:$src)),
             (!cast<Instruction>("VDUP_reg_reg_"#T.Letter) GPR64:$src)>;
-  def : Pat<(T.VT (splat_vector (T.Element imm:$src))),
+  def : Pat<(T.VT (splat_vector (T.Element !if(!eq(T.Width, 64), splat_imm_64,
+                                               imm):$src))),
             (!cast<Instruction>("VDUP_imm_reg_I"#T.Width)
                 (!cast<SDNodeXForm>("payload"#!if(!eq(T.Width, 64), "",
                                                   "_"#T.Width)) $src))>;
@@ -289,12 +294,19 @@ def float_bits : SDNodeXForm<fpimm, [{
   return CurDAG->getSignedTargetConstant(Bits.getSExtValue(), SDLoc(N),
                                          MVT::i64);
 }]>;
+def splat_fpimm_64 : PatLeaf<(f64 fpimm), [{
+  bool Loses;
+  APFloat Value = N->getValueAPF();
+  Value.convert(APFloat::IEEEsingle(), APFloat::rmNearestTiesToEven, &Loses);
+  return Loses;
+}]>;
 foreach T = FloatElements in {
   let AddedComplexity = 10 in
   def : Pat<(T.VT (splat_vector (T.Element fpimm_pos_zero))), (VCLR_reg)>;
   def : Pat<(T.VT (splat_vector T.Element:$src)),
             (!cast<Instruction>("VFDUP_reg_reg_"#T.Letter) FPR64:$src)>;
-  def : Pat<(T.VT (splat_vector (T.Element fpimm:$src))),
+  def : Pat<(T.VT (splat_vector (T.Element !if(!eq(T.Width, 64), splat_fpimm_64,
+                                               fpimm):$src))),
             (!cast<Instruction>("VDUP_imm_reg_I"#T.Width) (float_bits $src))>;
 }
 foreach T = FloatVectors in {

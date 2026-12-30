@@ -161,7 +161,8 @@ define <vscale x 2 x double> @right_nxv2f64(<vscale x 2 x double> %x, <vscale x 
 ; CHECK-NEXT:  ; %bb.0:
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
-; CHECK-NEXT:    vdup.q 1!q, v2
+; CHECK-NEXT:    mov 1, r0
+; CHECK-NEXT:    vdup.q r0, v2
 ; CHECK-NEXT:    vindex.q v3
 ; CHECK-NEXT:    ptrue.b p0
 ; CHECK-NEXT:    vcmpult.q p0, v3, v2, p1
@@ -197,7 +198,8 @@ define <vscale x 2 x float> @right_nxv2f32(<vscale x 2 x float> %x, <vscale x 2 
 ; CHECK-NEXT:  ; %bb.0:
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
-; CHECK-NEXT:    vdup.q 1!q, v2
+; CHECK-NEXT:    mov 1, r1
+; CHECK-NEXT:    vdup.q r1, v2
 ; CHECK-NEXT:    vindex.q v3
 ; CHECK-NEXT:    ptrue.b p0
 ; CHECK-NEXT:    vcmpult.q p0, v3, v2, p1

@@ -39,7 +39,8 @@ define <vscale x 2 x i1> @ptrunc2(<vscale x 2 x i64> %p) {
 ; CHECK-NEXT:  ; %bb.0:
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
-; CHECK-NEXT:    vdup.q 1!q, v1
+; CHECK-NEXT:    mov 1, r0
+; CHECK-NEXT:    vdup.q r0, v1
 ; CHECK-NEXT:    ptrue.b p0
 ; CHECK-NEXT:    vand.q p0, v1, v0
 ; CHECK-NEXT:    vclr v1

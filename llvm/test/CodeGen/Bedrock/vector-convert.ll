@@ -143,8 +143,9 @@ define <vscale x 2 x double> @flag_2_double(<vscale x 2 x i1> %x) {
 ; CHECK-NEXT:  ; %bb.0:
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
+; CHECK-NEXT:    fmov.d 0x1p0, f0
+; CHECK-NEXT:    vfdup.d f0, v1
 ; CHECK-NEXT:    vclr v0
-; CHECK-NEXT:    vdup.q 4607182418800017408, v1
 ; CHECK-NEXT:    vmov.q p0, v1, v0
 ; CHECK-NEXT:    ret
   %r = uitofp <vscale x 2 x i1> %x to <vscale x 2 x double>
@@ -178,7 +179,8 @@ define <vscale x 2 x double> @sum(<vscale x 2 x float> %x) {
 ; CHECK-NEXT:    ptrue.b p0
 ; CHECK-NEXT:    vfmul.s p0, v0, v0
 ; CHECK-NEXT:    vfcvtd.s p0, v0, v0
-; CHECK-NEXT:    vdup.q 4607182418800017408, v1
+; CHECK-NEXT:    fmov.d 0x1p0, f0
+; CHECK-NEXT:    vfdup.d f0, v1
 ; CHECK-NEXT:    vfadd.d p0, v1, v0
 ; CHECK-NEXT:    ret
   %y = fmul <vscale x 2 x float> %x, %x
