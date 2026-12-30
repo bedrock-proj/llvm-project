@@ -137,7 +137,7 @@ public:
     if (!isImm())
       return false;
     unsigned Bytes =
-        BedrockII::getSpecifierBytes(BedrockMC::getSpecifier(getExpr()));
+        BedrockII::getSpecifierBits(BedrockMC::getSpecifier(getExpr())) / 8;
     if (!Bytes && getPayloadBytes())
       return true;
     return Bits == (Bytes ? 8 * Bytes : std::min(Width, 32u));

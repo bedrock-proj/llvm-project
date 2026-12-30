@@ -31,6 +31,7 @@ public:
   RelType getDynRel(RelType type) const override;
   RelExpr getRelExpr(RelType type, const Symbol &s,
                      const uint8_t *loc) const override;
+  RelExpr adjustTlsExpr(RelType type, RelExpr expr) const override;
   void scanSection(InputSectionBase &sec) override;
   void relocate(uint8_t *loc, const Relocation &rel,
                 uint64_t val) const override;
@@ -65,68 +66,13 @@ Bedrock::Bedrock(Ctx &ctx) : TargetInfo(ctx) {
   gotBaseSymInGotPlt = true;
   gotSectionAlignment = 16;
   gotPltHeaderEntriesNum = 3;
+  gotEntrySize = 8;
+  tlsDescEntryAlignment = 16;
   pltHeaderSize = 0;
+  pltEntrySize = 32;
+  ipltEntrySize = 32;
   defaultImageBase = 0x10000;
   trapInstr = {0x00, 0x00, 0x00, 0x00};
-
-#define BEDROCK_LLD_ORDINARY_PLT_ENTRY_ALIGNMENT_BYTES(VALUE)
-#define BEDROCK_LLD_ORDINARY_PLT_ENTRY_SIZE_BYTES(VALUE)                       \
-  pltEntrySize = VALUE;                                                        \
-  ipltEntrySize = VALUE;
-#define BEDROCK_LLD_ORDINARY_PLT_GOT_SLOT_ALIGNMENT_BYTES(VALUE)
-#define BEDROCK_LLD_ORDINARY_PLT_GOT_SLOT_PUBLICATION(VALUE)
-#define BEDROCK_LLD_ORDINARY_PLT_GOT_SLOT_SIZE_BYTES(VALUE)                    \
-  gotEntrySize = VALUE;
-#define BEDROCK_LLD_ORDINARY_PLT_LAYOUT_INSTRUCTION_OFFSET_BYTES(VALUE)
-#define BEDROCK_LLD_ORDINARY_PLT_LAYOUT_PADDING_BYTE(VALUE)
-#define BEDROCK_LLD_ORDINARY_PLT_LAYOUT_PADDING_OFFSET_BYTES(VALUE)
-#define BEDROCK_LLD_ORDINARY_PLT_LAYOUT_PADDING_SIZE_BYTES(VALUE)
-#define BEDROCK_LLD_ORDINARY_PLT_LAYOUT_RELOCATION_ADDEND(VALUE)
-#define BEDROCK_LLD_ORDINARY_PLT_LAYOUT_RELOCATION_FIELD_OFFSET_BYTES(VALUE)
-#define BEDROCK_LLD_LINKAGE_PROPERTY_ORDINARY_PLT(PROPERTY, VALUE)             \
-  BEDROCK_LLD_ORDINARY_PLT_##PROPERTY(VALUE)
-#define BEDROCK_LLD_LINKAGE_PROPERTY_TLSDESC_CALL(PROPERTY, VALUE)
-#define BEDROCK_ELF_LINKAGE_PROPERTY(PROTOCOL, PROPERTY, VALUE)                \
-  BEDROCK_LLD_LINKAGE_PROPERTY_##PROTOCOL(PROPERTY, VALUE)
-
-#define BEDROCK_LLD_TLSDESC_DESCRIPTOR_ALIGNMENT_BYTES(VALUE)                  \
-  tlsDescEntryAlignment = VALUE;
-#define BEDROCK_LLD_TLSDESC_DESCRIPTOR_FIELDS_0_ID(VALUE)
-#define BEDROCK_LLD_TLSDESC_DESCRIPTOR_FIELDS_0_OFFSET_BYTES(VALUE)
-#define BEDROCK_LLD_TLSDESC_DESCRIPTOR_FIELDS_0_TYPE(VALUE)
-#define BEDROCK_LLD_TLSDESC_DESCRIPTOR_FIELDS_1_ID(VALUE)
-#define BEDROCK_LLD_TLSDESC_DESCRIPTOR_FIELDS_1_OFFSET_BYTES(VALUE)
-#define BEDROCK_LLD_TLSDESC_DESCRIPTOR_FIELDS_1_TYPE(VALUE)
-#define BEDROCK_LLD_TLSDESC_DESCRIPTOR_SIZE_BYTES(VALUE)
-#define BEDROCK_LLD_TLS_PROPERTY_TLSDESC(PROPERTY, VALUE)                      \
-  BEDROCK_LLD_TLSDESC_##PROPERTY(VALUE)
-#define BEDROCK_ELF_TLS_PROPERTY(MODEL, PROPERTY, VALUE)                       \
-  BEDROCK_LLD_TLS_PROPERTY_##MODEL(PROPERTY, VALUE)
-#include "llvm/BinaryFormat/BedrockGenELFABI.inc"
-#undef BEDROCK_ELF_TLS_PROPERTY
-#undef BEDROCK_LLD_TLS_PROPERTY_TLSDESC
-#undef BEDROCK_LLD_TLSDESC_DESCRIPTOR_ALIGNMENT_BYTES
-#undef BEDROCK_LLD_TLSDESC_DESCRIPTOR_FIELDS_0_ID
-#undef BEDROCK_LLD_TLSDESC_DESCRIPTOR_FIELDS_0_OFFSET_BYTES
-#undef BEDROCK_LLD_TLSDESC_DESCRIPTOR_FIELDS_0_TYPE
-#undef BEDROCK_LLD_TLSDESC_DESCRIPTOR_FIELDS_1_ID
-#undef BEDROCK_LLD_TLSDESC_DESCRIPTOR_FIELDS_1_OFFSET_BYTES
-#undef BEDROCK_LLD_TLSDESC_DESCRIPTOR_FIELDS_1_TYPE
-#undef BEDROCK_LLD_TLSDESC_DESCRIPTOR_SIZE_BYTES
-#undef BEDROCK_ELF_LINKAGE_PROPERTY
-#undef BEDROCK_LLD_LINKAGE_PROPERTY_ORDINARY_PLT
-#undef BEDROCK_LLD_LINKAGE_PROPERTY_TLSDESC_CALL
-#undef BEDROCK_LLD_ORDINARY_PLT_ENTRY_ALIGNMENT_BYTES
-#undef BEDROCK_LLD_ORDINARY_PLT_ENTRY_SIZE_BYTES
-#undef BEDROCK_LLD_ORDINARY_PLT_GOT_SLOT_ALIGNMENT_BYTES
-#undef BEDROCK_LLD_ORDINARY_PLT_GOT_SLOT_PUBLICATION
-#undef BEDROCK_LLD_ORDINARY_PLT_GOT_SLOT_SIZE_BYTES
-#undef BEDROCK_LLD_ORDINARY_PLT_LAYOUT_INSTRUCTION_OFFSET_BYTES
-#undef BEDROCK_LLD_ORDINARY_PLT_LAYOUT_PADDING_BYTE
-#undef BEDROCK_LLD_ORDINARY_PLT_LAYOUT_PADDING_OFFSET_BYTES
-#undef BEDROCK_LLD_ORDINARY_PLT_LAYOUT_PADDING_SIZE_BYTES
-#undef BEDROCK_LLD_ORDINARY_PLT_LAYOUT_RELOCATION_ADDEND
-#undef BEDROCK_LLD_ORDINARY_PLT_LAYOUT_RELOCATION_FIELD_OFFSET_BYTES
 }
 
 // LEA.Q [PC + disp], R0 with a displacement of 0, and CALL [R0]. They are the
@@ -247,47 +193,116 @@ int64_t Bedrock::getImplicitAddend(const uint8_t *buf, RelType type) const {
 
 RelExpr Bedrock::getRelExpr(RelType type, const Symbol &s,
                             const uint8_t *loc) const {
-#define BEDROCK_LLD_RELOC_EXPR_NONE R_NONE
-#define BEDROCK_LLD_RELOC_EXPR_ABS R_ABS
-#define BEDROCK_LLD_RELOC_EXPR_PC R_PC
-#define BEDROCK_LLD_RELOC_EXPR_SECTION_REL RE_BEDROCK_SECTION_REL
-#define BEDROCK_LLD_RELOC_EXPR_PLT_PC R_PLT_PC
-#define BEDROCK_LLD_RELOC_EXPR_PLT R_PLT
-#define BEDROCK_LLD_RELOC_EXPR_GOT R_GOT
-#define BEDROCK_LLD_RELOC_EXPR_GOT_PC R_GOT_PC
-#define BEDROCK_LLD_RELOC_EXPR_GOTPLTREL R_GOTPLTREL
-#define BEDROCK_LLD_RELOC_EXPR_GOTPLTONLY_PC R_GOTPLTONLY_PC
-#define BEDROCK_LLD_RELOC_EXPR_TPREL R_TPREL
-#define BEDROCK_LLD_RELOC_EXPR_TLSDESC_PC R_TLSDESC_PC
-#define BEDROCK_LLD_RELOC_EXPR_TLSDESC_CALL R_TLSDESC_CALL
-#define BEDROCK_LLD_RELOC_EXPR_TLSDESC R_TLSDESC
-#define BEDROCK_LLD_RELOC_EXPR_RELAX_HINT R_RELAX_HINT
-#define BEDROCK_LLD_RELOC_EXPR_DIFFERENCE RE_RISCV_ADD
-#define BEDROCK_ELF_RELOCATION(NAME, VALUE, FAMILY, RESULT_KIND, WIDTH,        \
-                               IS_SIGNED, LLD_EXPRESSION, CALCULATION, FIELD)  \
-  case NAME:                                                                   \
-    return BEDROCK_LLD_RELOC_EXPR_##LLD_EXPRESSION;
   switch (type) {
-#include "llvm/BinaryFormat/BedrockGenELFABI.inc"
+  case R_BEDROCK_NONE:
+    return R_NONE;
+  case R_BEDROCK_ABS8:
+  case R_BEDROCK_ABS16:
+  case R_BEDROCK_ABS32S:
+  case R_BEDROCK_ABS64:
+  case R_BEDROCK_IMM8S:
+  case R_BEDROCK_IMM16S:
+  case R_BEDROCK_IMM32S:
+  case R_BEDROCK_IMM64:
+  case R_BEDROCK_DISP8S:
+  case R_BEDROCK_DISP16S:
+  case R_BEDROCK_DISP32S:
+  case R_BEDROCK_DISP64:
+  case R_BEDROCK_RELATIVE:
+  case R_BEDROCK_GLOB_DAT:
+  case R_BEDROCK_JUMP_SLOT:
+  case R_BEDROCK_COPY:
+  case R_BEDROCK_IRELATIVE:
+    return R_ABS;
+  case R_BEDROCK_PCREL8S:
+  case R_BEDROCK_PCREL16S:
+  case R_BEDROCK_PCREL32S:
+  case R_BEDROCK_PCREL64:
+  case R_BEDROCK_BRDISP8S:
+  case R_BEDROCK_BRDISP16S:
+  case R_BEDROCK_BRDISP32S:
+  case R_BEDROCK_CALL16S:
+  case R_BEDROCK_CALL19S:
+  case R_BEDROCK_CALL32S:
+    return R_PC;
+  case R_BEDROCK_SECTION_REL32:
+  case R_BEDROCK_SECTION_REL64:
+    return RE_BEDROCK_SECTION_REL;
+  case R_BEDROCK_IMAGE_REL32S:
+  case R_BEDROCK_IMAGE_REL64:
+    return RE_BEDROCK_IMAGE_REL;
+  case R_BEDROCK_GOT64:
+    return R_GOT;
+  case R_BEDROCK_GOTPCREL32S:
+  case R_BEDROCK_GOTPCREL64:
+    return R_GOT_PC;
+  case R_BEDROCK_GOTOFF32S:
+  case R_BEDROCK_GOTOFF64:
+    return R_GOTPLTREL;
+  case R_BEDROCK_GOT_BASE_PCREL32S:
+  case R_BEDROCK_GOT_BASE_PCREL64:
+    return R_GOTPLTONLY_PC;
+  case R_BEDROCK_PLT16S:
+  case R_BEDROCK_PLT19S:
+  case R_BEDROCK_PLT32S:
+  case R_BEDROCK_PLTPCREL32S:
+    return R_PLT_PC;
+  case R_BEDROCK_PLT64:
+    return R_PLT;
+  case R_BEDROCK_SIZE32:
+  case R_BEDROCK_SIZE64:
+    return R_SIZE;
+  case R_BEDROCK_TLS_OFFSET32S:
+  case R_BEDROCK_TLS_OFFSET64:
+    return R_TPREL;
+  case R_BEDROCK_TLS_MODULE_OFFSET32:
+  case R_BEDROCK_TLS_MODULE_OFFSET64:
+    // The image has no offset of the variable of another object. A symbol of a
+    // discarded section is undefined too, and gets a tombstone.
+    if (!ctx.arg.relocatable && !isa<Defined>(s) &&
+        !(s.isUndefined() && cast<Undefined>(s).discardedSecIdx))
+      Err(ctx) << getErrorLoc(ctx, loc) << "relocation " << type
+               << " needs a definition of '" << &s << "' in this image";
+    return R_DTPREL;
+  case R_BEDROCK_TLSDESC_GOTPCREL32S:
+  case R_BEDROCK_TLSDESC_GOTPCREL64:
+    return R_TLSDESC_PC;
+  case R_BEDROCK_TLSDESC_CALL:
+    return R_TLSDESC_CALL;
+  case R_BEDROCK_TLSDESC:
+    return R_TLSDESC;
+  case R_BEDROCK_RELAX:
+  case R_BEDROCK_ALIGN:
+    return R_RELAX_HINT;
+  case R_BEDROCK_ADD8:
+  case R_BEDROCK_ADD16:
+  case R_BEDROCK_ADD32:
+  case R_BEDROCK_ADD64:
+  case R_BEDROCK_SUB8:
+  case R_BEDROCK_SUB16:
+  case R_BEDROCK_SUB32:
+  case R_BEDROCK_SUB64:
+  case R_BEDROCK_SUB6:
+  case R_BEDROCK_SET6:
+  case R_BEDROCK_SET8:
+  case R_BEDROCK_SET16:
+  case R_BEDROCK_SET32:
+  case R_BEDROCK_SET_ULEB128:
+  case R_BEDROCK_SUB_ULEB128:
+    return RE_RISCV_ADD;
+  default:
+    Err(ctx) << getErrorLoc(ctx, loc) << "unknown relocation (" << type.v
+             << ") against symbol " << &s;
+    return R_NONE;
   }
-  llvm_unreachable("unknown Bedrock relocation");
-#undef BEDROCK_ELF_RELOCATION
-#undef BEDROCK_LLD_RELOC_EXPR_NONE
-#undef BEDROCK_LLD_RELOC_EXPR_ABS
-#undef BEDROCK_LLD_RELOC_EXPR_PC
-#undef BEDROCK_LLD_RELOC_EXPR_SECTION_REL
-#undef BEDROCK_LLD_RELOC_EXPR_PLT_PC
-#undef BEDROCK_LLD_RELOC_EXPR_PLT
-#undef BEDROCK_LLD_RELOC_EXPR_GOT
-#undef BEDROCK_LLD_RELOC_EXPR_GOT_PC
-#undef BEDROCK_LLD_RELOC_EXPR_GOTPLTREL
-#undef BEDROCK_LLD_RELOC_EXPR_GOTPLTONLY_PC
-#undef BEDROCK_LLD_RELOC_EXPR_TPREL
-#undef BEDROCK_LLD_RELOC_EXPR_TLSDESC_PC
-#undef BEDROCK_LLD_RELOC_EXPR_TLSDESC_CALL
-#undef BEDROCK_LLD_RELOC_EXPR_TLSDESC
-#undef BEDROCK_LLD_RELOC_EXPR_RELAX_HINT
-#undef BEDROCK_LLD_RELOC_EXPR_DIFFERENCE
+}
+
+RelExpr Bedrock::adjustTlsExpr(RelType type, RelExpr expr) const {
+  // This is no code sequence, and the offset is the same in an executable.
+  if (type == R_BEDROCK_TLS_MODULE_OFFSET32 ||
+      type == R_BEDROCK_TLS_MODULE_OFFSET64)
+    return R_DTPREL;
+  return expr;
 }
 
 void Bedrock::scanSection(InputSectionBase &sec) {
@@ -792,6 +807,9 @@ void Bedrock::relocate(uint8_t *loc, const Relocation &rel,
   case R_BEDROCK_GOT_BASE_PCREL64:
   case R_BEDROCK_PLT64:
   case R_BEDROCK_TLS_OFFSET64:
+  case R_BEDROCK_SIZE64:
+  case R_BEDROCK_TLS_MODULE_OFFSET64:
+  case R_BEDROCK_IMAGE_REL64:
     write64le(loc, val);
     break;
   case R_BEDROCK_TLSDESC_GOTPCREL64:
@@ -828,6 +846,8 @@ void Bedrock::relocate(uint8_t *loc, const Relocation &rel,
   case R_BEDROCK_GOTPCREL32S:
   case R_BEDROCK_GOTOFF32S:
   case R_BEDROCK_GOT_BASE_PCREL32S:
+  case R_BEDROCK_PLTPCREL32S:
+  case R_BEDROCK_IMAGE_REL32S:
   case R_BEDROCK_TLS_OFFSET32S:
   case R_BEDROCK_TLSDESC_GOTPCREL32S:
     if (rel.type == R_BEDROCK_TLSDESC_GOTPCREL32S &&
@@ -866,6 +886,8 @@ void Bedrock::relocate(uint8_t *loc, const Relocation &rel,
     write32le(loc, val);
     break;
   case R_BEDROCK_SECTION_REL32:
+  case R_BEDROCK_SIZE32:
+  case R_BEDROCK_TLS_MODULE_OFFSET32:
     checkUInt(ctx, loc, val, 32, rel);
     write32le(loc, val);
     break;
@@ -954,6 +976,21 @@ void Bedrock::writePlt(uint8_t *buf, const Symbol &sym,
   llvm::copy(BedrockISA::encodeForm(BedrockISA::Form::JMP_ea,
                                     {{'z', 1}, {'e', ea}}, field),
              buf);
+}
+
+// The lowest address of a PT_LOAD. An output without program headers has the
+// address that its first PT_LOAD would have.
+uint64_t elf::getBedrockImageBase(Ctx &ctx) {
+  uint64_t base = UINT64_MAX;
+  for (const std::unique_ptr<PhdrEntry> &phdr : ctx.mainPart->phdrs)
+    if (phdr->p_type == PT_LOAD)
+      base = std::min<uint64_t>(base, phdr->p_vaddr);
+  if (base != UINT64_MAX)
+    return base;
+  for (const OutputSection *osec : ctx.outputSections)
+    if (osec->flags & SHF_ALLOC)
+      base = std::min(base, osec->addr);
+  return base;
 }
 
 void elf::setBedrockTargetInfo(Ctx &ctx) {

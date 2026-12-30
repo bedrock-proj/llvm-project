@@ -6,6 +6,7 @@
 //
 //===----------------------------------------------------------------------===//
 
+#include "MCTargetDesc/BedrockBaseInfo.h"
 #include "MCTargetDesc/BedrockFixupKinds.h"
 #include "MCTargetDesc/BedrockMCTargetDesc.h"
 #include "llvm/BinaryFormat/ELF.h"
@@ -34,6 +35,20 @@ protected:
     // The linker changes the length of calls and jumps. An offset from the
     // start of a code section would then be wrong, and a symbol moves along.
     const MCSymbol *Symbol = Target.getAddSym();
+    // A GOT slot, a PLT entry and a size belong to the symbol itself.
+    switch (Type) {
+    case ELF::R_BEDROCK_GOT64:
+    case ELF::R_BEDROCK_GOTPCREL32S:
+    case ELF::R_BEDROCK_GOTPCREL64:
+    case ELF::R_BEDROCK_PLT16S:
+    case ELF::R_BEDROCK_PLT19S:
+    case ELF::R_BEDROCK_PLT32S:
+    case ELF::R_BEDROCK_PLT64:
+    case ELF::R_BEDROCK_PLTPCREL32S:
+    case ELF::R_BEDROCK_SIZE32:
+    case ELF::R_BEDROCK_SIZE64:
+      return true;
+    }
     return !Symbol || !Symbol->isInSection() || Symbol->getSection().isText();
   }
 
@@ -41,6 +56,17 @@ protected:
                         bool IsPCRel) const override {
     if (mc::isRelocation(Fixup.getKind()))
       return Fixup.getKind();
+    if (unsigned Type = Target.getSpecifier()) {
+      // The emitter has looked at the field of an instruction.
+      const unsigned Bits = Fixup.getKind() == FK_Data_1   ? 8
+                            : Fixup.getKind() == FK_Data_2 ? 16
+                            : Fixup.getKind() == FK_Data_4 ? 32
+                            : Fixup.getKind() == FK_Data_8 ? 64
+                                                           : 0;
+      if (Bits && !BedrockII::canRelocate(Type, BedrockII::Data, Bits))
+        BedrockMC::reportMisplaced(getContext(), Fixup.getLoc(), Type);
+      return Type;
+    }
     switch (static_cast<unsigned>(Fixup.getKind())) {
     case FK_Data_1:
       return ELF::R_BEDROCK_ABS8;

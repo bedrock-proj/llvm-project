@@ -8,8 +8,11 @@
 
 #include "MCTargetDesc/BedrockBaseInfo.h"
 #include "MCTargetDesc/BedrockMCTargetDesc.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/StringSwitch.h"
+#include "llvm/BinaryFormat/ELF.h"
+#include "llvm/MC/MCContext.h"
 #include "llvm/MC/MCExpr.h"
 #include "llvm/MC/MCInst.h"
 #include "llvm/MC/MCInstrInfo.h"
@@ -26,19 +29,86 @@ MCRegister llvm::MatchBedrockRegisterName(StringRef Name) {
   return MatchRegisterName(Name);
 }
 
-unsigned BedrockII::getSpecifierBytes(unsigned Specifier) {
-  switch (Specifier) {
-  case S_None:
+using namespace BedrockII;
+
+// The types and the places of the Relocations chapter of the ELF ABI. The
+// notation is the name in lowercase.
+static constexpr SelectableRelocation SelectableRelocations[] = {
+    {ELF::R_BEDROCK_ABS8, "abs8", 8, Data},
+    {ELF::R_BEDROCK_ABS16, "abs16", 16, Data},
+    {ELF::R_BEDROCK_ABS32S, "abs32s", 32, Data},
+    {ELF::R_BEDROCK_ABS64, "abs64", 64, Data},
+    {ELF::R_BEDROCK_IMM8S, "imm8s", 8, Immediate},
+    {ELF::R_BEDROCK_IMM16S, "imm16s", 16, Immediate},
+    {ELF::R_BEDROCK_IMM32S, "imm32s", 32, Immediate},
+    {ELF::R_BEDROCK_IMM64, "imm64", 64, Immediate},
+    {ELF::R_BEDROCK_DISP8S, "disp8s", 8, AnyDisplacement},
+    {ELF::R_BEDROCK_DISP16S, "disp16s", 16, AnyDisplacement},
+    {ELF::R_BEDROCK_DISP32S, "disp32s", 32, AnyDisplacement | Address},
+    {ELF::R_BEDROCK_DISP64, "disp64", 64, AnyDisplacement | Address},
+    {ELF::R_BEDROCK_PCREL8S, "pcrel8s", 8, PCDisplacement},
+    {ELF::R_BEDROCK_PCREL16S, "pcrel16s", 16, Data | PCDisplacement},
+    {ELF::R_BEDROCK_PCREL32S, "pcrel32s", 32, Data | PCDisplacement},
+    {ELF::R_BEDROCK_PCREL64, "pcrel64", 64, Data | PCDisplacement},
+    {ELF::R_BEDROCK_BRDISP8S, "brdisp8s", 8, Jump | Branch},
+    {ELF::R_BEDROCK_BRDISP16S, "brdisp16s", 16, Jump | Branch},
+    {ELF::R_BEDROCK_BRDISP32S, "brdisp32s", 32, Jump | Branch},
+    {ELF::R_BEDROCK_CALL16S, "call16s", 16, Call},
+    {ELF::R_BEDROCK_CALL19S, "call19s", 19, Call},
+    {ELF::R_BEDROCK_CALL32S, "call32s", 32, Call},
+    {ELF::R_BEDROCK_SECTION_REL32, "section_rel32", 32, Data},
+    {ELF::R_BEDROCK_SECTION_REL64, "section_rel64", 64, Data},
+    {ELF::R_BEDROCK_GOT64, "got64", 64, Data},
+    {ELF::R_BEDROCK_GOTPCREL32S, "gotpcrel32s", 32, Data | PCDisplacement},
+    {ELF::R_BEDROCK_GOTPCREL64, "gotpcrel64", 64, Data | PCDisplacement},
+    {ELF::R_BEDROCK_GOTOFF32S, "gotoff32s", 32, Data | BaseRelative},
+    {ELF::R_BEDROCK_GOTOFF64, "gotoff64", 64, Data | BaseRelative},
+    {ELF::R_BEDROCK_GOT_BASE_PCREL32S, "got_base_pcrel32s", 32, PCDisplacement},
+    {ELF::R_BEDROCK_GOT_BASE_PCREL64, "got_base_pcrel64", 64, PCDisplacement},
+    {ELF::R_BEDROCK_PLT16S, "plt16s", 16, Jump | Call},
+    {ELF::R_BEDROCK_PLT19S, "plt19s", 19, Call},
+    {ELF::R_BEDROCK_PLT32S, "plt32s", 32, Jump | Call},
+    {ELF::R_BEDROCK_PLT64, "plt64", 64, Data},
+    {ELF::R_BEDROCK_TLS_OFFSET32S, "tls_offset32s", 32,
+     Immediate | SegmentDisplacement},
+    {ELF::R_BEDROCK_TLS_OFFSET64, "tls_offset64", 64,
+     Immediate | SegmentDisplacement},
+    {ELF::R_BEDROCK_TLSDESC_GOTPCREL32S, "tlsdesc_gotpcrel32s", 32,
+     PCDisplacement},
+    {ELF::R_BEDROCK_TLSDESC_GOTPCREL64, "tlsdesc_gotpcrel64", 64,
+     PCDisplacement},
+    {ELF::R_BEDROCK_PLTPCREL32S, "pltpcrel32s", 32, Data},
+    {ELF::R_BEDROCK_SIZE32, "size32", 32, Data},
+    {ELF::R_BEDROCK_SIZE64, "size64", 64, Data},
+    {ELF::R_BEDROCK_TLS_MODULE_OFFSET32, "tls_module_offset32", 32, Data},
+    {ELF::R_BEDROCK_TLS_MODULE_OFFSET64, "tls_module_offset64", 64, Data},
+    {ELF::R_BEDROCK_IMAGE_REL32S, "image_rel32s", 32, Data | BaseRelative},
+    {ELF::R_BEDROCK_IMAGE_REL64, "image_rel64", 64, Data | BaseRelative},
+};
+
+ArrayRef<SelectableRelocation> BedrockII::getSelectableRelocations() {
+  return SelectableRelocations;
+}
+
+static const SelectableRelocation *findRelocation(unsigned Type) {
+  return find_if(SelectableRelocations, [=](const SelectableRelocation &R) {
+    return R.Type == Type;
+  });
+}
+
+bool BedrockII::canRelocate(unsigned Type, RelocationPlace Place,
+                            unsigned Bits) {
+  const SelectableRelocation *R = findRelocation(Type);
+  return R != std::end(SelectableRelocations) && R->Bits == Bits &&
+         (R->Places & Place);
+}
+
+unsigned BedrockII::getSpecifierBits(unsigned Specifier) {
+  if (Specifier == ELF::R_BEDROCK_NONE)
     return 0;
-  case S_PCREL32:
-  case S_GOTPCREL32:
-  case S_PLT32:
-  case S_TLS_OFFSET32:
-  case S_TLSDESC32:
-    return 4;
-  default:
-    return 8;
-  }
+  const SelectableRelocation *R = findRelocation(Specifier);
+  assert(R != std::end(SelectableRelocations) && "no source selects this type");
+  return R->Bits;
 }
 
 static constexpr StringLiteral CondNames[] = {
@@ -106,8 +176,13 @@ unsigned BedrockMC::getSpecifier(const MCExpr *Expr) {
     return getSpecifier(Binary->getRHS());
   }
   default:
-    return BedrockII::S_None;
+    return ELF::R_BEDROCK_NONE;
   }
+}
+
+void BedrockMC::reportMisplaced(MCContext &Ctx, SMLoc Loc, unsigned Type) {
+  Ctx.reportError(Loc, "@" + findRelocation(Type)->Notation +
+                           " cannot write this field");
 }
 
 std::optional<BedrockMC::EncodedEA>
@@ -125,11 +200,12 @@ BedrockMC::encodeEA(const MCInst &MI, unsigned OpNo,
       BedrockII::isEADisplacementExact(Mode) ? Bytes : 0;
   if (Disp.isExpr() && ExactBytes)
     Bytes = std::max(
-        Bytes, BedrockII::getSpecifierBytes(getSpecifier(Disp.getExpr())));
-  else if (Disp.isExpr())
-    Bytes = std::max(
-        {Bytes, 4u, BedrockII::getSpecifierBytes(getSpecifier(Disp.getExpr()))});
-  else if (int64_t Value = Disp.getImm())
+        Bytes, BedrockII::getSpecifierBits(getSpecifier(Disp.getExpr())) / 8);
+  else if (Disp.isExpr()) {
+    const unsigned Bits =
+        BedrockII::getSpecifierBits(getSpecifier(Disp.getExpr()));
+    Bytes = std::max(Bytes, Bits ? Bits / 8 : 4u);
+  } else if (int64_t Value = Disp.getImm())
     Bytes = std::max(Bytes, isInt<8>(Value)    ? 1u
                             : isInt<16>(Value) ? 2u
                             : isInt<32>(Value) ? 4u
@@ -323,8 +399,7 @@ void BedrockMC::takeNarrowestTarget(MCInst &Inst, const MCInstrInfo &MCII) {
         return setRelativeForm(Inst, Form.Opcode);
     return;
   }
-  unsigned Bits =
-      8 * BedrockII::getSpecifierBytes(getSpecifier(Target.getExpr()));
+  unsigned Bits = BedrockII::getSpecifierBits(getSpecifier(Target.getExpr()));
   for (const RelativeForm &Form : Forms)
     if (Form.Bits >= Bits)
       return setRelativeForm(Inst, Form.Opcode);

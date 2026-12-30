@@ -11,9 +11,11 @@
 #include "BedrockMachineFunctionInfo.h"
 #include "BedrockTargetTransformInfo.h"
 #include "TargetInfo/BedrockTargetInfo.h"
+#include "llvm/BinaryFormat/ELF.h"
 #include "llvm/CodeGen/Passes.h"
 #include "llvm/CodeGen/TargetLoweringObjectFileImpl.h"
 #include "llvm/CodeGen/TargetPassConfig.h"
+#include "llvm/MC/MCExpr.h"
 #include "llvm/MC/TargetRegistry.h"
 #include "llvm/Support/Compiler.h"
 #include "llvm/Support/MathExtras.h"
@@ -39,6 +41,12 @@ class BedrockTargetObjectFile : public TargetLoweringObjectFileELF {
 public:
   // An instruction can be at any address.
   unsigned getTextSectionAlignment() const override { return 1; }
+
+  // What DW_OP_form_tls_address takes.
+  const MCExpr *getDebugThreadLocalSymbol(const MCSymbol *Sym) const override {
+    return MCSymbolRefExpr::create(Sym, ELF::R_BEDROCK_TLS_MODULE_OFFSET64,
+                                   getContext());
+  }
 };
 } // end anonymous namespace
 

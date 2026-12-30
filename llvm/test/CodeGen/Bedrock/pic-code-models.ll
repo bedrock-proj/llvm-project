@@ -70,17 +70,17 @@ define void @external_call() {
 ; SMALL-STATIC: R_BEDROCK_TLSDESC_CALL external_tls
 ; SMALL-STATIC: R_BEDROCK_CALL32S external_function
 
-; MEDIUM: R_BEDROCK_ABS64 external_data
-; MEDIUM: R_BEDROCK_ABS64 .data
+; MEDIUM: R_BEDROCK_IMM64 external_data
+; MEDIUM: R_BEDROCK_IMM64 .data
 ; MEDIUM: R_BEDROCK_TLS_OFFSET32S local_tls
 
-; HIGH: R_BEDROCK_ABS64 external_data
+; HIGH: R_BEDROCK_IMM64 external_data
 ; HIGH: R_BEDROCK_PCREL32S .data 0x3
 
-; LARGE: R_BEDROCK_ABS64 external_data
-; LARGE: R_BEDROCK_ABS64 .data
+; LARGE: R_BEDROCK_IMM64 external_data
+; LARGE: R_BEDROCK_IMM64 .data
 ; LARGE: R_BEDROCK_TLS_OFFSET64 local_tls
-; LARGE: R_BEDROCK_ABS64 external_function
+; LARGE: R_BEDROCK_IMM64 external_function
 
 ; SMALL-PIC-DAG: R_BEDROCK_GOTPCREL32S external_data 0x3
 ; SMALL-PIC-DAG: R_BEDROCK_PCREL32S .data 0x3
@@ -91,7 +91,8 @@ define void @external_call() {
 ; SMALL-PIC-DAG: R_BEDROCK_PLT32S external_function
 
 ; MEDIUM-PIC-DAG: R_BEDROCK_GOTPCREL32S external_data 0x3
-; MEDIUM-PIC-DAG: R_BEDROCK_GOTPCREL32S .data 0x3
+; The GOT has a slot for each symbol, not for the section.
+; MEDIUM-PIC-DAG: R_BEDROCK_GOTPCREL32S local_data 0x3
 ; MEDIUM-PIC-DAG: R_BEDROCK_TLSDESC_GOTPCREL32S local_tls 0x3
 ; MEDIUM-PIC-DAG: R_BEDROCK_TLSDESC_GOTPCREL32S external_tls 0x3
 ; MEDIUM-PIC-DAG: R_BEDROCK_PLT32S external_function

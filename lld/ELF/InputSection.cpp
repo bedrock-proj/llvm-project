@@ -833,6 +833,8 @@ uint64_t InputSectionBase::getRelocTargetVA(Ctx &ctx, const Relocation &r,
     return 0;
   case RE_ARM_SBREL:
     return r.sym->getVA(ctx, a) - getARMStaticBase(*r.sym);
+  case RE_BEDROCK_IMAGE_REL:
+    return r.sym->getVA(ctx, a) - getBedrockImageBase(ctx);
   case RE_BEDROCK_SECTION_REL:
     if (OutputSection *os = r.sym->getOutputSection())
       return r.sym->getVA(ctx, a) - os->addr;
@@ -1203,6 +1205,13 @@ void InputSection::relocateNonAlloc(Ctx &ctx, uint8_t *buf,
     if (expr == R_SIZE) {
       target.relocateNoSym(bufLoc, type,
                            SignExtend64<bits>(sym.getSize() + addend));
+      continue;
+    }
+
+    if (expr == RE_BEDROCK_IMAGE_REL || expr == RE_BEDROCK_SECTION_REL) {
+      target.relocateNoSym(
+          bufLoc, type,
+          getRelocTargetVA(ctx, {expr, type, offset, addend, &sym}, 0));
       continue;
     }
 

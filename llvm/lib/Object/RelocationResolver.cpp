@@ -109,6 +109,8 @@ static bool supportsBedrock(uint64_t Type) {
   case ELF::R_BEDROCK_ABS64:
   case ELF::R_BEDROCK_PCREL32S:
   case ELF::R_BEDROCK_PCREL64:
+  case ELF::R_BEDROCK_TLS_MODULE_OFFSET32:
+  case ELF::R_BEDROCK_TLS_MODULE_OFFSET64:
   case ELF::R_BEDROCK_ADD8:
   case ELF::R_BEDROCK_ADD16:
   case ELF::R_BEDROCK_ADD32:
@@ -142,6 +144,10 @@ static uint64_t resolveBedrock(uint64_t Type, uint64_t Offset, uint64_t S,
     return (S + Addend - Offset) & 0xffffffff;
   case ELF::R_BEDROCK_PCREL64:
     return S + Addend - Offset;
+  case ELF::R_BEDROCK_TLS_MODULE_OFFSET32:
+    return (S + Addend) & 0xffffffff;
+  case ELF::R_BEDROCK_TLS_MODULE_OFFSET64:
+    return S + Addend;
   case ELF::R_BEDROCK_SET6:
     return (LocData & 0xc0) | ((S + Addend) & 0x3f);
   case ELF::R_BEDROCK_SUB6:

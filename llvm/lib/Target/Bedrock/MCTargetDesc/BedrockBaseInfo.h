@@ -16,12 +16,15 @@
 #include "llvm/ADT/APFloat.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/SmallVector.h"
+#include "llvm/ADT/StringRef.h"
 #include "llvm/BinaryFormat/BedrockForms.h"
 #include "llvm/MC/MCInstrDesc.h"
+#include "llvm/Support/SMLoc.h"
 #include <optional>
 
 namespace llvm {
 
+class MCContext;
 class MCExpr;
 class MCInst;
 class MCInstrInfo;
@@ -127,26 +130,50 @@ inline unsigned getResultBits(const MCInstrDesc &Desc) {
   return Size ? 4 << Size : 64;
 }
 
-/// What a symbol reference stands for. A machine operand has it as its target
-/// flag, and an MC expression has it as its specifier. The number in a name is
-/// the width of the field.
-enum Specifier : unsigned {
-  S_None,
-  S_ABS64,
-  S_PCREL32,
-  S_PCREL64,
-  S_GOTPCREL32,
-  S_GOTPCREL64,
-  S_PLT32,
-  S_PLT64,
-  S_TLS_OFFSET32,
-  S_TLS_OFFSET64,
-  S_TLSDESC32,
-  S_TLSDESC64,
+/// Where a relocation can write its field.
+enum RelocationPlace : unsigned {
+  Data = 1 << 0,
+  Immediate = 1 << 1,
+  /// The displacement of an EA with PC as its base.
+  PCDisplacement = 1 << 2,
+  /// The displacement of an EA with SP as its base, or of a gather or scatter.
+  PlainDisplacement = 1 << 3,
+  /// The displacement of an EA with only a general register.
+  GPRDisplacement = 1 << 4,
+  /// The displacement of an EA with a segment or an index.
+  SegmentDisplacement = 1 << 5,
+  /// An absolute address.
+  Address = 1 << 6,
+  /// The target of JMP, of another branch, and of a call.
+  Jump = 1 << 7,
+  Branch = 1 << 8,
+  Call = 1 << 9,
+
+  AnyDisplacement = PlainDisplacement | GPRDisplacement | SegmentDisplacement,
+  /// An offset that the instruction adds to a base.
+  BaseRelative = Immediate | GPRDisplacement | SegmentDisplacement,
 };
 
-/// The bytes of the field of a specifier, or 0 if the operand chooses.
-unsigned getSpecifierBytes(unsigned Specifier);
+/// A relocation that source can select. A symbol reference has its type as the
+/// specifier of an MC expression, and as the target flag of a machine operand.
+/// The type R_BEDROCK_NONE lets the operand choose.
+struct SelectableRelocation {
+  unsigned Type;
+  /// What the source writes after @.
+  StringLiteral Notation;
+  /// The width of the field.
+  unsigned Bits;
+  /// The places that the ELF ABI allows, of RelocationPlace.
+  unsigned Places;
+};
+
+ArrayRef<SelectableRelocation> getSelectableRelocations();
+
+/// If the relocation writes a field of so many bits at the place.
+bool canRelocate(unsigned Type, RelocationPlace Place, unsigned Bits);
+
+/// The width of the field of a specifier, or 0 if the operand chooses.
+unsigned getSpecifierBits(unsigned Specifier);
 
 } // namespace BedrockII
 
@@ -204,6 +231,9 @@ bool isReservedName(StringRef Name);
 
 /// The specifier of a symbol reference in an expression.
 unsigned getSpecifier(const MCExpr *Expr);
+
+/// Report that a relocation cannot write the field where the source has it.
+void reportMisplaced(MCContext &Ctx, SMLoc Loc, unsigned Type);
 
 struct EncodedEA {
   /// The field in the opcode.

@@ -26,16 +26,6 @@ class BedrockMCCodeEmitter : public MCCodeEmitter {
   const MCInstrInfo &MCII;
   MCContext &Ctx;
 
-  /// What a field after the header is for, which gives its relocation.
-  enum class FieldUse {
-    Immediate,
-    Address,
-    Displacement,
-    PCDisplacement,
-    Branch,
-    Call,
-  };
-
 public:
   BedrockMCCodeEmitter(const MCInstrInfo &MCII, MCContext &Ctx)
       : MCII(MCII), Ctx(Ctx) {}
@@ -57,10 +47,11 @@ private:
                       SmallVectorImpl<MCFixup> &Fixups,
                       const MCSubtargetInfo &STI) const;
 
-  std::pair<unsigned, bool> getFixup(FieldUse Use, unsigned Bytes,
-                                     unsigned Specifier) const;
-  void emitField(const MCOperand &Op, FieldUse Use, unsigned Bytes,
-                 SmallVectorImpl<char> &Out,
+  void addFixup(const MCExpr *Expr, BedrockII::RelocationPlace Place,
+                unsigned Bits, unsigned Offset,
+                SmallVectorImpl<MCFixup> &Fixups) const;
+  void emitField(const MCOperand &Op, BedrockII::RelocationPlace Place,
+                 unsigned Bytes, SmallVectorImpl<char> &Out,
                  SmallVectorImpl<MCFixup> &Fixups) const;
 };
 
@@ -86,84 +77,56 @@ uint64_t BedrockMCCodeEmitter::getEAField(const MCInst &MI, unsigned OpNo,
   return 0;
 }
 
-/// The fixup of a symbol, and if it is relative to PC.
-std::pair<unsigned, bool>
-BedrockMCCodeEmitter::getFixup(FieldUse Use, unsigned Bytes,
-                               unsigned Specifier) const {
-  switch (Specifier) {
-  case BedrockII::S_PCREL32:
-    return {Bedrock::fixup_bedrock_pcrel32, true};
-  case BedrockII::S_PCREL64:
-    return {Bedrock::fixup_bedrock_pcrel64, true};
-  case BedrockII::S_GOTPCREL32:
-    return {Bedrock::fixup_bedrock_gotpcrel32, true};
-  case BedrockII::S_GOTPCREL64:
-    return {Bedrock::fixup_bedrock_gotpcrel64, true};
-  case BedrockII::S_PLT32:
-    return {Bedrock::fixup_bedrock_plt32, true};
-  case BedrockII::S_PLT64:
-    return {Bedrock::fixup_bedrock_plt64, true};
-  case BedrockII::S_TLS_OFFSET32:
-    return {Bedrock::fixup_bedrock_tls_offset32, false};
-  case BedrockII::S_TLS_OFFSET64:
-    return {Bedrock::fixup_bedrock_tls_offset64, false};
-  case BedrockII::S_TLSDESC32:
-    return {Bedrock::fixup_bedrock_tlsdesc_gotpcrel32, true};
-  case BedrockII::S_TLSDESC64:
-    return {Bedrock::fixup_bedrock_tlsdesc_gotpcrel64, true};
+/// The fixup of a field, and if it is relative to PC.
+static std::pair<unsigned, bool> getFixup(BedrockII::RelocationPlace Place,
+                                          unsigned Bits) {
+  const unsigned Width = Log2_32(Bits / 8);
+  switch (Place) {
+  case BedrockII::Immediate:
+    return {Bedrock::fixup_bedrock_imm8 + Width, false};
+  case BedrockII::PlainDisplacement:
+  case BedrockII::GPRDisplacement:
+  case BedrockII::SegmentDisplacement:
+  case BedrockII::Address:
+    return {Bedrock::fixup_bedrock_disp8 + Width, false};
+  case BedrockII::PCDisplacement:
+    return {Bedrock::fixup_bedrock_pcrel8 + Width, true};
+  case BedrockII::Jump:
+  case BedrockII::Branch:
+    return {Bedrock::fixup_bedrock_brdisp8 + Width, true};
+  case BedrockII::Call:
+    return {Bits == 32   ? Bedrock::fixup_bedrock_call32
+            : Bits == 19 ? Bedrock::fixup_bedrock_call19
+                         : Bedrock::fixup_bedrock_call16,
+            true};
   default:
-    break;
+    llvm_unreachable("an instruction has no such place");
   }
-
-  switch (Use) {
-  case FieldUse::Immediate:
-    if (Bytes == 4)
-      return {Bedrock::fixup_bedrock_imm32, false};
-    break;
-  case FieldUse::Displacement:
-    if (Bytes == 4)
-      return {Bedrock::fixup_bedrock_disp32, false};
-    break;
-  case FieldUse::Address:
-    break;
-  case FieldUse::PCDisplacement:
-    return {Bytes == 8   ? Bedrock::fixup_bedrock_pcrel64
-            : Bytes == 4 ? Bedrock::fixup_bedrock_pcrel32
-            : Bytes == 2 ? Bedrock::fixup_bedrock_pcrel16
-                         : Bedrock::fixup_bedrock_pcrel8,
-            true};
-  case FieldUse::Branch:
-    return {Bytes == 4   ? Bedrock::fixup_bedrock_brdisp32
-            : Bytes == 2 ? Bedrock::fixup_bedrock_brdisp16
-                         : Bedrock::fixup_bedrock_brdisp8,
-            true};
-  case FieldUse::Call:
-    return {Bytes == 4 ? Bedrock::fixup_bedrock_call32
-                       : Bedrock::fixup_bedrock_call16,
-            true};
-  }
-  return {Bytes == 8   ? FK_Data_8
-          : Bytes == 4 ? FK_Data_4
-          : Bytes == 2 ? FK_Data_2
-                       : FK_Data_1,
-          false};
 }
 
-void BedrockMCCodeEmitter::emitField(const MCOperand &Op, FieldUse Use,
+void BedrockMCCodeEmitter::addFixup(const MCExpr *Expr,
+                                    BedrockII::RelocationPlace Place,
+                                    unsigned Bits, unsigned Offset,
+                                    SmallVectorImpl<MCFixup> &Fixups) const {
+  if (unsigned Type = BedrockMC::getSpecifier(Expr);
+      Type && !BedrockII::canRelocate(Type, Place, Bits))
+    BedrockMC::reportMisplaced(Ctx, Expr->getLoc(), Type);
+  auto [Fixup, IsPCRel] = getFixup(Place, Bits);
+  if (IsPCRel)
+    Expr = MCBinaryExpr::createAdd(Expr, MCConstantExpr::create(Offset, Ctx),
+                                   Ctx, Expr->getLoc());
+  Fixups.push_back(MCFixup::create(Offset, Expr, Fixup, IsPCRel));
+}
+
+void BedrockMCCodeEmitter::emitField(const MCOperand &Op,
+                                     BedrockII::RelocationPlace Place,
                                      unsigned Bytes, SmallVectorImpl<char> &Out,
                                      SmallVectorImpl<MCFixup> &Fixups) const {
   uint64_t Value = 0;
-  if (Op.isImm()) {
+  if (Op.isImm())
     Value = Op.getImm();
-  } else {
-    const MCExpr *Expr = Op.getExpr();
-    auto [Fixup, IsPCRel] =
-        getFixup(Use, Bytes, BedrockMC::getSpecifier(Expr));
-    if (IsPCRel)
-      Expr = MCBinaryExpr::createAdd(
-          Expr, MCConstantExpr::create(Out.size(), Ctx), Ctx);
-    Fixups.push_back(MCFixup::create(Out.size(), Expr, Fixup, IsPCRel));
-  }
+  else
+    addFixup(Op.getExpr(), Place, 8 * Bytes, Out.size(), Fixups);
   for (unsigned I = 0; I != Bytes; ++I)
     Out.push_back(Value >> (8 * I));
 }
@@ -200,27 +163,31 @@ void BedrockMCCodeEmitter::encodeInstruction(const MCInst &MI,
     if (!EA.DisplacementBytes)
       continue;
     MCRegister Base = MI.getOperand(OpNo + BedrockII::EABase).getReg();
-    bool IsAbsolute =
-        !Base && !MI.getOperand(OpNo + BedrockII::EASegment).getReg();
+    const bool HasSegmentOrIndex =
+        MI.getOperand(OpNo + BedrockII::EASegment).getReg() ||
+        MI.getOperand(OpNo + BedrockII::EAIndex).getReg();
     emitField(MI.getOperand(OpNo + BedrockII::EADisplacement),
-              Base == Bedrock::PC ? FieldUse::PCDisplacement
-              : IsAbsolute        ? FieldUse::Address
-                                  : FieldUse::Displacement,
+              Base == Bedrock::PC   ? BedrockII::PCDisplacement
+              : HasSegmentOrIndex   ? BedrockII::SegmentDisplacement
+              : !Base               ? BedrockII::Address
+              : Base == Bedrock::SP ? BedrockII::PlainDisplacement
+                                    : BedrockII::GPRDisplacement,
               EA.DisplacementBytes, Out, Fixups);
   }
   bool IsRelative = !BedrockMC::getRelativeForms(MI.getOpcode()).empty();
+  const BedrockII::RelocationPlace TargetPlace =
+      Desc.isCall()                                    ? BedrockII::Call
+      : is_contained({Bedrock::JMP_rel_b, Bedrock::JMP_rel_I16,
+                      Bedrock::JMP_rel_I32},
+                     MI.getOpcode())                   ? BedrockII::Jump
+                                                       : BedrockII::Branch;
   // The shortest transfers hold the target in the last bits of the header. The
   // fixup is at the byte with its first bit.
   if (IsRelative && BedrockII::getPayloadOperand(Desc, 0) == BedrockII::NoOperand &&
       MI.end()[-1].isExpr()) {
     const bool IsCall = Desc.isCall();
-    const unsigned Offset = Out.size() - (IsCall ? 3 : 1);
-    Fixups.push_back(MCFixup::create(
-        Offset,
-        MCBinaryExpr::createAdd(MI.end()[-1].getExpr(),
-                                MCConstantExpr::create(Offset, Ctx), Ctx),
-        IsCall ? Bedrock::fixup_bedrock_call19 : Bedrock::fixup_bedrock_brdisp8,
-        /*PCRel=*/true));
+    addFixup(MI.end()[-1].getExpr(), TargetPlace, IsCall ? 19 : 8,
+             Out.size() - (IsCall ? 3 : 1), Fixups);
   }
   for (unsigned I = 0; I != BedrockII::MaxPayloads; ++I) {
     unsigned OpNo = BedrockII::getPayloadOperand(Desc, I);
@@ -230,11 +197,11 @@ void BedrockMCCodeEmitter::encodeInstruction(const MCInst &MI,
     bool IsTarget = IsRelative && OpNo == MI.getNumOperands() - 1;
     bool IsDisplacement = Desc.operands()[OpNo].OperandType ==
                           BedrockII::OPERAND_ELEMENT_DISPLACEMENT;
-    FieldUse Use = IsDisplacement  ? FieldUse::Displacement
-                   : !IsTarget     ? FieldUse::Immediate
-                   : Desc.isCall() ? FieldUse::Call
-                                   : FieldUse::Branch;
-    emitField(MI.getOperand(OpNo), Use, BedrockII::getPayloadBytes(Desc, I),
+    const BedrockII::RelocationPlace Place =
+        IsDisplacement ? BedrockII::PlainDisplacement
+        : IsTarget     ? TargetPlace
+                       : BedrockII::Immediate;
+    emitField(MI.getOperand(OpNo), Place, BedrockII::getPayloadBytes(Desc, I),
               Out, Fixups);
   }
 

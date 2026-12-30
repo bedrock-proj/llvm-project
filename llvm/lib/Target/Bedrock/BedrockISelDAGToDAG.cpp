@@ -90,14 +90,11 @@ FunctionPass *llvm::createBedrockISelDag(BedrockTargetMachine &TM,
 bool BedrockDAGToDAGISel::addToAddress(SDValue N, Address &A, unsigned Bytes,
                                        unsigned Depth) {
   // A symbol in 64 bits leaves no room for an index.
+  auto *Global = dyn_cast_or_null<GlobalAddressSDNode>(A.Symbol.getNode());
   bool CanHaveIndex =
-      !A.Index && !(A.Symbol && A.isPCRelative() &&
-                    BedrockII::getSpecifierBytes(A.Symbol->getOpcode() ==
-                                                         ISD::TargetGlobalAddress
-                                                     ? cast<GlobalAddressSDNode>(
-                                                           A.Symbol)
-                                                           ->getTargetFlags()
-                                                     : 0) == 8);
+      !A.Index &&
+      !(Global && A.isPCRelative() &&
+        BedrockII::getSpecifierBits(Global->getTargetFlags()) == 64);
   switch (N.getOpcode()) {
   default:
     break;

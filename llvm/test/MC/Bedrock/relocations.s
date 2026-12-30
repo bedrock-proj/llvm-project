@@ -26,7 +26,7 @@ callne ext_target
 
 mov.q [ext_data], r1
 // ASM: mov.q	[ext_data], r1                         ; encoding: [0xd0,0xb8,0x9a,A,A,A,A]
-// ASM-NEXT: ; fixup A - offset: 3, value: ext_data, kind: FK_Data_4
+// ASM-NEXT: ; fixup A - offset: 3, value: ext_data, kind: fixup_bedrock_disp32
 
 mov.q [pc + ext_target], r2
 // ASM: mov.q	[pc + ext_target], r2                    ; encoding: [0xd0,0xb9,0x16,A,A,A,A]
@@ -64,7 +64,7 @@ mov.q [pc + local_target], r0
 ; RELOC-DAG: 0000000000000003  {{[0-9a-f]+}}00000045 R_BEDROCK_CALL19S {{.*}} local_target + 1
 ; RELOC-DAG: 0000000000000008  {{[0-9a-f]+}}00000013 R_BEDROCK_BRDISP32S {{.*}} ext_target + 2
 ; RELOC-DAG: 000000000000000e  {{[0-9a-f]+}}00000015 R_BEDROCK_CALL32S {{.*}} ext_target + 2
-; RELOC-DAG: 0000000000000015  {{[0-9a-f]+}}00000003 R_BEDROCK_ABS32S {{.*}} ext_data + 0
+; RELOC-DAG: 0000000000000015  {{[0-9a-f]+}}0000000b R_BEDROCK_DISP32S {{.*}} ext_data + 0
 ; RELOC-DAG: 000000000000001c  {{[0-9a-f]+}}0000000f R_BEDROCK_PCREL32S {{.*}} ext_target + 3
 ; RELOC-DAG: 0000000000000022  {{[0-9a-f]+}}00000007 R_BEDROCK_IMM32S {{.*}} ext_data + 0
 ; RELOC-DAG: 000000000000002a  {{[0-9a-f]+}}0000000b R_BEDROCK_DISP32S {{.*}} ext_data + 0

@@ -13,12 +13,18 @@
 
 namespace llvm::Bedrock {
 
-// The name, the bits, and the ELF relocation. A field that is relative to PC
-// counts from the first byte of the instruction, so the value of its fixup has
-// the offset of the field in the instruction.
+// The name, the bits, and the ELF relocation of a symbol without a notation. A
+// field that is relative to PC counts from the first byte of the instruction.
+// The value of its fixup thus has the offset of the field in the instruction.
 #define BEDROCK_FIXUPS(FIXUP)                                                  \
+  FIXUP(imm8, 8, IMM8S)                                                        \
+  FIXUP(imm16, 16, IMM16S)                                                     \
   FIXUP(imm32, 32, IMM32S)                                                     \
+  FIXUP(imm64, 64, IMM64)                                                      \
+  FIXUP(disp8, 8, DISP8S)                                                      \
+  FIXUP(disp16, 16, DISP16S)                                                   \
   FIXUP(disp32, 32, DISP32S)                                                   \
+  FIXUP(disp64, 64, DISP64)                                                    \
   FIXUP(pcrel8, 8, PCREL8S)                                                    \
   FIXUP(pcrel16, 16, PCREL16S)                                                 \
   FIXUP(pcrel32, 32, PCREL32S)                                                 \
@@ -28,15 +34,7 @@ namespace llvm::Bedrock {
   FIXUP(brdisp32, 32, BRDISP32S)                                               \
   FIXUP(call16, 16, CALL16S)                                                   \
   FIXUP(call19, 19, CALL19S)                                                   \
-  FIXUP(call32, 32, CALL32S)                                                   \
-  FIXUP(gotpcrel32, 32, GOTPCREL32S)                                           \
-  FIXUP(gotpcrel64, 64, GOTPCREL64)                                            \
-  FIXUP(plt32, 32, PLT32S)                                                     \
-  FIXUP(plt64, 64, PLT64)                                                      \
-  FIXUP(tls_offset32, 32, TLS_OFFSET32S)                                       \
-  FIXUP(tls_offset64, 64, TLS_OFFSET64)                                        \
-  FIXUP(tlsdesc_gotpcrel32, 32, TLSDESC_GOTPCREL32S)                           \
-  FIXUP(tlsdesc_gotpcrel64, 64, TLSDESC_GOTPCREL64)
+  FIXUP(call32, 32, CALL32S)                                                  
 
 enum Fixups {
   fixup_bedrock_before_first = FirstTargetFixupKind - 1,

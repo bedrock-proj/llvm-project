@@ -121,6 +121,11 @@ bool BedrockAsmBackend::addDifference(const MCFragment &F, const MCFixup &Fixup,
   const MCSymbol &A = *Target.getAddSym(), &B = *Target.getSubSym();
   const MCSection &Section = *F.getParent();
   const unsigned Field = Fixup.getKind();
+  if (Target.getSpecifier()) {
+    getContext().reportError(Fixup.getLoc(),
+                             "a difference cannot have a notation");
+    return false;
+  }
   if (A.isInSection() && B.isInSection() && &A.getSection() == &B.getSection() &&
       (!A.getSection().isLinkerRelaxable() ||
        Section.getName().ends_with(".dwo")))
@@ -181,7 +186,6 @@ static bool canLinkerShorten(const MCFixup &Fixup) {
   case Bedrock::fixup_bedrock_brdisp16:
   case Bedrock::fixup_bedrock_brdisp32:
   case Bedrock::fixup_bedrock_call32:
-  case Bedrock::fixup_bedrock_plt32:
     return true;
   default:
     return false;
@@ -193,7 +197,8 @@ void BedrockAsmBackend::applyFixup(const MCFragment &F, const MCFixup &Fixup,
                                    uint64_t Value, bool IsResolved) {
   // The linker changes the length of calls and jumps. It has to see everything
   // that depends on a distance in code.
-  if (Fixup.isPCRel() && Target.getAddSym() && F.getParent()->isText())
+  if (Target.getSpecifier() ||
+      (Fixup.isPCRel() && Target.getAddSym() && F.getParent()->isText()))
     IsResolved = false;
   if (Target.getAddSym() && Target.getSubSym())
     IsResolved = addDifference(F, Fixup, Target, Value);
@@ -245,8 +250,9 @@ bool BedrockAsmBackend::fixupNeedsRelaxationAdvanced(const MCFragment &F,
                                                      const MCValue &Target,
                                                      uint64_t Value,
                                                      bool Resolved) const {
-  // The text gives the size.
-  if (F.getInst().getFlags() & BedrockII::ExactTarget)
+  // The text gives the size, or the relocation and with it the size.
+  if (Target.getSpecifier() ||
+      F.getInst().getFlags() & BedrockII::ExactTarget)
     return false;
   // Nothing is known about the place of a symbol in another section. The linker
   // takes the shorter form if it can.

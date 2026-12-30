@@ -348,6 +348,14 @@ template <class ELFT> void Writer<ELFT>::run() {
     ctx.target->checkProgramHeaders(part.phdrs);
   }
 
+  // The Bedrock ABI gives this symbol the image base, also when no PT_LOAD
+  // holds the ELF header.
+  if (ctx.arg.emachine == EM_BEDROCK)
+    if (auto *sym = dyn_cast_or_null<Defined>(
+            ctx.symtab->find("__executable_start")))
+      if (sym->section == ctx.out.elfHeader.get())
+        sym->value = getBedrockImageBase(ctx) - ctx.out.elfHeader->addr;
+
   // Handle --print-map(-M)/--Map and --cref. Dump them before checkSections()
   // because the files may be useful in case checkSections() or openFile()
   // fails, for example, due to an erroneous file size.

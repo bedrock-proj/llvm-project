@@ -71,7 +71,7 @@ void BedrockInstPrinter::printImm(const MCInst *MI, unsigned OpNo,
   if (Op.isExpr()) {
     MAI.printExpr(O, *Op.getExpr());
     unsigned Bytes =
-        BedrockII::getSpecifierBytes(BedrockMC::getSpecifier(Op.getExpr()));
+        BedrockII::getSpecifierBits(BedrockMC::getSpecifier(Op.getExpr())) / 8;
     if (Payload && Payload != (Bytes ? Bytes : std::min(Width, 32u) / 8))
       printPayloadSize(Payload, O);
     return;

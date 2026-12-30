@@ -80,7 +80,7 @@ define i64 @load_external() nounwind {
 ;
 ; PIC-LABEL: load_external:
 ; PIC:       ; %bb.0:
-; PIC-NEXT:    mov.q [pc + external_i64@gotpcrel32], r0
+; PIC-NEXT:    mov.q [pc + external_i64@gotpcrel32s], r0
 ; PIC-NEXT:    mov.q [r0], r0
 ; PIC-NEXT:    ret
   %v = load i64, ptr @external_i64

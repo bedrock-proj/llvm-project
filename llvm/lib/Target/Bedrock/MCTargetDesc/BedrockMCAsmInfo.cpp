@@ -8,22 +8,9 @@
 
 #include "MCTargetDesc/BedrockMCAsmInfo.h"
 #include "MCTargetDesc/BedrockBaseInfo.h"
+#include "llvm/ADT/SmallVector.h"
 
 using namespace llvm;
-
-static constexpr MCAsmInfo::AtSpecifier AtSpecifiers[] = {
-    {BedrockII::S_ABS64, "abs64"},
-    {BedrockII::S_PCREL32, "pcrel32"},
-    {BedrockII::S_PCREL64, "pcrel64"},
-    {BedrockII::S_GOTPCREL32, "gotpcrel32"},
-    {BedrockII::S_GOTPCREL64, "gotpcrel64"},
-    {BedrockII::S_PLT32, "plt32"},
-    {BedrockII::S_PLT64, "plt64"},
-    {BedrockII::S_TLS_OFFSET32, "tls_offset32"},
-    {BedrockII::S_TLS_OFFSET64, "tls_offset64"},
-    {BedrockII::S_TLSDESC32, "tlsdesc32"},
-    {BedrockII::S_TLSDESC64, "tlsdesc64"},
-};
 
 void BedrockMCAsmInfo::anchor() {}
 
@@ -36,7 +23,12 @@ BedrockMCAsmInfo::BedrockMCAsmInfo(const Triple &TT) {
   UsesELFSectionDirectiveForBSS = true;
   SupportsDebugInformation = true;
   ExceptionsType = ExceptionHandling::DwarfCFI;
-  initializeAtSpecifiers(AtSpecifiers);
+
+  SmallVector<AtSpecifier, 0> Notations;
+  for (const BedrockII::SelectableRelocation &R :
+       BedrockII::getSelectableRelocations())
+    Notations.push_back({R.Type, R.Notation});
+  initializeAtSpecifiers(Notations);
 }
 
 bool BedrockMCAsmInfo::isValidUnquotedName(StringRef Name) const {

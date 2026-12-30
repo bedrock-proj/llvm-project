@@ -131,7 +131,7 @@ local_target:
   ret
 
   call adjusted_local_target
-  call target@plt32
+  call target@plt32s
 adjusted_local_target:
   ret
 

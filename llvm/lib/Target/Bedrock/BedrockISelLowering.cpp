@@ -12,6 +12,7 @@
 #include "BedrockCallingConv.h"
 #include "BedrockMachineFunctionInfo.h"
 #include "BedrockSubtarget.h"
+#include "llvm/BinaryFormat/ELF.h"
 #include "llvm/CodeGen/MachineFrameInfo.h"
 #include "llvm/CodeGen/MachineJumpTableInfo.h"
 #include "llvm/CodeGen/MachineRegisterInfo.h"
@@ -274,22 +275,22 @@ SDValue BedrockTargetLowering::lowerSymbol(SDValue Op,
   case SymbolAccess::Absolute:
     return Access.IsWide
                ? DAG.getNode(BedrockISD::ABS64, DL, MVT::i64,
-                             getTargetSymbol(Op, DAG, BedrockII::S_ABS64))
+                             getTargetSymbol(Op, DAG, ELF::R_BEDROCK_IMM64))
                : DAG.getNode(BedrockISD::ABS32, DL, MVT::i64,
-                             getTargetSymbol(Op, DAG, BedrockII::S_None));
+                             getTargetSymbol(Op, DAG, ELF::R_BEDROCK_NONE));
   case SymbolAccess::PCRelative:
     return DAG.getNode(
         BedrockISD::PCREL, DL, MVT::i64,
         getTargetSymbol(Op, DAG,
-                        Access.IsWide ? BedrockII::S_PCREL64
-                                      : BedrockII::S_None));
+                        Access.IsWide ? ELF::R_BEDROCK_PCREL64
+                                      : ELF::R_BEDROCK_NONE));
   case SymbolAccess::GOT:
     assert((!GA || GA->getOffset() == 0) && "an offset in a GOT access");
     SDValue Entry = DAG.getNode(
         BedrockISD::PCREL, DL, MVT::i64,
         getTargetSymbol(Op, DAG,
-                        Access.IsWide ? BedrockII::S_GOTPCREL64
-                                      : BedrockII::S_GOTPCREL32));
+                        Access.IsWide ? ELF::R_BEDROCK_GOTPCREL64
+                                      : ELF::R_BEDROCK_GOTPCREL32S));
     return DAG.getLoad(MVT::i64, DL, DAG.getEntryNode(), Entry,
                        MachinePointerInfo::getGOT(DAG.getMachineFunction()),
                        Align(8),
@@ -310,8 +311,8 @@ SDValue BedrockTargetLowering::lowerThreadLocal(SDValue Op,
     return DAG.getNode(
         BedrockISD::TLS_OFFSET, DL, MVT::i64,
         getTargetSymbol(Op, DAG,
-                        IsWide ? BedrockII::S_TLS_OFFSET64
-                               : BedrockII::S_TLS_OFFSET32));
+                        IsWide ? ELF::R_BEDROCK_TLS_OFFSET64
+                               : ELF::R_BEDROCK_TLS_OFFSET32S));
 
   // The linker decides how to get the offset, and changes the descriptor and
   // the call together.
@@ -320,7 +321,8 @@ SDValue BedrockTargetLowering::lowerThreadLocal(SDValue Op,
   SDValue Chain =
       DAG.getCALLSEQ_START(DAG.getEntryNode(), CallBytes, 0, DL);
   SDValue Symbol = getTargetSymbol(
-      Op, DAG, IsWide ? BedrockII::S_TLSDESC64 : BedrockII::S_TLSDESC32);
+      Op, DAG, IsWide ? ELF::R_BEDROCK_TLSDESC_GOTPCREL64
+                      : ELF::R_BEDROCK_TLSDESC_GOTPCREL32S);
   Chain = DAG.getNode(BedrockISD::TLSDESC_CALL, DL,
                       DAG.getVTList(MVT::Other, MVT::Glue), Chain, Symbol,
                       Chain.getValue(1));
@@ -957,7 +959,7 @@ BedrockTargetLowering::LowerCall(CallLoweringInfo &CLI,
       bool IsLocal = !getTargetMachine().isPositionIndependent() ||
                      (Global && Global->getGlobal()->isDSOLocal());
       Callee = getTargetSymbol(
-          Callee, DAG, IsLocal ? BedrockII::S_None : BedrockII::S_PLT32);
+          Callee, DAG, IsLocal ? ELF::R_BEDROCK_NONE : ELF::R_BEDROCK_PLT32S);
     }
   }
 
