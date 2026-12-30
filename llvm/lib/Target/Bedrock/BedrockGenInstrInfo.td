@@ -46454,6 +46454,76 @@ def VZIPLO_reg_reg_Q : BedrockForm<"VZIPLO", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{4-0} = dst{4-0};
 }
 
+def WAIT_reg_ea_B : BedrockForm<"WAIT", 6, (outs), (ins GPR64:$expected, mem_1:$memory),
+    "wait.b\t$expected, $memory", ""> {
+  bits<4> expected;
+  bits<7> memory;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000000;
+  let Inst{23-22} = 0b00;
+  let Inst{21-11} = 0b00000000000;
+  let Inst{10-7} = expected{3-0};
+  let Inst{6-0} = memory{6-0};
+  let EALow = 1;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def WAIT_reg_ea_W : BedrockForm<"WAIT", 6, (outs), (ins GPR64:$expected, mem_2:$memory),
+    "wait.w\t$expected, $memory", ""> {
+  bits<4> expected;
+  bits<7> memory;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000000;
+  let Inst{23-22} = 0b01;
+  let Inst{21-11} = 0b00000000000;
+  let Inst{10-7} = expected{3-0};
+  let Inst{6-0} = memory{6-0};
+  let EALow = 1;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def WAIT_reg_ea_L : BedrockForm<"WAIT", 6, (outs), (ins GPR64:$expected, mem_4:$memory),
+    "wait.l\t$expected, $memory", ""> {
+  bits<4> expected;
+  bits<7> memory;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000000;
+  let Inst{23-22} = 0b10;
+  let Inst{21-11} = 0b00000000000;
+  let Inst{10-7} = expected{3-0};
+  let Inst{6-0} = memory{6-0};
+  let EALow = 1;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def WAIT_reg_ea_Q : BedrockForm<"WAIT", 6, (outs), (ins GPR64:$expected, mem_8:$memory),
+    "wait.q\t$expected, $memory", ""> {
+  bits<4> expected;
+  bits<7> memory;
+  let Inst{47-46} = 0b11;
+  let Inst{41-24} = 0b111111100000000000;
+  let Inst{23-22} = 0b11;
+  let Inst{21-11} = 0b00000000000;
+  let Inst{10-7} = expected{3-0};
+  let Inst{6-0} = memory{6-0};
+  let EALow = 1;
+  let mayLoad = 1;
+  let mayStore = 1;
+}
+
+def WAKE_ea : BedrockForm<"WAKE", 6, (outs), (ins mem_1:$address),
+    "wake\t$address", ""> {
+  bits<7> address;
+  let Inst{47-46} = 0b11;
+  let Inst{41-7} = 0b11111110000000000100000000000000000;
+  let Inst{6-0} = address{6-0};
+  let EALow = 0;
+  let hasSideEffects = 1;
+}
+
 def WFENCE_none : BedrockForm<"WFENCE", 2, (outs), (ins),
     "wfence", ""> {
   let Inst{15-0} = 0b1001100010001001;
