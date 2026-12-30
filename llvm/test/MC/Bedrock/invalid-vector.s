@@ -30,3 +30,6 @@ punpklo.q p1, p2
 ppackhi.b p1, p2
 ; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
 pslideup.b 64, p1
+; The memory of a predicate is a vector of bytes.
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+pmov [ds:r4 + r7 * 2], p1

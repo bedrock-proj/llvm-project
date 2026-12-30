@@ -28733,7 +28733,7 @@ def PLOOP_rel_Q_I16 : BedrockForm<"PLOOP", 5, (outs GPR64:$remaining, GPR64:$off
   let isTerminator = 1;
 }
 
-def PMOV_ea_reg : BedrockForm<"PMOV", 6, (outs PR:$dst), (ins mem_2:$src),
+def PMOV_ea_reg : BedrockForm<"PMOV", 6, (outs PR:$dst), (ins mem_1:$src),
     "pmov\t$src, $dst", ""> {
   bits<7> src;
   bits<4> dst;
@@ -28745,7 +28745,7 @@ def PMOV_ea_reg : BedrockForm<"PMOV", 6, (outs PR:$dst), (ins mem_2:$src),
   let mayLoad = 1;
 }
 
-def PMOV_reg_ea : BedrockForm<"PMOV", 6, (outs), (ins PR:$src, mem_2:$dst),
+def PMOV_reg_ea : BedrockForm<"PMOV", 6, (outs), (ins PR:$src, mem_1:$dst),
     "pmov\t$src, $dst", ""> {
   bits<4> src;
   bits<7> dst;
