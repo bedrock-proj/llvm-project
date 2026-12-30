@@ -464,19 +464,25 @@ bool BedrockDAGToDAGISel::trySelectAtomic(SDNode *N) {
 /// VGATHER and VSCATTER start with no element completed.
 void BedrockDAGToDAGISel::selectGatherScatter(SDNode *N) {
   using namespace Bedrock;
-  static constexpr unsigned Instructions[4][4] = {
+  static constexpr unsigned Instructions[6][4] = {
       {VGATHER_stride_B, VGATHER_stride_W, VGATHER_stride_L, VGATHER_stride_Q},
       {VGATHER_scaled_B, VGATHER_scaled_W, VGATHER_scaled_L, VGATHER_scaled_Q},
       {VGATHER_base_index_B, VGATHER_base_index_W, VGATHER_base_index_L,
        VGATHER_base_index_Q},
       {VSCATTER_stride_B, VSCATTER_stride_W, VSCATTER_stride_L,
-       VSCATTER_stride_Q}};
-  unsigned Form = N->getOpcode() == BedrockISD::GATHER_STRIDE   ? 0
-                  : N->getOpcode() == BedrockISD::GATHER_SCALED ? 1
-                  : N->getOpcode() == BedrockISD::GATHER_INDEX  ? 2
-                                                                : 3;
+       VSCATTER_stride_Q},
+      {VSCATTER_scaled_B, VSCATTER_scaled_W, VSCATTER_scaled_L,
+       VSCATTER_scaled_Q},
+      {VSCATTER_base_index_B, VSCATTER_base_index_W, VSCATTER_base_index_L,
+       VSCATTER_base_index_Q}};
+  unsigned Form = N->getOpcode() == BedrockISD::GATHER_STRIDE    ? 0
+                  : N->getOpcode() == BedrockISD::GATHER_SCALED  ? 1
+                  : N->getOpcode() == BedrockISD::GATHER_INDEX   ? 2
+                  : N->getOpcode() == BedrockISD::SCATTER_STRIDE ? 3
+                  : N->getOpcode() == BedrockISD::SCATTER_SCALED ? 4
+                                                                 : 5;
   SDLoc DL(N);
-  bool IsScatter = Form == 3;
+  bool IsScatter = Form >= 3;
   MVT VT = (IsScatter ? N->getOperand(1) : SDValue(N, 0)).getSimpleValueType();
   unsigned Size = Log2_32(VT.getScalarSizeInBits() / 8);
   SDValue Completion(CurDAG->getMachineNode(PFALSE_reg, DL, MVT::nxv16i1), 0);
@@ -563,6 +569,8 @@ void BedrockDAGToDAGISel::Select(SDNode *N) {
   case BedrockISD::GATHER_SCALED:
   case BedrockISD::GATHER_INDEX:
   case BedrockISD::SCATTER_STRIDE:
+  case BedrockISD::SCATTER_SCALED:
+  case BedrockISD::SCATTER_INDEX:
     selectGatherScatter(N);
     return;
   case BedrockISD::CALL:

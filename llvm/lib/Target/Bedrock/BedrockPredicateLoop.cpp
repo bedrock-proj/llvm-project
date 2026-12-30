@@ -141,6 +141,8 @@ static Value *getWrittenMask(const Instruction &I) {
     return II->getArgOperand(2);
   case Intrinsic::bedrock_scatter_stride:
     return II->getArgOperand(3);
+  case Intrinsic::bedrock_scatter_index:
+    return II->getArgOperand(4);
   default:
     return nullptr;
   }

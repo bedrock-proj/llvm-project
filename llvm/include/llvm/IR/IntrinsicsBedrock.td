@@ -44,6 +44,12 @@ let TargetPrefix = "bedrock" in {
                 [llvm_anyvector_ty, llvm_ptr_ty, llvm_i64_ty,
                  LLVMScalarOrSameVectorWidth<0, llvm_i1_ty>],
                 [IntrWriteMem, IntrNoCallback, IntrWillReturn]>;
+  def int_bedrock_scatter_index :
+      Intrinsic<[],
+                [llvm_anyvector_ty, llvm_ptr_ty, LLVMVectorOfBitcastsToInt<0>,
+                 llvm_i1_ty, LLVMScalarOrSameVectorWidth<0, llvm_i1_ty>],
+                [IntrWriteMem, IntrNoCallback, IntrWillReturn,
+                 ImmArg<ArgIndex<3>>]>;
 
   def int_bedrock_write_status :
       Intrinsic<[], [llvm_i64_ty], [IntrNoMem, IntrHasSideEffects]>;

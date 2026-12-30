@@ -218,7 +218,6 @@ namespace {
 /// How a scalar value changes from one iteration of a loop to the next.
 struct Variation {
   enum { Fixed, Series, Any } Form = Fixed;
-  int64_t Step = 0;  // Of a series, or 0 where it is not a constant.
   unsigned Bits = 0; // The signed bits that hold any value.
 };
 } // end anonymous namespace
@@ -231,9 +230,9 @@ static Variation getVariation(const Value *V, const Instruction &Access,
                        ? 64
                        : V->getType()->getScalarSizeInBits();
   auto *I = dyn_cast<Instruction>(V);
-  Variation Other{Variation::Any, 0, Width};
+  Variation Other{Variation::Any, Width};
   if (!I)
-    return {Variation::Fixed, 0, Width};
+    return {Variation::Fixed, Width};
   if (Depth == 8)
     return Other;
   const Value *X, *Y;
@@ -246,7 +245,7 @@ static Variation getVariation(const Value *V, const Instruction &Access,
         APInt Offset(DL.getIndexTypeSizeInBits(Next->getType()), 0);
         if (Next != Phi && Next->stripAndAccumulateConstantOffsets(
                                DL, Offset, /*AllowNonInbounds=*/true) == Phi)
-          return {Variation::Series, Offset.getSExtValue(), Width};
+          return {Variation::Series, Width};
       }
       return Other;
     }
@@ -255,10 +254,7 @@ static Variation getVariation(const Value *V, const Instruction &Access,
     if (!matchSimpleRecurrence(Phi, Next, Start, Step) ||
         Next->getOpcode() != Instruction::Add)
       return Other;
-    return {Variation::Series,
-            match(Step, m_APInt(C)) && C->isSignedIntN(32) ? C->getSExtValue()
-                                                           : 0,
-            Width};
+    return {Variation::Series, Width};
   }
   if (match(I, m_ZExtOrSExt(m_Value(X)))) {
     Variation From = getVariation(X, Access, Depth + 1);
@@ -266,17 +262,12 @@ static Variation getVariation(const Value *V, const Instruction &Access,
       ++From.Bits;
     return From;
   }
-  if (match(I, m_Not(m_Value(X)))) {
-    Variation From = getVariation(X, Access, Depth + 1);
-    From.Step = -From.Step;
-    return From;
-  }
+  if (match(I, m_Not(m_Value(X))))
+    return getVariation(X, Access, Depth + 1);
   if (match(I, m_AddLike(m_Value(X), m_Value(Y))) ||
       match(I, m_Sub(m_Value(X), m_Value(Y)))) {
     Variation A = getVariation(X, Access, Depth + 1);
     Variation B = getVariation(Y, Access, Depth + 1);
-    if (I->getOpcode() == Instruction::Sub)
-      B.Step = -B.Step;
     if (A.Form == Variation::Fixed)
       std::swap(A, B);
     if (B.Form != Variation::Fixed)
@@ -286,35 +277,24 @@ static Variation getVariation(const Value *V, const Instruction &Access,
       A.Bits = std::min(std::max(A.Bits, B.Bits) + 1, Width);
     return A;
   }
-  if (match(I, m_Shl(m_Value(X), m_APInt(C))) && C->ult(32)) {
-    Variation From = getVariation(X, Access, Depth + 1);
-    From.Step <<= C->getZExtValue();
-    return From;
-  }
+  if (match(I, m_Shl(m_Value(X), m_APInt(C))) && C->ult(32))
+    return getVariation(X, Access, Depth + 1);
   if (match(I, m_Mul(m_Value(X), m_Value(Y)))) {
     Variation A = getVariation(X, Access, Depth + 1);
     Variation B = getVariation(Y, Access, Depth + 1);
-    if (A.Form == Variation::Fixed && B.Form != Variation::Fixed) {
+    if (A.Form == Variation::Fixed)
       std::swap(A, B);
-      std::swap(X, Y);
-    }
-    if (B.Form != Variation::Fixed)
-      return Other;
-    A.Step = match(Y, m_APInt(C)) && C->isSignedIntN(16)
-                 ? A.Step * C->getSExtValue()
-                 : 0;
-    return A;
+    return B.Form == Variation::Fixed ? A : Other;
   }
-  return I->getParent() == Access.getParent() ? Other
-                                              : Variation{Variation::Fixed, 0,
-                                                          Width};
+  if (I->getParent() == Access.getParent())
+    return Other;
+  return {Variation::Fixed, Width};
 }
 
 /// If VGATHER or VSCATTER can do the access. BedrockGatherScatter tells it from
 /// the vectors, and has a loop for the others.
 static bool hasElementAddresses(const Value *Ptr, const Instruction *Access,
-                                unsigned Bits, bool IsStore,
-                                const DataLayout &DL) {
+                                unsigned Bits, const DataLayout &DL) {
   if (!Ptr || !Access)
     return false;
   Variation Whole;
@@ -330,10 +310,6 @@ static bool hasElementAddresses(const Value *Ptr, const Instruction *Access,
           (Index.Form == Variation::Any && Whole.Form != Variation::Fixed))
         return false;
       Size = Step.getFixedValue();
-      Index.Step *= Size;
-      // One of two strides that is not known leaves the sum unknown.
-      if (Whole.Form == Variation::Series)
-        Index.Step = Index.Step && Whole.Step ? Index.Step + Whole.Step : 0;
       Whole = Index;
     }
     Ptr = GEP->getPointerOperand();
@@ -341,17 +317,10 @@ static bool hasElementAddresses(const Value *Ptr, const Instruction *Access,
   Variation Base = getVariation(Ptr, *Access);
   if (Base.Form == Variation::Any ||
       (Base.Form == Variation::Series && Whole.Form == Variation::Any))
-    return !IsStore && Bits == 64;
-  if (Base.Form == Variation::Series) {
-    if (Whole.Form == Variation::Series)
-      Base.Step = Base.Step && Whole.Step ? Base.Step + Whole.Step : 0;
-    Whole = Base;
-  }
+    return Bits == 64;
   if (Whole.Form != Variation::Any)
-    return !IsStore || uint64_t(std::abs(Whole.Step)) >= Bits / 8;
+    return true;
   // The indices are as wide as the elements.
-  if (IsStore)
-    return false;
   if (Size == Bits / 8)
     return Bits == 64 || Whole.Bits <= Bits + 1;
   return Bits == 64 || Whole.Bits + Log2_64_Ceil(Size) <= Bits;
@@ -380,8 +349,7 @@ InstructionCost BedrockTTIImpl::getMemIntrinsicInstrCost(
     auto Registers = getVectorRegisters(VT);
     if (!Registers ||
         !hasElementAddresses(MICA.getPointer(), MICA.getInst(),
-                             DL.getTypeSizeInBits(VT->getElementType()),
-                             MICA.getID() == Intrinsic::masked_scatter, DL))
+                             DL.getTypeSizeInBits(VT->getElementType()), DL))
       return InstructionCost::getInvalid();
     return VT->getMinNumElements() * *getVScaleForTuning() + *Registers * 2;
   }

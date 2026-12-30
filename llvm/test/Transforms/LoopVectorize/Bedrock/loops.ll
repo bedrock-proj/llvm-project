@@ -268,9 +268,9 @@ exit:
   ret void
 }
 
-; VSCATTER has no order, and two indices can be the same.
+; Two indices can be the same, and VSCATTER keeps the later element.
 ; CHECK-LABEL: define void @scattered(
-; CHECK-NOT: <vscale
+; CHECK: call void @llvm.masked.scatter
 ; CHECK: ret void
 define void @scattered(ptr noalias %d, ptr noalias %a, ptr noalias %b, i64 %n) #0 {
 entry:
@@ -332,6 +332,30 @@ loop:
   store i8 %x, ptr %p1
   %nd = getelementptr inbounds i8, ptr %pd, i64 3
   %na = getelementptr inbounds i8, ptr %pa, i64 1
+  %next = add nuw nsw i64 %i, 1
+  %end = icmp eq i64 %next, %n
+  br i1 %end, label %exit, label %loop
+
+exit:
+  ret void
+}
+
+; The stride is not known, and can be 0.
+; CHECK-LABEL: define void @unknown_stride(
+; CHECK: call void @llvm.masked.scatter
+; CHECK: ret void
+define void @unknown_stride(ptr noalias %d, ptr noalias %a, i64 %s, i64 %n) #0 {
+entry:
+  %twice = shl i64 %s, 1
+  br label %loop
+
+loop:
+  %i = phi i64 [ 0, %entry ], [ %next, %loop ]
+  %pa = getelementptr inbounds i32, ptr %a, i64 %i
+  %x = load i32, ptr %pa
+  %j = mul nsw i64 %i, %twice
+  %pd = getelementptr inbounds i32, ptr %d, i64 %j
+  store i32 %x, ptr %pd
   %next = add nuw nsw i64 %i, 1
   %end = icmp eq i64 %next, %n
   br i1 %end, label %exit, label %loop

@@ -11,8 +11,8 @@
 // which of them the addresses of a masked gather or scatter fit. A loop over the
 // elements does what fits neither.
 //
-// VSCATTER stores its elements in any order, and a masked scatter in order. So
-// it only does a scatter whose elements are known not to overlap.
+// A masked scatter stores its elements in order. VSCATTER does so for those that
+// overlap, and the order of the others makes no difference.
 //
 // The first element of a series is a number of its own, so that a loop needs no
 // vector for it.
@@ -270,17 +270,11 @@ Value *BedrockGatherScatter::useStride(const Access &A, BuilderTy &Builder) {
     return Builder.CreateIntrinsic(
         Intrinsic::bedrock_gather_stride, {A.Ty},
         {S.Start, S.Stride, A.Mask, A.II->getArgOperand(2)});
-  auto *Stride = dyn_cast<ConstantInt>(S.Stride);
-  if (!Stride || Stride->getValue().abs().ult(
-                     DL->getTypeStoreSize(A.Ty->getElementType())))
-    return nullptr;
   return Builder.CreateIntrinsic(Intrinsic::bedrock_scatter_stride, {A.Ty},
                                  {A.Stored, S.Start, S.Stride, A.Mask});
 }
 
 Value *BedrockGatherScatter::useIndices(const Access &A, BuilderTy &Builder) {
-  if (A.Stored)
-    return nullptr;
   unsigned Bits = DL->getTypeSizeInBits(A.Ty->getElementType());
   uint64_t Bytes = Bits / 8;
   auto *IndexTy = VectorType::get(Builder.getIntNTy(Bits),
@@ -366,6 +360,10 @@ Value *BedrockGatherScatter::useIndices(const Access &A, BuilderTy &Builder) {
           Base, Builder.getInt64(-int64_t(Least.getZExtValue() * Bytes)));
     }
   }
+  if (A.Stored)
+    return Builder.CreateIntrinsic(
+        Intrinsic::bedrock_scatter_index, {A.Ty},
+        {A.Stored, Base, Index, Builder.getInt1(IsScaled), A.Mask});
   return Builder.CreateIntrinsic(
       Intrinsic::bedrock_gather_index, {A.Ty},
       {Base, Index, Builder.getInt1(IsScaled), A.Mask, A.II->getArgOperand(2)});

@@ -2,8 +2,8 @@
 ; RUN: llc -mtriple=bedrock -mattr=+vectorfp -verify-machineinstrs < %s | FileCheck %s
 
 ; VGATHER takes the addresses of its elements from a base and a stride, or from a
-; base and indices as wide as the elements. A loop does the others, and the
-; scatters whose elements can overlap, because VSCATTER has no order.
+; base and indices as wide as the elements, and so does VSCATTER. A loop does the
+; others.
 
 define <vscale x 4 x i32> @stride_4_i32(ptr %p, i64 %s, <vscale x 4 x i1> %m) {
 ; CHECK-LABEL: stride_4_i32:
@@ -308,52 +308,9 @@ define void @scatter_overlap(ptr %p, <vscale x 4 x i32> %x, <vscale x 4 x i1> %m
 ; CHECK-NEXT:  ; %bb.0:
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
-; CHECK-NEXT:    sub.q 8, sp
-; CHECK-NEXT:    .cfi_def_cfa_offset 16
-; CHECK-NEXT:    mov.q sp, r1
-; CHECK-NEXT:    vecadd.b -2, r1
-; CHECK-NEXT:    mov.q r1, sp
-; CHECK-NEXT:    .cfi_escape 0x0f, 0x0e, 0x80, 0x00, 0x11, 0x10, 0x22, 0x11, 0x20, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
-; CHECK-NEXT:    vindex.q v1
-; CHECK-NEXT:    ptrue.b p1
-; CHECK-NEXT:    vshl.q p1, 1, v1
-; CHECK-NEXT:    vecnt.l r1
-; CHECK-NEXT:    vdup.q r1, v3
-; CHECK-NEXT:    vdup.q r0, v2
-; CHECK-NEXT:    vadd.q p1, v2, v1
-; CHECK-NEXT:    vmov v1, v2
-; CHECK-NEXT:    vadd.q p1, v3, v2
-; CHECK-NEXT:    clr.q r0
-; CHECK-NEXT:    vclr v3
-; CHECK-NEXT:    vdup.l 1!l, v4
-; CHECK-NEXT:    vmov.l p0, v4, v3
-; CHECK-NEXT:    mov 1, r2
-; CHECK-NEXT:    mov.q r1, r3
-; CHECK-NEXT:    dec.q r3
-; CHECK-NEXT:    jmp .LBB12_2
-; CHECK-NEXT:  .LBB12_1: ; in Loop: Header=BB12_2 Depth=1
-; CHECK-NEXT:    ijeq.q r0, r1, .LBB12_4
-; CHECK-NEXT:  .LBB12_2: ; %.split
-; CHECK-NEXT:    ; =>This Inner Loop Header: Depth=1
-; CHECK-NEXT:    vextract.l v3, r0, r4
-; CHECK-NEXT:    test.l 1, r4
-; CHECK-NEXT:    jeq .LBB12_1
-; CHECK-NEXT:  ; %bb.3: ; in Loop: Header=BB12_2 Depth=1
-; CHECK-NEXT:    vmov.q p1, v2, [sp + r2 * vbytes + 8]
-; CHECK-NEXT:    vmov.q p1, v1, [sp + 8]
-; CHECK-NEXT:    mov.q r0, r4
-; CHECK-NEXT:    minu.q r3, r4
-; CHECK-NEXT:    mov.q [sp + r4 * 8 + 8], r4
-; CHECK-NEXT:    vextract.l v0, r0, r5
-; CHECK-NEXT:    mov.l r5, [r4]
-; CHECK-NEXT:    jmp .LBB12_1
-; CHECK-NEXT:  .LBB12_4: ; %.split.split
-; CHECK-NEXT:    mov.q sp, r0
-; CHECK-NEXT:    vecadd.b 2, r0
-; CHECK-NEXT:    mov.q r0, sp
-; CHECK-NEXT:    .cfi_def_cfa sp, 16
-; CHECK-NEXT:    add.q 8, sp
-; CHECK-NEXT:    .cfi_def_cfa_offset 8
+; CHECK-NEXT:    pfalse p1
+; CHECK-NEXT:    mov 2, r1
+; CHECK-NEXT:    vscatter.l p0, p1, v0, [r0 + r1]
 ; CHECK-NEXT:    ret
   %step = call <vscale x 4 x i64> @llvm.stepvector.nxv4i64()
   %o = mul <vscale x 4 x i64> %step, splat (i64 2)
@@ -431,4 +388,76 @@ define i64 @first(<vscale x 2 x i64> %x, i64 %n) {
   %c = sub <vscale x 2 x i64> %b, %s
   %r = extractelement <vscale x 2 x i64> %c, i64 0
   ret i64 %r
+}
+
+; The second half is after the first, because their elements can overlap.
+define void @scatter_index_halves(ptr %p, <vscale x 8 x i32> %x, <vscale x 8 x i32> %k, <vscale x 8 x i1> %m) {
+; CHECK-LABEL: scatter_index_halves:
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0:
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
+; CHECK-NEXT:    .cfi_offset pc, -8
+; CHECK-NEXT:    punpklo.w p0, p1
+; CHECK-NEXT:    pfalse p2
+; CHECK-NEXT:    pfalse p3
+; CHECK-NEXT:    vscatter.l p1, p3, v0, [r0 + v2 * 4]
+; CHECK-NEXT:    punpkhi.w p0, p0
+; CHECK-NEXT:    vscatter.l p0, p2, v1, [r0 + v3 * 4]
+; CHECK-NEXT:    ret
+  %i = zext <vscale x 8 x i32> %k to <vscale x 8 x i64>
+  %q = getelementptr i32, ptr %p, <vscale x 8 x i64> %i
+  call void @llvm.masked.scatter.nxv8i32.nxv8p0(<vscale x 8 x i32> %x, <vscale x 8 x ptr> align 1 %q, <vscale x 8 x i1> %m)
+  ret void
+}
+
+define void @scatter_index_signed(ptr %p, <vscale x 4 x i32> %x, <vscale x 4 x i16> %k, <vscale x 4 x i1> %m) {
+; CHECK-LABEL: scatter_index_signed:
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0:
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
+; CHECK-NEXT:    .cfi_offset pc, -8
+; CHECK-NEXT:    ptrue.b p1
+; CHECK-NEXT:    vextsl.w p1, v1, v1
+; CHECK-NEXT:    vdup.l 12!l, v2
+; CHECK-NEXT:    vmul.l p1, v2, v1
+; CHECK-NEXT:    pfalse p1
+; CHECK-NEXT:    vscatter.l p0, p1, v0, [r0 + v1]
+; CHECK-NEXT:    ret
+  %i = sext <vscale x 4 x i16> %k to <vscale x 4 x i64>
+  %q = getelementptr {i32, i32, i32}, ptr %p, <vscale x 4 x i64> %i
+  call void @llvm.masked.scatter.nxv4i32.nxv4p0(<vscale x 4 x i32> %x, <vscale x 4 x ptr> align 1 %q, <vscale x 4 x i1> %m)
+  ret void
+}
+
+define void @scatter_index_float(ptr %p, <vscale x 2 x float> %x, <vscale x 2 x i32> %k, <vscale x 2 x i1> %m) {
+; CHECK-LABEL: scatter_index_float:
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0:
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
+; CHECK-NEXT:    .cfi_offset pc, -8
+; CHECK-NEXT:    ptrue.b p1
+; CHECK-NEXT:    vuziplo.l p1, v1, v1
+; CHECK-NEXT:    vuziplo.l p1, v0, v0
+; CHECK-NEXT:    ppacklo.q p0, p0
+; CHECK-NEXT:    pfalse p1
+; CHECK-NEXT:    vscatter.l p0, p1, v0, [r0 + v1 * 4]
+; CHECK-NEXT:    ret
+  %i = zext <vscale x 2 x i32> %k to <vscale x 2 x i64>
+  %q = getelementptr float, ptr %p, <vscale x 2 x i64> %i
+  call void @llvm.masked.scatter.nxv2f32.nxv2p0(<vscale x 2 x float> %x, <vscale x 2 x ptr> align 1 %q, <vscale x 2 x i1> %m)
+  ret void
+}
+
+define void @scatter_address(<vscale x 2 x ptr> %q, <vscale x 2 x i64> %x, <vscale x 2 x i1> %m) {
+; CHECK-LABEL: scatter_address:
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0:
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
+; CHECK-NEXT:    .cfi_offset pc, -8
+; CHECK-NEXT:    pfalse p1
+; CHECK-NEXT:    clr.q r0
+; CHECK-NEXT:    vscatter.q p0, p1, v1, [r0 + v0]
+; CHECK-NEXT:    ret
+  call void @llvm.masked.scatter.nxv2i64.nxv2p0(<vscale x 2 x i64> %x, <vscale x 2 x ptr> align 1 %q, <vscale x 2 x i1> %m)
+  ret void
 }

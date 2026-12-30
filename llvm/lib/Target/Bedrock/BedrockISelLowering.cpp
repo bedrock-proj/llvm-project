@@ -1383,15 +1383,17 @@ static SDValue scatterElements(SDValue Value, ElementAddresses Addresses,
     ElementAddresses Upper = Addresses.getUpperHalf(HalfVT, DL, DAG);
     auto [LowMask, HighMask] = DAG.SplitVector(Mask, DL);
     auto [Low, High] = DAG.SplitVector(Value, DL);
-    return DAG.getNode(
-        ISD::TokenFactor, DL, MVT::Other,
-        scatterElements(Low, Addresses, LowMask, Chain, N, DL, DAG),
-        scatterElements(High, Upper, HighMask, Chain, N, DL, DAG));
+    // An element of the upper half can overlap one of the lower.
+    Chain = scatterElements(Low, Addresses, LowMask, Chain, N, DL, DAG);
+    return scatterElements(High, Upper, HighMask, Chain, N, DL, DAG);
   }
   if (ISD::isConstantSplatVectorAllZeros(Mask.getNode()))
     return Chain;
-  SDValue Ops[] = {Chain, packElements(Value, DL, DAG), Addresses.Base,
-                   Addresses.Offset, packPredicate(Mask, Bytes, DL, DAG)};
+  SDValue Offset = Addresses.Offset;
+  if (Offset.getValueType().isVector())
+    Offset = packElements(Offset, DL, DAG);
+  SDValue Ops[] = {Chain, packElements(Value, DL, DAG), Addresses.Base, Offset,
+                   packPredicate(Mask, Bytes, DL, DAG)};
   return DAG.getMemIntrinsicNode(
       Addresses.Opcode, DL, DAG.getVTList(MVT::Other), Ops,
       getIntegerVector(Bytes), getMemoryOfElements(N, DAG));
@@ -1421,6 +1423,13 @@ static SDValue combineIntrinsic(SDNode *N, SelectionDAG &DAG) {
         N->getOperand(2),
         {BedrockISD::SCATTER_STRIDE, N->getOperand(3), N->getOperand(4)},
         N->getOperand(5), N->getOperand(0), cast<MemSDNode>(N), DL, DAG);
+  case Intrinsic::bedrock_scatter_index:
+    return scatterElements(
+        N->getOperand(2),
+        {N->getConstantOperandVal(5) ? BedrockISD::SCATTER_SCALED
+                                     : BedrockISD::SCATTER_INDEX,
+         N->getOperand(3), N->getOperand(4)},
+        N->getOperand(6), N->getOperand(0), cast<MemSDNode>(N), DL, DAG);
   default:
     return SDValue();
   }
@@ -1430,7 +1439,8 @@ bool BedrockTargetLowering::getTgtMemIntrinsic(IntrinsicInfo &Info,
                                                const CallBase &I,
                                                MachineFunction &MF,
                                                unsigned Intrinsic) const {
-  bool IsScatter = Intrinsic == Intrinsic::bedrock_scatter_stride;
+  bool IsScatter = Intrinsic == Intrinsic::bedrock_scatter_stride ||
+                   Intrinsic == Intrinsic::bedrock_scatter_index;
   if (!IsScatter && Intrinsic != Intrinsic::bedrock_gather_stride &&
       Intrinsic != Intrinsic::bedrock_gather_index)
     return false;

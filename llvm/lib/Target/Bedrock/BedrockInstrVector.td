@@ -55,11 +55,16 @@ foreach Name = ["GATHER_SCALED", "GATHER_INDEX"] in
                                                  SDTCisSameAs<0, 2>, SDTCisVec<3>,
                                                  SDTCisSameAs<0, 4>]>,
                             GatherFlags>;
-// The value, the base, the stride and the predicate.
+// The value, the base, the stride or the indices, and the predicate.
 def BedrockSCATTER_STRIDE : SDNode<"BedrockISD::SCATTER_STRIDE",
                                    SDTypeProfile<0, 4, [SDTCisVec<0>, SDTCisVT<1, i64>,
                                                         SDTCisVT<2, i64>, SDTCisVec<3>]>,
                                    [SDNPHasChain, SDNPMayStore, SDNPMemOperand]>;
+foreach Name = ["SCATTER_SCALED", "SCATTER_INDEX"] in
+  def Bedrock#Name : SDNode<"BedrockISD::"#Name,
+                            SDTypeProfile<0, 4, [SDTCisVec<0>, SDTCisVT<1, i64>,
+                                                 SDTCisSameAs<0, 2>, SDTCisVec<3>]>,
+                            [SDNPHasChain, SDNPMayStore, SDNPMemOperand]>;
 
 def BedrockPPERM : SDNode<"BedrockISD::PPERM",
                           SDTypeProfile<1, 2, [SDTCisVec<0>, SDTCisSameAs<0, 1>,
