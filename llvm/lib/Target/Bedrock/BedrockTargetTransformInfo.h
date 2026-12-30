@@ -57,9 +57,35 @@ public:
       return TypeSize::getFixed(0);
     return BaseT::getRegisterBitWidth(K);
   }
+  enum RegisterClass { GeneralRC, VectorRC, PredicateRC, FloatRC };
+  unsigned getRegisterClassForType(bool Vector,
+                                   Type *Ty = nullptr) const override {
+    if (Vector)
+      return Ty && Ty->getScalarType()->isIntegerTy(1) ? PredicateRC : VectorRC;
+    return Ty && (Ty->isFloatTy() || Ty->isDoubleTy()) ? FloatRC : GeneralRC;
+  }
+  const char *getRegisterClassName(unsigned ClassID) const override {
+    static const char *const Names[] = {"Bedrock::GeneralRC",
+                                        "Bedrock::VectorRC",
+                                        "Bedrock::PredicateRC",
+                                        "Bedrock::FloatRC"};
+    return Names[ClassID];
+  }
   unsigned getNumberOfRegisters(unsigned ClassID) const override {
-    bool IsVector = ClassID == 1 && ST->hasVECTOR();
-    return IsVector ? 32 : BaseT::getNumberOfRegisters(ClassID);
+    switch (ClassID) {
+    case VectorRC:
+      return ST->hasVECTOR() ? 32 : 0;
+    case PredicateRC:
+      // Spills of vectors use one.
+      return ST->hasVECTOR() ? 15 : 0;
+    default:
+      return 16;
+    }
+  }
+  // A loop with more vectors than registers is slower and larger than with
+  // shorter vectors, or none.
+  bool shouldConsiderVectorizationRegPressure() const override {
+    return ST->hasVECTOR();
   }
   bool supportsScalableVectors() const override { return ST->hasVECTOR(); }
   bool enableScalableVectorization() const override { return ST->hasVECTOR(); }
