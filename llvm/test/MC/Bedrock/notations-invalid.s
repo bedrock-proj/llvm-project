@@ -20,6 +20,10 @@ mov x@abs64, r1
 mov.q [r1 + x@gotpcrel32s], r2
 ; CHECK: [[#@LINE+1]]:{{.*}} error: @tls_offset32s cannot write this field
 mov.q [r1 + x@tls_offset32s], r2
+; CHECK: [[#@LINE+1]]:{{.*}} error: @gotpcrel32s cannot write this field
+mov.q [pc + r1 * 8 + x@gotpcrel32s], r2
+; CHECK: [[#@LINE+1]]:{{.*}} error: @disp32s cannot write this field
+mov.q [pc + r1 * 8 + x@disp32s], r2
 ; CHECK: [[#@LINE+1]]:{{.*}} error: @call32s cannot write this field
 jmp x@call32s
 ; CHECK: [[#@LINE+1]]:{{.*}} error: @plt32s cannot write this field

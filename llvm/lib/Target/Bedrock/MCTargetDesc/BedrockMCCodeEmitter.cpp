@@ -90,6 +90,7 @@ static std::pair<unsigned, bool> getFixup(BedrockII::RelocationPlace Place,
   case BedrockII::Address:
     return {Bedrock::fixup_bedrock_disp8 + Width, false};
   case BedrockII::PCDisplacement:
+  case BedrockII::PCIndexDisplacement:
     return {Bedrock::fixup_bedrock_pcrel8 + Width, true};
   case BedrockII::Jump:
   case BedrockII::Branch:
@@ -163,11 +164,12 @@ void BedrockMCCodeEmitter::encodeInstruction(const MCInst &MI,
     if (!EA.DisplacementBytes)
       continue;
     MCRegister Base = MI.getOperand(OpNo + BedrockII::EABase).getReg();
+    const bool HasIndex = MI.getOperand(OpNo + BedrockII::EAIndex).getReg();
     const bool HasSegmentOrIndex =
-        MI.getOperand(OpNo + BedrockII::EASegment).getReg() ||
-        MI.getOperand(OpNo + BedrockII::EAIndex).getReg();
+        HasIndex || MI.getOperand(OpNo + BedrockII::EASegment).getReg();
     emitField(MI.getOperand(OpNo + BedrockII::EADisplacement),
-              Base == Bedrock::PC   ? BedrockII::PCDisplacement
+              Base == Bedrock::PC   ? (HasIndex ? BedrockII::PCIndexDisplacement
+                                                : BedrockII::PCDisplacement)
               : HasSegmentOrIndex   ? BedrockII::SegmentDisplacement
               : !Base               ? BedrockII::Address
               : Base == Bedrock::SP ? BedrockII::PlainDisplacement

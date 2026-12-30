@@ -35,6 +35,9 @@ mov.q [x@disp64], r2
 ; CHECK-NEXT:   R_BEDROCK_PCREL16S x 0x3
 ; CHECK-NEXT:   R_BEDROCK_PCREL32S x 0xB
 ; CHECK-NEXT:   R_BEDROCK_PCREL64 x 0x3
+; CHECK-NEXT:   R_BEDROCK_PCREL32S x 0x5
+; CHECK-NEXT:   R_BEDROCK_PCREL32S x 0x5
+; CHECK-NEXT:   R_BEDROCK_PCREL32S x 0x5
 ; CHECK-NEXT:   R_BEDROCK_GOTPCREL32S x 0x3
 ; CHECK-NEXT:   R_BEDROCK_GOTPCREL64 x 0x3
 ; CHECK-NEXT:   R_BEDROCK_GOT_BASE_PCREL32S _GLOBAL_OFFSET_TABLE_ 0x3
@@ -45,6 +48,9 @@ mov.q [pc + x@pcrel8s], r2
 mov.q [pc + x@pcrel16s], r2
 mov.q [pc + x@pcrel32s + 8], r2
 mov.q [pc + x@pcrel64], r2
+mov.q [pc + r1 * 8 + x@pcrel32s], r2
+mov.q [pc + r1 * 8 + x], r2
+mov.q [pc + r1++ * 8 + x], r2
 mov.q [pc + x@gotpcrel32s], r2
 mov.q [pc + x@gotpcrel64], r2
 lea.q [pc + _GLOBAL_OFFSET_TABLE_@got_base_pcrel32s], r2

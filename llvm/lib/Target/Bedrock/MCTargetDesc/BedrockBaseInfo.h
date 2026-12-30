@@ -134,8 +134,9 @@ inline unsigned getResultBits(const MCInstrDesc &Desc) {
 enum RelocationPlace : unsigned {
   Data = 1 << 0,
   Immediate = 1 << 1,
-  /// The displacement of an EA with PC as its base.
+  /// The displacement of an EA with PC as its base, without and with an index.
   PCDisplacement = 1 << 2,
+  PCIndexDisplacement = 1 << 10,
   /// The displacement of an EA with SP as its base, or of a gather or scatter.
   PlainDisplacement = 1 << 3,
   /// The displacement of an EA with only a general register.
@@ -149,6 +150,7 @@ enum RelocationPlace : unsigned {
   Branch = 1 << 8,
   Call = 1 << 9,
 
+  AnyPCDisplacement = PCDisplacement | PCIndexDisplacement,
   AnyDisplacement = PlainDisplacement | GPRDisplacement | SegmentDisplacement,
   /// An offset that the instruction adds to a base.
   BaseRelative = Immediate | GPRDisplacement | SegmentDisplacement,
