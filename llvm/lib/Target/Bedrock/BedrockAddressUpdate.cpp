@@ -29,6 +29,8 @@ namespace {
 struct Step {
   Register Reg;
   int64_t Amount;
+  /// If Amount counts vectors, and not bytes.
+  bool IsVectors = false;
 };
 
 class BedrockAddressUpdate : public MachineFunctionPass {
@@ -64,9 +66,26 @@ FunctionPass *llvm::createBedrockAddressUpdatePass() {
 }
 
 static std::optional<Step> getStep(const MachineInstr &MI) {
+  // The elements of a vector for each 128 bits.
+  auto GetVectors = [&](int64_t Elements) -> std::optional<Step> {
+    int64_t Amount = MI.getOperand(1).getImm();
+    if (Amount % Elements != 0)
+      return std::nullopt;
+    return Step{MI.getOperand(0).getReg(), Amount / Elements,
+                /*IsVectors=*/true};
+  };
   switch (MI.getOpcode()) {
   default:
     return std::nullopt;
+  // Each adds a multiple of the elements that a vector has at its size.
+  case Bedrock::VECADD_imm_reg_B:
+    return GetVectors(1);
+  case Bedrock::VECADD_imm_reg_W:
+    return GetVectors(2);
+  case Bedrock::VECADD_imm_reg_L:
+    return GetVectors(4);
+  case Bedrock::VECADD_imm_reg_Q:
+    return GetVectors(8);
   case Bedrock::INC_reg_Q:
     return Step{MI.getOperand(0).getReg(), 1};
   case Bedrock::DEC_reg_Q:
@@ -128,7 +147,15 @@ bool BedrockAddressUpdate::moveInto(MachineInstr &Access, const Step &S,
     if (!IsIndex && Access.getOperand(OpNo + BedrockII::EABase).getReg() != S.Reg)
       continue;
 
-    int64_t Bytes = BedrockII::getAccessBytes(Access.getDesc(), OpNo);
+    // An index counts accesses, and a base has the unit of the step.
+    unsigned Type = Access.getDesc().operands()[OpNo].OperandType;
+    bool HasBytes = Type != BedrockII::OPERAND_EA_VBYTES &&
+                    Type != BedrockII::OPERAND_EA_PBYTES;
+    if (S.IsVectors ? IsIndex || Type != BedrockII::OPERAND_EA_VBYTES
+                    : !IsIndex && !HasBytes)
+      return false;
+    int64_t Bytes =
+        HasBytes ? BedrockII::getAccessBytes(Access.getDesc(), OpNo) : 1;
     if (S.Amount != (IsIndex ? 1 : Bytes) && S.Amount != -(IsIndex ? 1 : Bytes))
       return false;
     bool IsIncrement = S.Amount > 0;
@@ -145,7 +172,7 @@ bool BedrockAddressUpdate::moveInto(MachineInstr &Access, const Step &S,
 
     // An increment uses the value before it, and a decrement the value after.
     int64_t Adjustment = IsIncrement == AccessIsAfter ? Bytes : 0;
-    if (Adjustment && !Disp.isImm())
+    if (Adjustment && (!Disp.isImm() || !HasBytes))
       return false;
     int64_t NewDisp = Disp.isImm() ? Disp.getImm() + Adjustment : 0;
 

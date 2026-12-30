@@ -99,7 +99,7 @@ class BedrockForm<string instruction, int headerBytes, dag outs, dag ins,
   let isCommutable =
       !and(!ne(!find(Form, "_reg_reg"), -1),
            !ne(!find(" ADD ADC AND OR XOR MUL MULHU MULHS CLMUL CLMULH "
-                     "MAXS MAXU MINS MINU FADD FMUL FMIN FMAX ",
+                     "MAXS MAXU MINS MINU FADD FMUL FMIN FMAX PAND POR PXOR ",
                      " "#instruction#" "), -1));
 
   // A constant or an address can be made again where it is used.

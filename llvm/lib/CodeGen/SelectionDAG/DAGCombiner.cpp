@@ -1083,9 +1083,11 @@ static bool isConstantOrConstantVector(SDValue N, bool NoOpaques = false,
     if (!Const || (Const->isOpaque() && NoOpaques))
       return false;
     // When AllowTruncation is true, allow constants that have been promoted
-    // during type legalization as long as the value fits in the target type.
+    // during type legalization as long as the value fits in the target type,
+    // with or without a sign.
     if ((AllowTruncation &&
-         Const->getAPIntValue().getActiveBits() > BitWidth) ||
+         Const->getAPIntValue().getActiveBits() > BitWidth &&
+         Const->getAPIntValue().getSignificantBits() > BitWidth) ||
         (!AllowTruncation && Const->getAPIntValue().getBitWidth() != BitWidth))
       return false;
   }

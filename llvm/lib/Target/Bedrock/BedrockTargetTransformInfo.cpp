@@ -172,10 +172,15 @@ InstructionCost BedrockTTIImpl::getIntrinsicInstrCost(
       none_of(ICA.getArgTypes(), IsaPred<ScalableVectorType>))
     return BaseT::getIntrinsicInstrCost(ICA, CostKind);
   auto Registers = getVectorRegisters(Ty);
+  // PFIRST, and the number of elements where there is none.
+  if (ICA.getID() == Intrinsic::experimental_cttz_elts)
+    if (auto Masks = getVectorRegisters(ICA.getArgTypes()[0]))
+      return *Masks * 3;
   if (Registers)
     switch (ICA.getID()) {
+    // PLOOP makes the mask when it jumps to the next iteration.
     case Intrinsic::get_active_lane_mask:
-      return *Registers * 4;
+      return *Registers == 1 ? 0 : *Registers * 4;
     case Intrinsic::usub_sat:
       return *Registers * 2;
     case Intrinsic::uadd_sat:
@@ -187,6 +192,27 @@ InstructionCost BedrockTTIImpl::getIntrinsicInstrCost(
   return Cost.isValid() ? Cost : InstructionCost::getInvalid();
 }
 
+/// VECADD adds a multiple of vscale, which it can only do in the same block.
+bool BedrockTTIImpl::isProfitableToSinkOperands(
+    Instruction *I, SmallVectorImpl<Use *> &Ops) const {
+  if (!ST->hasVECTOR() || !I->getType()->isIntOrPtrTy() ||
+      (I->getOpcode() != Instruction::Add && !isa<GetElementPtrInst>(I)))
+    return false;
+  for (Use &U : I->operands()) {
+    if (match(U.get(), m_VScale())) {
+      Ops.push_back(&U);
+      return true;
+    }
+    if (match(U.get(), m_Shl(m_VScale(), m_ConstantInt())) ||
+        match(U.get(), m_Mul(m_VScale(), m_ConstantInt()))) {
+      Ops.push_back(&cast<Instruction>(U)->getOperandUse(0));
+      Ops.push_back(&U);
+      return true;
+    }
+  }
+  return false;
+}
+
 InstructionCost BedrockTTIImpl::getMemIntrinsicInstrCost(
     const MemIntrinsicCostAttributes &MICA,
     TTI::TargetCostKind CostKind) const {
@@ -195,8 +221,13 @@ InstructionCost BedrockTTIImpl::getMemIntrinsicInstrCost(
   switch (MICA.getID()) {
   case Intrinsic::masked_load:
   case Intrinsic::masked_store:
-    if (auto Registers = getVectorRegisters(MICA.getDataType()))
-      return *Registers;
+    if (auto Registers = getVectorRegisters(MICA.getDataType())) {
+      // An access to narrow elements packs its predicate, one size at a time.
+      auto *VT = cast<ScalableVectorType>(MICA.getDataType());
+      unsigned Element = 128 / std::min(VT->getMinNumElements(), 16u);
+      unsigned Memory = DL.getTypeSizeInBits(VT->getElementType());
+      return *Registers + (Element > Memory ? Log2_32(Element / Memory) : 0);
+    }
     return InstructionCost::getInvalid();
   default:
     return InstructionCost::getInvalid();

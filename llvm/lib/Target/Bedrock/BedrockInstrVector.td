@@ -26,8 +26,17 @@ def BedrockPERM : SDNode<"BedrockISD::PERM",
                          SDTypeProfile<1, 2, [SDTCisVec<0>, SDTCisSameAs<0, 1>,
                                               SDTCisSameAs<0, 2>]>>;
 
+def BedrockPPERM : SDNode<"BedrockISD::PPERM",
+                          SDTypeProfile<1, 2, [SDTCisVec<0>, SDTCisSameAs<0, 1>,
+                                               SDTCisVec<2>]>>;
+
 // The number of the elements that are 1.
 def BedrockPCOUNT : SDNode<"BedrockISD::PCOUNT",
+                           SDTypeProfile<1, 1, [SDTCisVT<0, i64>,
+                                                SDTCisVec<1>]>>;
+
+// The number of the first element that is 1, or -1.
+def BedrockPFIRST : SDNode<"BedrockISD::PFIRST",
                            SDTypeProfile<1, 1, [SDTCisVT<0, i64>,
                                                 SDTCisVec<1>]>>;
 
@@ -86,8 +95,9 @@ foreach VT = PredicateTypes in {
 }
 
 foreach T = IntVectors in
-  def : Pat<(i64 (BedrockPCOUNT T.Predicate:$src)),
-            (!cast<Instruction>("PCOUNT_reg_reg_"#T.Letter) PR:$src)>;
+  foreach Name = ["PCOUNT", "PFIRST"] in
+    def : Pat<(i64 (!cast<SDNode>("Bedrock"#Name) T.Predicate:$src)),
+              (!cast<Instruction>(Name#"_reg_reg_"#T.Letter) PR:$src)>;
 
 // A step between element sizes keeps the numbers of the elements.
 foreach Step = [["B", "W"], ["W", "L"], ["L", "Q"]] in {
@@ -247,10 +257,14 @@ foreach T = AllVectors in {
                 PR:$control, VR:$true, VR:$false)>;
 }
 
-foreach T = IntVectors in
+foreach T = IntVectors in {
   def : Pat<(T.VT (BedrockPERM T.VT:$src, T.VT:$index)),
             (!cast<Instruction>("VPERM_reg_reg_"#T.Letter)
                 AllActive, VR:$index, VR:$src)>;
+  def : Pat<(T.Predicate (BedrockPPERM T.Predicate:$src, T.VT:$index)),
+            (!cast<Instruction>("PPERM_reg_reg_"#T.Letter)
+                VR:$index, PR:$src)>;
+}
 
 //===----------------------------------------------------------------------===//
 // Operations.
@@ -269,8 +283,41 @@ multiclass VectorBinaryPats<SDPatternOperator op, string name,
     def : Pat<(T.VT (vselect T.Predicate:$mask,
                              (T.VT (op T.VT:$lhs, T.VT:$rhs)), T.VT:$lhs)),
               (Inst PR:$mask, VR:$rhs, VR:$lhs)>;
+    // The result can have any value where the load has any.
+    let AddedComplexity = 20 in {
+      def : Pat<(T.VT (op T.VT:$lhs,
+                          (T.VT (masked_load_of_vector addr_vector:$rhs,
+                                     T.Predicate:$mask, (T.VT undef))))),
+                (InstLoad PR:$mask, addr_vector:$rhs, VR:$lhs)>;
+      def : Pat<(T.VT (vselect T.Predicate:$mask,
+                               (T.VT (op T.VT:$lhs,
+                                         (T.VT (masked_load_of_vector
+                                                    addr_vector:$rhs,
+                                                    T.Predicate:$mask,
+                                                    (T.VT undef))))),
+                               T.VT:$lhs)),
+                (InstLoad PR:$mask, addr_vector:$rhs, VR:$lhs)>;
+    }
   }
 }
+// The operations that leave a value alone when the other is 0.
+foreach Name = ["ADD", "SUB", "OR", "XOR"] in
+  foreach T = IntVectors in {
+    let AddedComplexity = 20 in
+    def : Pat<(T.VT (!cast<SDNode>(!tolower(Name))
+                        T.VT:$lhs, (T.VT (masked_load_of_vector
+                                              addr_vector:$rhs,
+                                              T.Predicate:$mask,
+                                              (T.VT immAllZerosV))))),
+              (!cast<Instruction>("V"#Name#"_ea_reg_"#T.Letter)
+                  PR:$mask, addr_vector:$rhs, VR:$lhs)>;
+    let AddedComplexity = 10 in
+    def : Pat<(T.VT (!cast<SDNode>(!tolower(Name))
+                        T.VT:$lhs, (T.VT (vselect T.Predicate:$mask, T.VT:$rhs,
+                                                  (T.VT immAllZerosV))))),
+              (!cast<Instruction>("V"#Name#"_reg_reg_"#T.Letter)
+                  PR:$mask, VR:$rhs, VR:$lhs)>;
+  }
 multiclass VectorUnaryPats<SDPatternOperator op, string name,
                            list<VectorType> types> {
   foreach T = types in {
@@ -478,3 +525,18 @@ defm : VectorReducePats<vecreduce_umax, "VREDMAXU", IntVectors>;
 defm : VectorReducePats<vecreduce_fadd, "VFREDADD", FloatVectors>;
 defm : VectorReducePats<vecreduce_fmin, "VFREDMIN", FloatVectors>;
 defm : VectorReducePats<vecreduce_fmax, "VFREDMAX", FloatVectors>;
+
+//===----------------------------------------------------------------------===//
+// Loops
+//===----------------------------------------------------------------------===//
+
+// PLOOP without its jump. FLAGS is that of a test of remaining before it. The
+// last pass joins it with the jump. A copy of it before the loop would be longer
+// than a jump to it.
+let Defs = [FLAGS], isNotDuplicable = 1,
+    Constraints = "$remaining = $remaining_in, $offset = $offset_in, "
+                  "$predicate = $predicate_in" in
+def PLOOP_NEXT
+    : BedrockPseudo<(outs GPR64:$remaining, GPR64:$offset, PR:$predicate),
+                    (ins GPR64:$remaining_in, GPR64:$offset_in,
+                         PR:$predicate_in, i32imm:$size)>;

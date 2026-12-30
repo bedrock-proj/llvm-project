@@ -1,14 +1,18 @@
 ; RUN: opt -passes=loop-vectorize -mtriple=bedrock -S < %s | FileCheck %s
 
 ; The loop vectorizer uses vectors whose length the program finds when it runs,
-; and leaves a loop alone when an operation has no vector instruction.
+; and leaves a loop alone when an operation has no vector instruction. PLOOP can
+; make the mask of each iteration, so no scalar loop follows for the rest.
 
 target datalayout = "e-m:e-p:64:64-i64:64-i128:128-n64-S128"
 
 ; CHECK-LABEL: define void @sum(
-; CHECK: load <vscale x 4 x i32>
+; CHECK: call <vscale x 4 x i1> @llvm.get.active.lane.mask.nxv4i1.i64(i64 0, i64 %n)
+; CHECK: %[[LANES:.*]] = phi <vscale x 4 x i1>
+; CHECK: call <vscale x 4 x i32> @llvm.masked.load.nxv4i32.p0({{.*}}, <vscale x 4 x i1> %[[LANES]],
 ; CHECK: add <vscale x 4 x i32>
-; CHECK: store <vscale x 4 x i32>
+; CHECK: call void @llvm.masked.store.nxv4i32.p0({{.*}}, <vscale x 4 x i1> %[[LANES]])
+; CHECK-NOT: load i32
 define void @sum(ptr noalias %d, ptr noalias %a, ptr noalias %b, i64 %n) #0 {
 entry:
   br label %loop
@@ -31,7 +35,8 @@ exit:
 }
 
 ; CHECK-LABEL: define void @when_greater(
-; CHECK: %[[MASK:.*]] = icmp sgt <vscale x 8 x i16>
+; CHECK: %[[GREATER:.*]] = icmp sgt <vscale x 8 x i16>
+; CHECK: %[[MASK:.*]] = select <vscale x 8 x i1> %{{.*}}, <vscale x 8 x i1> %[[GREATER]], <vscale x 8 x i1> zeroinitializer
 ; CHECK: call void @llvm.masked.store.nxv8i16.p0({{.*}}, <vscale x 8 x i1> %[[MASK]])
 define void @when_greater(ptr noalias %d, ptr noalias %a, ptr noalias %b, i64 %n) #0 {
 entry:

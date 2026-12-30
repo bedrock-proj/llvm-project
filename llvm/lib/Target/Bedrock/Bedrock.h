@@ -25,6 +25,7 @@ FunctionPass *createBedrockISelDag(BedrockTargetMachine &TM,
 FunctionPass *createBedrockAddressUpdatePass();
 FunctionPass *createBedrockCompareJumpPass();
 FunctionPass *createBedrockLoopBoundPass();
+FunctionPass *createBedrockPredicateLoopPass();
 FunctionPass *createBedrockZeroExtensionPass();
 
 void initializeBedrockAddressUpdatePass(PassRegistry &);
@@ -32,6 +33,7 @@ void initializeBedrockAsmPrinterPass(PassRegistry &);
 void initializeBedrockCompareJumpPass(PassRegistry &);
 void initializeBedrockDAGToDAGISelLegacyPass(PassRegistry &);
 void initializeBedrockLoopBoundPass(PassRegistry &);
+void initializeBedrockPredicateLoopPass(PassRegistry &);
 void initializeBedrockZeroExtensionPass(PassRegistry &);
 
 } // namespace llvm

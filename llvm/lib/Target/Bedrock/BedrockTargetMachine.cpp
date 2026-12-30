@@ -31,6 +31,7 @@ LLVMInitializeBedrockTarget() {
   initializeBedrockAsmPrinterPass(PR);
   initializeBedrockCompareJumpPass(PR);
   initializeBedrockLoopBoundPass(PR);
+  initializeBedrockPredicateLoopPass(PR);
   initializeBedrockZeroExtensionPass(PR);
   initializeBedrockDAGToDAGISelLegacyPass(PR);
 }
@@ -105,6 +106,8 @@ public:
   void addIRPasses() override {
     addPass(createAtomicExpandLegacyPass());
     if (getOptLevel() != CodeGenOptLevel::None) {
+      // Before the pass that chooses the addresses of loops.
+      addPass(createBedrockPredicateLoopPass());
       // An address in a register takes a displacement of 8 or 16 bits, and the
       // address of a symbol takes 32. So the globals that a function uses
       // together go into one, and their accesses share its address.

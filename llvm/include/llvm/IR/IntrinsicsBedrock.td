@@ -19,6 +19,12 @@ let TargetPrefix = "bedrock" in {
   def int_bedrock_clmul_u64 :
       Intrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty], [IntrNoMem]>;
 
+  // PLOOP: the elements that remain, the offset and the predicate, after and
+  // before it. It changes none of them when no element remains.
+  def int_bedrock_ploop :
+      Intrinsic<[llvm_i64_ty, llvm_i64_ty, llvm_anyvector_ty],
+                [llvm_i64_ty, llvm_i64_ty, LLVMMatchType<0>], [IntrNoMem]>;
+
   def int_bedrock_write_status :
       Intrinsic<[], [llvm_i64_ty], [IntrNoMem, IntrHasSideEffects]>;
   def int_bedrock_read_control_register :

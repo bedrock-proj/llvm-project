@@ -8,6 +8,7 @@
 
 #include "Bedrock.h"
 #include "BedrockTargetMachine.h"
+#include "llvm/IR/IntrinsicsBedrock.h"
 #include "llvm/CodeGen/SelectionDAGISel.h"
 #include "llvm/InitializePasses.h"
 
@@ -68,6 +69,7 @@ private:
     return true;
   }
 
+  SDValue getConstantBefore(int64_t Value, const SDLoc &DL, SDNode *Before);
   SDValue getVScale(int64_t Multiplier, const SDLoc &DL, SDNode *Before);
   bool trySelectAddVectors(SDNode *N);
   bool trySelectLEA(SDNode *N);
@@ -183,8 +185,7 @@ bool BedrockDAGToDAGISel::addToAddress(SDValue N, Address &A, unsigned Bytes,
     int64_t Count = N.getConstantOperandAPInt(0).getSExtValue();
     if (Count % Step != 0)
       break;
-    A.Index = CurDAG->getConstant(Count / Step, SDLoc(N), MVT::i64);
-    CurDAG->RepositionNode(N->getIterator(), A.Index.getNode());
+    A.Index = getConstantBefore(Count / Step, SDLoc(N), N.getNode());
     return true;
   }
 
@@ -258,6 +259,20 @@ static constexpr std::pair<int64_t, unsigned> AddVectorOpcodes[] = {
     {4, Bedrock::VECADD_imm_reg_L},
     {2, Bedrock::VECADD_imm_reg_Q}};
 
+/// A constant to select after the node Before. The DAG can have the constant
+/// already, for a node that is selected later still, and then it stays there.
+SDValue BedrockDAGToDAGISel::getConstantBefore(int64_t Value, const SDLoc &DL,
+                                               SDNode *Before) {
+  SDValue C = CurDAG->getSignedConstant(Value, DL, MVT::i64);
+  if (C->getNodeId() == -1 ||
+      getUninvalidatedNodeId(C.getNode()) > getUninvalidatedNodeId(Before)) {
+    CurDAG->RepositionNode(Before->getIterator(), C.getNode());
+    C->setNodeId(Before->getNodeId());
+    InvalidateNodeId(C.getNode());
+  }
+  return C;
+}
+
 /// vscale * Multiplier. A constant that it needs goes before the node Before.
 SDValue BedrockDAGToDAGISel::getVScale(int64_t Multiplier, const SDLoc &DL,
                                        SDNode *Before) {
@@ -284,10 +299,9 @@ SDValue BedrockDAGToDAGISel::getVScale(int64_t Multiplier, const SDLoc &DL,
     if (Multiplier % Step == 0 && isInt<8>(Multiplier / Step))
       return Node(Opcode, {Immediate(Multiplier / Step),
                            Node(Bedrock::CLR_reg_q, {})});
-  SDValue Factor = CurDAG->getSignedConstant(Multiplier / 2, DL, MVT::i64);
-  CurDAG->RepositionNode(Before->getIterator(), Factor.getNode());
   return Node(Bedrock::MUL_reg_reg_Q,
-              {Factor, Node(Bedrock::VECNT_reg_Q, {})});
+              {getConstantBefore(Multiplier / 2, DL, Before),
+               Node(Bedrock::VECNT_reg_Q, {})});
 }
 
 /// VECADD adds a constant number of vectors.
@@ -493,6 +507,19 @@ void BedrockDAGToDAGISel::Select(SDNode *N) {
                              SDLoc(N), N)
                        .getNode());
     return;
+  case ISD::INTRINSIC_WO_CHAIN: {
+    if (N->getConstantOperandVal(0) != Intrinsic::bedrock_ploop)
+      break;
+    // The operand of size: the bytes of an element are 16 over the elements.
+    SDLoc DL(N);
+    MVT VT = N->getSimpleValueType(2);
+    unsigned Size = Log2_32(16 / VT.getVectorMinNumElements());
+    ReplaceNode(N, CurDAG->getMachineNode(
+                       Bedrock::PLOOP_NEXT, DL, {MVT::i64, MVT::i64, VT},
+                       {N->getOperand(1), N->getOperand(2), N->getOperand(3),
+                        CurDAG->getTargetConstant(Size, DL, MVT::i32)}));
+    return;
+  }
   case BedrockISD::CALL:
   case BedrockISD::TAIL_CALL:
     selectCall(N);

@@ -25,6 +25,7 @@ add_llvm_target(BedrockCodeGen
   BedrockISelDAGToDAG.cpp
   BedrockISelLowering.cpp
   BedrockLoopBound.cpp
+  BedrockPredicateLoop.cpp
   BedrockRegisterInfo.cpp
   BedrockSelectionDAGInfo.cpp
   BedrockSubtarget.cpp

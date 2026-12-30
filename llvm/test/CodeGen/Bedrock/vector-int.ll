@@ -457,3 +457,48 @@ define <vscale x 8 x i1> @sge_nxv8i16(<vscale x 8 x i16> %a, <vscale x 8 x i16> 
  %r = icmp sge <vscale x 8 x i16> %a, %b
  ret <vscale x 8 x i1> %r
 }
+
+; The constants of the product come after the types are split.
+define <vscale x 16 x i16> @quotient_of_two(<vscale x 16 x i16> %x) {
+; CHECK-LABEL: quotient_of_two:
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0:
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
+; CHECK-NEXT:    .cfi_offset pc, -8
+; CHECK-NEXT:    vdup.w 21846, v2
+; CHECK-NEXT:    ptrue.b p0
+; CHECK-NEXT:    vmulhs.w p0, v2, v0
+; CHECK-NEXT:    vmov v0, v3
+; CHECK-NEXT:    vshr.w p0, 15, v3
+; CHECK-NEXT:    vadd.w p0, v3, v0
+; CHECK-NEXT:    vmulhs.w p0, v2, v1
+; CHECK-NEXT:    vmov v1, v2
+; CHECK-NEXT:    vshr.w p0, 15, v2
+; CHECK-NEXT:    vadd.w p0, v2, v1
+; CHECK-NEXT:    mov 1, r1
+; CHECK-NEXT:    vmov.w p0, v1, [ds:r0 + r1 * vbytes]
+; CHECK-NEXT:    vmov.w p0, v0, [r0]
+; CHECK-NEXT:    ret
+  %r = sdiv <vscale x 16 x i16> %x, splat (i16 3)
+  ret <vscale x 16 x i16> %r
+}
+
+; The divisor is a wider constant with its sign.
+define <vscale x 8 x i8> @quotient_of_narrow(<vscale x 8 x i8> %x) {
+; CHECK-LABEL: quotient_of_narrow:
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0:
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
+; CHECK-NEXT:    .cfi_offset pc, -8
+; CHECK-NEXT:    ptrue.b p0
+; CHECK-NEXT:    vextsw.b p0, v0, v0
+; CHECK-NEXT:    vdup.w -26215, v1
+; CHECK-NEXT:    vmulhs.w p0, v1, v0
+; CHECK-NEXT:    vsar.w p0, 2, v0
+; CHECK-NEXT:    vmov v0, v1
+; CHECK-NEXT:    vshr.w p0, 15, v1
+; CHECK-NEXT:    vadd.w p0, v1, v0
+; CHECK-NEXT:    ret
+  %r = sdiv <vscale x 8 x i8> %x, splat (i8 -10)
+  ret <vscale x 8 x i8> %r
+}

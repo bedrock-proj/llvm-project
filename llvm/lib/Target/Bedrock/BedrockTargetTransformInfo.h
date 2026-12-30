@@ -82,6 +82,26 @@ public:
                           TTI::MaskKind MaskKind) const override {
     return isLegalMaskedLoad(Ty, Alignment, AddressSpace, MaskKind);
   }
+
+  // PLOOP makes the mask of an iteration, so no scalar loop follows for the
+  // elements that do not fill a vector.
+  bool preferPredicateOverEpilogue(TailFoldingInfo *TFI) const override {
+    return ST->hasVECTOR();
+  }
+  TailFoldingStyle
+  getPreferredTailFoldingStyle(bool IVUpdateMayOverflow) const override {
+    if (!ST->hasVECTOR())
+      return TailFoldingStyle::None;
+    return IVUpdateMayOverflow
+               ? TailFoldingStyle::DataAndControlFlowWithoutRuntimeCheck
+               : TailFoldingStyle::DataAndControlFlow;
+  }
+  bool preferPredicatedReductionSelect() const override {
+    return ST->hasVECTOR();
+  }
+
+  bool isProfitableToSinkOperands(Instruction *I,
+                                  SmallVectorImpl<Use *> &Ops) const override;
   bool shouldExpandReduction(const IntrinsicInst *II) const override;
   bool isLegalToVectorizeReduction(const RecurrenceDescriptor &Reduction,
                                    ElementCount VF) const override;
@@ -92,6 +112,14 @@ public:
       TTI::OperandValueInfo Op2Info = {TTI::OK_AnyValue, TTI::OP_None},
       ArrayRef<const Value *> Args = {},
       const Instruction *CxtI = nullptr) const override;
+  // A phi takes no instruction.
+  InstructionCost
+  getCFInstrCost(unsigned Opcode, TTI::TargetCostKind CostKind,
+                 const Instruction *I = nullptr) const override {
+    return Opcode == Instruction::PHI
+               ? InstructionCost(0)
+               : BaseT::getCFInstrCost(Opcode, CostKind, I);
+  }
   InstructionCost getMemoryOpCost(
       unsigned Opcode, Type *Src, Align Alignment, unsigned AddressSpace,
       TTI::TargetCostKind CostKind,

@@ -7,7 +7,7 @@
 //===----------------------------------------------------------------------===//
 //
 // CMPJcc and TESTJcc compare and jump, without FLAGS. DJcc and IJcc also step a
-// register before they compare it.
+// register before they compare it, and PLOOP makes the predicate of a loop.
 // Their targets reach 32 KiB, which is less than Jcc reaches, so this pass runs
 // last and uses them where the target is certainly near enough.
 //
@@ -16,6 +16,7 @@
 #include "Bedrock.h"
 #include "BedrockInstrInfo.h"
 #include "BedrockSubtarget.h"
+#include "llvm/CodeGen/LivePhysRegs.h"
 #include "llvm/CodeGen/MachineFunctionPass.h"
 #include "llvm/InitializePasses.h"
 #include "llvm/Support/MathExtras.h"
@@ -37,10 +38,6 @@ public:
   StringRef getPassName() const override { return PASS_NAME; }
   MachineFunctionProperties getRequiredProperties() const override {
     return MachineFunctionProperties().setNoVRegs();
-  }
-  void getAnalysisUsage(AnalysisUsage &AU) const override {
-    AU.setPreservesCFG();
-    MachineFunctionPass::getAnalysisUsage(AU);
   }
 };
 
@@ -387,11 +384,107 @@ static bool joinStep(MachineInstr &Comparison, MachineInstr &Jump,
   return true;
 }
 
+/// Puts a block that ends the iterations of a loop with PLOOP after the block
+/// that comes before it in the loop. So the loop has no other jump.
+static void moveAfterLatch(MachineBasicBlock &Header) {
+  if (&Header == &Header.getParent()->front() || Header.isEHPad())
+    return;
+  MachineBasicBlock *Before = Header.getPrevNode();
+  MachineBasicBlock *Latch = nullptr;
+  for (MachineBasicBlock *Pred : Header.predecessors())
+    if (Pred != Before && Pred != &Header && Pred->succ_size() == 1 &&
+        !Pred->canFallThrough())
+      Latch = Pred;
+  MachineBasicBlock *TBB = nullptr, *FBB = nullptr;
+  SmallVector<MachineOperand, 4> Cond;
+  const TargetInstrInfo &TII =
+      *Header.getParent()->getSubtarget().getInstrInfo();
+  if (!Latch || TII.analyzeBranch(Header, TBB, FBB, Cond) ||
+      TII.analyzeBranch(*Before, TBB, FBB, Cond) ||
+      TII.analyzeBranch(*Latch, TBB, FBB, Cond))
+    return;
+  MachineBasicBlock *AfterHeader = Header.getNextNode();
+  MachineBasicBlock *AfterLatch = Latch->getNextNode();
+  Header.moveAfter(Latch);
+  Before->updateTerminator(&Header);
+  Latch->updateTerminator(AfterLatch);
+  Header.updateTerminator(AfterHeader);
+}
+
+static unsigned getPLOOP(unsigned Size) {
+  static const unsigned Opcodes[] = {Bedrock::PLOOP_rel_B_I8,
+                                     Bedrock::PLOOP_rel_W_I8,
+                                     Bedrock::PLOOP_rel_L_I8,
+                                     Bedrock::PLOOP_rel_Q_I8};
+  return Opcodes[Size];
+}
+
+/// Uses PLOOP for a PLOOP_NEXT. IsNear tells if PLOOP reaches a block.
+static void joinPLOOP(MachineInstr &MI, const TargetInstrInfo &TII,
+                      function_ref<bool(const MachineBasicBlock &)> IsNear) {
+  MachineBasicBlock &MBB = *MI.getParent();
+  MachineFunction &MF = *MBB.getParent();
+  const DebugLoc &DL = MI.getDebugLoc();
+  auto Build = [&](MachineBasicBlock &At, MachineBasicBlock::iterator I,
+                   MachineBasicBlock &Target) {
+    auto MIB = BuildMI(At, I, DL, TII.get(getPLOOP(MI.getOperand(6).getImm())));
+    for (unsigned Operand = 0; Operand != 6; ++Operand)
+      MIB.add(MI.getOperand(Operand));
+    MIB.addMBB(&Target);
+  };
+
+  auto Jump = skipDebugInstructionsForward(std::next(MI.getIterator()),
+                                           MBB.instr_end());
+  if (Jump != MBB.instr_end() && Jump->getOpcode() == Bedrock::Jcc_rel_I16) {
+    MachineBasicBlock *Target = Jump->getOperand(1).getMBB();
+    unsigned Cond = Jump->getOperand(0).getImm();
+    if (Cond == BedrockMC::COND_NE && IsNear(*Target)) {
+      Build(MBB, Jump, *Target);
+      Jump->eraseFromParent();
+      MI.eraseFromParent();
+      return;
+    }
+    // The jump leaves the loop, and the body follows it.
+    MachineBasicBlock *Body = MBB.getFallThrough(/*JumpToFallThrough=*/false);
+    if (Cond == BedrockMC::COND_EQ && Body &&
+        std::next(Jump) == MBB.instr_end() && IsNear(*Body)) {
+      Build(MBB, Jump, *Body);
+      BuildMI(MBB, Jump, DL, TII.get(Bedrock::JMP_rel_I16)).addMBB(Target);
+      Jump->eraseFromParent();
+      MI.eraseFromParent();
+      return;
+    }
+  }
+
+  // Code between the two runs on both paths, so PLOOP goes to it on both.
+  MachineBasicBlock *Rest = MF.CreateMachineBasicBlock(MBB.getBasicBlock());
+  MF.insert(std::next(MBB.getIterator()), Rest);
+  Rest->splice(Rest->end(), &MBB, std::next(MI.getIterator()), MBB.end());
+  Rest->transferSuccessors(&MBB);
+  MBB.addSuccessor(Rest);
+  Register Remaining = MI.getOperand(3).getReg();
+  BuildMI(MBB, MI, DL, TII.get(Bedrock::TEST_reg_reg_Q))
+      .addReg(Remaining)
+      .addReg(Remaining);
+  Build(MBB, MI, *Rest);
+  MI.eraseFromParent();
+  fullyRecomputeLiveIns({Rest});
+}
+
 bool BedrockCompareJump::runOnMachineFunction(MachineFunction &MF) {
   if (skipFunction(MF.getFunction()))
     return false;
   const auto &TII = *MF.getSubtarget<BedrockSubtarget>().getInstrInfo();
   const TargetRegisterInfo *TRI = MF.getSubtarget().getRegisterInfo();
+
+  SmallVector<MachineBasicBlock *> Headers;
+  for (MachineBasicBlock &MBB : MF)
+    if (any_of(MBB, [](const MachineInstr &MI) {
+          return MI.getOpcode() == Bedrock::PLOOP_NEXT;
+        }))
+      Headers.push_back(&MBB);
+  for (MachineBasicBlock *Header : Headers)
+    moveAfterLatch(*Header);
 
   // Where each block starts if everything before it has its greatest size.
   MF.RenumberBlocks();
@@ -405,17 +498,24 @@ bool BedrockCompareJump::runOnMachineFunction(MachineFunction &MF) {
   }
   Starts.push_back(Size);
 
+  // The distance is at most that between the ends of the two blocks.
+  auto IsNear = [&](const MachineBasicBlock &MBB,
+                    const MachineBasicBlock &Target) {
+    unsigned From = MBB.getNumber(), To = Target.getNumber();
+    uint64_t Distance = From < To ? Starts[To] - Starts[From]
+                                  : Starts[From + 1] - Starts[To];
+    return isInt<16>(Distance);
+  };
+
   bool Changed = false;
+  SmallVector<MachineInstr *> Loops;
   for (MachineBasicBlock &MBB : MF) {
+    for (MachineInstr &MI : MBB)
+      if (MI.getOpcode() == Bedrock::PLOOP_NEXT)
+        Loops.push_back(&MI);
     for (MachineInstr &Jump : make_early_inc_range(MBB.terminators())) {
-      if (Jump.getOpcode() != Bedrock::Jcc_rel_I16)
-        continue;
-      // The distance is at most that between the ends of the two blocks.
-      MachineBasicBlock &Target = *Jump.getOperand(1).getMBB();
-      unsigned From = MBB.getNumber(), To = Target.getNumber();
-      uint64_t Distance = From < To ? Starts[To] - Starts[From]
-                                    : Starts[From + 1] - Starts[To];
-      if (!isInt<16>(Distance))
+      if (Jump.getOpcode() != Bedrock::Jcc_rel_I16 ||
+          !IsNear(MBB, *Jump.getOperand(1).getMBB()))
         continue;
       MachineInstr *Comparison = findComparison(Jump, TRI);
       if (Comparison)
@@ -423,5 +523,10 @@ bool BedrockCompareJump::runOnMachineFunction(MachineFunction &MF) {
                    joinComparison(*Comparison, Jump, TII, TRI);
     }
   }
-  return Changed;
+  // These can add blocks, which have no start.
+  for (MachineInstr *MI : Loops)
+    joinPLOOP(*MI, TII, [&](const MachineBasicBlock &Target) {
+      return IsNear(*MI->getParent(), Target);
+    });
+  return Changed || !Loops.empty();
 }

@@ -17,6 +17,7 @@
 #include "llvm/CodeGen/MachineJumpTableInfo.h"
 #include "llvm/CodeGen/MachineRegisterInfo.h"
 #include "llvm/CodeGen/SelectionDAG.h"
+#include "llvm/IR/IntrinsicInst.h"
 #include "llvm/IR/IRBuilder.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/IR/IntrinsicInst.h"
@@ -146,6 +147,7 @@ BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
 void BedrockTargetLowering::setVectorActions() {
   setOperationAction(ISD::VSCALE, MVT::i64, Legal);
   setOperationAction(ISD::VSCALE, MVT::i32, Custom);
+  setOperationAction(ISD::INTRINSIC_WO_CHAIN, MVT::Other, Custom);
 
   static constexpr MVT Integers[] = {MVT::nxv16i8, MVT::nxv8i16, MVT::nxv4i32,
                                      MVT::nxv2i64};
@@ -172,6 +174,7 @@ void BedrockTargetLowering::setVectorActions() {
       setOperationAction({ISD::LOAD, ISD::STORE}, VT, Expand);
     setOperationAction({ISD::AND, ISD::OR, ISD::XOR}, VT, Legal);
     setOperationAction({ISD::SETCC, ISD::TRUNCATE, ISD::GET_ACTIVE_LANE_MASK,
+                        ISD::VECTOR_REVERSE,
                         ISD::VECREDUCE_ADD, ISD::VECREDUCE_AND,
                         ISD::VECREDUCE_OR, ISD::VECREDUCE_XOR,
                         ISD::VECREDUCE_SMIN, ISD::VECREDUCE_SMAX,
@@ -945,6 +948,20 @@ SDValue BedrockTargetLowering::lowerVector(SDValue Op,
         DL, VT);
   }
 
+  // PFIRST gives -1 where no element is active, and this the number of them.
+  case ISD::INTRINSIC_WO_CHAIN: {
+    if (Op.getConstantOperandVal(0) != Intrinsic::experimental_cttz_elts)
+      return Op;
+    SDValue Mask = Op.getOperand(1);
+    SDValue First = DAG.getNode(BedrockISD::PFIRST, DL, MVT::i64, Mask);
+    if (Op.getConstantOperandVal(2) == 0)
+      First = DAG.getNode(
+          ISD::UMIN, DL, MVT::i64, First,
+          DAG.getElementCount(DL, MVT::i64,
+                              Mask.getValueType().getVectorElementCount()));
+    return DAG.getAnyExtOrTrunc(First, DL, VT);
+  }
+
   // Element I is active when I is less than the number of elements that remain.
   case ISD::GET_ACTIVE_LANE_MASK: {
     MVT IntVT = getIntegerVector(16 / VT.getVectorMinNumElements());
@@ -1026,7 +1043,7 @@ SDValue BedrockTargetLowering::lowerVector(SDValue Op,
 
   // Element I gets element Count - 1 - I.
   case ISD::VECTOR_REVERSE: {
-    MVT IntVT = getIntegerVector(VT.getScalarSizeInBits() / 8);
+    MVT IntVT = getIntegerVector(16 / VT.getVectorMinNumElements());
     MVT Element = IntVT == MVT::nxv2i64 ? MVT::i64 : MVT::i32;
     SDValue Last = DAG.getNode(
         ISD::SUB, DL, Element,
@@ -1037,6 +1054,8 @@ SDValue BedrockTargetLowering::lowerVector(SDValue Op,
     SDValue Index = DAG.getNode(
         ISD::SUB, DL, IntVT, DAG.getNode(ISD::SPLAT_VECTOR, DL, IntVT, Last),
         DAG.getStepVector(DL, IntVT));
+    if (VT.getVectorElementType() == MVT::i1)
+      return DAG.getNode(BedrockISD::PPERM, DL, VT, Op.getOperand(0), Index);
     return DAG.getBitcast(
         VT, DAG.getNode(BedrockISD::PERM, DL, IntVT,
                         DAG.getBitcast(IntVT, Op.getOperand(0)), Index));
@@ -1595,4 +1614,29 @@ BedrockTargetLowering::LowerReturn(SDValue Chain, CallingConv::ID CallConv,
   if (Glue)
     Ops.push_back(Glue);
   return DAG.getNode(BedrockISD::RET, DL, MVT::Other, Ops);
+}
+
+/// PLOOP_NEXT gives the flags of a test of its count, so the test goes.
+static void removeTest(MachineInstr &MI) {
+  Register Remaining = MI.getOperand(3).getReg();
+  for (MachineInstr &Next :
+       make_range(std::next(MI.getIterator()), MI.getParent()->instr_end())) {
+    if (Next.getOpcode() == Bedrock::TEST_reg_reg_Q &&
+        Next.getOperand(0).getReg() == Remaining &&
+        Next.getOperand(1).getReg() == Remaining) {
+      Next.eraseFromParent();
+      MI.findRegisterDefOperand(Bedrock::FLAGS, nullptr)->setIsDead(false);
+      return;
+    }
+    if (Next.modifiesRegister(Bedrock::FLAGS, nullptr))
+      return;
+  }
+}
+
+void BedrockTargetLowering::finalizeLowering(MachineFunction &MF) const {
+  for (MachineBasicBlock &MBB : MF)
+    for (MachineInstr &MI : MBB)
+      if (MI.getOpcode() == Bedrock::PLOOP_NEXT)
+        removeTest(MI);
+  TargetLowering::finalizeLowering(MF);
 }

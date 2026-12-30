@@ -29,8 +29,8 @@ define <vscale x 4 x i1> @manyp(<vscale x 4 x i1> %a0, <vscale x 4 x i1> %a1, <v
 ; CHECK-NEXT:  ; %bb.0:
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
-; CHECK-NEXT:    pmov [r0], p0
-; CHECK-NEXT:    pmov [r1], p1
+; CHECK-NEXT:    pmov [r0], p1
+; CHECK-NEXT:    pmov [r1], p0
 ; CHECK-NEXT:    pand p1, p0
 ; CHECK-NEXT:    ret
  %r = and <vscale x 4 x i1> %a4, %a5

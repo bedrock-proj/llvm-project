@@ -131,3 +131,27 @@ define i64 @addvl3(i64 %x) {
  %r = add i64 %x, %m
  ret i64 %r
 }
+
+; The index of the address is a constant that the other vscale has too.
+define void @shared_constant(ptr %p, <vscale x 2 x i64> %v) {
+; CHECK-LABEL: shared_constant:
+; CHECK:         .cfi_startproc
+; CHECK-NEXT:  ; %bb.0:
+; CHECK-NEXT:    .cfi_def_cfa sp, 8
+; CHECK-NEXT:    .cfi_offset pc, -8
+; CHECK-NEXT:    vecnt.q r1
+; CHECK-NEXT:    vdup.q r1, v1
+; CHECK-NEXT:    ptrue.b p0
+; CHECK-NEXT:    vadd.q p0, v1, v0
+; CHECK-NEXT:    mov 2, r1
+; CHECK-NEXT:    vmov.q p0, v0, [ds:r0 + r1 * vbytes]
+; CHECK-NEXT:    ret
+  %q = getelementptr <vscale x 2 x i64>, ptr %p, i64 2
+  %vscale = call i64 @llvm.vscale.i64()
+  %two = mul i64 %vscale, 2
+  %head = insertelement <vscale x 2 x i64> poison, i64 %two, i64 0
+  %step = shufflevector <vscale x 2 x i64> %head, <vscale x 2 x i64> poison, <vscale x 2 x i32> zeroinitializer
+  %w = add <vscale x 2 x i64> %v, %step
+  store <vscale x 2 x i64> %w, ptr %q
+  ret void
+}

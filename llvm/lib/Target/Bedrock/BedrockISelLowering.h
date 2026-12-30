@@ -70,7 +70,12 @@ public:
   bool shouldExpandGetActiveLaneMask(EVT VT, EVT OpVT) const override {
     return !VT.isScalableVector() || !isTypeLegal(VT);
   }
+  bool shouldExpandCttzElements(EVT VT) const override {
+    return !VT.isScalableVector() || VT.getVectorElementType() != MVT::i1 ||
+           !isTypeLegal(VT);
+  }
   SDValue PerformDAGCombine(SDNode *N, DAGCombinerInfo &DCI) const override;
+  void finalizeLowering(MachineFunction &MF) const override;
   void ReplaceNodeResults(SDNode *N, SmallVectorImpl<SDValue> &Results,
                           SelectionDAG &DAG) const override;
 
