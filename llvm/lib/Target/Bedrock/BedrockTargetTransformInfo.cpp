@@ -470,9 +470,15 @@ InstructionCost BedrockTTIImpl::getArithmeticReductionCost(
   if (!isa<ScalableVectorType>(Ty))
     return BaseT::getArithmeticReductionCost(Opcode, Ty, FMF, CostKind);
   auto Registers = getVectorRegisters(Ty);
-  // A strict sum starts from a value, and VFREDADD starts from -0.
-  if (!Registers || TTI::requiresOrderedReduction(FMF))
+  if (!Registers)
     return InstructionCost::getInvalid();
+  // A strict sum adds one element after the other.
+  if (TTI::requiresOrderedReduction(FMF))
+    return Opcode == Instruction::FAdd
+               ? InstructionCost(
+                     cast<ScalableVectorType>(Ty)->getMinNumElements() *
+                     *getVScaleForTuning())
+               : InstructionCost::getInvalid();
   switch (Opcode) {
   case Instruction::Add:
   case Instruction::And:

@@ -646,14 +646,77 @@ defm : VectorReducePats<vecreduce_smin, "VREDMINS", IntVectors>;
 defm : VectorReducePats<vecreduce_smax, "VREDMAXS", IntVectors>;
 defm : VectorReducePats<vecreduce_umin, "VREDMINU", IntVectors>;
 defm : VectorReducePats<vecreduce_umax, "VREDMAXU", IntVectors>;
-defm : VectorReducePats<vecreduce_fadd, "VFREDADD", FloatVectors>;
 defm : VectorReducePats<vecreduce_fmin, "VFREDMIN", FloatVectors>;
 defm : VectorReducePats<vecreduce_fmax, "VFREDMAX", FloatVectors>;
 // The other halves of the containers are not elements.
-foreach Op = [["vecreduce_fadd", "VFREDADD"], ["vecreduce_fmin", "VFREDMIN"],
+foreach Op = [["vecreduce_fmin", "VFREDMIN"],
               ["vecreduce_fmax", "VFREDMAX"]] in
   def : Pat<(f32 (!cast<SDNode>(Op[0]) nxv2f32:$src)),
             (!cast<Instruction>(Op[1]#"_reg_reg_S") (PTRUE_reg_Q), VR:$src)>;
+
+// VFREDADD adds the active elements to its destination in order. An element that
+// is negative zero adds nothing.
+def vecreduce_seq_fadd
+    : SDNode<"ISD::VECREDUCE_SEQ_FADD",
+             SDTypeProfile<1, 2, [SDTCisFP<0>, SDTCisSameAs<0, 1>,
+                                  SDTCisEltOfVec<0, 2>]>>;
+def fpimm_neg_zero : PatLeaf<(fpimm), [{
+  return N->getValueAPF().isNegZero();
+}]>;
+def fadd_in_any_order : PatFrag<(ops node:$lhs, node:$rhs),
+                                (fadd node:$lhs, node:$rhs), [{
+  return N->getFlags().hasAllowReassociation();
+}]>;
+foreach T = FloatElements in {
+  defvar Inst = !cast<Instruction>("VFREDADD_reg_reg_"#T.Letter);
+  defvar None = (T.VT (splat_vector (T.Element fpimm_neg_zero)));
+  // The other halves of the containers are not elements.
+  defvar All = !if(!eq(T.VT, nxv2f32), (PTRUE_reg_Q), AllActive);
+  def : Pat<(T.Element (vecreduce_seq_fadd T.Element:$start, T.VT:$src)),
+            (Inst All, VR:$src, FPR64:$start)>;
+  def : Pat<(T.Element (vecreduce_seq_fadd
+                            T.Element:$start,
+                            (T.VT (vselect T.Predicate:$mask, T.VT:$src, None)))),
+            (Inst PR:$mask, VR:$src, FPR64:$start)>;
+  // A sum of the elements alone starts from negative zero. When a later addition
+  // may change its order, the sum goes on from the other value.
+  defvar Zero = !if(!eq(T.Width, 64), (FMOV_d_imm_reg_I16 (i64 -32768)),
+                                      (FMOV_s_imm_reg_I16 (i64 -32768)));
+  def : Pat<(T.Element (vecreduce_fadd T.VT:$src)), (Inst All, VR:$src, Zero)>;
+  def : Pat<(T.Element (vecreduce_fadd
+                            (T.VT (vselect T.Predicate:$mask, T.VT:$src, None)))),
+            (Inst PR:$mask, VR:$src, Zero)>;
+  let AddedComplexity = 10 in {
+    def : Pat<(T.Element (fadd_in_any_order T.Element:$start,
+                              (T.Element (vecreduce_fadd T.VT:$src)))),
+              (Inst All, VR:$src, FPR64:$start)>;
+    def : Pat<(T.Element (fadd_in_any_order
+                              T.Element:$start,
+                              (T.Element (vecreduce_fadd
+                                              (T.VT (vselect T.Predicate:$mask,
+                                                             T.VT:$src,
+                                                             None)))))),
+              (Inst PR:$mask, VR:$src, FPR64:$start)>;
+  }
+}
+foreach T = FloatVectors in {
+  defvar Inst = !cast<Instruction>("VFREDADD_ea_reg_"#T.Letter);
+  defvar None = (T.VT (splat_vector (T.Element fpimm_neg_zero)));
+  def : Pat<(T.Element (vecreduce_seq_fadd T.Element:$start,
+                                           (T.VT (load addr_vector:$src)))),
+            (Inst AllActive, addr_vector:$src, FPR64:$start)>;
+  // The result can have any value where the load has any.
+  let AddedComplexity = 20 in
+  def : Pat<(T.Element (vecreduce_seq_fadd
+                            T.Element:$start,
+                            (T.VT (vselect T.Predicate:$mask,
+                                           (T.VT (masked_load_of_vector
+                                                      addr_vector:$src,
+                                                      T.Predicate:$mask,
+                                                      (T.VT undef))),
+                                           None)))),
+            (Inst PR:$mask, addr_vector:$src, FPR64:$start)>;
+}
 
 //===----------------------------------------------------------------------===//
 // Loops

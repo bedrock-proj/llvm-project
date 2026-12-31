@@ -227,8 +227,8 @@ void BedrockTargetLowering::setVectorActions() {
                           ISD::FMINNUM, ISD::FMAXNUM, ISD::FMINIMUMNUM,
                           ISD::FMAXIMUMNUM, ISD::FCOPYSIGN,
                           ISD::INSERT_VECTOR_ELT, ISD::EXTRACT_VECTOR_ELT,
-                          ISD::VECREDUCE_FADD, ISD::VECREDUCE_FMIN,
-                          ISD::VECREDUCE_FMAX},
+                          ISD::VECREDUCE_FADD, ISD::VECREDUCE_SEQ_FADD,
+                          ISD::VECREDUCE_FMIN, ISD::VECREDUCE_FMAX},
                          VT, Legal);
     }
     for (MVT VT : {MVT::nxv4i32, MVT::nxv2i64}) {

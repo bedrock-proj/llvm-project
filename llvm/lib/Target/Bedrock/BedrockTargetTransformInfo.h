@@ -142,6 +142,9 @@ public:
                ? TailFoldingStyle::DataAndControlFlowWithoutRuntimeCheck
                : TailFoldingStyle::DataAndControlFlow;
   }
+  bool enableOrderedReductions() const override {
+    return ST->hasVECTORFP();
+  }
   bool preferPredicatedReductionSelect() const override {
     return ST->hasVECTOR();
   }

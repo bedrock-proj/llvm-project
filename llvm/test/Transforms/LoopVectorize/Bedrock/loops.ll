@@ -398,3 +398,29 @@ exit:
 }
 
 attributes #0 = { vscale_range(1,16) "target-features"="+vector,+vectorfp" }
+
+; A strict sum goes on from the sum of the elements before.
+; CHECK-LABEL: define double @dot(
+; CHECK: %[[SUM:.*]] = phi double [ 0.000000e+00,
+; CHECK: %[[PRODUCT:.*]] = fmul <vscale x 2 x double>
+; CHECK: %[[ACTIVE:.*]] = select <vscale x 2 x i1> {{.*}}, <vscale x 2 x double> %[[PRODUCT]], <vscale x 2 x double> splat (double -0.000000e+00)
+; CHECK: call double @llvm.vector.reduce.fadd.nxv2f64(double %[[SUM]], <vscale x 2 x double> %[[ACTIVE]])
+define double @dot(ptr %a, ptr %b, i64 %n) #0 {
+entry:
+  br label %loop
+
+loop:
+  %i = phi i64 [ 0, %entry ], [ %next, %loop ]
+  %s = phi double [ 0.0, %entry ], [ %t, %loop ]
+  %pa = getelementptr double, ptr %a, i64 %i
+  %x = load double, ptr %pa
+  %pb = getelementptr double, ptr %b, i64 %i
+  %y = load double, ptr %pb
+  %t = call double @llvm.fmuladd.f64(double %x, double %y, double %s)
+  %next = add nuw nsw i64 %i, 1
+  %end = icmp eq i64 %next, %n
+  br i1 %end, label %exit, label %loop
+
+exit:
+  ret double %t
+}

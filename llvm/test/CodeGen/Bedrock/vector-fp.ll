@@ -282,8 +282,7 @@ define float @redfadd_nxv4f32(float %s, <vscale x 4 x float> %a) {
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
 ; CHECK-NEXT:    ptrue.b p0
-; CHECK-NEXT:    vfredadd.s p0, v0, f1
-; CHECK-NEXT:    fadd.s f1, f0
+; CHECK-NEXT:    vfredadd.s p0, v0, f0
 ; CHECK-NEXT:    ret
  %r = call reassoc float @llvm.vector.reduce.fadd.nxv4f32(float %s, <vscale x 4 x float> %a)
  ret float %r

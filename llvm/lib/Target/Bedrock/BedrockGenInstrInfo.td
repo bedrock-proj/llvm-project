@@ -39537,8 +39537,8 @@ def VFNMSUB_regs_D : BedrockForm<"VFNMSUB", 5, (outs VR:$dst), (ins PR:$govern, 
   let Extension = Extension_VECTORFP;
 }
 
-def VFREDADD_ea_reg_H : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
-    "vfredadd.h\t$govern, $src, $dst", ""> {
+def VFREDADD_ea_reg_H : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src, FPR64:$dst_in),
+    "vfredadd.h\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<7> src;
   bits<4> dst;
@@ -39556,8 +39556,8 @@ def VFREDADD_ea_reg_H : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$g
   let Extension = Extension_VECTORFP;
 }
 
-def VFREDADD_ea_reg_S : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
-    "vfredadd.s\t$govern, $src, $dst", ""> {
+def VFREDADD_ea_reg_S : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src, FPR64:$dst_in),
+    "vfredadd.s\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<7> src;
   bits<4> dst;
@@ -39575,8 +39575,8 @@ def VFREDADD_ea_reg_S : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$g
   let Extension = Extension_VECTORFP;
 }
 
-def VFREDADD_ea_reg_D : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src),
-    "vfredadd.d\t$govern, $src, $dst", ""> {
+def VFREDADD_ea_reg_D : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$govern, mem_VBYTES:$src, FPR64:$dst_in),
+    "vfredadd.d\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<7> src;
   bits<4> dst;
@@ -39594,8 +39594,8 @@ def VFREDADD_ea_reg_D : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$g
   let Extension = Extension_VECTORFP;
 }
 
-def VFREDADD_reg_reg_H : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
-    "vfredadd.h\t$govern, $src, $dst", ""> {
+def VFREDADD_reg_reg_H : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src, FPR64:$dst_in),
+    "vfredadd.h\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<4> dst;
@@ -39611,8 +39611,8 @@ def VFREDADD_reg_reg_H : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$
   let Extension = Extension_VECTORFP;
 }
 
-def VFREDADD_reg_reg_S : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
-    "vfredadd.s\t$govern, $src, $dst", ""> {
+def VFREDADD_reg_reg_S : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src, FPR64:$dst_in),
+    "vfredadd.s\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<4> dst;
@@ -39628,8 +39628,8 @@ def VFREDADD_reg_reg_S : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$
   let Extension = Extension_VECTORFP;
 }
 
-def VFREDADD_reg_reg_D : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src),
-    "vfredadd.d\t$govern, $src, $dst", ""> {
+def VFREDADD_reg_reg_D : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$govern, VR:$src, FPR64:$dst_in),
+    "vfredadd.d\t$govern, $src, $dst", "$dst = $dst_in"> {
   bits<4> govern;
   bits<5> src;
   bits<4> dst;

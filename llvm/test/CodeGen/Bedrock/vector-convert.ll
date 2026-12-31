@@ -242,6 +242,7 @@ define float @total(<vscale x 2 x float> %x) {
 ; CHECK-NEXT:  ; %bb.0:
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
+; CHECK-NEXT:    fmov.s -0x0p0, f0
 ; CHECK-NEXT:    ptrue.q p0
 ; CHECK-NEXT:    vfredadd.s p0, v0, f0
 ; CHECK-NEXT:    ret
