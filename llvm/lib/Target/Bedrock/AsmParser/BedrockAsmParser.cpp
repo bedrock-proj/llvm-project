@@ -457,7 +457,7 @@ bool BedrockAsmParser::parseStatement(StringRef Name, SMLoc NameLoc,
                                       OperandVector &Operands, Statement &S) {
   S = Statement();
   if (Name.equals_insensitive("len")) {
-    if (parseLength(S.Len.emplace()))
+    if (parseLength(S.Len.emplace(Length())))
       return true;
     NameLoc = getTok().getLoc();
     if (getParser().parseIdentifier(Name))
