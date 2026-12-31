@@ -129,6 +129,11 @@ public:
   bool preferPredicateOverEpilogue(TailFoldingInfo *TFI) const override {
     return ST->hasVECTOR();
   }
+  // The work before a loop is more than what so few iterations can save. RISC-V
+  // and SVE have the same limit.
+  unsigned getMinTripCountTailFoldingThreshold() const override {
+    return ST->hasVECTOR() ? 5 : 0;
+  }
   TailFoldingStyle
   getPreferredTailFoldingStyle(bool IVUpdateMayOverflow) const override {
     if (!ST->hasVECTOR())
