@@ -49,7 +49,8 @@ def BedrockGATHER_STRIDE : SDNode<"BedrockISD::GATHER_STRIDE",
                                                        SDTCisVT<2, i64>, SDTCisVec<3>,
                                                        SDTCisSameAs<0, 4>]>,
                                   GatherFlags>;
-foreach Name = ["GATHER_SCALED", "GATHER_INDEX"] in
+// The addresses of GATHER_ADDRESS are unsigned, and its base is 0.
+foreach Name = ["GATHER_SCALED", "GATHER_INDEX", "GATHER_ADDRESS"] in
   def Bedrock#Name : SDNode<"BedrockISD::"#Name,
                             SDTypeProfile<1, 4, [SDTCisVec<0>, SDTCisVT<1, i64>,
                                                  SDTCisSameAs<0, 2>, SDTCisVec<3>,
@@ -60,7 +61,7 @@ def BedrockSCATTER_STRIDE : SDNode<"BedrockISD::SCATTER_STRIDE",
                                    SDTypeProfile<0, 4, [SDTCisVec<0>, SDTCisVT<1, i64>,
                                                         SDTCisVT<2, i64>, SDTCisVec<3>]>,
                                    [SDNPHasChain, SDNPMayStore, SDNPMemOperand]>;
-foreach Name = ["SCATTER_SCALED", "SCATTER_INDEX"] in
+foreach Name = ["SCATTER_SCALED", "SCATTER_INDEX", "SCATTER_ADDRESS"] in
   def Bedrock#Name : SDNode<"BedrockISD::"#Name,
                             SDTypeProfile<0, 4, [SDTCisVec<0>, SDTCisVT<1, i64>,
                                                  SDTCisSameAs<0, 2>, SDTCisVec<3>]>,
@@ -128,6 +129,9 @@ def TypeVD : VectorType<nxv2f64, f64, nxv2i1, "D", 64>;
 // A float in the low half of each 64-bit container, for loops that have both
 // sizes. The other half has any value.
 def TypeVSQ : VectorType<nxv2f32, f32, nxv2i1, "S", 32>;
+// The instructions of a half take it in the low bits of a register. Only the
+// functions of <bedrockvectorintrin.h> use it.
+def TypeVH : VectorType<nxv8f16, f32, nxv8i1, "H", 16>;
 defvar IntVectors = [TypeVB, TypeVW, TypeVL, TypeVQ];
 defvar FloatVectors = [TypeVS, TypeVD];
 defvar AllVectors = !listconcat(IntVectors, FloatVectors);
@@ -137,15 +141,16 @@ defvar PredicateTypes = [nxv16i1, nxv8i1, nxv4i1, nxv2i1];
 
 // The size letter of the integer instruction for an element.
 class IntLetter<VectorType t> {
-  string Value = !cond(!eq(t.Letter, "S"): "L", !eq(t.Letter, "D"): "Q",
+  string Value = !cond(!eq(t.Letter, "H"): "W", !eq(t.Letter, "S"): "L",
+                       !eq(t.Letter, "D"): "Q",
                        true: t.Letter);
 }
 
 // It makes every element of any size active, so all of them can share it.
 defvar AllActive = (PTRUE_reg_B);
 
-foreach From = AllVectors in
-  foreach To = AllVectors in
+foreach From = [TypeVH] # AllVectors in
+  foreach To = [TypeVH] # AllVectors in
     if !ne(From.VT, To.VT) then
       def : Pat<(To.VT (bitconvert From.VT:$src)), (To.VT VR:$src)>;
 foreach T = [TypeVQ, TypeVS] in {
@@ -740,3 +745,255 @@ def PLOOP_NEXT
     : BedrockPseudo<(outs GPR64:$remaining, GPR64:$offset, PR:$predicate),
                     (ins GPR64:$remaining_in, GPR64:$offset_in,
                          PR:$predicate_in, i32imm:$size)>;
+
+//===----------------------------------------------------------------------===//
+// The functions of <bedrockvectorintrin.h>
+//===----------------------------------------------------------------------===//
+
+// The predicates here have all their bits, at the type for bytes.
+foreach VT = PredicateTypes in {
+  def : Pat<(VT (int_bedrock_predicate_from_bytes nxv16i1:$src)),
+            (VT (COPY_TO_REGCLASS PR:$src, PR))>;
+  def : Pat<(nxv16i1 (int_bedrock_predicate_to_bytes VT:$src)),
+            (nxv16i1 (COPY_TO_REGCLASS PR:$src, PR))>;
+}
+
+// The bits of a half that are in the low bits of a float, whatever the others.
+def half_in_float : ComplexPattern<f32, 1, "selectHalf">;
+class ElementOperand<VectorType t> {
+  dag In = !if(!eq(t.Letter, "H"), (half_in_float f32:$element),
+                                   (t.Element FPR64:$element));
+}
+
+class VectorIntrinsic<string name> {
+  Intrinsic Value = !cast<Intrinsic>("int_bedrock_"#name);
+}
+
+defvar HalfVectors = [TypeVH] # FloatVectors;
+defvar EveryVector = [TypeVH] # AllVectors;
+
+multiclass FunctionOfTwo<string name, list<VectorType> types,
+                         string form = "_reg_reg_"> {
+  foreach T = types in {
+    defvar Letter = !if(!eq(!substr(name, 0, 2), "vf"), T.Letter,
+                        IntLetter<T>.Value);
+    def : Pat<(T.VT (VectorIntrinsic<name>.Value nxv16i1:$govern, T.VT:$dst,
+                                                 T.VT:$src)),
+              (T.VT (!cast<Instruction>(!toupper(name)#form#Letter)
+                         PR:$govern, VR:$src, VR:$dst))>;
+  }
+}
+foreach Name = ["vadd", "vsub", "vmul", "vmulhs", "vmulhu", "vmulhsu", "vmaxs",
+                "vmins", "vmaxu", "vminu", "vand", "vor", "vxor", "vshl", "vshr",
+                "vsar", "vrol", "vror"] in
+  defm : FunctionOfTwo<Name, IntVectors>;
+foreach Name = ["vfadd", "vfsub", "vfmul", "vfdiv", "vfmax", "vfmin",
+                "vfcopysign"] in
+  defm : FunctionOfTwo<Name, HalfVectors>;
+foreach Name = ["vziplo", "vziphi", "vuziplo", "vuziphi", "vtrnlo", "vtrnhi"] in
+  defm : FunctionOfTwo<Name, EveryVector>;
+defm : FunctionOfTwo<"vmov", EveryVector, "_governed_reg_reg_">;
+
+// The instruction changes one register, so another source needs VMOV.
+multiclass FunctionOfOne<string name, VectorType to, VectorType from> {
+  defvar Inst = !cast<Instruction>(!toupper(name)#"_reg_"#from.Letter);
+  defvar Move = !cast<Instruction>("VMOV_governed_reg_reg_"
+                                   #IntLetter<to>.Value);
+  def : Pat<(to.VT (VectorIntrinsic<name>.Value nxv16i1:$govern, to.VT:$dst,
+                                                from.VT:$src)),
+            (to.VT (Move PR:$govern, (Inst PR:$govern, VR:$src), VR:$dst))>;
+  let AddedComplexity = 10 in {
+    if !eq(to.VT, from.VT) then
+      def : Pat<(to.VT (VectorIntrinsic<name>.Value nxv16i1:$govern, to.VT:$src,
+                                                    to.VT:$src)),
+                (to.VT (Inst PR:$govern, VR:$src))>;
+    else
+      def : Pat<(to.VT (VectorIntrinsic<name>.Value
+                            nxv16i1:$govern, (to.VT (bitconvert from.VT:$src)),
+                            from.VT:$src)),
+                (to.VT (Inst PR:$govern, VR:$src))>;
+    def : Pat<(to.VT (VectorIntrinsic<name>.Value nxv16i1:$govern,
+                                                  (to.VT undef), from.VT:$src)),
+              (to.VT (Inst PR:$govern, VR:$src))>;
+  }
+}
+foreach Name = ["vabs", "vneg", "vnot", "vcls", "vclz", "vcts", "vctz",
+                "vpopcnt"] in
+  foreach T = IntVectors in
+    defm : FunctionOfOne<Name, T, T>;
+foreach T = [TypeVW, TypeVL, TypeVQ] in
+  defm : FunctionOfOne<"vrevbyte", T, T>;
+foreach Name = ["vfabs", "vfneg", "vfsqrt", "vfint", "vfround", "vffloor",
+                "vfceil", "vftrunc"] in
+  foreach T = HalfVectors in
+    defm : FunctionOfOne<Name, T, T>;
+foreach T = HalfVectors in
+  defm : FunctionOfOne<"vfclass", !cast<VectorType>("TypeV"#IntLetter<T>.Value),
+                       T>;
+
+foreach Name = ["vfmadd", "vfmsub", "vfnmadd", "vfnmsub"] in
+  foreach T = HalfVectors in
+    def : Pat<(T.VT (VectorIntrinsic<Name>.Value
+                         nxv16i1:$govern, T.VT:$dst, T.VT:$lhs, T.VT:$rhs)),
+              (T.VT (!cast<Instruction>(!toupper(Name)#"_regs_"#T.Letter)
+                         PR:$govern, VR:$lhs, VR:$rhs, VR:$dst))>;
+
+// The name, the letters of the two types, and what follows the name of the
+// instruction.
+class ChangeForm<string name, string to, string from, string form> {
+  string Name = name;
+  VectorType To = !cast<VectorType>("TypeV"#to);
+  VectorType From = !cast<VectorType>("TypeV"#from);
+  Instruction Inst = !cast<Instruction>(!toupper(name)#form);
+}
+foreach C = [ChangeForm<"vextsw", "W", "B", "_reg_reg">,
+             ChangeForm<"vextzw", "W", "B", "_reg_reg">,
+             ChangeForm<"vextsl", "L", "B", "_reg_reg_B">,
+             ChangeForm<"vextsl", "L", "W", "_reg_reg_W">,
+             ChangeForm<"vextzl", "L", "B", "_reg_reg_B">,
+             ChangeForm<"vextzl", "L", "W", "_reg_reg_W">,
+             ChangeForm<"vextsq", "Q", "B", "_reg_reg_b">,
+             ChangeForm<"vextsq", "Q", "W", "_reg_reg_w">,
+             ChangeForm<"vextsq", "Q", "L", "_reg_reg_l">,
+             ChangeForm<"vextzq", "Q", "B", "_reg_reg_b">,
+             ChangeForm<"vextzq", "Q", "W", "_reg_reg_w">,
+             ChangeForm<"vextzq", "Q", "L", "_reg_reg_l">,
+             ChangeForm<"vtruncb", "B", "W", "_reg_reg_W">,
+             ChangeForm<"vtruncb", "B", "L", "_reg_reg_L">,
+             ChangeForm<"vtruncb", "B", "Q", "_reg_reg_Q">,
+             ChangeForm<"vtruncw", "W", "L", "_reg_reg_L">,
+             ChangeForm<"vtruncw", "W", "Q", "_reg_reg_Q">,
+             ChangeForm<"vtruncl", "L", "Q", "_reg_reg">,
+             ChangeForm<"vfcvth", "H", "S", "_reg_reg_S">,
+             ChangeForm<"vfcvth", "H", "D", "_reg_reg_D">,
+             ChangeForm<"vfcvts", "S", "H", "_reg_reg_h">,
+             ChangeForm<"vfcvts", "S", "D", "_reg_reg_d">,
+             ChangeForm<"vfcvtd", "D", "H", "_reg_reg_H">,
+             ChangeForm<"vfcvtd", "D", "S", "_reg_reg_S">]
+            # !foreach(Pair, [["vfcvtl", "L", "H"], ["vfcvtl", "L", "S"],
+                              ["vfcvtl", "L", "D"], ["vfcvtul", "L", "H"],
+                              ["vfcvtul", "L", "S"], ["vfcvtul", "L", "D"],
+                              ["vfcvtq", "Q", "H"], ["vfcvtq", "Q", "S"],
+                              ["vfcvtq", "Q", "D"], ["vfcvtuq", "Q", "H"],
+                              ["vfcvtuq", "Q", "S"], ["vfcvtuq", "Q", "D"],
+                              ["vfcvtuh", "H", "L"], ["vfcvtuh", "H", "Q"],
+                              ["vfcvtus", "S", "L"], ["vfcvtus", "S", "Q"],
+                              ["vfcvtud", "D", "L"], ["vfcvtud", "D", "Q"]],
+                       ChangeForm<Pair[0], Pair[1], Pair[2],
+                                  "_reg_reg_"#Pair[2]>)
+            # !foreach(Pair, [["vfcvth", "H", "L"], ["vfcvth", "H", "Q"],
+                              ["vfcvts", "S", "L"], ["vfcvts", "S", "Q"],
+                              ["vfcvtd", "D", "L"], ["vfcvtd", "D", "Q"]],
+                       ChangeForm<Pair[0], Pair[1], Pair[2],
+                                  "_int_reg_reg_"#Pair[2]>) in
+  def : Pat<(C.To.VT (VectorIntrinsic<C.Name>.Value
+                          nxv16i1:$govern, C.To.VT:$dst, C.From.VT:$src)),
+            (C.To.VT (C.Inst PR:$govern, VR:$src, VR:$dst))>;
+
+foreach T = IntVectors in {
+  def : Pat<(nxv16i1 (int_bedrock_vcmp nxv16i1:$govern, T.VT:$lhs, T.VT:$rhs,
+                                       timm:$cc)),
+            (!cast<Instruction>("VCMPcc_regs_"#T.Letter)
+                 timm:$cc, PR:$govern, VR:$lhs, VR:$rhs)>;
+  foreach Name = ["vtestz", "vtestnz"] in
+    def : Pat<(nxv16i1 (VectorIntrinsic<Name>.Value nxv16i1:$govern, T.VT:$lhs,
+                                                    T.VT:$rhs)),
+              (!cast<Instruction>(!toupper(Name)#"_regs_"#T.Letter)
+                   PR:$govern, VR:$lhs, VR:$rhs)>;
+  foreach Name = ["vredadd", "vredand", "vredor", "vredxor", "vredmaxs",
+                  "vredmins", "vredmaxu", "vredminu"] in
+    def : Pat<(i64 (VectorIntrinsic<Name>.Value nxv16i1:$govern, T.VT:$src)),
+              (!cast<Instruction>(!toupper(Name)#"_reg_reg_"#T.Letter)
+                   PR:$govern, VR:$src)>;
+  def : Pat<(T.VT (int_bedrock_vinsert T.VT:$dst, i64:$element, i64:$index)),
+            (!cast<Instruction>("VINSERT_regs_"#T.Letter)
+                 GPR64:$element, GPR64:$index, VR:$dst)>;
+  def : Pat<(i64 (int_bedrock_vextract T.VT:$src, i64:$index)),
+            (!cast<Instruction>("VEXTRACT_regs_"#T.Letter)
+                 VR:$src, GPR64:$index)>;
+}
+foreach T = HalfVectors in {
+  defvar Element = ElementOperand<T>.In;
+  def : Pat<(nxv16i1 (int_bedrock_vfcmp nxv16i1:$govern, T.VT:$lhs, T.VT:$rhs,
+                                        timm:$cc)),
+            (!cast<Instruction>("VFCMPcc_regs_"#T.Letter)
+                 timm:$cc, PR:$govern, VR:$lhs, VR:$rhs)>;
+  foreach Name = ["vfredmax", "vfredmin"] in
+    def : Pat<(T.Element (VectorIntrinsic<Name>.Value nxv16i1:$govern,
+                                                      T.VT:$src)),
+              (!cast<Instruction>(!toupper(Name)#"_reg_reg_"#T.Letter)
+                   PR:$govern, VR:$src)>;
+  def : Pat<(T.Element (int_bedrock_vfredadd nxv16i1:$govern, Element,
+                                             T.VT:$src)),
+            (!cast<Instruction>("VFREDADD_reg_reg_"#T.Letter)
+                 PR:$govern, VR:$src, FPR64:$element)>;
+  def : Pat<(T.VT (int_bedrock_vfinsert T.VT:$dst, Element, i64:$index)),
+            (!cast<Instruction>("VFINSERT_regs_"#T.Letter)
+                 FPR64:$element, GPR64:$index, VR:$dst)>;
+  def : Pat<(T.Element (int_bedrock_vfextract T.VT:$src, i64:$index)),
+            (!cast<Instruction>("VFEXTRACT_regs_"#T.Letter)
+                 VR:$src, GPR64:$index)>;
+}
+def : Pat<(nxv8f16 (int_bedrock_vfdup_half (half_in_float f32:$src))),
+          (VFDUP_reg_reg_H FPR64:$src)>;
+
+foreach T = EveryVector in {
+  defvar Letter = IntLetter<T>.Value;
+  defvar Index = !cast<VectorType>("TypeV"#Letter);
+  def : Pat<(T.VT (int_bedrock_vperm nxv16i1:$govern, T.VT:$dst,
+                                     Index.VT:$src)),
+            (T.VT (!cast<Instruction>("VPERM_reg_reg_"#Letter)
+                       PR:$govern, VR:$src, VR:$dst))>;
+  def : Pat<(T.VT (int_bedrock_vslice nxv16i1:$govern, T.VT:$dst, T.VT:$src,
+                                      timm:$count)),
+            (T.VT (!cast<Instruction>("VSLICE_reg_imm_reg_"#Letter)
+                       PR:$govern, VR:$src, timm:$count, VR:$dst))>;
+  foreach Name = ["vslideup", "vslidedn"] in
+    def : Pat<(T.VT (VectorIntrinsic<Name>.Value nxv16i1:$govern, T.VT:$dst,
+                                                 timm:$count)),
+              (T.VT (!cast<Instruction>(!toupper(Name)#"_imm_reg_"#Letter)
+                         PR:$govern, timm:$count, VR:$dst))>;
+}
+
+foreach T = IntVectors in {
+  defvar Size = "_b"#T.Width;
+  def : Pat<(nxv16i1 (VectorIntrinsic<"ptrue"#Size>.Value)),
+            (!cast<Instruction>("PTRUE_reg_"#T.Letter))>;
+  foreach Name = ["phead", "ptail"] in
+    def : Pat<(nxv16i1 (VectorIntrinsic<Name#Size>.Value i64:$count)),
+              (!cast<Instruction>(!toupper(Name)#"_reg_reg_"#T.Letter)
+                   GPR64:$count)>;
+  foreach Name = ["pcount", "pfirst", "plast"] in
+    def : Pat<(i64 (VectorIntrinsic<Name#Size>.Value nxv16i1:$src)),
+              (!cast<Instruction>(!toupper(Name)#"_reg_reg_"#T.Letter)
+                   PR:$src)>;
+  if !ne(T.Width, 8) then
+    foreach Name = ["ppacklo", "ppackhi"] in
+      def : Pat<(nxv16i1 (VectorIntrinsic<Name#Size>.Value nxv16i1:$src)),
+                (!cast<Instruction>(!toupper(Name)#"_reg_reg_"#T.Letter)
+                     PR:$src)>;
+  if !ne(T.Width, 64) then
+    foreach Name = ["punpklo", "punpkhi"] in
+      def : Pat<(nxv16i1 (VectorIntrinsic<Name#Size>.Value nxv16i1:$src)),
+                (!cast<Instruction>(!toupper(Name)#"_reg_reg_"#T.Letter)
+                     PR:$src)>;
+  def : Pat<(nxv16i1 (VectorIntrinsic<"pperm"#Size>.Value nxv16i1:$dst,
+                                                          T.VT:$index)),
+            (!cast<Instruction>("PPERM_reg_reg_"#T.Letter)
+                 VR:$index, PR:$dst)>;
+  def : Pat<(nxv16i1 (VectorIntrinsic<"pslice"#Size>.Value
+                          nxv16i1:$dst, nxv16i1:$src, timm:$count)),
+            (!cast<Instruction>("PSLICE_imm_reg_"#T.Letter)
+                 PR:$src, timm:$count, PR:$dst)>;
+  foreach Name = ["pslideup", "pslidedn"] in
+    def : Pat<(nxv16i1 (VectorIntrinsic<Name#Size>.Value nxv16i1:$dst,
+                                                         timm:$count)),
+              (!cast<Instruction>(!toupper(Name)#"_imm_reg_"#T.Letter)
+                   timm:$count, PR:$dst)>;
+  foreach Name = ["pziplo", "pziphi", "puziplo", "puziphi", "ptrnlo",
+                  "ptrnhi"] in
+    def : Pat<(nxv16i1 (VectorIntrinsic<Name#Size>.Value nxv16i1:$lhs,
+                                                         nxv16i1:$rhs)),
+              (!cast<Instruction>(!toupper(Name)#"_regs_"#T.Letter)
+                   PR:$lhs, PR:$rhs)>;
+}

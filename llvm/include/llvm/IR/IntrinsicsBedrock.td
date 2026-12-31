@@ -152,4 +152,130 @@ let TargetPrefix = "bedrock" in {
                   [IntrWriteMem, IntrArgMemOnly, IntrNoCallback,
                    IntrWillReturn]>;
   }
+
+  // VGATHER and VSCATTER of elements whose addresses are the unsigned indices.
+  def int_bedrock_gather_address :
+      Intrinsic<[llvm_anyvector_ty],
+                [LLVMVectorOfBitcastsToInt<0>,
+                 LLVMScalarOrSameVectorWidth<0, llvm_i1_ty>, LLVMMatchType<0>],
+                [IntrReadMem, IntrNoCallback, IntrWillReturn]>;
+  def int_bedrock_scatter_address :
+      Intrinsic<[],
+                [llvm_anyvector_ty, LLVMVectorOfBitcastsToInt<0>,
+                 LLVMScalarOrSameVectorWidth<0, llvm_i1_ty>],
+                [IntrWriteMem, IntrNoCallback, IntrWillReturn]>;
+
+  // The functions of <bedrockvectorintrin.h>. Each is its instruction with all the
+  // bits of a predicate, so a predicate has the type for bytes here. The operands
+  // are those of the function: the predicate, the old value of the destination and
+  // the others. An integer element is in the low bits of an i64, and a half is in
+  // the low bits of a float.
+  defvar Predicate = llvm_nxv16i1_ty;
+  class BedrockVectorOp<list<LLVMType> results, list<LLVMType> operands,
+                        list<IntrinsicProperty> properties = []>
+      : DefaultAttrsIntrinsic<results, operands,
+                              !listconcat([IntrNoMem, IntrSpeculatable],
+                                          properties)>;
+
+  // The bits of a predicate at the type for elements of another size.
+  def int_bedrock_predicate_from_bytes :
+      BedrockVectorOp<[llvm_anyvector_ty], [Predicate]>;
+  def int_bedrock_predicate_to_bytes :
+      BedrockVectorOp<[Predicate], [llvm_anyvector_ty]>;
+
+  foreach Name = ["vadd", "vsub", "vmul", "vmulhs", "vmulhu", "vmulhsu", "vmaxs",
+                  "vmins", "vmaxu", "vminu", "vand", "vor", "vxor", "vshl", "vshr",
+                  "vsar", "vrol", "vror", "vabs", "vneg", "vnot", "vrevbyte",
+                  "vcls", "vclz", "vcts", "vctz", "vpopcnt", "vfadd", "vfsub",
+                  "vfmul", "vfdiv", "vfmax", "vfmin", "vfcopysign", "vfabs",
+                  "vfneg", "vfsqrt", "vfint", "vfround", "vffloor", "vfceil",
+                  "vftrunc", "vmov", "vziplo", "vziphi", "vuziplo", "vuziphi",
+                  "vtrnlo", "vtrnhi"] in
+    def int_bedrock_#Name :
+        BedrockVectorOp<[llvm_anyvector_ty],
+                        [Predicate, LLVMMatchType<0>, LLVMMatchType<0>]>;
+  foreach Name = ["vfmadd", "vfmsub", "vfnmadd", "vfnmsub"] in
+    def int_bedrock_#Name :
+        BedrockVectorOp<[llvm_anyvector_ty],
+                        [Predicate, LLVMMatchType<0>, LLVMMatchType<0>,
+                         LLVMMatchType<0>]>;
+  foreach Name = ["vextsw", "vextzw", "vextsl", "vextzl", "vextsq", "vextzq",
+                  "vtruncb", "vtruncw", "vtruncl", "vfcvtl", "vfcvtul", "vfcvtq",
+                  "vfcvtuq", "vfcvth", "vfcvtuh", "vfcvts", "vfcvtus", "vfcvtd",
+                  "vfcvtud", "vfclass"] in
+    def int_bedrock_#Name :
+        BedrockVectorOp<[llvm_anyvector_ty],
+                        [Predicate, LLVMMatchType<0>, llvm_anyvector_ty]>;
+  // The last operand is the number of the condition.
+  foreach Name = ["vcmp", "vfcmp"] in
+    def int_bedrock_#Name :
+        BedrockVectorOp<[Predicate],
+                        [Predicate, llvm_anyvector_ty, LLVMMatchType<0>,
+                         llvm_i32_ty], [ImmArg<ArgIndex<3>>]>;
+  foreach Name = ["vtestz", "vtestnz"] in
+    def int_bedrock_#Name :
+        BedrockVectorOp<[Predicate],
+                        [Predicate, llvm_anyvector_ty, LLVMMatchType<0>]>;
+  foreach Name = ["vredadd", "vredand", "vredor", "vredxor", "vredmaxs",
+                  "vredmins", "vredmaxu", "vredminu"] in
+    def int_bedrock_#Name :
+        BedrockVectorOp<[llvm_i64_ty], [Predicate, llvm_anyvector_ty]>;
+  foreach Name = ["vfredmax", "vfredmin"] in
+    def int_bedrock_#Name :
+        BedrockVectorOp<[llvm_anyfloat_ty], [Predicate, llvm_anyvector_ty]>;
+  def int_bedrock_vfredadd :
+      BedrockVectorOp<[llvm_anyfloat_ty],
+                      [Predicate, LLVMMatchType<0>, llvm_anyvector_ty]>;
+  def int_bedrock_vperm :
+      BedrockVectorOp<[llvm_anyvector_ty],
+                      [Predicate, LLVMMatchType<0>,
+                       LLVMVectorOfBitcastsToInt<0>]>;
+  def int_bedrock_vslice :
+      BedrockVectorOp<[llvm_anyvector_ty],
+                      [Predicate, LLVMMatchType<0>, LLVMMatchType<0>,
+                       llvm_i64_ty], [ImmArg<ArgIndex<3>>]>;
+  foreach Name = ["vslideup", "vslidedn"] in
+    def int_bedrock_#Name :
+        BedrockVectorOp<[llvm_anyvector_ty],
+                        [Predicate, LLVMMatchType<0>, llvm_i64_ty],
+                        [ImmArg<ArgIndex<2>>]>;
+  def int_bedrock_vinsert :
+      BedrockVectorOp<[llvm_anyvector_ty],
+                      [LLVMMatchType<0>, llvm_i64_ty, llvm_i64_ty]>;
+  def int_bedrock_vextract :
+      BedrockVectorOp<[llvm_i64_ty], [llvm_anyvector_ty, llvm_i64_ty]>;
+  def int_bedrock_vfinsert :
+      BedrockVectorOp<[llvm_anyvector_ty],
+                      [LLVMMatchType<0>, llvm_anyfloat_ty, llvm_i64_ty]>;
+  def int_bedrock_vfextract :
+      BedrockVectorOp<[llvm_anyfloat_ty], [llvm_anyvector_ty, llvm_i64_ty]>;
+  def int_bedrock_vfdup_half : BedrockVectorOp<[llvm_nxv8f16_ty], [llvm_float_ty]>;
+
+  // A predicate has no element size, so the name gives it.
+  foreach Size = ["_b8", "_b16", "_b32", "_b64"] in {
+    def int_bedrock_ptrue#Size : BedrockVectorOp<[Predicate], []>;
+    foreach Name = ["phead", "ptail"] in
+      def int_bedrock_#Name#Size : BedrockVectorOp<[Predicate], [llvm_i64_ty]>;
+    foreach Name = ["pcount", "pfirst", "plast"] in
+      def int_bedrock_#Name#Size : BedrockVectorOp<[llvm_i64_ty], [Predicate]>;
+    def int_bedrock_pperm#Size :
+        BedrockVectorOp<[Predicate], [Predicate, llvm_anyvector_ty]>;
+    def int_bedrock_pslice#Size :
+        BedrockVectorOp<[Predicate], [Predicate, Predicate, llvm_i64_ty],
+                        [ImmArg<ArgIndex<2>>]>;
+    foreach Name = ["pslideup", "pslidedn"] in
+      def int_bedrock_#Name#Size :
+          BedrockVectorOp<[Predicate], [Predicate, llvm_i64_ty],
+                          [ImmArg<ArgIndex<1>>]>;
+    foreach Name = ["pziplo", "pziphi", "puziplo", "puziphi", "ptrnlo",
+                    "ptrnhi"] in
+      def int_bedrock_#Name#Size :
+          BedrockVectorOp<[Predicate], [Predicate, Predicate]>;
+  }
+  foreach Size = ["_b16", "_b32", "_b64"] in
+    foreach Name = ["ppacklo", "ppackhi"] in
+      def int_bedrock_#Name#Size : BedrockVectorOp<[Predicate], [Predicate]>;
+  foreach Size = ["_b8", "_b16", "_b32"] in
+    foreach Name = ["punpklo", "punpkhi"] in
+      def int_bedrock_#Name#Size : BedrockVectorOp<[Predicate], [Predicate]>;
 }

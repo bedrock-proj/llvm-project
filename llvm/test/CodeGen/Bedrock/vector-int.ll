@@ -475,9 +475,6 @@ define <vscale x 16 x i16> @quotient_of_two(<vscale x 16 x i16> %x) {
 ; CHECK-NEXT:    vmov v1, v2
 ; CHECK-NEXT:    vshr.w p0, 15, v2
 ; CHECK-NEXT:    vadd.w p0, v2, v1
-; CHECK-NEXT:    mov 1, r1
-; CHECK-NEXT:    vmov.w p0, v1, [ds:r0 + r1 * vbytes]
-; CHECK-NEXT:    vmov.w p0, v0, [r0]
 ; CHECK-NEXT:    ret
   %r = sdiv <vscale x 16 x i16> %x, splat (i16 3)
   ret <vscale x 16 x i16> %r

@@ -62,7 +62,9 @@ static bool isTrackedVar(const VarDecl *vd, const DeclContext *dc) {
     QualType ty = vd->getType();
     if (const auto *RD = ty->getAsRecordDecl())
       return recordIsNotEmpty(RD);
-    return ty->isScalarType() || ty->isVectorType() || ty->isRVVSizelessBuiltinType();
+    return ty->isScalarType() || ty->isVectorType() ||
+           ty->isRVVSizelessBuiltinType() ||
+           ty->isBedrockSizelessBuiltinType();
   }
   return false;
 }

@@ -41,26 +41,22 @@ define <vscale x 64 x i8> @interleave4_nxv64i8(<vscale x 16 x i8> %x0, <vscale x
 ; CHECK-NEXT:  ; %bb.0:
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
-; CHECK-NEXT:    ptrue.b p0
 ; CHECK-NEXT:    vmov v0, v4
-; CHECK-NEXT:    vziplo.b p0, v2, v4
-; CHECK-NEXT:    vmov v1, v5
-; CHECK-NEXT:    vziplo.b p0, v3, v5
-; CHECK-NEXT:    vmov v4, v6
-; CHECK-NEXT:    vziplo.b p0, v5, v6
-; CHECK-NEXT:    vziphi.b p0, v5, v4
-; CHECK-NEXT:    vziphi.b p0, v2, v0
+; CHECK-NEXT:    ptrue.b p0
+; CHECK-NEXT:    vmov v4, v5
+; CHECK-NEXT:    vziplo.b p0, v2, v5
+; CHECK-NEXT:    vmov v1, v6
+; CHECK-NEXT:    vziplo.b p0, v3, v6
+; CHECK-NEXT:    vmov v5, v0
+; CHECK-NEXT:    vziplo.b p0, v6, v0
+; CHECK-NEXT:    vziphi.b p0, v6, v5
+; CHECK-NEXT:    vziphi.b p0, v2, v4
 ; CHECK-NEXT:    vziphi.b p0, v3, v1
-; CHECK-NEXT:    vmov v0, v2
+; CHECK-NEXT:    vmov v4, v2
 ; CHECK-NEXT:    vziplo.b p0, v1, v2
-; CHECK-NEXT:    vziphi.b p0, v1, v0
-; CHECK-NEXT:    mov 3, r1
-; CHECK-NEXT:    vmov.b p0, v0, [ds:r0 + r1 * vbytes]
-; CHECK-NEXT:    mov 2, r1
-; CHECK-NEXT:    vmov.b p0, v2, [ds:r0 + r1 * vbytes]
-; CHECK-NEXT:    mov 1, r1
-; CHECK-NEXT:    vmov.b p0, v4, [ds:r0 + r1 * vbytes]
-; CHECK-NEXT:    vmov.b p0, v6, [r0]
+; CHECK-NEXT:    vziphi.b p0, v1, v4
+; CHECK-NEXT:    vmov v5, v1
+; CHECK-NEXT:    vmov v4, v3
 ; CHECK-NEXT:    ret
   %r = call <vscale x 64 x i8> @llvm.vector.interleave4.nxv64i8(<vscale x 16 x i8> %x0, <vscale x 16 x i8> %x1, <vscale x 16 x i8> %x2, <vscale x 16 x i8> %x3)
   ret <vscale x 64 x i8> %r

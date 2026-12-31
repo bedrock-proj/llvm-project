@@ -98,6 +98,10 @@ clang_tablegen(BuiltinsBedrock.inc -gen-clang-builtins
   SOURCE BuiltinsBedrock.td
   TARGET ClangBuiltinsBedrock)
 
+clang_tablegen(bedrock_vector_builtins.inc -gen-bedrock-vector-builtins
+  SOURCE bedrock_vector.td
+  TARGET ClangBedrockVectorBuiltins)
+
 clang_tablegen(BuiltinsDirectX.inc -gen-clang-builtins
   SOURCE BuiltinsDirectX.td
   TARGET ClangBuiltinsDirectX)

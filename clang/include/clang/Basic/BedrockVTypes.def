@@ -1,0 +1,145 @@
+//===-- BedrockVTypes.def - The scalable types of Bedrock ------*- C++ -*--===//
+//
+// Part of the LLVM Project, under the Apache License v2.0 with LLVM Exceptions.
+// See https://llvm.org/LICENSE.txt for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+//
+//===----------------------------------------------------------------------===//
+//
+// This file defines the scalable builtin types of the C target interface. The
+// macros are:
+//
+// - BEDROCK_TYPE(Name, Id, SingletonId)
+//   Any of the types.
+//
+// - BEDROCK_VECTOR_TYPE_INT(Name, Id, SingletonId, NumEls, ElBits, NF, IsSigned)
+//   A vector, or a tuple of NF vectors, whose elements are integers.
+//
+// - BEDROCK_VECTOR_TYPE_FLOAT(Name, Id, SingletonId, NumEls, ElBits, NF)
+//   The same with floating-point elements.
+//
+// - BEDROCK_PREDICATE_TYPE(Name, Id, SingletonId, NumEls)
+//   The predicate, which has one bit for each byte of a vector.
+//
+// NumEls is the number of elements of one vector when VLEN is 128.
+//
+//===----------------------------------------------------------------------===//
+
+#ifndef BEDROCK_TYPE
+#define BEDROCK_TYPE(Name, Id, SingletonId)
+#endif
+
+#ifndef BEDROCK_VECTOR_TYPE_INT
+#define BEDROCK_VECTOR_TYPE_INT(Name, Id, SingletonId, NumEls, ElBits, NF,     \
+                                IsSigned)                                      \
+  BEDROCK_TYPE(Name, Id, SingletonId)
+#endif
+
+#ifndef BEDROCK_VECTOR_TYPE_FLOAT
+#define BEDROCK_VECTOR_TYPE_FLOAT(Name, Id, SingletonId, NumEls, ElBits, NF)   \
+  BEDROCK_TYPE(Name, Id, SingletonId)
+#endif
+
+#ifndef BEDROCK_PREDICATE_TYPE
+#define BEDROCK_PREDICATE_TYPE(Name, Id, SingletonId, NumEls)                  \
+  BEDROCK_TYPE(Name, Id, SingletonId)
+#endif
+
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vint8_t", BedrockVInt8, BedrockVInt8Ty,
+                        16, 8, 1, true)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vuint8_t", BedrockVUint8, BedrockVUint8Ty,
+                        16, 8, 1, false)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vint16_t", BedrockVInt16, BedrockVInt16Ty,
+                        8, 16, 1, true)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vuint16_t", BedrockVUint16, BedrockVUint16Ty,
+                        8, 16, 1, false)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vint32_t", BedrockVInt32, BedrockVInt32Ty,
+                        4, 32, 1, true)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vuint32_t", BedrockVUint32, BedrockVUint32Ty,
+                        4, 32, 1, false)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vint64_t", BedrockVInt64, BedrockVInt64Ty,
+                        2, 64, 1, true)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vuint64_t", BedrockVUint64, BedrockVUint64Ty,
+                        2, 64, 1, false)
+BEDROCK_VECTOR_TYPE_FLOAT("__bedrock_vfloat16_t", BedrockVFloat16, BedrockVFloat16Ty,
+                          8, 16, 1)
+BEDROCK_VECTOR_TYPE_FLOAT("__bedrock_vfloat32_t", BedrockVFloat32, BedrockVFloat32Ty,
+                          4, 32, 1)
+BEDROCK_VECTOR_TYPE_FLOAT("__bedrock_vfloat64_t", BedrockVFloat64, BedrockVFloat64Ty,
+                          2, 64, 1)
+
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vint8x2_t", BedrockVInt8x2, BedrockVInt8x2Ty,
+                        16, 8, 2, true)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vuint8x2_t", BedrockVUint8x2, BedrockVUint8x2Ty,
+                        16, 8, 2, false)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vint16x2_t", BedrockVInt16x2, BedrockVInt16x2Ty,
+                        8, 16, 2, true)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vuint16x2_t", BedrockVUint16x2, BedrockVUint16x2Ty,
+                        8, 16, 2, false)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vint32x2_t", BedrockVInt32x2, BedrockVInt32x2Ty,
+                        4, 32, 2, true)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vuint32x2_t", BedrockVUint32x2, BedrockVUint32x2Ty,
+                        4, 32, 2, false)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vint64x2_t", BedrockVInt64x2, BedrockVInt64x2Ty,
+                        2, 64, 2, true)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vuint64x2_t", BedrockVUint64x2, BedrockVUint64x2Ty,
+                        2, 64, 2, false)
+BEDROCK_VECTOR_TYPE_FLOAT("__bedrock_vfloat16x2_t", BedrockVFloat16x2, BedrockVFloat16x2Ty,
+                          8, 16, 2)
+BEDROCK_VECTOR_TYPE_FLOAT("__bedrock_vfloat32x2_t", BedrockVFloat32x2, BedrockVFloat32x2Ty,
+                          4, 32, 2)
+BEDROCK_VECTOR_TYPE_FLOAT("__bedrock_vfloat64x2_t", BedrockVFloat64x2, BedrockVFloat64x2Ty,
+                          2, 64, 2)
+
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vint8x3_t", BedrockVInt8x3, BedrockVInt8x3Ty,
+                        16, 8, 3, true)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vuint8x3_t", BedrockVUint8x3, BedrockVUint8x3Ty,
+                        16, 8, 3, false)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vint16x3_t", BedrockVInt16x3, BedrockVInt16x3Ty,
+                        8, 16, 3, true)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vuint16x3_t", BedrockVUint16x3, BedrockVUint16x3Ty,
+                        8, 16, 3, false)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vint32x3_t", BedrockVInt32x3, BedrockVInt32x3Ty,
+                        4, 32, 3, true)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vuint32x3_t", BedrockVUint32x3, BedrockVUint32x3Ty,
+                        4, 32, 3, false)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vint64x3_t", BedrockVInt64x3, BedrockVInt64x3Ty,
+                        2, 64, 3, true)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vuint64x3_t", BedrockVUint64x3, BedrockVUint64x3Ty,
+                        2, 64, 3, false)
+BEDROCK_VECTOR_TYPE_FLOAT("__bedrock_vfloat16x3_t", BedrockVFloat16x3, BedrockVFloat16x3Ty,
+                          8, 16, 3)
+BEDROCK_VECTOR_TYPE_FLOAT("__bedrock_vfloat32x3_t", BedrockVFloat32x3, BedrockVFloat32x3Ty,
+                          4, 32, 3)
+BEDROCK_VECTOR_TYPE_FLOAT("__bedrock_vfloat64x3_t", BedrockVFloat64x3, BedrockVFloat64x3Ty,
+                          2, 64, 3)
+
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vint8x4_t", BedrockVInt8x4, BedrockVInt8x4Ty,
+                        16, 8, 4, true)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vuint8x4_t", BedrockVUint8x4, BedrockVUint8x4Ty,
+                        16, 8, 4, false)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vint16x4_t", BedrockVInt16x4, BedrockVInt16x4Ty,
+                        8, 16, 4, true)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vuint16x4_t", BedrockVUint16x4, BedrockVUint16x4Ty,
+                        8, 16, 4, false)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vint32x4_t", BedrockVInt32x4, BedrockVInt32x4Ty,
+                        4, 32, 4, true)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vuint32x4_t", BedrockVUint32x4, BedrockVUint32x4Ty,
+                        4, 32, 4, false)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vint64x4_t", BedrockVInt64x4, BedrockVInt64x4Ty,
+                        2, 64, 4, true)
+BEDROCK_VECTOR_TYPE_INT("__bedrock_vuint64x4_t", BedrockVUint64x4, BedrockVUint64x4Ty,
+                        2, 64, 4, false)
+BEDROCK_VECTOR_TYPE_FLOAT("__bedrock_vfloat16x4_t", BedrockVFloat16x4, BedrockVFloat16x4Ty,
+                          8, 16, 4)
+BEDROCK_VECTOR_TYPE_FLOAT("__bedrock_vfloat32x4_t", BedrockVFloat32x4, BedrockVFloat32x4Ty,
+                          4, 32, 4)
+BEDROCK_VECTOR_TYPE_FLOAT("__bedrock_vfloat64x4_t", BedrockVFloat64x4, BedrockVFloat64x4Ty,
+                          2, 64, 4)
+
+BEDROCK_PREDICATE_TYPE("__bedrock_predicate_t", BedrockPredicate, BedrockPredicateTy, 16)
+
+#undef BEDROCK_PREDICATE_TYPE
+#undef BEDROCK_VECTOR_TYPE_FLOAT
+#undef BEDROCK_VECTOR_TYPE_INT
+#undef BEDROCK_TYPE

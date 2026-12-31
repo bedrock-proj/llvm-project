@@ -49,6 +49,9 @@ public:
     HasFloat128 = false;
     HasIbm128 = false;
     HasStrictFP = true;
+    // Arithmetic on _Float16 is in float.
+    HasFloat16 = true;
+    HasBedrockVTypes = true;
     MaxAtomicPromoteWidth = MaxAtomicInlineWidth = 64;
   }
 

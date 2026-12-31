@@ -14,7 +14,9 @@ using namespace clang;
 using namespace clang::targets;
 
 static constexpr int NumBuiltins =
-    clang::Bedrock::LastTSBuiltin - Builtin::FirstTSBuiltin;
+    clang::Bedrock::FirstVectorBuiltin - Builtin::FirstTSBuiltin;
+static constexpr int NumVectorBuiltins =
+    clang::Bedrock::LastTSBuiltin - clang::Bedrock::FirstVectorBuiltin;
 
 #define GET_BUILTIN_STR_TABLE
 #include "clang/Basic/BuiltinsBedrock.inc"
@@ -27,9 +29,23 @@ static constexpr Builtin::Info BuiltinInfos[] = {
 };
 static_assert(std::size(BuiltinInfos) == NumBuiltins);
 
+namespace vector {
+#define GET_BEDROCK_VECTOR_STR_TABLE
+#include "clang/Basic/bedrock_vector_builtins.inc"
+#undef GET_BEDROCK_VECTOR_STR_TABLE
+
+static constexpr Builtin::Info BuiltinInfos[] = {
+#define GET_BEDROCK_VECTOR_INFOS
+#include "clang/Basic/bedrock_vector_builtins.inc"
+#undef GET_BEDROCK_VECTOR_INFOS
+};
+static_assert(std::size(BuiltinInfos) == NumVectorBuiltins);
+} // namespace vector
+
 llvm::SmallVector<Builtin::InfosShard>
 BedrockTargetInfo::getTargetBuiltins() const {
-  return {{&BuiltinStrings, BuiltinInfos}};
+  return {{&BuiltinStrings, BuiltinInfos},
+          {&vector::BuiltinStrings, vector::BuiltinInfos}};
 }
 
 const char *const BedrockTargetInfo::GCCRegNames[] = {

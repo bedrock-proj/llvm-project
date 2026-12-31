@@ -117,6 +117,11 @@ namespace clang {
 #define GET_BUILTIN_ENUMERATORS
 #include "clang/Basic/BuiltinsBedrock.inc"
 #undef GET_BUILTIN_ENUMERATORS
+    FirstVectorBuiltin,
+    LastCommonBuiltin = FirstVectorBuiltin - 1,
+#define GET_BEDROCK_VECTOR_ENUMERATORS
+#include "clang/Basic/bedrock_vector_builtins.inc"
+#undef GET_BEDROCK_VECTOR_ENUMERATORS
     LastTSBuiltin
   };
   } // namespace Bedrock

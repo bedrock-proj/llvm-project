@@ -526,6 +526,8 @@ llvm::Type *CodeGenTypes::ConvertType(QualType T) {
 #define SVE_PREDICATE_TYPE(Name, MangledName, Id, SingletonId)                 \
   case BuiltinType::Id:
 #include "clang/Basic/AArch64ACLETypes.def"
+#define BEDROCK_TYPE(Name, Id, SingletonId) case BuiltinType::Id:
+#include "clang/Basic/BedrockVTypes.def"
       {
         ASTContext::BuiltinVectorTypeInfo Info =
             Context.getBuiltinVectorTypeInfo(cast<BuiltinType>(Ty));

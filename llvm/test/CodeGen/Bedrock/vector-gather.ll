@@ -80,20 +80,16 @@ define <vscale x 4 x double> @stride_4_double(ptr %p, i64 %s, <vscale x 4 x i1> 
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
 ; CHECK-NEXT:    punpklo.l p0, p1
-; CHECK-NEXT:    vclr v0
-; CHECK-NEXT:    pfalse p2
-; CHECK-NEXT:    pfalse p3
 ; CHECK-NEXT:    vclr v1
-; CHECK-NEXT:    vgather.q p1, p3, [r1 + r2], v1
-; CHECK-NEXT:    vecnt.q r3
-; CHECK-NEXT:    mul.q r2, r3
-; CHECK-NEXT:    add.q r1, r3
+; CHECK-NEXT:    pfalse p2
+; CHECK-NEXT:    vclr v0
+; CHECK-NEXT:    pfalse p3
+; CHECK-NEXT:    vgather.q p1, p3, [r0 + r1], v0
+; CHECK-NEXT:    vecnt.q r2
+; CHECK-NEXT:    mul.q r1, r2
+; CHECK-NEXT:    add.q r0, r2
 ; CHECK-NEXT:    punpkhi.l p0, p0
-; CHECK-NEXT:    vgather.q p0, p2, [r3 + r2], v0
-; CHECK-NEXT:    ptrue.b p0
-; CHECK-NEXT:    mov 1, r1
-; CHECK-NEXT:    vmov.q p0, v0, [ds:r0 + r1 * vbytes]
-; CHECK-NEXT:    vmov.q p0, v1, [r0]
+; CHECK-NEXT:    vgather.q p0, p2, [r2 + r1], v1
 ; CHECK-NEXT:    ret
   %step = call <vscale x 4 x i64> @llvm.stepvector.nxv4i64()
   %i = insertelement <vscale x 4 x i64> poison, i64 %s, i64 0

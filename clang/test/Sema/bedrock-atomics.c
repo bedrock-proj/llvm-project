@@ -74,3 +74,9 @@ _Static_assert(__atomic_always_lock_free(2, 0), "word atomics are native");
 _Static_assert(__atomic_always_lock_free(4, 0), "long atomics are native");
 _Static_assert(__atomic_always_lock_free(8, 0), "quad atomics are native");
 _Static_assert(!__atomic_always_lock_free(16, 0), "wide atomics are rejected");
+
+// An array is a pointer to its first element.
+int array_operand(void) {
+  int array[2];
+  return __atomic_load_n(array, 5);
+}

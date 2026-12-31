@@ -1929,7 +1929,7 @@ protected:
     unsigned : NumTypeBits;
 
     /// The kind (BuiltinType::Kind) of builtin type this is.
-    static constexpr unsigned NumOfBuiltinTypeBits = 9;
+    static constexpr unsigned NumOfBuiltinTypeBits = 10;
     unsigned Kind : NumOfBuiltinTypeBits;
   };
 
@@ -2434,6 +2434,9 @@ public:
 
   /// Returns true for RVV scalable vector types.
   bool isRVVSizelessBuiltinType() const;
+
+  /// Returns true for the scalable types of the Bedrock C target interface.
+  bool isBedrockSizelessBuiltinType() const;
 
   /// Check if this is a WebAssembly Externref Type.
   bool isWebAssemblyExternrefType() const;
@@ -3177,6 +3180,9 @@ public:
 // PPC MMA Types
 #define PPC_VECTOR_TYPE(Name, Id, Size) Id,
 #include "clang/Basic/PPCTypes.def"
+// Bedrock scalable types
+#define BEDROCK_TYPE(Name, Id, SingletonId) Id,
+#include "clang/Basic/BedrockVTypes.def"
 // RVV Types
 #define RVV_TYPE(Name, Id, SingletonId) Id,
 #include "clang/Basic/RISCVVTypes.def"

@@ -140,9 +140,9 @@ public:
     TargetPassConfig::addMachineSSAOptimization();
   }
   void addPreEmitPass() override {
-    if (getOptLevel() == CodeGenOptLevel::None)
-      return;
-    addPass(createBedrockAddressUpdatePass());
+    if (getOptLevel() != CodeGenOptLevel::None)
+      addPass(createBedrockAddressUpdatePass());
+    // This also gives a loop its PLOOP.
     addPass(createBedrockCompareJumpPass());
   }
 };

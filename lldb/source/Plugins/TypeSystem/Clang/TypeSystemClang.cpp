@@ -5073,6 +5073,11 @@ lldb::Encoding TypeSystemClang::GetEncoding(lldb::opaque_compiler_type_t type) {
 #include "clang/Basic/AArch64ACLETypes.def"
       break;
 
+    // Bedrock scalable builtin types.
+#define BEDROCK_TYPE(Name, Id, SingletonId) case clang::BuiltinType::Id:
+#include "clang/Basic/BedrockVTypes.def"
+      break;
+
     // RISC-V V builtin types.
 #define RVV_TYPE(Name, Id, SingletonId) case clang::BuiltinType::Id:
 #include "clang/Basic/RISCVVTypes.def"

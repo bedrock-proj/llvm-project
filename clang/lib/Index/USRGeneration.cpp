@@ -771,6 +771,11 @@ void USRGenerator::VisitType(QualType T) {
         case BuiltinType::Id: \
           Out << "@BT@" << #Name; break;
 #include "clang/Basic/PPCTypes.def"
+#define BEDROCK_TYPE(Name, Id, SingletonId)                                    \
+  case BuiltinType::Id:                                                        \
+    Out << "@BT@" << Name;                                                     \
+    break;
+#include "clang/Basic/BedrockVTypes.def"
 #define RVV_TYPE(Name, Id, SingletonId) \
         case BuiltinType::Id: \
           Out << "@BT@" << Name; break;

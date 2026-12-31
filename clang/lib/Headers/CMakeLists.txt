@@ -310,7 +310,6 @@ set(bedrock_files
   bedrockmmuintrin.h
   bedrocksysregintrin.h
   bedrocksystemintrin.h
-  bedrockvectorintrin.h
   )
 
 set(windows_only_files
@@ -424,6 +423,7 @@ set(arm_common_generated_files)
 set(arm_only_generated_files)
 set(aarch64_only_generated_files)
 set(riscv_generated_files)
+set(bedrock_generated_files)
 
 function(copy_header_to_output_dir src_dir file)
   set(src ${src_dir}/${file})
@@ -515,13 +515,24 @@ if(RISCV IN_LIST LLVM_TARGETS_TO_BUILD)
 endif()
 
 
+if(Bedrock IN_LIST LLVM_TARGETS_TO_BUILD OR
+   Bedrock IN_LIST LLVM_EXPERIMENTAL_TARGETS_TO_BUILD)
+  # Generate bedrockvectorintrin.h
+  clang_generate_header(-gen-bedrock-vector-header bedrock_vector.td
+                        bedrockvectorintrin.h)
+  list(APPEND bedrock_generated_files
+    "${CMAKE_CURRENT_BINARY_DIR}/bedrockvectorintrin.h"
+    )
+endif()
+
 # Check if the generated headers are included in a target specific lists
 # Currently, all generated headers are target specific.
 set(all_target_specific_generated_files
   ${arm_common_generated_files}
   ${arm_only_generated_files}
   ${aarch64_only_generated_files}
-  ${riscv_generated_files})
+  ${riscv_generated_files}
+  ${bedrock_generated_files})
 foreach( f ${generated_files} )
   if (NOT ${f} IN_LIST all_target_specific_generated_files)
     message(WARNING "${f} is a generated header but it is not included in any "

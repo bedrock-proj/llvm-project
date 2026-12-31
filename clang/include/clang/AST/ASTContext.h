@@ -1320,6 +1320,8 @@ public:
 #define PPC_VECTOR_TYPE(Name, Id, Size) \
   CanQualType Id##Ty;
 #include "clang/Basic/PPCTypes.def"
+#define BEDROCK_TYPE(Name, Id, SingletonId) CanQualType SingletonId;
+#include "clang/Basic/BedrockVTypes.def"
 #define RVV_TYPE(Name, Id, SingletonId) \
   CanQualType SingletonId;
 #include "clang/Basic/RISCVVTypes.def"

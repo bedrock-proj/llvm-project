@@ -2118,6 +2118,10 @@ bool Sema::CheckTSBuiltinFunctionCall(const TargetInfo &TI, unsigned BuiltinID,
     };
 
     switch (BuiltinID) {
+#define BEDROCK_VECTOR_CONSTANT(ID, ARGUMENT, LOW, HIGH)                       \
+    case Bedrock::ID:                                                          \
+      return BuiltinConstantArgRange(TheCall, ARGUMENT, LOW, HIGH);
+#include "clang/Basic/bedrock_vector_builtins.inc"
     case Bedrock::BI__builtin_bedrock_rdpmc:
     case Bedrock::BI__builtin_bedrock_trace:
     case Bedrock::BI__builtin_bedrock_invalidate_asid:
@@ -4755,7 +4759,7 @@ ExprResult Sema::BuildAtomicExpr(SourceRange CallRange, SourceRange ExprRange,
     }
 
     CharUnits RequiredAlign = Context.getTypeSizeInChars(ValType);
-    CharUnits ActualAlign = getBedrockAtomicPointerAlignment(Args[0], *this);
+    CharUnits ActualAlign = getBedrockAtomicPointerAlignment(Ptr, *this);
     if (ActualAlign < RequiredAlign) {
       Diag(Ptr->getExprLoc(), diag::err_bedrock_unaligned_atomic_access)
           << RequiredAlign.getQuantity() << ActualAlign.getQuantity()

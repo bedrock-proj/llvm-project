@@ -9,8 +9,10 @@
 #include "BedrockRegisterInfo.h"
 #include "Bedrock.h"
 #include "BedrockSubtarget.h"
+#include "llvm/BinaryFormat/Dwarf.h"
 #include "llvm/CodeGen/MachineFrameInfo.h"
 #include "llvm/CodeGen/MachineFunction.h"
+#include "llvm/IR/DebugInfoMetadata.h"
 
 using namespace llvm;
 
@@ -147,4 +149,17 @@ BedrockRegisterInfo::getFrameRegister(const MachineFunction &MF) const {
   return MF.getSubtarget().getFrameLowering()->hasFP(MF)
              ? Register(BedrockFrameLowering::FramePointer)
              : Register(Bedrock::SP);
+}
+
+void BedrockRegisterInfo::getOffsetOpcodes(
+    const StackOffset &Offset, SmallVectorImpl<uint64_t> &Ops) const {
+  DIExpression::appendOffset(Ops, Offset.getFixed());
+  int64_t Scalable = Offset.getScalable();
+  if (!Scalable)
+    return;
+  Ops.append({dwarf::DW_OP_constu, uint64_t(std::abs(Scalable)),
+              dwarf::DW_OP_bregx, DwarfVSTATUS, 0, dwarf::DW_OP_constu, 7,
+              dwarf::DW_OP_and, dwarf::DW_OP_shl,
+              uint64_t(Scalable > 0 ? dwarf::DW_OP_plus
+                                    : dwarf::DW_OP_minus)});
 }

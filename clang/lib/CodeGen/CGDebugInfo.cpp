@@ -1015,6 +1015,42 @@ llvm::DIType *CGDebugInfo::CreateType(const BuiltinType *BT) {
 #include "clang/Basic/PPCTypes.def"
     return CreateType(cast<const BuiltinType>(CGM.getContext().IntTy));
 
+#define BEDROCK_TYPE(Name, Id, SingletonId) case BuiltinType::Id:
+#include "clang/Basic/BedrockVTypes.def"
+    {
+      ASTContext::BuiltinVectorTypeInfo Info =
+          CGM.getContext().getBuiltinVectorTypeInfo(BT);
+
+      // The number of elements is NumEls << VLEN.
+      SmallVector<uint64_t, 12> Expr(
+          {llvm::dwarf::DW_OP_constu,
+           uint64_t(Info.EC.getKnownMinValue()) * Info.NumVectors,
+           llvm::dwarf::DW_OP_bregx,
+           128 + 48, // VSTATUS, whose bits 2 to 0 are VLEN.
+           0, llvm::dwarf::DW_OP_constu, 7, llvm::dwarf::DW_OP_and,
+           llvm::dwarf::DW_OP_shl, llvm::dwarf::DW_OP_constu, 1,
+           llvm::dwarf::DW_OP_minus});
+      auto *LowerBound =
+          llvm::ConstantAsMetadata::get(llvm::ConstantInt::getSigned(
+              llvm::Type::getInt64Ty(CGM.getLLVMContext()), 0));
+      llvm::Metadata *Subscript = DBuilder.getOrCreateSubrange(
+          /*count*/ nullptr, LowerBound, DBuilder.createExpression(Expr),
+          /*stride*/ nullptr);
+      llvm::DINodeArray SubscriptArray = DBuilder.getOrCreateArray(Subscript);
+      // A predicate has a bit for each byte of a vector.
+      if (BT->getKind() == BuiltinType::BedrockPredicate)
+        return DBuilder.createVectorType(
+            /*Size=*/0, 0,
+            DBuilder.createBasicType("__bedrock_predicate_bit", 1,
+                                     llvm::dwarf::DW_ATE_unsigned),
+            SubscriptArray);
+      llvm::DIType *ElemTy =
+          getOrCreateType(Info.ElementType, TheCU->getFile());
+      return DBuilder.createVectorType(
+          /*Size=*/0, getTypeAlignIfRequired(BT, CGM.getContext()), ElemTy,
+          SubscriptArray);
+    }
+
 #define RVV_TYPE(Name, Id, SingletonId) case BuiltinType::Id:
 #include "clang/Basic/RISCVVTypes.def"
     {

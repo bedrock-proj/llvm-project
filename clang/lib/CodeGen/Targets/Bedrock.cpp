@@ -75,7 +75,8 @@ public:
 
   bool isHomogeneousAggregateBaseType(QualType Ty) const override {
     const auto *BT = Ty->getAs<BuiltinType>();
-    return BT && (BT->getKind() == BuiltinType::Float ||
+    return BT && (BT->getKind() == BuiltinType::Float16 ||
+                  BT->getKind() == BuiltinType::Float ||
                   BT->getKind() == BuiltinType::Double ||
                   BT->getKind() == BuiltinType::LongDouble);
   }
@@ -388,6 +389,12 @@ ABIArgInfo BedrockABIInfo::classifyArgumentType(QualType Ty,
     return Fits;
   };
 
+  // Keep the vectors of a tuple together, so that the back end sees the tuple.
+  if (Ty->isBedrockSizelessBuiltinType())
+    return ABIArgInfo::getDirect(CGT.ConvertType(Ty), /*Offset=*/0,
+                                 /*Padding=*/nullptr,
+                                 /*CanBeFlattened=*/false);
+
   // Complex scalars use two consecutive argument registers. Keeping the ABI
   // form direct lets Clang expose the real and imaginary components
   // independently to the backend rather than treating the value as an
@@ -447,7 +454,7 @@ ABIArgInfo BedrockABIInfo::classifyReturnType(QualType RetTy) const {
   if (RetTy->isVoidType())
     return ABIArgInfo::getIgnore();
 
-  if (RetTy->isAnyComplexType())
+  if (RetTy->isAnyComplexType() || RetTy->isBedrockSizelessBuiltinType())
     return ABIArgInfo::getDirect(CGT.ConvertType(RetTy), /*Offset=*/0,
                                  /*Padding=*/nullptr,
                                  /*CanBeFlattened=*/false);
@@ -488,6 +495,13 @@ RValue BedrockABIInfo::EmitVAArg(CodeGenFunction &CGF, Address VAListAddr,
                                  QualType Ty, AggValueSlot Slot) const {
   if (isEmptyRecord(getContext(), Ty, /*AllowArrays=*/true))
     return Slot.asRValue();
+
+  // The slot of a scalable value has the address of a copy.
+  if (Ty->isBedrockSizelessBuiltinType())
+    return emitVoidPtrVAArg(CGF, VAListAddr, Ty, /*IsIndirect=*/true,
+                            getContext().getTypeInfoInChars(Ty),
+                            CharUnits::fromQuantity(StackSlotSize),
+                            /*AllowHigherAlign=*/true, Slot);
 
   TypeInfoChars TInfo = getContext().getTypeInfoInChars(Ty);
   // The slot of a complex value holds the value.

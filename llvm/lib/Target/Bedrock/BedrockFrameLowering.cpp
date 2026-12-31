@@ -374,12 +374,10 @@ public:
     }
     if (!Offset.getScalable())
       return;
-    // VSTATUS.VLEN is bits 2:0, and vscale is 1 shifted left by it.
-    constexpr unsigned VSTATUS = 176;
     number(Offset.getScalable());
     op(dwarf::DW_OP_bregx);
     raw_svector_ostream OS(Bytes);
-    encodeULEB128(VSTATUS, OS);
+    encodeULEB128(BedrockRegisterInfo::DwarfVSTATUS, OS);
     op(0);
     op(dwarf::DW_OP_lit7);
     op(dwarf::DW_OP_and);

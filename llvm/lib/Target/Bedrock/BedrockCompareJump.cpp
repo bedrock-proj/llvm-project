@@ -21,6 +21,7 @@
 #include "llvm/CodeGen/MachineFunctionPass.h"
 #include "llvm/InitializePasses.h"
 #include "llvm/Support/MathExtras.h"
+#include "llvm/Target/TargetMachine.h"
 #include <optional>
 
 using namespace llvm;
@@ -483,8 +484,9 @@ static void joinPLOOP(MachineInstr &MI, const TargetInstrInfo &TII,
 }
 
 bool BedrockCompareJump::runOnMachineFunction(MachineFunction &MF) {
-  if (skipFunction(MF.getFunction()))
-    return false;
+  // PLOOP_NEXT has no instruction of its own, so its loops are never skipped.
+  bool OnlyLoops = skipFunction(MF.getFunction()) ||
+                   MF.getTarget().getOptLevel() == CodeGenOptLevel::None;
   const auto &TII = *MF.getSubtarget<BedrockSubtarget>().getInstrInfo();
   const TargetRegisterInfo *TRI = MF.getSubtarget().getRegisterInfo();
 
@@ -494,8 +496,11 @@ bool BedrockCompareJump::runOnMachineFunction(MachineFunction &MF) {
           return MI.getOpcode() == Bedrock::PLOOP_NEXT;
         }))
       Headers.push_back(&MBB);
-  for (MachineBasicBlock *Header : Headers)
-    moveAfterLatch(*Header);
+  if (OnlyLoops && Headers.empty())
+    return false;
+  if (!OnlyLoops)
+    for (MachineBasicBlock *Header : Headers)
+      moveAfterLatch(*Header);
 
   // Where each block starts if everything before it has its greatest size.
   MF.RenumberBlocks();
@@ -525,7 +530,7 @@ bool BedrockCompareJump::runOnMachineFunction(MachineFunction &MF) {
       if (MI.getOpcode() == Bedrock::PLOOP_NEXT)
         Loops.push_back(&MI);
     for (MachineInstr &Jump : make_early_inc_range(MBB.terminators())) {
-      if (Jump.getOpcode() != Bedrock::Jcc_rel_I16 ||
+      if (OnlyLoops || Jump.getOpcode() != Bedrock::Jcc_rel_I16 ||
           !IsNear(MBB, *Jump.getOperand(1).getMBB()))
         continue;
       MachineInstr *Comparison = findComparison(Jump, TRI);

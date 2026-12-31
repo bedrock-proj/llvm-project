@@ -8,15 +8,12 @@ define <vscale x 4 x double> @extend(<vscale x 4 x float> %x) {
 ; CHECK-NEXT:  ; %bb.0:
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
-; CHECK-NEXT:    ptrue.b p0
 ; CHECK-NEXT:    vmov v0, v1
-; CHECK-NEXT:    vziplo.l p0, v1, v1
-; CHECK-NEXT:    vfcvtd.s p0, v1, v1
-; CHECK-NEXT:    vziphi.l p0, v0, v0
+; CHECK-NEXT:    ptrue.b p0
+; CHECK-NEXT:    vziplo.l p0, v0, v0
 ; CHECK-NEXT:    vfcvtd.s p0, v0, v0
-; CHECK-NEXT:    mov 1, r1
-; CHECK-NEXT:    vmov.q p0, v0, [ds:r0 + r1 * vbytes]
-; CHECK-NEXT:    vmov.q p0, v1, [r0]
+; CHECK-NEXT:    vziphi.l p0, v1, v1
+; CHECK-NEXT:    vfcvtd.s p0, v1, v1
 ; CHECK-NEXT:    ret
   %r = fpext <vscale x 4 x float> %x to <vscale x 4 x double>
   ret <vscale x 4 x double> %r
@@ -310,17 +307,14 @@ define <vscale x 4 x double> @extending_load(ptr %p) {
 ; CHECK-NEXT:    .cfi_offset pc, -8
 ; CHECK-NEXT:    ptrue.b p0
 ; CHECK-NEXT:    ppacklo.q p0, p1
-; CHECK-NEXT:    vmovz.l p1, [r1], v0
-; CHECK-NEXT:    vclr v1
-; CHECK-NEXT:    vziplo.l p0, v1, v0
+; CHECK-NEXT:    vmovz.l p1, [r0], v0
+; CHECK-NEXT:    vclr v2
+; CHECK-NEXT:    vziplo.l p0, v2, v0
 ; CHECK-NEXT:    vfcvtd.s p0, v0, v0
-; CHECK-NEXT:    vecadd.w 1, r1
-; CHECK-NEXT:    vmovz.l p1, [r1], v2
-; CHECK-NEXT:    vziplo.l p0, v1, v2
-; CHECK-NEXT:    vfcvtd.s p0, v2, v2
-; CHECK-NEXT:    mov 1, r1
-; CHECK-NEXT:    vmov.q p0, v2, [ds:r0 + r1 * vbytes]
-; CHECK-NEXT:    vmov.q p0, v0, [r0]
+; CHECK-NEXT:    vecadd.w 1, r0
+; CHECK-NEXT:    vmovz.l p1, [r0], v1
+; CHECK-NEXT:    vziplo.l p0, v2, v1
+; CHECK-NEXT:    vfcvtd.s p0, v1, v1
 ; CHECK-NEXT:    ret
   %x = load <vscale x 4 x float>, ptr %p
   %r = fpext <vscale x 4 x float> %x to <vscale x 4 x double>

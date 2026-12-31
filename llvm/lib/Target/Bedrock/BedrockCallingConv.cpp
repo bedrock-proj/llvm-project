@@ -8,6 +8,7 @@
 
 #include "BedrockCallingConv.h"
 #include "llvm/IR/DerivedTypes.h"
+#include <utility>
 
 using namespace llvm;
 
@@ -66,6 +67,14 @@ static unsigned getFloatParts(Type *Ty, ISD::ArgFlagsTy Flags) {
              : 1;
 }
 
+bool llvm::isVectorTuple(const Type *Ty) {
+  auto *Struct = dyn_cast<StructType>(Ty);
+  return Struct && Struct->getNumElements() >= 2 &&
+         Struct->getNumElements() <= 4 && all_equal(Struct->elements()) &&
+         isa<ScalableVectorType>(Struct->getElementType(0)) &&
+         !Struct->getElementType(0)->getScalarType()->isIntegerTy(1);
+}
+
 bool llvm::CC_Bedrock(unsigned ValNo, MVT ValVT, MVT LocVT,
                       CCValAssign::LocInfo LocInfo, ISD::ArgFlagsTy Flags,
                       Type *OrigTy, CCState &State) {
@@ -97,25 +106,46 @@ bool llvm::CC_Bedrock(unsigned ValNo, MVT ValVT, MVT LocVT,
                                                 : ArrayRef(VectorRegisters);
     unsigned &Used =
         IsPredicate ? S.UsedPredicateRegisters : S.UsedVectorRegisters;
-    if (!Flags.isVarArg() && Used < Registers.size()) {
-      MCPhysReg Reg = Registers[Used++];
-      S.AllocateReg(Reg);
-      S.addLoc(CCValAssign::getReg(ValNo, ValVT, Reg, ValVT, CCValAssign::Full));
+    // The last vector of a tuple gives all of them their places.
+    ++S.PendingVectors;
+    if (Flags.isInConsecutiveRegs() && !Flags.isInConsecutiveRegsLast())
+      return false;
+    unsigned Parts = std::exchange(S.PendingVectors, 0);
+    unsigned FirstValNo = ValNo + 1 - Parts;
+    // The first register of a tuple has an even number, as that of an
+    // instruction has.
+    unsigned First = Parts == 1 ? Used : alignTo(Used, 2);
+    if (!Flags.isVarArg() && First + Parts <= Registers.size()) {
+      Used = First + Parts;
+      for (unsigned I = 0; I != Parts; ++I) {
+        MCPhysReg Reg = Registers[First + I];
+        S.AllocateReg(Reg);
+        S.addLoc(CCValAssign::getReg(FirstValNo + I, ValVT, Reg, ValVT,
+                                     CCValAssign::Full));
+      }
       return false;
     }
-    // The address of a copy is a general argument.
+    if (!Flags.isVarArg())
+      Used = Registers.size();
+    // The address of a copy is a general argument. The copy has every vector of a
+    // tuple, and the others have the location of the address too.
+    auto AddAddress = [&](MCPhysReg Reg, int64_t Offset) {
+      for (unsigned I = 0; I != Parts; ++I)
+        S.addLoc(Reg ? CCValAssign::getReg(FirstValNo + I, ValVT, Reg, MVT::i64,
+                                           CCValAssign::Indirect)
+                     : CCValAssign::getMem(FirstValNo + I, ValVT, Offset,
+                                           MVT::i64, CCValAssign::Indirect));
+    };
     if (!Flags.isVarArg() &&
         S.UsedGeneralRegisters < std::size(GeneralRegisters)) {
       MCPhysReg Reg = GeneralRegisters[S.UsedGeneralRegisters++];
       S.AllocateReg(Reg);
-      S.addLoc(CCValAssign::getReg(ValNo, ValVT, Reg, MVT::i64,
-                                   CCValAssign::Indirect));
+      AddAddress(Reg, 0);
       return false;
     }
     int64_t Offset = S.AllocateStack(BedrockCABI::ArgumentSlot,
                                      Align(BedrockCABI::ArgumentSlot));
-    S.addLoc(CCValAssign::getMem(ValNo, ValVT, Offset, MVT::i64,
-                                 CCValAssign::Indirect));
+    AddAddress(MCPhysReg(), Offset);
     return false;
   }
   if (ValVT != MVT::i32 && ValVT != MVT::i64 && ValVT != MVT::f32 &&
@@ -146,7 +176,10 @@ bool llvm::CC_Bedrock(unsigned ValNo, MVT ValVT, MVT LocVT,
     Used = Registers.size();
   }
 
-  unsigned Bytes = ValVT.getStoreSize();
+  // The parts of a value are together in its slot. A half is in a register that
+  // has the type of a float.
+  bool IsHalf = OrigTy && OrigTy->isHalfTy();
+  unsigned Bytes = IsHalf ? 2 : unsigned(ValVT.getStoreSize());
   int64_t Offset =
       S.AllocateStack(alignTo(Parts * Bytes, BedrockCABI::ArgumentSlot),
                       Align(BedrockCABI::ArgumentSlot));

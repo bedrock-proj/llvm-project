@@ -3462,12 +3462,16 @@ void CodeGenFunction::EmitFunctionProlog(const CGFunctionInfo &FI,
         assert(NumIRArgs == 1);
         auto AI = Fn->getArg(FirstIRArg);
         AI->setName(Arg->getName() + ".coerce");
-        CreateCoercedStore(
-            AI, Ptr,
-            llvm::TypeSize::getFixed(
-                getContext().getTypeSizeInChars(Ty).getQuantity() -
-                ArgI.getDirectOffset()),
-            /*DstIsVolatile=*/false);
+        // The C type of a tuple of scalable vectors has no size.
+        if (AI->getType()->isScalableTy())
+          Builder.CreateStore(AI, Ptr);
+        else
+          CreateCoercedStore(
+              AI, Ptr,
+              llvm::TypeSize::getFixed(
+                  getContext().getTypeSizeInChars(Ty).getQuantity() -
+                  ArgI.getDirectOffset()),
+              /*DstIsVolatile=*/false);
       }
 
       // Match to what EmitParmDecl is expecting for this type.

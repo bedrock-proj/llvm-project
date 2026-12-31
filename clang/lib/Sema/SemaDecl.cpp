@@ -8903,8 +8903,10 @@ static CharUnits getBedrockAtomicObjectAlignment(ASTContext &Context,
 
   CharUnits Required = CharUnits::Zero();
   for (const FieldDecl *FD : RD->fields())
-    Required = std::max(
-        Required, getBedrockAtomicObjectAlignment(Context, FD->getType()));
+    // The type of an invalid field can be the record itself.
+    if (!FD->isInvalidDecl())
+      Required = std::max(
+          Required, getBedrockAtomicObjectAlignment(Context, FD->getType()));
   return Required;
 }
 
@@ -9225,6 +9227,17 @@ void Sema::CheckVariableDeclarationType(VarDecl *NewVD) {
     Context.getFunctionFeatureMap(CallerFeatureMap, FD);
     if (ARM().checkSVETypeSupport(T, NewVD->getLocation(), FD,
                                   CallerFeatureMap)) {
+      NewVD->setInvalidDecl();
+      return;
+    }
+  }
+
+  if (T->isBedrockSizelessBuiltinType() && isa<FunctionDecl>(CurContext)) {
+    llvm::StringMap<bool> CallerFeatureMap;
+    Context.getFunctionFeatureMap(CallerFeatureMap,
+                                  cast<FunctionDecl>(CurContext));
+    if (!CallerFeatureMap.lookup("vector")) {
+      Diag(NewVD->getLocation(), diag::err_bedrock_type_needs_vector) << T;
       NewVD->setInvalidDecl();
       return;
     }

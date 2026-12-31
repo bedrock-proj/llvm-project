@@ -31,6 +31,12 @@ public:
                            unsigned FIOperandNum,
                            RegScavenger *RS) const override;
   Register getFrameRegister(const MachineFunction &MF) const override;
+  void getOffsetOpcodes(const StackOffset &Offset,
+                        SmallVectorImpl<uint64_t> &Ops) const override;
+
+  /// The DWARF number of VSTATUS. Bits 2 to 0 of the register are VLEN, and
+  /// vscale is 1 shifted left by it.
+  static constexpr unsigned DwarfVSTATUS = 176;
 };
 
 } // namespace llvm

@@ -1382,6 +1382,12 @@ void ASTContext::InitBuiltinTypes(const TargetInfo &Target,
 #include "clang/Basic/RISCVVTypes.def"
   }
 
+  if (Target.hasBedrockVTypes()) {
+#define BEDROCK_TYPE(Name, Id, SingletonId)                                    \
+  InitBuiltinType(SingletonId, BuiltinType::Id);
+#include "clang/Basic/BedrockVTypes.def"
+  }
+
   if (Target.getTriple().isWasm() && Target.hasFeature("reference-types")) {
 #define WASM_TYPE(Name, Id, SingletonId)                                       \
   InitBuiltinType(SingletonId, BuiltinType::Id);
@@ -2307,6 +2313,12 @@ TypeInfo ASTContext::getTypeInfoImpl(const Type *T) const {
     Align = 8;                                                                 \
     break;
 #include "clang/Basic/RISCVVTypes.def"
+#define BEDROCK_TYPE(Name, Id, SingletonId)                                    \
+  case BuiltinType::Id:                                                        \
+    Width = 0;                                                                 \
+    Align = 128;                                                               \
+    break;
+#include "clang/Basic/BedrockVTypes.def"
 #define WASM_TYPE(Name, Id, SingletonId)                                       \
   case BuiltinType::Id:                                                        \
     Width = 0;                                                                 \
@@ -3464,6 +3476,8 @@ static void encodeTypeForFunctionPointerAuth(const ASTContext &Ctx,
 #define AMDGPU_TYPE(Name, Id, SingletonId, Width, Align) case BuiltinType::Id:
 #include "clang/Basic/AMDGPUTypes.def"
     case BuiltinType::WasmExternRef:
+#define BEDROCK_TYPE(Name, Id, SingletonId) case BuiltinType::Id:
+#include "clang/Basic/BedrockVTypes.def"
 #define RVV_TYPE(Name, Id, SingletonId) case BuiltinType::Id:
 #include "clang/Basic/RISCVVTypes.def"
       llvm_unreachable("not yet implemented");
@@ -4481,6 +4495,19 @@ ASTContext::getBuiltinVectorTypeInfo(const BuiltinType *Ty) const {
   case BuiltinType::Id:                                                        \
     return {BoolTy, llvm::ElementCount::getScalable(NumEls), 1};
 #include "clang/Basic/RISCVVTypes.def"
+#define BEDROCK_VECTOR_TYPE_INT(Name, Id, SingletonId, NumEls, ElBits, NF,     \
+                                IsSigned)                                      \
+  case BuiltinType::Id:                                                        \
+    return {getIntTypeForBitwidth(ElBits, IsSigned),                           \
+            llvm::ElementCount::getScalable(NumEls), NF};
+#define BEDROCK_VECTOR_TYPE_FLOAT(Name, Id, SingletonId, NumEls, ElBits, NF)   \
+  case BuiltinType::Id:                                                        \
+    return {ElBits == 16 ? Float16Ty : (ElBits == 32 ? FloatTy : DoubleTy),    \
+            llvm::ElementCount::getScalable(NumEls), NF};
+#define BEDROCK_PREDICATE_TYPE(Name, Id, SingletonId, NumEls)                  \
+  case BuiltinType::Id:                                                        \
+    return {BoolTy, llvm::ElementCount::getScalable(NumEls), 1};
+#include "clang/Basic/BedrockVTypes.def"
   }
 }
 
@@ -4555,6 +4582,22 @@ QualType ASTContext::getScalableVectorType(QualType EltTy, unsigned NumElts,
   if (EltTy->isBooleanType() && NumElts == NumEls)                             \
     return ScalableVecTyMap[K] = SingletonId;
 #include "clang/Basic/RISCVVTypes.def"
+  } else if (Target->hasBedrockVTypes()) {
+    uint64_t EltTySize = getTypeSize(EltTy);
+#define BEDROCK_VECTOR_TYPE_INT(Name, Id, SingletonId, NumEls, ElBits, NF,     \
+                                IsSigned)                                      \
+  if (!EltTy->isBooleanType() && EltTy->hasIntegerRepresentation() &&          \
+      EltTy->hasSignedIntegerRepresentation() == IsSigned &&                   \
+      EltTySize == ElBits && NumElts == NumEls && NumFields == NF)             \
+    return ScalableVecTyMap[K] = SingletonId;
+#define BEDROCK_VECTOR_TYPE_FLOAT(Name, Id, SingletonId, NumEls, ElBits, NF)   \
+  if (EltTy->hasFloatingRepresentation() && !EltTy->isBFloat16Type() &&        \
+      EltTySize == ElBits && NumElts == NumEls && NumFields == NF)             \
+    return ScalableVecTyMap[K] = SingletonId;
+#define BEDROCK_PREDICATE_TYPE(Name, Id, SingletonId, NumEls)                  \
+  if (EltTy->isBooleanType() && NumElts == NumEls && NumFields == 1)           \
+    return ScalableVecTyMap[K] = SingletonId;
+#include "clang/Basic/BedrockVTypes.def"
   }
   return QualType();
 }
@@ -9106,6 +9149,8 @@ static char getObjCEncodingForPrimitiveType(const ASTContext *C,
 #define SVE_TYPE(Name, Id, SingletonId) \
     case BuiltinType::Id:
 #include "clang/Basic/AArch64ACLETypes.def"
+#define BEDROCK_TYPE(Name, Id, SingletonId) case BuiltinType::Id:
+#include "clang/Basic/BedrockVTypes.def"
 #define RVV_TYPE(Name, Id, SingletonId) case BuiltinType::Id:
 #include "clang/Basic/RISCVVTypes.def"
 #define WASM_TYPE(Name, Id, SingletonId) case BuiltinType::Id:
@@ -12560,6 +12605,17 @@ static QualType DecodeTypeFromStr(const char *&Str, const ASTContext &Context,
     }
     case 'r': {
       Type = Context.HLSLResourceTy;
+      break;
+    }
+    case 'v': {
+      // A tuple of the vectors whose type follows.
+      unsigned NumVectors = *Str++ - '0';
+      QualType VectorType =
+          DecodeTypeFromStr(Str, Context, Error, RequiresICE, false);
+      ASTContext::BuiltinVectorTypeInfo Info = Context.getBuiltinVectorTypeInfo(
+          VectorType->castAs<BuiltinType>());
+      Type = Context.getScalableVectorType(
+          Info.ElementType, Info.EC.getKnownMinValue(), NumVectors);
       break;
     }
     default:

@@ -7339,6 +7339,8 @@ def err_atomic_specifier_bad_type
             "%select{incomplete |array |function |reference |atomic |qualified "
             "|sizeless ||integer |}0type "
             "%1 %select{|||||||which is not trivially copyable||in C23}0">;
+def err_bedrock_type_needs_vector
+    : Error<"type %0 needs the VECTOR extension of Bedrock">;
 def err_bedrock_wide_atomic_type
     : Error<"bedrock atomic object type %0 is wider than 64 bits">;
 def err_bedrock_invalid_atomic_type

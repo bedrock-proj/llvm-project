@@ -278,6 +278,9 @@ protected:
   unsigned HasRISCVVTypes : 1;
 
   LLVM_PREFERRED_TYPE(bool)
+  unsigned HasBedrockVTypes : 1;
+
+  LLVM_PREFERRED_TYPE(bool)
   unsigned AllowAMDGPUUnsafeFPAtomics : 1;
 
   LLVM_PREFERRED_TYPE(bool)
@@ -1081,6 +1084,10 @@ public:
   /// Returns whether or not the RISC-V V built-in types are
   /// available on this target.
   bool hasRISCVVTypes() const { return HasRISCVVTypes; }
+
+  /// Returns whether the scalable types of the Bedrock C target interface are
+  /// available on this target.
+  bool hasBedrockVTypes() const { return HasBedrockVTypes; }
 
   /// For ARM targets returns a mask defining which coprocessors are configured
   /// as Custom Datapath.

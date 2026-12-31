@@ -559,6 +559,12 @@ void Sema::Initialize() {
 #include "clang/Basic/RISCVVTypes.def"
   }
 
+  if (Context.getTargetInfo().hasBedrockVTypes()) {
+#define BEDROCK_TYPE(Name, Id, SingletonId)                                    \
+  addImplicitTypedef(Name, Context.SingletonId);
+#include "clang/Basic/BedrockVTypes.def"
+  }
+
   if (Context.getTargetInfo().getTriple().isWasm() &&
       Context.getTargetInfo().hasFeature("reference-types")) {
 #define WASM_TYPE(Name, Id, SingletonId)                                       \
@@ -2254,6 +2260,15 @@ void Sema::checkTypeSupport(QualType Ty, SourceLocation Loc, ValueDecl *D) {
       llvm::StringMap<bool> CallerFeatureMap;
       Context.getFunctionFeatureMap(CallerFeatureMap, FD);
       RISCV().checkRVVTypeSupport(Ty, Loc, D, CallerFeatureMap);
+    }
+
+    // The scalable types of Bedrock are in registers of the VECTOR extension.
+    if (Ty->isBedrockSizelessBuiltinType() && FD) {
+      llvm::StringMap<bool> CallerFeatureMap;
+      Context.getFunctionFeatureMap(CallerFeatureMap, FD);
+      if (!CallerFeatureMap.lookup("vector"))
+        Diag(D ? D->getLocation() : Loc, diag::err_bedrock_type_needs_vector)
+            << Ty;
     }
 
     // Don't allow SVE types in functions without a SVE target.

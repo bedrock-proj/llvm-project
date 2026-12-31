@@ -107,6 +107,8 @@ enum ActionType {
   GenArmCdeBuiltinSema,
   GenArmCdeBuiltinCG,
   GenArmCdeBuiltinAliases,
+  GenBedrockVectorHeader,
+  GenBedrockVectorBuiltins,
   GenRISCVVectorHeader,
   GenRISCVVectorBuiltins,
   GenRISCVVectorBuiltinCG,
@@ -316,6 +318,10 @@ cl::opt<ActionType> Action(
                    "Generate ARM CDE builtin code-generator for clang"),
         clEnumValN(GenArmCdeBuiltinAliases, "gen-arm-cde-builtin-aliases",
                    "Generate list of valid ARM CDE builtin aliases for clang"),
+        clEnumValN(GenBedrockVectorHeader, "gen-bedrock-vector-header",
+                   "Generate bedrockvectorintrin.h for clang"),
+        clEnumValN(GenBedrockVectorBuiltins, "gen-bedrock-vector-builtins",
+                   "Generate the vector builtins of Bedrock for clang"),
         clEnumValN(GenRISCVVectorHeader, "gen-riscv-vector-header",
                    "Generate riscv_vector.h for clang"),
         clEnumValN(GenRISCVVectorBuiltins, "gen-riscv-vector-builtins",
@@ -614,6 +620,12 @@ bool ClangTableGenMain(raw_ostream &OS, const RecordKeeper &Records) {
     break;
   case GenArmCdeBuiltinAliases:
     EmitCdeBuiltinAliases(Records, OS);
+    break;
+  case GenBedrockVectorHeader:
+    EmitBedrockVectorHeader(Records, OS);
+    break;
+  case GenBedrockVectorBuiltins:
+    EmitBedrockVectorBuiltins(Records, OS);
     break;
   case GenRISCVVectorHeader:
     EmitRVVHeader(Records, OS);

@@ -2568,7 +2568,8 @@ bool Type::isWebAssemblyTableType() const {
 bool Type::isSizelessType() const { return isSizelessBuiltinType(); }
 
 bool Type::isSizelessVectorType() const {
-  return isSVESizelessBuiltinType() || isRVVSizelessBuiltinType();
+  return isSVESizelessBuiltinType() || isRVVSizelessBuiltinType() ||
+         isBedrockSizelessBuiltinType();
 }
 
 bool Type::isSVESizelessBuiltinType() const {
@@ -2597,6 +2598,19 @@ bool Type::isRVVSizelessBuiltinType() const {
     switch (BT->getKind()) {
 #define RVV_TYPE(Name, Id, SingletonId) case BuiltinType::Id:
 #include "clang/Basic/RISCVVTypes.def"
+      return true;
+    default:
+      return false;
+    }
+  }
+  return false;
+}
+
+bool Type::isBedrockSizelessBuiltinType() const {
+  if (const BuiltinType *BT = getAs<BuiltinType>()) {
+    switch (BT->getKind()) {
+#define BEDROCK_TYPE(Name, Id, SingletonId) case BuiltinType::Id:
+#include "clang/Basic/BedrockVTypes.def"
       return true;
     default:
       return false;
@@ -2634,7 +2648,9 @@ bool Type::isSveVLSBuiltinType() const {
 
 QualType Type::getSizelessVectorEltType(const ASTContext &Ctx) const {
   assert(isSizelessVectorType() && "Must be sizeless vector type");
-  // Currently supports SVE and RVV
+  if (isBedrockSizelessBuiltinType())
+    return Ctx.getBuiltinVectorTypeInfo(castAs<BuiltinType>()).ElementType;
+
   if (isSVESizelessBuiltinType())
     return getSveEltType(Ctx);
 
@@ -3525,6 +3541,10 @@ StringRef BuiltinType::getName(const PrintingPolicy &Policy) const {
   case Id:                                                                     \
     return #Name;
 #include "clang/Basic/PPCTypes.def"
+#define BEDROCK_TYPE(Name, Id, SingletonId)                                    \
+  case Id:                                                                     \
+    return Name;
+#include "clang/Basic/BedrockVTypes.def"
 #define RVV_TYPE(Name, Id, SingletonId)                                        \
   case Id:                                                                     \
     return Name;
@@ -5109,6 +5129,8 @@ bool Type::canHaveNullability(bool ResultIfUnknown) const {
 #include "clang/Basic/AArch64ACLETypes.def"
 #define PPC_VECTOR_TYPE(Name, Id, Size) case BuiltinType::Id:
 #include "clang/Basic/PPCTypes.def"
+#define BEDROCK_TYPE(Name, Id, SingletonId) case BuiltinType::Id:
+#include "clang/Basic/BedrockVTypes.def"
 #define RVV_TYPE(Name, Id, SingletonId) case BuiltinType::Id:
 #include "clang/Basic/RISCVVTypes.def"
 #define WASM_TYPE(Name, Id, SingletonId) case BuiltinType::Id:

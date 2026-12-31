@@ -48,9 +48,12 @@ BedrockTargetLowering::BedrockTargetLowering(const TargetMachine &TM,
     for (MVT VT : {MVT::nxv16i1, MVT::nxv8i1, MVT::nxv4i1, MVT::nxv2i1})
       addRegisterClass(VT, &Bedrock::PRRegClass);
   }
-  if (STI.hasVECTORFP())
-    for (MVT VT : {MVT::nxv4f32, MVT::nxv2f64, MVT::nxv2f32})
+  // Without VECTORFP these only move.
+  if (STI.hasVECTOR())
+    for (MVT VT : {MVT::nxv8f16, MVT::nxv4f32, MVT::nxv2f64})
       addRegisterClass(VT, &Bedrock::VRRegClass);
+  if (STI.hasVECTORFP())
+    addRegisterClass(MVT::nxv2f32, &Bedrock::VRRegClass);
   computeRegisterProperties(STI.getRegisterInfo());
   setStackPointerRegisterToSaveRestore(Bedrock::SP);
   setBooleanContents(ZeroOrOneBooleanContent);
@@ -207,8 +210,8 @@ void BedrockTargetLowering::setVectorActions() {
     setOperationAction({ISD::SIGN_EXTEND, ISD::ZERO_EXTEND, ISD::ANY_EXTEND},
                        VT, Custom);
   }
-  setTargetDAGCombine(
-      {ISD::AND, ISD::INTRINSIC_W_CHAIN, ISD::INTRINSIC_VOID});
+  setTargetDAGCombine({ISD::AND, ISD::INTRINSIC_W_CHAIN, ISD::INTRINSIC_VOID,
+                       ISD::SPLAT_VECTOR});
   // The type is that of the elements that the extension starts from.
   setOperationAction(ISD::SIGN_EXTEND_INREG,
                      {MVT::nxv8i8, MVT::nxv4i8, MVT::nxv4i16, MVT::nxv2i8,
@@ -217,6 +220,21 @@ void BedrockTargetLowering::setVectorActions() {
   // A half of a vector, whose elements the type legalizer makes wider.
   setOperationAction({ISD::EXTRACT_SUBVECTOR, ISD::CONCAT_VECTORS},
                      {MVT::nxv8i8, MVT::nxv4i16, MVT::nxv2i32}, Custom);
+
+  // A vector of a type that only moves is a vector of integers.
+  auto OnlyMoves = [&](MVT VT) {
+    for (unsigned Op = 0; Op != ISD::BUILTIN_OP_END; ++Op)
+      setOperationAction(Op, VT, Expand);
+    setOperationAction({ISD::BITCAST, ISD::UNDEF, ISD::POISON, ISD::FREEZE}, VT,
+                       Legal);
+    for (unsigned Op : {ISD::LOAD, ISD::STORE, ISD::SELECT, ISD::VSELECT})
+      setOperationPromotedToType(Op, VT, VT.changeVectorElementTypeToInteger());
+  };
+  OnlyMoves(MVT::nxv8f16);
+  if (!Subtarget.hasVECTORFP()) {
+    OnlyMoves(MVT::nxv4f32);
+    OnlyMoves(MVT::nxv2f64);
+  }
 
   if (Subtarget.hasVECTORFP()) {
     for (MVT VT : Floats) {
@@ -702,6 +720,9 @@ static BedrockMC::CondCode orderFloatOperands(SDValue &LHS, SDValue &RHS,
 
 /// Whether each bit of a predicate that is not at an element of its type is 0.
 static bool hasOnlyElementBits(SDValue V) {
+  // Each bit is an element.
+  if (V.getValueType() == MVT::nxv16i1)
+    return true;
   switch (V.getOpcode()) {
   case ISD::SETCC: {
     // Each element of this type is the low half of a container, and a
@@ -1693,6 +1714,21 @@ static SDValue combineIntrinsic(SDNode *N, SelectionDAG &DAG) {
         cast<MemSDNode>(N), DL, DAG);
     return DAG.getMergeValues({Value, Chain}, DL);
   }
+  case Intrinsic::bedrock_gather_address: {
+    auto [Value, Chain] = gatherElements(
+        N->getValueType(0),
+        {BedrockISD::GATHER_ADDRESS, DAG.getConstant(0, DL, MVT::i64),
+         N->getOperand(2)},
+        N->getOperand(3), N->getOperand(4), N->getOperand(0),
+        cast<MemSDNode>(N), DL, DAG);
+    return DAG.getMergeValues({Value, Chain}, DL);
+  }
+  case Intrinsic::bedrock_scatter_address:
+    return scatterElements(N->getOperand(2),
+                           {BedrockISD::SCATTER_ADDRESS,
+                            DAG.getConstant(0, DL, MVT::i64), N->getOperand(3)},
+                           N->getOperand(4), N->getOperand(0),
+                           cast<MemSDNode>(N), DL, DAG);
   case Intrinsic::bedrock_scatter_stride:
     return scatterElements(
         N->getOperand(2),
@@ -1728,9 +1764,11 @@ bool BedrockTargetLowering::getTgtMemIntrinsic(IntrinsicInfo &Info,
     return true;
   }
   bool IsScatter = Intrinsic == Intrinsic::bedrock_scatter_stride ||
-                   Intrinsic == Intrinsic::bedrock_scatter_index;
+                   Intrinsic == Intrinsic::bedrock_scatter_index ||
+                   Intrinsic == Intrinsic::bedrock_scatter_address;
   if (!IsScatter && Intrinsic != Intrinsic::bedrock_gather_stride &&
-      Intrinsic != Intrinsic::bedrock_gather_index)
+      Intrinsic != Intrinsic::bedrock_gather_index &&
+      Intrinsic != Intrinsic::bedrock_gather_address)
     return false;
   Type *Ty = IsScatter ? I.getArgOperand(0)->getType() : I.getType();
   Info.opc = IsScatter ? ISD::INTRINSIC_VOID : ISD::INTRINSIC_W_CHAIN;
@@ -1797,6 +1835,28 @@ bool BedrockTargetLowering::lowerInterleaveIntrinsicToStore(
   return true;
 }
 
+/// The low bit of the complement of a condition is the inverse condition. The
+/// numbers of the two differ in the low bit.
+static SDValue combineInvertedCondition(SDNode *N, SelectionDAG &DAG) {
+  SDValue Not = N->getOperand(0);
+  if (Not.getOpcode() == ISD::ANY_EXTEND)
+    Not = Not.getOperand(0);
+  if (!isOneConstant(N->getOperand(1)) || Not.getOpcode() != ISD::XOR ||
+      !isa<ConstantSDNode>(Not.getOperand(1)) ||
+      !(Not.getConstantOperandAPInt(1)[0]))
+    return SDValue();
+  SDValue Condition = Not.getOperand(0);
+  if (Condition.getOpcode() != BedrockISD::SETCC || !Condition.hasOneUse())
+    return SDValue();
+  SDLoc DL(N);
+  SDValue Inverse = DAG.getNode(
+      BedrockISD::SETCC, DL, Condition.getValueType(),
+      DAG.getTargetConstant(Condition.getConstantOperandVal(0) ^ 1, DL,
+                            MVT::i32),
+      Condition.getOperand(1));
+  return DAG.getZExtOrTrunc(Inverse, DL, N->getValueType(0));
+}
+
 /// The elements of a zip with zeros already have zeros in their upper halves.
 static SDValue combineVectorAnd(SDNode *N) {
   SDValue Value = N->getOperand(0);
@@ -1820,10 +1880,23 @@ SDValue BedrockTargetLowering::PerformDAGCombine(SDNode *N,
                                                  DAGCombinerInfo &DCI) const {
   switch (N->getOpcode()) {
   case ISD::AND:
+    if (SDValue Inverse = combineInvertedCondition(N, DCI.DAG))
+      return Inverse;
     return combineVectorAnd(N);
   case ISD::INTRINSIC_W_CHAIN:
   case ISD::INTRINSIC_VOID:
     return combineIntrinsic(N, DCI.DAG);
+  // The zero of a type that only moves is that of the integers.
+  case ISD::SPLAT_VECTOR: {
+    MVT VT = N->getSimpleValueType(0);
+    auto *Zero = dyn_cast<ConstantFPSDNode>(N->getOperand(0));
+    if (!Zero || !Zero->getValueAPF().isPosZero() ||
+        (VT != MVT::nxv8f16 && Subtarget.hasVECTORFP()) || !isTypeLegal(VT))
+      return SDValue();
+    return DCI.DAG.getBitcast(
+        VT, DCI.DAG.getConstant(0, SDLoc(N),
+                                VT.changeVectorElementTypeToInteger()));
+  }
   default:
     return SDValue();
   }
@@ -2047,6 +2120,11 @@ static SDValue toLocation(SDValue Value, const CCValAssign &VA, const SDLoc &DL,
   }
 }
 
+/// If another vector of the same tuple follows an argument.
+static bool hasNextVector(ISD::ArgFlagsTy Flags) {
+  return Flags.isInConsecutiveRegs() && !Flags.isInConsecutiveRegsLast();
+}
+
 /// The type of a scalable value in memory for a call.
 static EVT getScalableObjectType(EVT VT) {
   return VT.getVectorElementType() == MVT::i1 ? EVT(MVT::nxv16i1) : VT;
@@ -2062,6 +2140,48 @@ static SDValue changePredicateType(SDValue Value, EVT VT, const SDLoc &DL,
                          DAG.getTargetConstant(Bedrock::PRRegClassID, DL,
                                                MVT::i32)),
       0);
+}
+
+bool BedrockTargetLowering::functionArgumentNeedsConsecutiveRegisters(
+    Type *Ty, CallingConv::ID CC, bool IsVarArg, const DataLayout &DL) const {
+  return isVectorTuple(Ty);
+}
+
+// A half is in the low bits of a floating-point register, as it is.
+MVT BedrockTargetLowering::getRegisterTypeForCallingConv(LLVMContext &Context,
+                                                         CallingConv::ID CC,
+                                                         EVT VT) const {
+  if (VT == MVT::f16)
+    return MVT::f32;
+  return TargetLowering::getRegisterTypeForCallingConv(Context, CC, VT);
+}
+
+unsigned BedrockTargetLowering::getNumRegistersForCallingConv(
+    LLVMContext &Context, CallingConv::ID CC, EVT VT) const {
+  if (VT == MVT::f16)
+    return 1;
+  return TargetLowering::getNumRegistersForCallingConv(Context, CC, VT);
+}
+
+bool BedrockTargetLowering::splitValueIntoRegisterParts(
+    SelectionDAG &DAG, const SDLoc &DL, SDValue Val, SDValue *Parts,
+    unsigned NumParts, MVT PartVT, std::optional<CallingConv::ID> CC) const {
+  if (!CC || Val.getValueType() != MVT::f16 || PartVT != MVT::f32)
+    return false;
+  SDValue Bits = DAG.getNode(ISD::ANY_EXTEND, DL, MVT::i32,
+                             DAG.getBitcast(MVT::i16, Val));
+  Parts[0] = DAG.getBitcast(MVT::f32, Bits);
+  return true;
+}
+
+SDValue BedrockTargetLowering::joinRegisterPartsIntoValue(
+    SelectionDAG &DAG, const SDLoc &DL, const SDValue *Parts, unsigned NumParts,
+    MVT PartVT, EVT ValueVT, std::optional<CallingConv::ID> CC) const {
+  if (!CC || ValueVT != MVT::f16 || PartVT != MVT::f32)
+    return SDValue();
+  SDValue Bits = DAG.getNode(ISD::TRUNCATE, DL, MVT::i16,
+                             DAG.getBitcast(MVT::i32, Parts[0]));
+  return DAG.getBitcast(MVT::f16, Bits);
 }
 
 static void checkCallingConv(CallingConv::ID CallConv) {
@@ -2083,8 +2203,21 @@ SDValue BedrockTargetLowering::LowerFormalArguments(
   CCInfo.AnalyzeFormalArguments(Ins, CC_Bedrock);
 
   SmallVector<SDValue, 8> Chains{Chain};
+  // The address of the last vector, when more of its tuple follow in memory.
+  SDValue TupleAddress;
   for (const CCValAssign &VA : Locations) {
     SDValue Value;
+    bool HasNext = hasNextVector(Ins[VA.getValNo()].Flags);
+    if (TupleAddress) {
+      SDValue Address = DAG.getMemBasePlusOffset(
+          TupleAddress, TypeSize::getScalable(16), DL);
+      TupleAddress = HasNext ? Address : SDValue();
+      Value = DAG.getLoad(VA.getValVT(), DL, Chain, Address,
+                          MachinePointerInfo(), Align(16));
+      Chains.push_back(Value.getValue(1));
+      InVals.push_back(Value);
+      continue;
+    }
     if (VA.isRegLoc()) {
       Register Reg =
           MF.addLiveIn(VA.getLocReg(), getRegClassFor(VA.getLocVT()));
@@ -2105,6 +2238,7 @@ SDValue BedrockTargetLowering::LowerFormalArguments(
     if (VA.getLocInfo() == CCValAssign::Indirect) {
       // The object of a shorter predicate has all the bits of the register.
       EVT ObjectVT = getScalableObjectType(VA.getValVT());
+      TupleAddress = HasNext ? Value : SDValue();
       Value = DAG.getLoad(ObjectVT, DL, Value.getValue(1), Value,
                           MachinePointerInfo(), Align(16));
       Chains.push_back(Value.getValue(1));
@@ -2223,12 +2357,28 @@ BedrockTargetLowering::LowerCall(CallLoweringInfo &CLI,
   }
 
   // A vector with no register goes to memory, and its address is the argument.
+  // The copy has all the vectors of a tuple, whose first has the address.
+  SDValue TupleAddress;
   for (auto [VA, Value] : zip_equal(Locations, CLI.OutVals)) {
     if (VA.getLocInfo() != CCValAssign::Indirect)
       continue;
+    bool HasNext = hasNextVector(CLI.Outs[VA.getValNo()].Flags);
+    if (TupleAddress) {
+      SDValue Address = DAG.getMemBasePlusOffset(
+          TupleAddress, TypeSize::getScalable(16), DL);
+      TupleAddress = HasNext ? Address : SDValue();
+      Chain = DAG.getStore(Chain, DL, Value, Address, MachinePointerInfo(),
+                           Align(16));
+      Value = SDValue();
+      continue;
+    }
     EVT ObjectVT = getScalableObjectType(VA.getValVT());
-    SDValue Copy = DAG.CreateStackTemporary(TypeSize::getScalable(16),
+    unsigned Parts = 1;
+    while (hasNextVector(CLI.Outs[VA.getValNo() + Parts - 1].Flags))
+      ++Parts;
+    SDValue Copy = DAG.CreateStackTemporary(TypeSize::getScalable(16 * Parts),
                                             Align(16));
+    TupleAddress = HasNext ? Copy : SDValue();
     int FI = cast<FrameIndexSDNode>(Copy)->getIndex();
     Chain = DAG.getStore(Chain, DL,
                          changePredicateType(Value, ObjectVT, DL, DAG), Copy,
@@ -2246,6 +2396,8 @@ BedrockTargetLowering::LowerCall(CallLoweringInfo &CLI,
   // handler can see.
   SmallVector<std::pair<MCRegister, SDValue>, 8> Registers;
   for (const auto &[VA, Value] : reverse(zip_equal(Locations, CLI.OutVals))) {
+    if (!Value)
+      continue;
     SDValue Located = toLocation(Value, VA, DL, DAG);
     if (VA.isRegLoc()) {
       Registers.emplace_back(VA.getLocReg(), Located);
@@ -2256,9 +2408,16 @@ BedrockTargetLowering::LowerCall(CallLoweringInfo &CLI,
     SDValue Address =
         DAG.getNode(BedrockISD::SP_OFFSET, DL, MVT::i64,
                     DAG.getTargetConstant(Offset, DL, MVT::i64));
-    Chain = DAG.getStore(Chain, DL, Located, Address,
-                         MachinePointerInfo::getStack(MF, Offset),
-                         MaybeAlign(), MachineMemOperand::MOVolatile);
+    // The other bits of the register of a half are not a part of the argument.
+    if (CLI.Outs[VA.getValNo()].ArgVT == MVT::f16)
+      Chain = DAG.getTruncStore(Chain, DL, DAG.getBitcast(MVT::i32, Located),
+                                Address, MachinePointerInfo::getStack(MF, Offset),
+                                MVT::i16, MaybeAlign(),
+                                MachineMemOperand::MOVolatile);
+    else
+      Chain = DAG.getStore(Chain, DL, Located, Address,
+                           MachinePointerInfo::getStack(MF, Offset),
+                           MaybeAlign(), MachineMemOperand::MOVolatile);
   }
 
   // A symbol that the call can reach is in the instruction.

@@ -165,13 +165,12 @@ define <vscale x 8 x i32> @load2_i32_wide(ptr %p, <vscale x 8 x i1> %m) {
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
 ; CHECK-NEXT:    punpkhi.w p0, p1
-; CHECK-NEXT:    mov 1, r2
-; CHECK-NEXT:    vmovuzip.l p1, [ds:r1 + r2 * 2 * vbytes], vpair0
+; CHECK-NEXT:    mov 1, r1
+; CHECK-NEXT:    vmovuzip.l p1, [ds:r0 + r1 * 2 * vbytes], vpair1
 ; CHECK-NEXT:    punpklo.w p0, p0
-; CHECK-NEXT:    vmovuzip.l p0, [r1], vpair1
-; CHECK-NEXT:    ptrue.b p0
-; CHECK-NEXT:    vmov.l p0, v1, [ds:r0 + r2 * vbytes]
-; CHECK-NEXT:    vmov.l p0, v3, [r0]
+; CHECK-NEXT:    vmovuzip.l p0, [r0], vpair0
+; CHECK-NEXT:    vmov v1, v0
+; CHECK-NEXT:    vmov v3, v1
 ; CHECK-NEXT:    ret
   %w = call <vscale x 16 x i1> @llvm.vector.interleave2.nxv16i1(<vscale x 8 x i1> %m, <vscale x 8 x i1> %m)
   %l = call <vscale x 16 x i32> @llvm.masked.load.nxv16i32.p0(ptr align 1 %p, <vscale x 16 x i1> %w, <vscale x 16 x i32> poison)
@@ -358,26 +357,23 @@ define <vscale x 48 x i8> @interleave3(<vscale x 16 x i8> %x, <vscale x 16 x i8>
 ; CHECK-NEXT:    .cfi_offset pc, -8
 ; CHECK-NEXT:    sub.q 8, sp
 ; CHECK-NEXT:    .cfi_def_cfa_offset 16
-; CHECK-NEXT:    mov.q sp, r1
-; CHECK-NEXT:    vecadd.b -3, r1
-; CHECK-NEXT:    mov.q r1, sp
+; CHECK-NEXT:    mov.q sp, r0
+; CHECK-NEXT:    vecadd.b -3, r0
+; CHECK-NEXT:    mov.q r0, sp
 ; CHECK-NEXT:    .cfi_escape 0x0f, 0x0f, 0x80, 0x00, 0x11, 0x10, 0x22, 0x11, 0x30, 0x92, 0xb0, 0x01, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
 ; CHECK-NEXT:    ; kill: def $v2 killed $v2 killed $v0_v1_v2 def $v0_v1_v2
 ; CHECK-NEXT:    ptrue.b p0
 ; CHECK-NEXT:    ; kill: def $v1 killed $v1 killed $v0_v1_v2 def $v0_v1_v2
 ; CHECK-NEXT:    ; kill: def $v0 killed $v0 killed $v0_v1_v2 def $v0_v1_v2
 ; CHECK-NEXT:    vmovzip.b p0, vtrio0, [sp + 8]
-; CHECK-NEXT:    mov 1, r1
-; CHECK-NEXT:    vmovz.b p0, [sp + r1 * vbytes + 8], v0
-; CHECK-NEXT:    mov 2, r2
-; CHECK-NEXT:    vmovz.b p0, [sp + r2 * vbytes + 8], v1
-; CHECK-NEXT:    vmovz.b p0, [sp + 8], v2
-; CHECK-NEXT:    vmov.b p0, v1, [ds:r0 + r2 * vbytes]
-; CHECK-NEXT:    vmov.b p0, v0, [ds:r0 + r1 * vbytes]
-; CHECK-NEXT:    vmov.b p0, v2, [r0]
-; CHECK-NEXT:    mov.q sp, r1
-; CHECK-NEXT:    vecadd.b 3, r1
-; CHECK-NEXT:    mov.q r1, sp
+; CHECK-NEXT:    mov 1, r0
+; CHECK-NEXT:    vmovz.b p0, [sp + r0 * vbytes + 8], v1
+; CHECK-NEXT:    mov 2, r0
+; CHECK-NEXT:    vmovz.b p0, [sp + r0 * vbytes + 8], v2
+; CHECK-NEXT:    vmovz.b p0, [sp + 8], v0
+; CHECK-NEXT:    mov.q sp, r0
+; CHECK-NEXT:    vecadd.b 3, r0
+; CHECK-NEXT:    mov.q r0, sp
 ; CHECK-NEXT:    .cfi_def_cfa sp, 16
 ; CHECK-NEXT:    add.q 8, sp
 ; CHECK-NEXT:    .cfi_def_cfa_offset 8

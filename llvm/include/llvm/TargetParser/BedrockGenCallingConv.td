@@ -9,8 +9,8 @@ def RetCC_Bedrock : CallingConv<[
   CCIfType<[i1, i8, i16, i32], CCPromoteToType<i64>>,
   CCIfType<[i64], CCAssignToReg<[R0, R1]>>,
   CCIfType<[f32, f64], CCAssignToReg<[F0, F1, F2, F3]>>,
-  CCIfType<[nxv16i8, nxv8i16, nxv4i32, nxv2i64, nxv4f32, nxv2f64],
-           CCAssignToReg<[V0]>>,
+  CCIfType<[nxv16i8, nxv8i16, nxv4i32, nxv2i64, nxv8f16, nxv4f32, nxv2f64],
+           CCAssignToReg<[V0, V1, V2, V3]>>,
   CCIfType<[nxv16i1, nxv8i1, nxv4i1, nxv2i1], CCAssignToReg<[P0]>>
 ]>;
 

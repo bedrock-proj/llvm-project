@@ -45,9 +45,15 @@ public:
   unsigned UsedVectorRegisters = 0;
   unsigned UsedPredicateRegisters = 0;
 
+  /// The vectors of the current argument so far.
+  unsigned PendingVectors = 0;
+
   /// Where the parts of the current argument that are left go, last part first.
   SmallVector<CCValAssign, 3> RemainingParts;
 };
+
+/// If a type is a structure of two to four equal vectors.
+bool isVectorTuple(const Type *Ty);
 
 /// A CCAssignFn. State is a BedrockCCState.
 bool CC_Bedrock(unsigned ValNo, MVT ValVT, MVT LocVT,
