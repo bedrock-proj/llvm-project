@@ -47,12 +47,12 @@ private:
                       SmallVectorImpl<MCFixup> &Fixups,
                       const MCSubtargetInfo &STI) const;
 
-  template <unsigned Step>
+  /// A tuple starts at an even register, and its field is half that number.
   uint64_t getTupleField(const MCInst &MI, unsigned OpNo,
                          SmallVectorImpl<MCFixup> &,
                          const MCSubtargetInfo &) const {
     MCRegister Reg = MI.getOperand(OpNo).getReg();
-    return Ctx.getRegisterInfo()->getEncodingValue(Reg) / Step;
+    return Ctx.getRegisterInfo()->getEncodingValue(Reg) / 2;
   }
 
   void addFixup(const MCExpr *Expr, BedrockII::RelocationPlace Place,

@@ -1,0 +1,42 @@
+# RUN: llc -mtriple=bedrock -mattr=+vector -run-pass=postrapseudos %s -o - | FileCheck %s
+#
+# Two tuples can have some of their registers in common. The copy reads each
+# register before it writes it.
+---
+name: up
+body: |
+  bb.0:
+    liveins: $v0_v1_v2_v3
+    ; CHECK-LABEL: name: up
+    ; CHECK: $v5 = VMOV_reg_reg $v3
+    ; CHECK-NEXT: $v4 = VMOV_reg_reg $v2
+    ; CHECK-NEXT: $v3 = VMOV_reg_reg $v1
+    ; CHECK-NEXT: $v2 = VMOV_reg_reg $v0
+    $v2_v3_v4_v5 = COPY $v0_v1_v2_v3
+    RET_ret implicit-def $sp, implicit $sp, implicit $v2_v3_v4_v5
+...
+---
+name: down
+body: |
+  bb.0:
+    liveins: $v2_v3_v4_v5
+    ; CHECK-LABEL: name: down
+    ; CHECK: $v0 = VMOV_reg_reg $v2
+    ; CHECK-NEXT: $v1 = VMOV_reg_reg $v3
+    ; CHECK-NEXT: $v2 = VMOV_reg_reg $v4
+    ; CHECK-NEXT: $v3 = VMOV_reg_reg $v5
+    $v0_v1_v2_v3 = COPY $v2_v3_v4_v5
+    RET_ret implicit-def $sp, implicit $sp, implicit $v0_v1_v2_v3
+...
+---
+name: past_the_last_register
+body: |
+  bb.0:
+    liveins: $v30_v31_v0
+    ; CHECK-LABEL: name: past_the_last_register
+    ; CHECK: $v2 = VMOV_reg_reg $v0
+    ; CHECK-NEXT: $v1 = VMOV_reg_reg $v31
+    ; CHECK-NEXT: $v0 = VMOV_reg_reg $v30
+    $v0_v1_v2 = COPY $v30_v31_v0
+    RET_ret implicit-def $sp, implicit $sp, implicit $v0_v1_v2
+...

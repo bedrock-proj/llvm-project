@@ -48,6 +48,11 @@ BedrockRegisterInfo::getReservedRegs(const MachineFunction &MF) const {
     Reserved.set(BedrockFrameLowering::BasePointer);
   // SPILL_VR and RELOAD_VR set it.
   Reserved.set(Bedrock::P7);
+  // These tuples go from the last preserved registers to the first ones that a
+  // call changes. A function that takes one for a value in V0 would save two
+  // registers. The registers themselves stay free.
+  Reserved.set(Bedrock::V30_V31_V0);
+  Reserved.set(Bedrock::V30_V31_V0_V1);
   return Reserved;
 }
 

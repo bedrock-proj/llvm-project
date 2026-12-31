@@ -44,18 +44,24 @@ void BedrockInstrInfo::copyPhysReg(MachineBasicBlock &MBB,
         .addReg(Src, getKillRegState(KillSrc));
     return;
   }
-  // Two tuples of a class are the same or have no register in common.
+  // Two tuples of a class can have some registers in common. When Dst starts at
+  // a register of Src after the first, the copy goes from the last register.
   for (const TargetRegisterClass *Class :
        {&Bedrock::VRPairRegClass, &Bedrock::VRTrioRegClass,
         &Bedrock::VRQuadRegClass}) {
     if (!Class->contains(Dst, Src))
       continue;
     const TargetRegisterInfo &TRI = getRegisterInfo();
+    SmallVector<unsigned, 4> Indices;
     for (unsigned Index :
          {Bedrock::vsub0, Bedrock::vsub1, Bedrock::vsub2, Bedrock::vsub3})
-      if (MCRegister Part = TRI.getSubReg(Dst, Index))
-        BuildMI(MBB, I, DL, get(Bedrock::VMOV_reg_reg), Part)
-            .addReg(TRI.getSubReg(Src, Index), getKillRegState(KillSrc));
+      if (TRI.getSubReg(Dst, Index))
+        Indices.push_back(Index);
+    if (TRI.regsOverlap(TRI.getSubReg(Dst, Bedrock::vsub0), Src))
+      std::reverse(Indices.begin(), Indices.end());
+    for (unsigned Index : Indices)
+      BuildMI(MBB, I, DL, get(Bedrock::VMOV_reg_reg), TRI.getSubReg(Dst, Index))
+          .addReg(TRI.getSubReg(Src, Index), getKillRegState(KillSrc));
     return;
   }
   // No instruction moves a predicate.

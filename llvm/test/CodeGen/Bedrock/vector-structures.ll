@@ -186,16 +186,16 @@ define void @store3_i32_wide(ptr %p, <vscale x 8 x i32> %x0, <vscale x 8 x i32> 
 ; CHECK-NEXT:  ; %bb.0:
 ; CHECK-NEXT:    .cfi_def_cfa sp, 8
 ; CHECK-NEXT:    .cfi_offset pc, -8
-; CHECK-NEXT:    vmov v5, v10
-; CHECK-NEXT:    vmov v4, v6
+; CHECK-NEXT:    vmov v5, v8
+; CHECK-NEXT:    ; kill: def $v4 killed $v4 killed $v2_v3_v4 def $v2_v3_v4
 ; CHECK-NEXT:    punpkhi.w p0, p1
 ; CHECK-NEXT:    mov 1, r1
-; CHECK-NEXT:    vmov v3, v9
-; CHECK-NEXT:    vmov v1, v8
-; CHECK-NEXT:    vmovzip.l p1, vtrio2, [ds:r0 + r1 * 3 * vbytes]
+; CHECK-NEXT:    vmov v3, v7
+; CHECK-NEXT:    vmov v1, v6
+; CHECK-NEXT:    vmovzip.l p1, vtrio3, [ds:r0 + r1 * 3 * vbytes]
 ; CHECK-NEXT:    punpklo.w p0, p0
-; CHECK-NEXT:    vmov v2, v5
-; CHECK-NEXT:    vmov v0, v4
+; CHECK-NEXT:    vmov v2, v3
+; CHECK-NEXT:    vmov v0, v2
 ; CHECK-NEXT:    vmovzip.l p0, vtrio1, [r0]
 ; CHECK-NEXT:    ret
   %w = call <vscale x 24 x i32> @llvm.vector.interleave3.nxv24i32(<vscale x 8 x i32> %x0, <vscale x 8 x i32> %x1, <vscale x 8 x i32> %x2)
@@ -400,12 +400,12 @@ define <vscale x 4 x i1> @interleave3_i1(<vscale x 4 x i1> %x, <vscale x 4 x i1>
 ; CHECK-NEXT:    .cfi_escape 0x0f, 0x0e, 0x80, 0x00, 0x11, 0x10, 0x22, 0x11, 0x30, 0x92, 0x3b, 0x00, 0x37, 0x1a, 0x24, 0x22 ;
 ; CHECK-NEXT:    vclr v0
 ; CHECK-NEXT:    vdup.l -1!l, v1
-; CHECK-NEXT:    vclr v6
-; CHECK-NEXT:    vmov.l p2, v1, v6
-; CHECK-NEXT:    vclr v5
-; CHECK-NEXT:    vmov.l p1, v1, v5
 ; CHECK-NEXT:    vclr v4
-; CHECK-NEXT:    vmov.l p0, v1, v4
+; CHECK-NEXT:    vmov.l p2, v1, v4
+; CHECK-NEXT:    vclr v3
+; CHECK-NEXT:    vmov.l p1, v1, v3
+; CHECK-NEXT:    vclr v2
+; CHECK-NEXT:    vmov.l p0, v1, v2
 ; CHECK-NEXT:    ptrue.b p0
 ; CHECK-NEXT:    vmovzip.l p0, vtrio1, [sp + 8]
 ; CHECK-NEXT:    mov 1, r0

@@ -69,20 +69,20 @@ def VR : RegisterClass<"Bedrock",
   let Size = 128;
 }
 
-// The tuples of vector registers that one operand names. A trio leaves out the
-// last register of the quad.
+// The tuples of vector registers that one operand names. Each starts at an even
+// register, and V0 follows V31.
 let Namespace = "Bedrock" in
 foreach I = 0-3 in
   def vsub#I : SubRegIndex<128, -1>;
 
-class VRTuples<string name, int count, int step>
+class VRTuples<string name, int count>
     : RegisterTuples<!foreach(I, !range(count), !cast<SubRegIndex>("vsub"#I)),
                      !foreach(I, !range(count),
-                              (add (decimate (rotl VR, I), step))),
-                     !foreach(I, !range(!div(32, step)), name#I)>;
-def VPAIR : VRTuples<"vpair", 2, 2>;
-def VTRIO : VRTuples<"vtrio", 3, 4>;
-def VQUAD : VRTuples<"vquad", 4, 4>;
+                              (add (decimate (rotl VR, I), 2))),
+                     !foreach(I, !range(16), name#I)>;
+def VPAIR : VRTuples<"vpair", 2>;
+def VTRIO : VRTuples<"vtrio", 3>;
+def VQUAD : VRTuples<"vquad", 4>;
 
 class VRTupleClass<VRTuples tuples, int count>
     : RegisterClass<"Bedrock", [untyped], 128, (add tuples)> {

@@ -256,12 +256,12 @@ def FPRPairOp : Operand<i64> {
 }
 
 // The field of a tuple of vectors has the number of the tuple.
-class VRTupleOperand<RegisterClass tuple, int step> : RegisterOperand<tuple> {
-  let EncoderMethod = "getTupleField<"#step#">";
+class VRTupleOperand<RegisterClass tuple> : RegisterOperand<tuple> {
+  let EncoderMethod = "getTupleField";
 }
-def VRPairOp : VRTupleOperand<VRPair, 2>;
-def VRTrioOp : VRTupleOperand<VRTrio, 4>;
-def VRQuadOp : VRTupleOperand<VRQuad, 4>;
+def VRPairOp : VRTupleOperand<VRPair>;
+def VRTrioOp : VRTupleOperand<VRTrio>;
+def VRQuadOp : VRTupleOperand<VRQuad>;
 
 def PRPairAsmOperand : AsmOperandClass {
   let Name = "PRPair";

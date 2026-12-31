@@ -42122,14 +42122,14 @@ def VMOVUZIP_ea_quad_B : BedrockForm<"VMOVUZIP", 5, (outs VRQuadOp:$dst), (ins P
     "vmovuzip.b\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<7> src;
-  bits<3> dst;
+  bits<4> dst;
   let Inst{39-38} = 0b11;
   let Inst{33-22} = 0b111111001011;
   let Inst{21-20} = 0b00;
-  let Inst{19-16} = 0b0100;
+  let Inst{19-16} = 0b0110;
   let Inst{15-12} = govern{3-0};
-  let Inst{11-10} = 0b11;
-  let Inst{9-7} = dst{2-0};
+  let Inst{11} = 0b1;
+  let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
@@ -42140,14 +42140,14 @@ def VMOVUZIP_ea_quad_W : BedrockForm<"VMOVUZIP", 5, (outs VRQuadOp:$dst), (ins P
     "vmovuzip.w\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<7> src;
-  bits<3> dst;
+  bits<4> dst;
   let Inst{39-38} = 0b11;
   let Inst{33-22} = 0b111111001011;
   let Inst{21-20} = 0b01;
-  let Inst{19-16} = 0b0100;
+  let Inst{19-16} = 0b0110;
   let Inst{15-12} = govern{3-0};
-  let Inst{11-10} = 0b11;
-  let Inst{9-7} = dst{2-0};
+  let Inst{11} = 0b1;
+  let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
@@ -42158,14 +42158,14 @@ def VMOVUZIP_ea_quad_L : BedrockForm<"VMOVUZIP", 5, (outs VRQuadOp:$dst), (ins P
     "vmovuzip.l\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<7> src;
-  bits<3> dst;
+  bits<4> dst;
   let Inst{39-38} = 0b11;
   let Inst{33-22} = 0b111111001011;
   let Inst{21-20} = 0b10;
-  let Inst{19-16} = 0b0100;
+  let Inst{19-16} = 0b0110;
   let Inst{15-12} = govern{3-0};
-  let Inst{11-10} = 0b11;
-  let Inst{9-7} = dst{2-0};
+  let Inst{11} = 0b1;
+  let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
@@ -42176,14 +42176,14 @@ def VMOVUZIP_ea_quad_Q : BedrockForm<"VMOVUZIP", 5, (outs VRQuadOp:$dst), (ins P
     "vmovuzip.q\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<7> src;
-  bits<3> dst;
+  bits<4> dst;
   let Inst{39-38} = 0b11;
   let Inst{33-22} = 0b111111001011;
   let Inst{21-20} = 0b11;
-  let Inst{19-16} = 0b0100;
+  let Inst{19-16} = 0b0110;
   let Inst{15-12} = govern{3-0};
-  let Inst{11-10} = 0b11;
-  let Inst{9-7} = dst{2-0};
+  let Inst{11} = 0b1;
+  let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
@@ -42194,14 +42194,14 @@ def VMOVUZIP_ea_trio_B : BedrockForm<"VMOVUZIP", 5, (outs VRTrioOp:$dst), (ins P
     "vmovuzip.b\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<7> src;
-  bits<3> dst;
+  bits<4> dst;
   let Inst{39-38} = 0b11;
   let Inst{33-22} = 0b111111001011;
   let Inst{21-20} = 0b00;
-  let Inst{19-16} = 0b0100;
+  let Inst{19-16} = 0b0110;
   let Inst{15-12} = govern{3-0};
-  let Inst{11-10} = 0b10;
-  let Inst{9-7} = dst{2-0};
+  let Inst{11} = 0b0;
+  let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
@@ -42212,14 +42212,14 @@ def VMOVUZIP_ea_trio_W : BedrockForm<"VMOVUZIP", 5, (outs VRTrioOp:$dst), (ins P
     "vmovuzip.w\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<7> src;
-  bits<3> dst;
+  bits<4> dst;
   let Inst{39-38} = 0b11;
   let Inst{33-22} = 0b111111001011;
   let Inst{21-20} = 0b01;
-  let Inst{19-16} = 0b0100;
+  let Inst{19-16} = 0b0110;
   let Inst{15-12} = govern{3-0};
-  let Inst{11-10} = 0b10;
-  let Inst{9-7} = dst{2-0};
+  let Inst{11} = 0b0;
+  let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
@@ -42230,14 +42230,14 @@ def VMOVUZIP_ea_trio_L : BedrockForm<"VMOVUZIP", 5, (outs VRTrioOp:$dst), (ins P
     "vmovuzip.l\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<7> src;
-  bits<3> dst;
+  bits<4> dst;
   let Inst{39-38} = 0b11;
   let Inst{33-22} = 0b111111001011;
   let Inst{21-20} = 0b10;
-  let Inst{19-16} = 0b0100;
+  let Inst{19-16} = 0b0110;
   let Inst{15-12} = govern{3-0};
-  let Inst{11-10} = 0b10;
-  let Inst{9-7} = dst{2-0};
+  let Inst{11} = 0b0;
+  let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
@@ -42248,14 +42248,14 @@ def VMOVUZIP_ea_trio_Q : BedrockForm<"VMOVUZIP", 5, (outs VRTrioOp:$dst), (ins P
     "vmovuzip.q\t$govern, $src, $dst", ""> {
   bits<4> govern;
   bits<7> src;
-  bits<3> dst;
+  bits<4> dst;
   let Inst{39-38} = 0b11;
   let Inst{33-22} = 0b111111001011;
   let Inst{21-20} = 0b11;
-  let Inst{19-16} = 0b0100;
+  let Inst{19-16} = 0b0110;
   let Inst{15-12} = govern{3-0};
-  let Inst{11-10} = 0b10;
-  let Inst{9-7} = dst{2-0};
+  let Inst{11} = 0b0;
+  let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
   let mayLoad = 1;
@@ -42337,15 +42337,15 @@ def VMOVZIP_pair_ea_Q : BedrockForm<"VMOVZIP", 5, (outs), (ins PR:$govern, VRPai
 def VMOVZIP_quad_ea_B : BedrockForm<"VMOVZIP", 5, (outs), (ins PR:$govern, VRQuadOp:$src, mem_4VBYTES:$dst),
     "vmovzip.b\t$govern, $src, $dst", ""> {
   bits<4> govern;
-  bits<3> src;
+  bits<4> src;
   bits<7> dst;
   let Inst{39-38} = 0b11;
   let Inst{33-22} = 0b111111001011;
   let Inst{21-20} = 0b00;
-  let Inst{19-16} = 0b0101;
+  let Inst{19-16} = 0b0111;
   let Inst{15-12} = govern{3-0};
-  let Inst{11-10} = 0b11;
-  let Inst{9-7} = src{2-0};
+  let Inst{11} = 0b1;
+  let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
@@ -42355,15 +42355,15 @@ def VMOVZIP_quad_ea_B : BedrockForm<"VMOVZIP", 5, (outs), (ins PR:$govern, VRQua
 def VMOVZIP_quad_ea_W : BedrockForm<"VMOVZIP", 5, (outs), (ins PR:$govern, VRQuadOp:$src, mem_4VBYTES:$dst),
     "vmovzip.w\t$govern, $src, $dst", ""> {
   bits<4> govern;
-  bits<3> src;
+  bits<4> src;
   bits<7> dst;
   let Inst{39-38} = 0b11;
   let Inst{33-22} = 0b111111001011;
   let Inst{21-20} = 0b01;
-  let Inst{19-16} = 0b0101;
+  let Inst{19-16} = 0b0111;
   let Inst{15-12} = govern{3-0};
-  let Inst{11-10} = 0b11;
-  let Inst{9-7} = src{2-0};
+  let Inst{11} = 0b1;
+  let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
@@ -42373,15 +42373,15 @@ def VMOVZIP_quad_ea_W : BedrockForm<"VMOVZIP", 5, (outs), (ins PR:$govern, VRQua
 def VMOVZIP_quad_ea_L : BedrockForm<"VMOVZIP", 5, (outs), (ins PR:$govern, VRQuadOp:$src, mem_4VBYTES:$dst),
     "vmovzip.l\t$govern, $src, $dst", ""> {
   bits<4> govern;
-  bits<3> src;
+  bits<4> src;
   bits<7> dst;
   let Inst{39-38} = 0b11;
   let Inst{33-22} = 0b111111001011;
   let Inst{21-20} = 0b10;
-  let Inst{19-16} = 0b0101;
+  let Inst{19-16} = 0b0111;
   let Inst{15-12} = govern{3-0};
-  let Inst{11-10} = 0b11;
-  let Inst{9-7} = src{2-0};
+  let Inst{11} = 0b1;
+  let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
@@ -42391,15 +42391,15 @@ def VMOVZIP_quad_ea_L : BedrockForm<"VMOVZIP", 5, (outs), (ins PR:$govern, VRQua
 def VMOVZIP_quad_ea_Q : BedrockForm<"VMOVZIP", 5, (outs), (ins PR:$govern, VRQuadOp:$src, mem_4VBYTES:$dst),
     "vmovzip.q\t$govern, $src, $dst", ""> {
   bits<4> govern;
-  bits<3> src;
+  bits<4> src;
   bits<7> dst;
   let Inst{39-38} = 0b11;
   let Inst{33-22} = 0b111111001011;
   let Inst{21-20} = 0b11;
-  let Inst{19-16} = 0b0101;
+  let Inst{19-16} = 0b0111;
   let Inst{15-12} = govern{3-0};
-  let Inst{11-10} = 0b11;
-  let Inst{9-7} = src{2-0};
+  let Inst{11} = 0b1;
+  let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
@@ -42409,15 +42409,15 @@ def VMOVZIP_quad_ea_Q : BedrockForm<"VMOVZIP", 5, (outs), (ins PR:$govern, VRQua
 def VMOVZIP_trio_ea_B : BedrockForm<"VMOVZIP", 5, (outs), (ins PR:$govern, VRTrioOp:$src, mem_3VBYTES:$dst),
     "vmovzip.b\t$govern, $src, $dst", ""> {
   bits<4> govern;
-  bits<3> src;
+  bits<4> src;
   bits<7> dst;
   let Inst{39-38} = 0b11;
   let Inst{33-22} = 0b111111001011;
   let Inst{21-20} = 0b00;
-  let Inst{19-16} = 0b0101;
+  let Inst{19-16} = 0b0111;
   let Inst{15-12} = govern{3-0};
-  let Inst{11-10} = 0b10;
-  let Inst{9-7} = src{2-0};
+  let Inst{11} = 0b0;
+  let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
@@ -42427,15 +42427,15 @@ def VMOVZIP_trio_ea_B : BedrockForm<"VMOVZIP", 5, (outs), (ins PR:$govern, VRTri
 def VMOVZIP_trio_ea_W : BedrockForm<"VMOVZIP", 5, (outs), (ins PR:$govern, VRTrioOp:$src, mem_3VBYTES:$dst),
     "vmovzip.w\t$govern, $src, $dst", ""> {
   bits<4> govern;
-  bits<3> src;
+  bits<4> src;
   bits<7> dst;
   let Inst{39-38} = 0b11;
   let Inst{33-22} = 0b111111001011;
   let Inst{21-20} = 0b01;
-  let Inst{19-16} = 0b0101;
+  let Inst{19-16} = 0b0111;
   let Inst{15-12} = govern{3-0};
-  let Inst{11-10} = 0b10;
-  let Inst{9-7} = src{2-0};
+  let Inst{11} = 0b0;
+  let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
@@ -42445,15 +42445,15 @@ def VMOVZIP_trio_ea_W : BedrockForm<"VMOVZIP", 5, (outs), (ins PR:$govern, VRTri
 def VMOVZIP_trio_ea_L : BedrockForm<"VMOVZIP", 5, (outs), (ins PR:$govern, VRTrioOp:$src, mem_3VBYTES:$dst),
     "vmovzip.l\t$govern, $src, $dst", ""> {
   bits<4> govern;
-  bits<3> src;
+  bits<4> src;
   bits<7> dst;
   let Inst{39-38} = 0b11;
   let Inst{33-22} = 0b111111001011;
   let Inst{21-20} = 0b10;
-  let Inst{19-16} = 0b0101;
+  let Inst{19-16} = 0b0111;
   let Inst{15-12} = govern{3-0};
-  let Inst{11-10} = 0b10;
-  let Inst{9-7} = src{2-0};
+  let Inst{11} = 0b0;
+  let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;
@@ -42463,15 +42463,15 @@ def VMOVZIP_trio_ea_L : BedrockForm<"VMOVZIP", 5, (outs), (ins PR:$govern, VRTri
 def VMOVZIP_trio_ea_Q : BedrockForm<"VMOVZIP", 5, (outs), (ins PR:$govern, VRTrioOp:$src, mem_3VBYTES:$dst),
     "vmovzip.q\t$govern, $src, $dst", ""> {
   bits<4> govern;
-  bits<3> src;
+  bits<4> src;
   bits<7> dst;
   let Inst{39-38} = 0b11;
   let Inst{33-22} = 0b111111001011;
   let Inst{21-20} = 0b11;
-  let Inst{19-16} = 0b0101;
+  let Inst{19-16} = 0b0111;
   let Inst{15-12} = govern{3-0};
-  let Inst{11-10} = 0b10;
-  let Inst{9-7} = src{2-0};
+  let Inst{11} = 0b0;
+  let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
   let mayStore = 1;

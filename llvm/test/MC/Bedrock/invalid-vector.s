@@ -121,9 +121,9 @@ vmovuzip.l p1, [ds:r2 + r3 * 2 * pbytes], vpair1
 ; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
 vmov.l p1, [ds:r2 + r3 * 2 * vbytes], v1
 ; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
-vmovzip.l p1, vtrio8, [r2]
+vmovzip.l p1, vtrio16, [r2]
 ; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
-vmovzip.l p1, vquad8, [r2]
+vmovzip.l p1, vquad16, [r2]
 ; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
 vmovzip.l p1, v4, [r2]
 ; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
