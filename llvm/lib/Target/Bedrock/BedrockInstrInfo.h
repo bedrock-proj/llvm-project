@@ -89,6 +89,9 @@ public:
   insertOutlinedCall(Module &M, MachineBasicBlock &MBB,
                      MachineBasicBlock::iterator &It, MachineFunction &MF,
                      outliner::Candidate &C) const override;
+
+private:
+  void expandQuery(MachineInstr &MI, unsigned Opcode) const;
 };
 
 } // namespace llvm

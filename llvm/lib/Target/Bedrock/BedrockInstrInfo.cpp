@@ -252,11 +252,29 @@ MachineInstr *BedrockInstrInfo::foldMemoryOperandImpl(
   return nullptr;
 }
 
+/// Makes a query of the MMU, then takes Z as the last result.
+void BedrockInstrInfo::expandQuery(MachineInstr &MI, unsigned Opcode) const {
+  MachineBasicBlock &MBB = *MI.getParent();
+  const DebugLoc &DL = MI.getDebugLoc();
+  auto Query = BuildMI(MBB, MI, DL, get(Opcode), MI.getOperand(0).getReg());
+  for (const MachineOperand &MO : drop_begin(MI.explicit_operands(), 2))
+    Query.add(MO);
+  BuildMI(MBB, MI, DL, get(Bedrock::SETcc_reg), MI.getOperand(1).getReg())
+      .addImm(BedrockMC::COND_EQ);
+  MI.eraseFromParent();
+}
+
 bool BedrockInstrInfo::expandPostRAPseudo(MachineInstr &MI) const {
   unsigned Opcode;
   switch (MI.getOpcode()) {
   default:
     return false;
+  case Bedrock::VTOP_VALID:
+    expandQuery(MI, Bedrock::VTOP_reg_reg);
+    return true;
+  case Bedrock::PTQUERY_VALID:
+    expandQuery(MI, Bedrock::PTQUERY_level_reg_reg);
+    return true;
   case Bedrock::SPILL_VR:
     Opcode = Bedrock::VMOV_reg_ea_B;
     break;

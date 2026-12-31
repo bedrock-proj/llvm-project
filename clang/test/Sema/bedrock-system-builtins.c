@@ -1,6 +1,7 @@
 // REQUIRES: bedrock-registered-target
 // RUN: %clang_cc1 -triple bedrock -std=c11 -ffreestanding -internal-isystem %S/../../lib/Headers -fsyntax-only -verify %s
 
+#include <bedrockintrin.h>
 #include <bedrocksystemintrin.h>
 
 _Static_assert(__BEDROCK_SEGMENT_IMAGE(0x12345, 33, 65, 2) ==
@@ -43,7 +44,16 @@ _Static_assert(__BEDROCK_CR_FSS == 0x0220, "");
 _Static_assert(__BEDROCK_CR_FSP == 0x0221, "");
 _Static_assert(__BEDROCK_CR_DSS == 0x0230, "");
 _Static_assert(__BEDROCK_CR_DSP == 0x0231, "");
+_Static_assert(__BEDROCK_CR_ICAP == 0x0300, "");
+_Static_assert(__BEDROCK_CR_ITHRESH == 0x0301, "");
+_Static_assert(__BEDROCK_CR_ITOP == 0x0302, "");
+_Static_assert(__BEDROCK_CR_ISEL == 0x0303, "");
+_Static_assert(__BEDROCK_CR_IDATA == 0x0304, "");
+_Static_assert(__BEDROCK_CR_DTRSEL == 0x0400, "");
+_Static_assert(__BEDROCK_CR_DTRDATA == 0x0401, "");
 _Static_assert(__BEDROCK_CR_BOOTPC == 0x1000, "");
+_Static_assert(__BEDROCK_CR_BOOTCFG == 0x1001, "");
+_Static_assert(__BEDROCK_CR_PMC == 0x1100, "");
 
 void bad_immediates(unsigned value, uint64_t image) {
   (void)__bedrock_read_control_register(value); // expected-error {{must be a constant integer}}
@@ -53,4 +63,11 @@ void bad_immediates(unsigned value, uint64_t image) {
   __bedrock_write_control_register(65535, image); // expected-error {{argument value 65535 is not a defined Bedrock control-register selector}}
   (void)__bedrock_read_segment_register(8); // expected-error {{outside the valid range [0, 7]}}
   __bedrock_write_segment_register(8, image); // expected-error {{outside the valid range [0, 7]}}
+  (void)__bedrock_rdpmc(value); // expected-error {{must be a constant integer}}
+  (void)__bedrock_rdpmc(65536); // expected-error {{outside the valid range [0, 65535]}}
+  __bedrock_trace(65536); // expected-error {{outside the valid range [0, 65535]}}
+  __bedrock_invalidate_asid(value); // expected-error {{must be a constant integer}}
+  __bedrock_invalidate_asid(65536); // expected-error {{outside the valid range [0, 65535]}}
+  (void)__bedrock_page_table_query(0, image); // expected-error {{outside the valid range [1, 4]}}
+  (void)__bedrock_page_table_query(5, image); // expected-error {{outside the valid range [1, 4]}}
 }

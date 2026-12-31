@@ -40,12 +40,23 @@ class BedrockForm<string instruction, int headerBytes, dag outs, dag ins,
   let DecoderNamespace = "Header"#headerBytes;
   field bits<48> Inst;
 
-  // These change what an address means, so no access can move over them.
-  bit ChangesAddressing = !or(!eq(instruction, "WRCR"),
-                              !eq(instruction, "WRSEG"));
-  let mayLoad = ChangesAddressing;
-  let mayStore = ChangesAddressing;
-  let hasSideEffects = !eq(instruction, "RDSEG");
+  // No access can move over these. They order accesses, change what an address
+  // means, act on caches, or let other code run. They have side effects, which
+  // is enough to order accesses, so a node with or without memory matches them.
+  bit OrdersMemory = !ne(!size(!filter(
+      Name, ["RFENCE", "WFENCE", "AFENCE", "SPECFENCE", "WAKE", "WRCR", "WRSEG",
+             "WRSTATUS", "SWPT", "SWPTA", "INVTLB", "INVPAGE", "INVASID", "VTOP",
+             "PTQUERY", "FLSHDCACHE", "INVDCACHE", "INVICACHE", "WRBKDCACHE",
+             "SYNCCACHE", "BKPT", "HALT", "RESET", "TARM", "TCANCEL"],
+      !eq(Name, instruction))), 0);
+  let mayLoad = !if(OrdersMemory, ?, 0);
+  let mayStore = !if(OrdersMemory, ?, 0);
+  // The environment of floating-point operations is no memory either.
+  let hasSideEffects = !or(!eq(instruction, "RDSEG"), !eq(instruction, "WAIT"),
+                           !eq(instruction, "RDFSTATUS"),
+                           !eq(instruction, "RDFFLAGS"),
+                           !eq(instruction, "WRFSTATUS"),
+                           !eq(instruction, "WRFFLAGS"));
 
   // The MCInst operand where each EA starts, and the MCInst operand and the
   // size of each payload. 15 is none.

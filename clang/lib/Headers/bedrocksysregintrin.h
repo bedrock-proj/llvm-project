@@ -51,7 +51,16 @@ typedef enum __bedrock_control_register {
   __BEDROCK_CR_FSP = 0x0221,
   __BEDROCK_CR_DSS = 0x0230,
   __BEDROCK_CR_DSP = 0x0231,
-  __BEDROCK_CR_BOOTPC = 0x1000
+  __BEDROCK_CR_ICAP = 0x0300,
+  __BEDROCK_CR_ITHRESH = 0x0301,
+  __BEDROCK_CR_ITOP = 0x0302,
+  __BEDROCK_CR_ISEL = 0x0303,
+  __BEDROCK_CR_IDATA = 0x0304,
+  __BEDROCK_CR_DTRSEL = 0x0400,
+  __BEDROCK_CR_DTRDATA = 0x0401,
+  __BEDROCK_CR_BOOTPC = 0x1000,
+  __BEDROCK_CR_BOOTCFG = 0x1001,
+  __BEDROCK_CR_PMC = 0x1100
 } __bedrock_control_register_t;
 
 static __inline__ void __bedrock_write_status(uint16_t value) {

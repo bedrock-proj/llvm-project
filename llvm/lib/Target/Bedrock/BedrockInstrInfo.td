@@ -390,6 +390,34 @@ foreach VT = [i32, i64] in {
 defm : StorePats<i32, store, addr_4, "L", 32, [8, 16, 32]>;
 defm : StorePats<i64, truncstorei32, addr_4, "L", 32, [8, 16, 32]>;
 defm : StorePats<i64, store, addr_8, "Q", 64, [8, 16, 32]>;
+
+// MOVNT stores a register only.
+def nontemporaltruncstorei8
+    : PatFrag<(ops node:$value, node:$ptr), (truncstorei8 node:$value, node:$ptr),
+              [{ return cast<StoreSDNode>(N)->isNonTemporal(); }]>;
+def nontemporaltruncstorei16
+    : PatFrag<(ops node:$value, node:$ptr),
+              (truncstorei16 node:$value, node:$ptr),
+              [{ return cast<StoreSDNode>(N)->isNonTemporal(); }]>;
+def nontemporaltruncstorei32
+    : PatFrag<(ops node:$value, node:$ptr),
+              (truncstorei32 node:$value, node:$ptr),
+              [{ return cast<StoreSDNode>(N)->isNonTemporal(); }]>;
+let AddedComplexity = 100 in {
+foreach VT = [i32, i64] in {
+  def : Pat<(nontemporaltruncstorei8 VT:$value, addr_1:$ea),
+            (MOVNT_reg_ea_B GPR64:$value, addr_1:$ea)>;
+  def : Pat<(nontemporaltruncstorei16 VT:$value, addr_2:$ea),
+            (MOVNT_reg_ea_W GPR64:$value, addr_2:$ea)>;
+}
+def : Pat<(nontemporaltruncstorei32 i64:$value, addr_4:$ea),
+          (MOVNT_reg_ea_L GPR64:$value, addr_4:$ea)>;
+def : Pat<(nontemporalstore i32:$value, addr_4:$ea),
+          (MOVNT_reg_ea_L GPR64:$value, addr_4:$ea)>;
+def : Pat<(nontemporalstore i64:$value, addr_8:$ea),
+          (MOVNT_reg_ea_Q GPR64:$value, addr_8:$ea)>;
+}
+
 defm : StorePats<i32, atomic_store_8, addr_1, "B", 8, [8]>;
 defm : StorePats<i32, atomic_store_16, addr_2, "W", 16, [8, 16]>;
 defm : StorePats<i32, atomic_store_32, addr_4, "L", 32, [8, 16, 32]>;
@@ -1044,17 +1072,99 @@ def : Pat<(debugtrap), (BKPT_bkpt)>;
 // memory order of a fence needs.
 def : Pat<(atomic_fence (timm), (timm)), (AFENCE_none)>;
 
-def : Pat<(int_bedrock_read_status), (RDSTATUS_reg)>;
-def : Pat<(int_bedrock_write_status i64:$src), (WRSTATUS_reg GPR64:$src)>;
-def : Pat<(int_bedrock_read_control_register timm:$reg),
-          (RDCR_selector_reg (selector $reg))>;
+// The intrinsics of one instruction, by their operands.
+foreach I = [["breakpoint", "BKPT_bkpt"],
+             ["relax", "RELAX_relax"],
+             ["yield", "YIELD_yield"],
+             ["speculation_fence", "SPECFENCE_none"],
+             ["read_fence", "RFENCE_none"],
+             ["write_fence", "WFENCE_none"],
+             ["address_fence", "AFENCE_none"],
+             ["invalidate_tlb", "INVTLB_none"],
+             ["timer_cancel", "TCANCEL_tcancel"],
+             ["halt", "HALT_halt"],
+             ["reset", "RESET_reset"],
+             ["read_time", "RDTIME_reg"],
+             ["read_status", "RDSTATUS_reg"],
+             ["read_code_segment", "RDSEG_cs"],
+             ["read_fstatus", "RDFSTATUS_reg"],
+             ["read_fflags", "RDFFLAGS_reg"]] in
+  def : Pat<(!cast<Intrinsic>("int_bedrock_"#I[0])), (!cast<Instruction>(I[1]))>;
+foreach I = [["cpuid", "CPUID_reg"],
+             ["write_status", "WRSTATUS_reg"],
+             ["write_fstatus", "WRFSTATUS_reg"],
+             ["write_fflags", "WRFFLAGS_reg"],
+             ["invalidate_page", "INVPAGE_reg"],
+             ["switch_page_table", "SWPT_reg"]] in
+  def : Pat<(!cast<Intrinsic>("int_bedrock_"#I[0]) i64:$src),
+            (!cast<Instruction>(I[1]) GPR64:$src)>;
+foreach I = [["wake", "WAKE_ea"],
+             ["flush_dcache_block", "FLSHDCACHE_ea"],
+             ["invalidate_dcache_block", "INVDCACHE_ea"],
+             ["invalidate_icache_block", "INVICACHE_ea"],
+             ["writeback_dcache_block", "WRBKDCACHE_ea"],
+             ["sync_cache_block", "SYNCCACHE_ea"]] in
+  def : Pat<(!cast<Intrinsic>("int_bedrock_"#I[0]) addr_1:$ea),
+            (!cast<Instruction>(I[1]) addr_1:$ea)>;
+foreach I = [["rdpmc", "RDPMC_imm16_reg"], ["trace", "TRACE_imm16"],
+             ["invalidate_asid", "INVASID_imm16"],
+             ["read_control_register", "RDCR_selector_reg"]] in
+  def : Pat<(!cast<Intrinsic>("int_bedrock_"#I[0]) timm:$number),
+            (!cast<Instruction>(I[1]) (selector $number))>;
 def : Pat<(int_bedrock_write_control_register timm:$reg, i64:$src),
           (WRCR_reg_selector GPR64:$src, (selector $reg))>;
-def : Pat<(int_bedrock_read_code_segment), (RDSEG_cs)>;
-foreach Clmul = [["8", "B"], ["16", "W"], ["32", "L"], ["64", "Q"]] in
-  def : Pat<(!cast<Intrinsic>("int_bedrock_clmul_u"#Clmul[0]) i64:$lhs,
+def : Pat<(int_bedrock_switch_page_table_asid i64:$table, i64:$asid),
+          (SWPTA_reg_reg GPR64:$table, GPR64:$asid)>;
+def : Pat<(int_bedrock_timer_arm i64:$deadline, i64:$identity),
+          (TARM_reg_reg GPR64:$deadline, GPR64:$identity)>;
+
+foreach Size = [["8", "B", "1"], ["16", "W", "2"], ["32", "L", "4"],
+                ["64", "Q", "8"]] in {
+  defvar Address = !cast<ComplexPattern>("addr_"#Size[2]);
+  def : Pat<(!cast<Intrinsic>("int_bedrock_wait_u"#Size[0]) Address:$ea,
+                                                            i64:$expected),
+            (!cast<Instruction>("WAIT_reg_ea_"#Size[1]) GPR64:$expected,
+                                                        Address:$ea)>;
+  def : Pat<(!cast<Intrinsic>("int_bedrock_clmul_u"#Size[0]) i64:$lhs,
                                                              i64:$rhs),
-            (!cast<Instruction>("CLMUL_reg_reg_"#Clmul[1])
+            (!cast<Instruction>("CLMUL_reg_reg_"#Size[1])
                 GPR64:$rhs, GPR64:$lhs)>;
+  foreach Crc = [["crc32", "CRC32"], ["crc32c", "CRC32C"]] in
+    def : Pat<(!cast<Intrinsic>("int_bedrock_"#Crc[0]#"_u"#Size[0]) i64:$crc,
+                                                                  i64:$data),
+              (!cast<Instruction>(Crc[1]#"_reg_reg_"#Size[1])
+                  GPR64:$data, GPR64:$crc)>;
+}
+def : Pat<(int_bedrock_clmulh_u64 i64:$lhs, i64:$rhs),
+          (CLMULH_reg_reg GPR64:$rhs, GPR64:$lhs)>;
+
+foreach Format = [["f32", "S"], ["f64", "D"]] in {
+  defvar VT = !cast<ValueType>(Format[0]);
+  def : Pat<(i64 (!cast<Intrinsic>("int_bedrock_fclass_"#Format[0]) VT:$src)),
+            (!cast<Instruction>("FCLASS_reg_reg_"#Format[1]) FPR64:$src)>;
+  foreach Name = ["facosa", "fasina", "fatana", "fatanha", "fcosa", "fcosha",
+                  "fetoxa", "fetoxm1a", "flog10a", "flog2a", "flogna", "flognp1a",
+                  "fsina", "fsinha", "ftana", "ftanha", "ftentoxa", "ftwotoxa"] in
+    def : Pat<(VT (!cast<Intrinsic>("int_bedrock_"#Name#"_"#Format[0])
+                  VT:$src)),
+              (!cast<Instruction>(!toupper(Name)#"_reg_reg_"#Format[1])
+                  FPR64:$src)>;
+  def : Pat<(!cast<Intrinsic>("int_bedrock_fsincosa_"#Format[0]) VT:$src),
+            (!cast<Instruction>("FSINCOSA_regs_"#Format[1]) FPR64:$src)>;
+}
+
+// A query, and the Z that it sets.
+let Defs = [FLAGS], hasSideEffects = 1, mayLoad = 1, mayStore = 1 in {
+def VTOP_VALID
+    : BedrockPseudo<(outs GPR64:$dst, GPR64:$valid), (ins GPR64:$src),
+                    [(set i64:$dst, i64:$valid,
+                          (int_bedrock_virtual_to_physical i64:$src))]>;
+def PTQUERY_VALID
+    : BedrockPseudo<(outs GPR64:$dst, GPR64:$valid),
+                    (ins i32imm:$level, GPR64:$address),
+                    [(set i64:$dst, i64:$valid,
+                          (int_bedrock_page_table_query timm:$level,
+                                                        i64:$address))]>;
+}
 
 include "BedrockInstrVector.td"

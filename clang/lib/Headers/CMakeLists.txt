@@ -301,9 +301,13 @@ set(gpu_files
   )
 
 set(bedrock_files
+  bedrockcacheintrin.h
   bedrockcoreintrin.h
+  bedrockfpintrin.h
   bedrockintegerintrin.h
   bedrockintrin.h
+  bedrockmemoryintrin.h
+  bedrockmmuintrin.h
   bedrocksysregintrin.h
   bedrocksystemintrin.h
   )

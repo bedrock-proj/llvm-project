@@ -6,18 +6,102 @@
 //
 //===----------------------------------------------------------------------===//
 
-let TargetPrefix = "bedrock" in {
-  def int_bedrock_read_status :
-      Intrinsic<[llvm_i64_ty], [], [IntrNoMem, IntrHasSideEffects]>;
+// The intrinsic of the clang builtin of the same name. An intrinsic without
+// memory properties orders every memory access of the compiler.
+class BedrockIntrinsic<list<LLVMType> results, list<LLVMType> arguments,
+                       list<IntrinsicProperty> properties>
+    : ClangBuiltin<!subst("int_bedrock_", "__builtin_bedrock_", NAME)>,
+      Intrinsic<results, arguments, properties>;
 
-  def int_bedrock_clmul_u8 :
-      Intrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty], [IntrNoMem]>;
-  def int_bedrock_clmul_u16 :
-      Intrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty], [IntrNoMem]>;
-  def int_bedrock_clmul_u32 :
-      Intrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty], [IntrNoMem]>;
-  def int_bedrock_clmul_u64 :
-      Intrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty], [IntrNoMem]>;
+let TargetPrefix = "bedrock" in {
+  // CPUID gives the same result for a selector each time.
+  def int_bedrock_cpuid :
+      BedrockIntrinsic<[llvm_i64_ty], [llvm_i64_ty], [IntrNoMem]>;
+  def int_bedrock_rdpmc :
+      BedrockIntrinsic<[llvm_i64_ty], [llvm_i32_ty],
+                       [IntrNoMem, IntrHasSideEffects, ImmArg<ArgIndex<0>>]>;
+  def int_bedrock_trace :
+      BedrockIntrinsic<[], [llvm_i32_ty],
+                       [IntrNoMem, IntrHasSideEffects, ImmArg<ArgIndex<0>>]>;
+  foreach Name = ["read_time", "read_status", "read_code_segment"] in
+    def int_bedrock_#Name :
+        BedrockIntrinsic<[llvm_i64_ty], [], [IntrNoMem, IntrHasSideEffects]>;
+  foreach Name = ["relax", "yield"] in
+    def int_bedrock_#Name :
+        BedrockIntrinsic<[], [], [IntrNoMem, IntrHasSideEffects]>;
+  foreach Name = ["breakpoint", "speculation_fence", "read_fence",
+                  "write_fence", "address_fence", "invalidate_tlb",
+                  "timer_cancel", "halt", "reset"] in
+    def int_bedrock_#Name : BedrockIntrinsic<[], [], [IntrHasSideEffects]>;
+
+  foreach Name = ["clmul_u8", "clmul_u16", "clmul_u32", "clmul_u64",
+                  "clmulh_u64", "crc32_u8", "crc32_u16", "crc32_u32",
+                  "crc32_u64", "crc32c_u8", "crc32c_u16", "crc32c_u32",
+                  "crc32c_u64"] in
+    def int_bedrock_#Name :
+        BedrockIntrinsic<[llvm_i64_ty], [llvm_i64_ty, llvm_i64_ty],
+                         [IntrNoMem]>;
+
+  foreach Name = ["wait_u8", "wait_u16", "wait_u32", "wait_u64"] in
+    def int_bedrock_#Name :
+        BedrockIntrinsic<[], [llvm_ptr_ty, llvm_i64_ty], [IntrHasSideEffects]>;
+  foreach Name = ["wake", "flush_dcache_block", "invalidate_dcache_block",
+                  "invalidate_icache_block", "writeback_dcache_block",
+                  "sync_cache_block"] in
+    def int_bedrock_#Name :
+        BedrockIntrinsic<[], [llvm_ptr_ty], [IntrHasSideEffects]>;
+
+  foreach Name = ["read_fstatus", "read_fflags"] in
+    def int_bedrock_#Name :
+        BedrockIntrinsic<[llvm_i64_ty], [],
+                         [IntrNoMem, IntrHasSideEffects]>;
+  foreach Name = ["write_fstatus", "write_fflags"] in
+    def int_bedrock_#Name :
+        BedrockIntrinsic<[], [llvm_i64_ty],
+                         [IntrNoMem, IntrHasSideEffects]>;
+  foreach Type = [llvm_float_ty, llvm_double_ty] in {
+    defvar Suffix = !if(!eq(Type, llvm_float_ty), "f32", "f64");
+    def int_bedrock_fclass_#Suffix :
+        BedrockIntrinsic<[llvm_i64_ty], [Type], [IntrNoMem]>;
+    foreach Name = ["facosa", "fasina", "fatana", "fatanha", "fcosa", "fcosha",
+                    "fetoxa", "fetoxm1a", "flog10a", "flog2a", "flogna", "flognp1a",
+                    "fsina", "fsinha", "ftana", "ftanha", "ftentoxa", "ftwotoxa"] in
+      def int_bedrock_#Name#_#Suffix :
+          BedrockIntrinsic<[Type], [Type], [IntrNoMem]>;
+    // The sine and the cosine.
+    def int_bedrock_fsincosa_#Suffix :
+        Intrinsic<[Type, Type], [Type], [IntrNoMem]>;
+  }
+
+  def int_bedrock_invalidate_asid :
+      BedrockIntrinsic<[], [llvm_i32_ty],
+                       [IntrHasSideEffects, ImmArg<ArgIndex<0>>]>;
+  foreach Name = ["invalidate_page", "switch_page_table", "write_status"] in
+    def int_bedrock_#Name :
+        BedrockIntrinsic<[], [llvm_i64_ty], [IntrHasSideEffects]>;
+  foreach Name = ["switch_page_table_asid", "timer_arm"] in
+    def int_bedrock_#Name :
+        BedrockIntrinsic<[], [llvm_i64_ty, llvm_i64_ty], [IntrHasSideEffects]>;
+  // The value, and 1 when there is one and 0 when there is none.
+  def int_bedrock_virtual_to_physical :
+      Intrinsic<[llvm_i64_ty, llvm_i64_ty], [llvm_i64_ty],
+                [IntrHasSideEffects]>;
+  def int_bedrock_page_table_query :
+      Intrinsic<[llvm_i64_ty, llvm_i64_ty], [llvm_i32_ty, llvm_i64_ty],
+                [IntrHasSideEffects, ImmArg<ArgIndex<0>>]>;
+
+  def int_bedrock_read_control_register :
+      BedrockIntrinsic<[llvm_i64_ty], [llvm_i32_ty],
+                       [IntrNoMem, IntrHasSideEffects, ImmArg<ArgIndex<0>>]>;
+  def int_bedrock_write_control_register :
+      BedrockIntrinsic<[], [llvm_i32_ty, llvm_i64_ty],
+                       [IntrHasSideEffects, ImmArg<ArgIndex<0>>]>;
+  def int_bedrock_read_segment_register :
+      BedrockIntrinsic<[llvm_i64_ty], [llvm_i32_ty],
+                       [IntrNoMem, IntrHasSideEffects, ImmArg<ArgIndex<0>>]>;
+  def int_bedrock_write_segment_register :
+      BedrockIntrinsic<[], [llvm_i32_ty, llvm_i64_ty],
+                       [IntrHasSideEffects, ImmArg<ArgIndex<0>>]>;
 
   // PLOOP: the elements that remain, the offset and the predicate, after and
   // before it. It changes none of them when no element remains.
@@ -69,21 +153,4 @@ let TargetPrefix = "bedrock" in {
                   [IntrWriteMem, IntrArgMemOnly, IntrNoCallback,
                    IntrWillReturn]>;
   }
-
-  def int_bedrock_write_status :
-      Intrinsic<[], [llvm_i64_ty], [IntrNoMem, IntrHasSideEffects]>;
-  def int_bedrock_read_control_register :
-      Intrinsic<[llvm_i64_ty], [llvm_i32_ty],
-                [IntrNoMem, IntrHasSideEffects, ImmArg<ArgIndex<0>>]>;
-  def int_bedrock_write_control_register :
-      Intrinsic<[], [llvm_i32_ty, llvm_i64_ty],
-                [IntrHasSideEffects, ImmArg<ArgIndex<0>>]>;
-  def int_bedrock_read_segment_register :
-      Intrinsic<[llvm_i64_ty], [llvm_i32_ty],
-                [IntrNoMem, IntrHasSideEffects, ImmArg<ArgIndex<0>>]>;
-  def int_bedrock_read_code_segment :
-      Intrinsic<[llvm_i64_ty], [], [IntrNoMem, IntrHasSideEffects]>;
-  def int_bedrock_write_segment_register :
-      Intrinsic<[], [llvm_i32_ty, llvm_i64_ty],
-                [IntrHasSideEffects, ImmArg<ArgIndex<0>>]>;
 }
