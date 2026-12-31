@@ -5450,98 +5450,6 @@ def BNDUXX_regs_Q : BedrockForm<"BNDUXX", 5, (outs), (ins GPR64:$lo, GPR64:$hi, 
   let RepeatBody = RepeatBody_REPcc;
 }
 
-def BPALL_rel_B : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target),
-    "bpall.b\t$src, $target", ""> {
-  bits<4> src;
-  bits<0> target;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b00;
-  let Inst{13-4} = 0b1011000000;
-  let Inst{3-0} = src{3-0};
-  let Payload0 = 1;
-  let Payload0Bytes = 4;
-  let isBranch = 1;
-  let isTerminator = 1;
-  let Extension = Extension_VECTOR;
-}
-
-def BPALL_rel_W : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target),
-    "bpall.w\t$src, $target", ""> {
-  bits<4> src;
-  bits<0> target;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b01;
-  let Inst{13-4} = 0b1011000000;
-  let Inst{3-0} = src{3-0};
-  let Payload0 = 1;
-  let Payload0Bytes = 4;
-  let isBranch = 1;
-  let isTerminator = 1;
-  let Extension = Extension_VECTOR;
-}
-
-def BPALL_rel_L : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target),
-    "bpall.l\t$src, $target", ""> {
-  bits<4> src;
-  bits<0> target;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b10;
-  let Inst{13-4} = 0b1011000000;
-  let Inst{3-0} = src{3-0};
-  let Payload0 = 1;
-  let Payload0Bytes = 4;
-  let isBranch = 1;
-  let isTerminator = 1;
-  let Extension = Extension_VECTOR;
-}
-
-def BPALL_rel_Q : BedrockForm<"BPALL", 4, (outs), (ins PR:$src, rel_i32:$target),
-    "bpall.q\t$src, $target", ""> {
-  bits<4> src;
-  bits<0> target;
-  let Inst{31-30} = 0b11;
-  let Inst{25-16} = 0b1111101111;
-  let Inst{15-14} = 0b11;
-  let Inst{13-4} = 0b1011000000;
-  let Inst{3-0} = src{3-0};
-  let Payload0 = 1;
-  let Payload0Bytes = 4;
-  let isBranch = 1;
-  let isTerminator = 1;
-  let Extension = Extension_VECTOR;
-}
-
-def BPANY_rel : BedrockForm<"BPANY", 4, (outs), (ins PR:$src, rel_i32:$target),
-    "bpany\t$src, $target", ""> {
-  bits<4> src;
-  bits<0> target;
-  let Inst{31-30} = 0b11;
-  let Inst{25-4} = 0b1111101111001011000001;
-  let Inst{3-0} = src{3-0};
-  let Payload0 = 1;
-  let Payload0Bytes = 4;
-  let isBranch = 1;
-  let isTerminator = 1;
-  let Extension = Extension_VECTOR;
-}
-
-def BPNONE_rel : BedrockForm<"BPNONE", 4, (outs), (ins PR:$src, rel_i32:$target),
-    "bpnone\t$src, $target", ""> {
-  bits<4> src;
-  bits<0> target;
-  let Inst{31-30} = 0b11;
-  let Inst{25-4} = 0b1111101111011011000001;
-  let Inst{3-0} = src{3-0};
-  let Payload0 = 1;
-  let Payload0Bytes = 4;
-  let isBranch = 1;
-  let isTerminator = 1;
-  let Extension = Extension_VECTOR;
-}
-
 def BSET_imm_ea : BedrockForm<"BSET", 4, (outs), (ins uimm6:$bit_operand, mem_8:$dst),
     "bset\t$bit_operand, $dst", ""> {
   bits<6> bit_operand;
@@ -30730,6 +30638,58 @@ def PTAIL_reg_reg_Q : BedrockForm<"PTAIL", 4, (outs PR:$dst), (ins GPR64:$count)
   let Inst{13-8} = 0b110011;
   let Inst{7-4} = count{3-0};
   let Inst{3-0} = dst{3-0};
+  let Extension = Extension_VECTOR;
+}
+
+def PTESTJcc_rel_I8 : BedrockForm<"PTESTJcc", 4, (outs), (ins cc_fffc:$cc, PR:$govern, PR:$src, rel_i8:$target),
+    "ptestj${cc}\t$govern, $src, $target", ""> {
+  bits<4> cc;
+  bits<4> govern;
+  bits<4> src;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101100;
+  let Inst{15} = 0b0;
+  let Inst{14-12} = 0b000;
+  let Inst{11-8} = cc{3-0};
+  let Inst{7-4} = govern{3-0};
+  let Inst{3-0} = src{3-0};
+  let Payload0 = 3;
+  let Payload0Bytes = 1;
+  let isBranch = 1;
+  let isTerminator = 1;
+  let Extension = Extension_VECTOR;
+}
+
+def PTESTJcc_rel_I16 : BedrockForm<"PTESTJcc", 4, (outs), (ins cc_fffc:$cc, PR:$govern, PR:$src, rel_i16:$target),
+    "ptestj${cc}\t$govern, $src, $target", ""> {
+  bits<4> cc;
+  bits<4> govern;
+  bits<4> src;
+  bits<0> target;
+  let Inst{31-30} = 0b11;
+  let Inst{25-16} = 0b1111101100;
+  let Inst{15} = 0b1;
+  let Inst{14-12} = 0b000;
+  let Inst{11-8} = cc{3-0};
+  let Inst{7-4} = govern{3-0};
+  let Inst{3-0} = src{3-0};
+  let Payload0 = 3;
+  let Payload0Bytes = 2;
+  let isBranch = 1;
+  let isTerminator = 1;
+  let Extension = Extension_VECTOR;
+}
+
+def PTEST_regs : BedrockForm<"PTEST", 4, (outs), (ins PR:$govern, PR:$src),
+    "ptest\t$govern, $src", ""> {
+  bits<4> govern;
+  bits<4> src;
+  let Inst{31-30} = 0b11;
+  let Inst{25-8} = 0b111110111100101100;
+  let Inst{7-4} = govern{3-0};
+  let Inst{3-0} = src{3-0};
+  let Defs = [FLAGS];
   let Extension = Extension_VECTOR;
 }
 

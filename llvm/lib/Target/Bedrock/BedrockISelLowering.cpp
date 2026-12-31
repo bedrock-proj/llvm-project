@@ -340,6 +340,19 @@ void BedrockTargetLowering::computeKnownBitsForTargetNode(
     Known.Zero.setBitsFrom(1);
 }
 
+bool BedrockTargetLowering::canCreateUndefOrPoisonForTargetNode(
+    SDValue Op, const APInt &DemandedElts, const SelectionDAG &DAG,
+    bool PoisonOnly, bool ConsiderFlags, unsigned Depth) const {
+  switch (Op.getOpcode()) {
+  // Each predicate has a number, so a freeze does not hide it from its test.
+  case BedrockISD::PCOUNT:
+  case BedrockISD::PFIRST:
+    return false;
+  }
+  return TargetLowering::canCreateUndefOrPoisonForTargetNode(
+      Op, DemandedElts, DAG, PoisonOnly, ConsiderFlags, Depth);
+}
+
 namespace {
 /// How code gets the address of a symbol.
 struct SymbolAccess {
@@ -687,6 +700,87 @@ static BedrockMC::CondCode orderFloatOperands(SDValue &LHS, SDValue &RHS,
   return getFloatCondCode(CC);
 }
 
+/// Whether each bit of a predicate that is not at an element of its type is 0.
+static bool hasOnlyElementBits(SDValue V) {
+  switch (V.getOpcode()) {
+  case ISD::SETCC: {
+    // Each element of this type is the low half of a container, and a
+    // comparison can also write the bit of the other half.
+    EVT VT = V.getOperand(0).getValueType();
+    return VT.getScalarType() != MVT::i1 && VT != MVT::nxv2f32;
+  }
+  case ISD::AND:
+    return hasOnlyElementBits(V.getOperand(0)) ||
+           hasOnlyElementBits(V.getOperand(1));
+  case ISD::OR:
+    return hasOnlyElementBits(V.getOperand(0)) &&
+           hasOnlyElementBits(V.getOperand(1));
+  default:
+    return false;
+  }
+}
+
+/// PTEST for a test that no element of a predicate is 1.
+static std::pair<SDValue, SDValue> getPredicateTest(SDValue Value, bool IsNone,
+                                                    const SDLoc &DL,
+                                                    SelectionDAG &DAG) {
+  EVT VT = Value.getValueType();
+  auto Test = [&](SDValue Govern, SDValue Src, BedrockMC::CondCode None,
+                  BedrockMC::CondCode Some) -> std::pair<SDValue, SDValue> {
+    return {DAG.getNode(BedrockISD::PTEST, DL, MVT::Glue, Govern, Src),
+            DAG.getTargetConstant(IsNone ? None : Some, DL, MVT::i32)};
+  };
+  auto GetElements = [&] {
+    static const unsigned Opcodes[] = {
+        Bedrock::PTRUE_reg_Q, Bedrock::PTRUE_reg_L, Bedrock::PTRUE_reg_W,
+        Bedrock::PTRUE_reg_B};
+    unsigned Index = Log2_32(VT.getVectorMinNumElements()) - 1;
+    return SDValue(DAG.getMachineNode(Opcodes[Index], DL, VT), 0);
+  };
+  // None of the elements that are not in Src is in Govern, so all are in Src.
+  auto GetInverted = [](SDValue V) {
+    return V.getOpcode() == ISD::XOR &&
+                   ISD::isConstantSplatVectorAllOnes(V.getOperand(1).getNode())
+               ? V.getOperand(0)
+               : SDValue();
+  };
+  if (SDValue Src = GetInverted(Value)) {
+    // An element that one side does not select can have any value in the other.
+    if (Src.getOpcode() == ISD::OR)
+      for (unsigned I : {0, 1}) {
+        SDValue Unselected = Src.getOperand(I), Govern;
+        if (Unselected.getOpcode() == ISD::SETCC &&
+            hasOnlyElementBits(Unselected)) {
+          EVT From = Unselected.getOperand(0).getValueType();
+          ISD::CondCode CC =
+              cast<CondCodeSDNode>(Unselected.getOperand(2))->get();
+          Govern = DAG.getSetCC(DL, VT, Unselected.getOperand(0),
+                                Unselected.getOperand(1),
+                                ISD::getSetCCInverse(CC, From));
+        } else if (SDValue Mask = GetInverted(Unselected);
+                   Mask && hasOnlyElementBits(Mask)) {
+          Govern = Mask;
+        }
+        if (Govern)
+          return Test(Govern, Src.getOperand(1 - I), BedrockMC::COND_ULT,
+                      BedrockMC::COND_UGE);
+      }
+    return Test(GetElements(), Src, BedrockMC::COND_ULT, BedrockMC::COND_UGE);
+  }
+  if (Value.getOpcode() == ISD::AND)
+    for (unsigned I : {0, 1}) {
+      SDValue Govern = Value.getOperand(I), Src = Value.getOperand(1 - I);
+      if (!hasOnlyElementBits(Govern))
+        continue;
+      if (SDValue Inverted = GetInverted(Src))
+        return Test(Govern, Inverted, BedrockMC::COND_ULT,
+                    BedrockMC::COND_UGE);
+      return Test(Govern, Src, BedrockMC::COND_EQ, BedrockMC::COND_NE);
+    }
+  return Test(hasOnlyElementBits(Value) ? Value : GetElements(), Value,
+              BedrockMC::COND_EQ, BedrockMC::COND_NE);
+}
+
 /// A comparison, which gives glue, and the condition to test after it.
 static std::pair<SDValue, SDValue> getCompare(SDValue LHS, SDValue RHS,
                                               SDValue Cond, const SDLoc &DL,
@@ -702,6 +796,9 @@ static std::pair<SDValue, SDValue> getCompare(SDValue LHS, SDValue RHS,
     std::swap(LHS, RHS);
     CC = ISD::getSetCCSwappedOperands(CC);
   }
+  if (LHS.getOpcode() == BedrockISD::PCOUNT && isNullConstant(RHS) &&
+      (CC == ISD::SETEQ || CC == ISD::SETNE))
+    return getPredicateTest(LHS.getOperand(0), CC == ISD::SETEQ, DL, DAG);
   return {DAG.getNode(BedrockISD::CMP, DL, MVT::Glue, LHS, RHS),
           DAG.getTargetConstant(getCondCode(CC), DL, MVT::i32)};
 }

@@ -316,16 +316,7 @@ BedrockMC::getRelativeForms(unsigned Opcode) {
     SHORT_JUMP(PLOOP_rel_W)
     SHORT_JUMP(PLOOP_rel_L)
     SHORT_JUMP(PLOOP_rel_Q)
-#define FAR_BRANCH(NAME)                                                       \
-  case Bedrock::NAME:                                                          \
-    FORMS({Bedrock::NAME, 32})
-    FAR_BRANCH(BPANY_rel)
-    FAR_BRANCH(BPNONE_rel)
-    FAR_BRANCH(BPALL_rel_B)
-    FAR_BRANCH(BPALL_rel_W)
-    FAR_BRANCH(BPALL_rel_L)
-    FAR_BRANCH(BPALL_rel_Q)
-#undef FAR_BRANCH
+    SHORT_JUMP(PTESTJcc_rel)
     SHORT_JUMP(CMPJcc_regs_B)
     SHORT_JUMP(CMPJcc_regs_W)
     SHORT_JUMP(CMPJcc_regs_L)

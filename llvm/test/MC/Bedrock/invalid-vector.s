@@ -22,7 +22,7 @@ vadd.l p0, [ds:r1 + r2 * 16], v0
 ploop.l r1, r2, p0, [r3]
 ; The target of a predicate branch is a displacement.
 ; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
-bpany p1, [r1]
+ptestjne p1, p2, [r1]
 ; No element is twice Q or half of B.
 ; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
 punpklo.q p1, p2

@@ -6,8 +6,9 @@
 //
 //===----------------------------------------------------------------------===//
 //
-// CMPJcc and TESTJcc compare and jump, without FLAGS. DJcc and IJcc also step a
-// register before they compare it, and PLOOP makes the predicate of a loop.
+// CMPJcc, TESTJcc and PTESTJcc compare and jump, without FLAGS. DJcc and IJcc
+// also step a register before they compare it, and PLOOP makes the predicate of
+// a loop.
 // Their targets reach 32 KiB, which is less than Jcc reaches, so this pass runs
 // last and uses them where the target is certainly near enough.
 //
@@ -69,6 +70,8 @@ static unsigned getJoinedOpcode(unsigned Opcode) {
     return Bedrock::CMPJcc_imm_reg_##LETTER##_##WIDTH##_I8;
     SIZE(L)
     SIZE(Q)
+  case Bedrock::PTEST_regs:
+    return Bedrock::PTESTJcc_rel_I8;
 #undef IMMEDIATE
 #undef SIZE
   }
@@ -155,7 +158,7 @@ static bool joinLowTest(MachineInstr &Test, MachineInstr &Jump,
   return true;
 }
 
-/// Uses CMPJcc or TESTJcc for a comparison and a jump.
+/// Uses CMPJcc, TESTJcc or PTESTJcc for a comparison and a jump.
 static bool joinComparison(MachineInstr &Comparison, MachineInstr &Jump,
                            const TargetInstrInfo &TII,
                            const TargetRegisterInfo *TRI) {

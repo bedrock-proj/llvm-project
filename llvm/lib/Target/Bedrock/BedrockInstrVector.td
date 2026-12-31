@@ -95,6 +95,12 @@ def BedrockPCOUNT : SDNode<"BedrockISD::PCOUNT",
                            SDTypeProfile<1, 1, [SDTCisVT<0, i64>,
                                                 SDTCisVec<1>]>>;
 
+// The flags of a test of the bits that the first predicate selects in the second.
+def BedrockPTEST : SDNode<"BedrockISD::PTEST",
+                          SDTypeProfile<0, 2, [SDTCisVec<0>,
+                                               SDTCisSameAs<0, 1>]>,
+                          [SDNPOutGlue]>;
+
 // The number of the first element that is 1, or -1.
 def BedrockPFIRST : SDNode<"BedrockISD::PFIRST",
                            SDTypeProfile<1, 1, [SDTCisVT<0, i64>,
@@ -163,6 +169,8 @@ foreach VT = PredicateTypes in {
   def : Pat<(VT (xor VT:$src, immAllOnesV)), (PNOT_reg PR:$src)>;
   def : Pat<(VT (vselect VT:$control, VT:$true, VT:$false)),
             (PSEL_regs PR:$control, PR:$true, PR:$false)>;
+  def : Pat<(BedrockPTEST VT:$govern, VT:$src),
+            (PTEST_regs PR:$govern, PR:$src)>;
 }
 
 foreach T = IntVectors in
