@@ -135,8 +135,7 @@ let mayLoad = 1, hasSideEffects = 0, Defs = [SP], Uses = [SP] in {
 def RESTORE_PAIR : BedrockPseudo<(outs), (ins i64imm:$pair)>;
 // FPOPP, in the same way.
 def RESTORE_FPAIR : BedrockPseudo<(outs), (ins i64imm:$pair)>;
-// VPOPP and PPOPP, in the same way.
-def RESTORE_VPAIR : BedrockPseudo<(outs), (ins i64imm:$pair)>;
+// PPOPP, in the same way.
 def RESTORE_PPAIR : BedrockPseudo<(outs), (ins i64imm:$pair)>;
 }
 
@@ -147,6 +146,15 @@ let mayStore = 1 in
 def SPILL_VR : BedrockPseudo<(outs), (ins VR:$src, mem_VBYTES:$dst)>;
 let mayLoad = 1 in
 def RELOAD_VR : BedrockPseudo<(outs VR:$dst), (ins mem_VBYTES:$src)>;
+// A tuple is interleaved in its slot.
+foreach T = [["Pair", "2"], ["Trio", "3"], ["Quad", "4"]] in {
+defvar Class = !cast<RegisterClass>("VR"#T[0]);
+defvar Memory = !cast<EAOperand>("mem_"#T[1]#"VBYTES");
+let mayStore = 1 in
+def SPILL_VR#T[0] : BedrockPseudo<(outs), (ins Class:$src, Memory:$dst)>;
+let mayLoad = 1 in
+def RELOAD_VR#T[0] : BedrockPseudo<(outs Class:$dst), (ins Memory:$src)>;
+}
 }
 
 // A jump to a function that returns to the caller of this one.

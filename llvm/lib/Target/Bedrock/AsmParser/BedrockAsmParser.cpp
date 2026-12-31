@@ -48,9 +48,6 @@ public:
   struct FPRPair {
     unsigned Number;
   };
-  struct VRPair {
-    unsigned Number;
-  };
   struct PRPair {
     unsigned Number;
   };
@@ -80,7 +77,7 @@ public:
 private:
   /// The MCInst is the body of a repeat.
   std::variant<Token, MCRegister, Immediate, EA, Condition, Order,
-               GPRPair, FPRPair, VRPair, PRPair, Float, const MCInst *>
+               GPRPair, FPRPair, PRPair, Float, const MCInst *>
       Value;
   SMLoc Start, End;
 
@@ -105,7 +102,6 @@ public:
   bool isOrder() const { return std::holds_alternative<Order>(Value); }
   bool isGPRPair() const { return std::holds_alternative<GPRPair>(Value); }
   bool isFPRPair() const { return std::holds_alternative<FPRPair>(Value); }
-  bool isVRPair() const { return std::holds_alternative<VRPair>(Value); }
   bool isPRPair() const { return std::holds_alternative<PRPair>(Value); }
 
   bool isRepeatBody() const {
@@ -254,9 +250,6 @@ public:
   }
   void addFPRPairOperands(MCInst &Inst, unsigned) const {
     Inst.addOperand(MCOperand::createImm(std::get<FPRPair>(Value).Number));
-  }
-  void addVRPairOperands(MCInst &Inst, unsigned) const {
-    Inst.addOperand(MCOperand::createImm(std::get<VRPair>(Value).Number));
   }
   void addPRPairOperands(MCInst &Inst, unsigned) const {
     Inst.addOperand(MCOperand::createImm(std::get<PRPair>(Value).Number));
@@ -536,8 +529,6 @@ bool BedrockAsmParser::parseOperand(StringRef Name, OperandVector &Operands) {
       return AddPair(BedrockOperand::GPRPair{*Number});
     if (std::optional<unsigned> Number = BedrockMC::parseFPRPairName(Pair))
       return AddPair(BedrockOperand::FPRPair{*Number});
-    if (std::optional<unsigned> Number = BedrockMC::parseVRPairName(Pair))
-      return AddPair(BedrockOperand::VRPair{*Number});
     if (std::optional<unsigned> Number = BedrockMC::parsePRPairName(Pair))
       return AddPair(BedrockOperand::PRPair{*Number});
   }
@@ -759,9 +750,19 @@ bool BedrockAsmParser::parseEA(OperandVector &Operands) {
         return Error(IndexLoc, "the index has to be a general register");
       if (parseToken(AsmToken::Star, "expected '*' and the scale of the index"))
         return true;
-      if (getTok().is(AsmToken::Integer) && getTok().getIntVal() <= 16)
+      if (getTok().is(AsmToken::Integer) && getTok().getIntVal() <= 16) {
         EA.Scale = getTok().getIntVal();
-      else if (getTok().is(AsmToken::Identifier) &&
+        // The bytes of so many vectors.
+        if (EA.Scale >= 2 && EA.Scale <= 4 &&
+            getLexer().peekTok().is(AsmToken::Star)) {
+          Lex();
+          Lex();
+          if (getTok().isNot(AsmToken::Identifier) ||
+              !getTok().getIdentifier().equals_insensitive("vbytes"))
+            return TokError("expected 'vbytes'");
+          EA.Scale += BedrockII::VBYTES - 1;
+        }
+      } else if (getTok().is(AsmToken::Identifier) &&
                getTok().getIdentifier().equals_insensitive("vbytes"))
         EA.Scale = BedrockII::VBYTES;
       else if (getTok().is(AsmToken::Identifier) &&

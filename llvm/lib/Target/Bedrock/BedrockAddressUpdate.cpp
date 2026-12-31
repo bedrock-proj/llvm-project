@@ -149,13 +149,13 @@ bool BedrockAddressUpdate::moveInto(MachineInstr &Access, const Step &S,
 
     // An index counts accesses, and a base has the unit of the step.
     unsigned Type = Access.getDesc().operands()[OpNo].OperandType;
-    bool HasBytes = Type != BedrockII::OPERAND_EA_VBYTES &&
-                    Type != BedrockII::OPERAND_EA_PBYTES;
-    if (S.IsVectors ? IsIndex || Type != BedrockII::OPERAND_EA_VBYTES
-                    : !IsIndex && !HasBytes)
+    unsigned Vectors = BedrockII::getAccessVectors(Type);
+    bool HasBytes = !Vectors && Type != BedrockII::OPERAND_EA_PBYTES;
+    if (S.IsVectors ? IsIndex || !Vectors : !IsIndex && !HasBytes)
       return false;
-    int64_t Bytes =
-        HasBytes ? BedrockII::getAccessBytes(Access.getDesc(), OpNo) : 1;
+    int64_t Bytes = HasBytes
+                        ? BedrockII::getAccessBytes(Access.getDesc(), OpNo)
+                        : std::max(Vectors, 1u);
     if (S.Amount != (IsIndex ? 1 : Bytes) && S.Amount != -(IsIndex ? 1 : Bytes))
       return false;
     bool IsIncrement = S.Amount > 0;

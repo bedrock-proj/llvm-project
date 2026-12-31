@@ -78,6 +78,11 @@ public:
   bool getTgtMemIntrinsic(IntrinsicInfo &Info, const CallBase &I,
                           MachineFunction &MF,
                           unsigned Intrinsic) const override;
+  bool lowerDeinterleaveIntrinsicToLoad(Instruction *Load, Value *Mask,
+                                        IntrinsicInst *DI) const override;
+  bool lowerInterleaveIntrinsicToStore(
+      Instruction *Store, Value *Mask,
+      ArrayRef<Value *> InterleaveValues) const override;
   void finalizeLowering(MachineFunction &MF) const override;
   void ReplaceNodeResults(SDNode *N, SmallVectorImpl<SDValue> &Results,
                           SelectionDAG &DAG) const override;

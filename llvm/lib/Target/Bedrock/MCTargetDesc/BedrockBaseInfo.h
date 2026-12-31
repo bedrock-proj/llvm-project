@@ -59,8 +59,19 @@ inline unsigned getEADisplacementBytes(unsigned Mode) {
 inline bool isEADisplacementExact(unsigned Mode) { return (Mode >> 7) & 1; }
 
 /// The scales of an index that VLEN gives: the bytes of a vector and of a packed
-/// predicate. Any other scale is a number of bytes.
-enum VariableScale : unsigned { VBYTES = 1u << 30, PBYTES };
+/// predicate. VBYTES2 to VBYTES4 are the bytes of so many vectors. Any other
+/// scale is a number of bytes.
+enum VariableScale : unsigned {
+  VBYTES = 1u << 30,
+  VBYTES2,
+  VBYTES3,
+  VBYTES4,
+  PBYTES
+};
+/// The vectors that a scale is the bytes of, or 0.
+inline unsigned getScaleVectors(unsigned Scale) {
+  return Scale >= VBYTES && Scale <= VBYTES4 ? Scale - VBYTES + 1 : 0;
+}
 
 /// The type of an EA operand gives the bytes of its access. The displacement of a
 /// gather or a scatter is an operand of its own.
@@ -71,9 +82,18 @@ enum OperandType : unsigned {
   OPERAND_EA_8,
   OPERAND_EA_16,
   OPERAND_EA_VBYTES,
+  OPERAND_EA_VBYTES2,
+  OPERAND_EA_VBYTES3,
+  OPERAND_EA_VBYTES4,
   OPERAND_EA_PBYTES,
   OPERAND_ELEMENT_DISPLACEMENT,
 };
+/// The vectors that an access of this type is, or 0.
+inline unsigned getAccessVectors(unsigned Type) {
+  return Type >= OPERAND_EA_VBYTES && Type <= OPERAND_EA_VBYTES4
+             ? Type - OPERAND_EA_VBYTES + 1
+             : 0;
+}
 /// The access has a fixed size.
 inline unsigned getAccessBytes(const MCInstrDesc &Desc, unsigned OpNo) {
   unsigned Type = Desc.operands()[OpNo].OperandType;
@@ -224,7 +244,6 @@ std::optional<unsigned> parseGPRPairName(StringRef Name);
 /// The number of a pair of floating-point registers, from FPAIRn.
 std::optional<unsigned> parseFPRPairName(StringRef Name);
 /// The number of a pair of vector registers, from VPAIRn.
-std::optional<unsigned> parseVRPairName(StringRef Name);
 /// The number of a pair of predicate registers, from PPAIRn.
 std::optional<unsigned> parsePRPairName(StringRef Name);
 

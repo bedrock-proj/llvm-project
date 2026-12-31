@@ -71,14 +71,10 @@ bool BedrockRegisterInfo::requiresFrameIndexScavenging(
 /// The bytes for each vscale that one step of the index of an EA is, or 0 if
 /// they do not scale.
 static unsigned getScalableIndexBytes(const MachineInstr &MI, unsigned EA) {
-  switch (MI.getDesc().operands()[EA].OperandType) {
-  case BedrockII::OPERAND_EA_VBYTES:
-    return BedrockFrameLowering::VectorBytes;
-  case BedrockII::OPERAND_EA_PBYTES:
+  unsigned Type = MI.getDesc().operands()[EA].OperandType;
+  if (Type == BedrockII::OPERAND_EA_PBYTES)
     return BedrockFrameLowering::PredicateBytes;
-  default:
-    return 0;
-  }
+  return BedrockII::getAccessVectors(Type) * BedrockFrameLowering::VectorBytes;
 }
 
 bool BedrockRegisterInfo::eliminateFrameIndex(MachineBasicBlock::iterator II,

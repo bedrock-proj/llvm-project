@@ -970,6 +970,8 @@ static SmallVector<SDValue> deinterleaveParts(ArrayRef<SDValue> Parts,
   return Result;
 }
 
+static SDValue lowerInterleaveOfThree(SDValue Op, SelectionDAG &DAG);
+
 SDValue BedrockTargetLowering::lowerVector(SDValue Op,
                                            SelectionDAG &DAG) const {
   SDLoc DL(Op);
@@ -1276,6 +1278,8 @@ SDValue BedrockTargetLowering::lowerVector(SDValue Op,
   case ISD::VECTOR_INTERLEAVE:
   case ISD::VECTOR_DEINTERLEAVE: {
     SmallVector<SDValue> Parts(Op->op_values());
+    if (Parts.size() == 3)
+      return lowerInterleaveOfThree(Op, DAG);
     if (!isPowerOf2_32(Parts.size()))
       return SDValue();
     if (Op.getOpcode() == ISD::VECTOR_INTERLEAVE)
@@ -1323,6 +1327,157 @@ static SDValue packElements(SDValue Value, const SDLoc &DL, SelectionDAG &DAG) {
   return DAG.getBitcast(getIntegerVector(Bytes), Value);
 }
 
+/// The inverse of packElements.
+static SDValue unpackElements(SDValue Value, EVT VT, const SDLoc &DL,
+                              SelectionDAG &DAG) {
+  unsigned Container = 16 / VT.getVectorMinNumElements();
+  for (unsigned Step = VT.getScalarSizeInBits() / 8; Step != Container;
+       Step *= 2)
+    Value = getZip(BedrockISD::ZIPLO, Step, Value,
+                   DAG.getConstant(0, DL, getIntegerVector(Step)), DL, DAG);
+  Value = DAG.getBitcast(getIntegerVector(Container), Value);
+  if (VT.isInteger())
+    return DAG.getNode(ISD::TRUNCATE, DL, VT, Value);
+  return fromContainers(Value, VT, DL, DAG);
+}
+
+/// The address of the structures of the upper half of the vectors, when each of
+/// the Count vectors of a structure has the type HalfVT in the lower half.
+static SDValue getUpperStructures(SDValue Address, EVT HalfVT, unsigned Count,
+                                  const SDLoc &DL, SelectionDAG &DAG) {
+  uint64_t Bytes = HalfVT.getStoreSize().getKnownMinValue() * Count;
+  return DAG.getNode(ISD::ADD, DL, MVT::i64, Address,
+                     DAG.getVScale(DL, MVT::i64, APInt(64, Bytes)));
+}
+
+/// Loads Count vectors of any type, with 0 in the elements that Mask does not
+/// have. Returns them with the chain after them.
+static SmallVector<SDValue> loadStructures(EVT VT, unsigned Count,
+                                           SDValue Address, SDValue Mask,
+                                           SDValue Chain,
+                                           MachineMemOperand *MMO,
+                                           const SDLoc &DL, SelectionDAG &DAG) {
+  unsigned Bytes = VT.getScalarSizeInBits() / 8;
+  if (VT.getVectorMinNumElements() * Bytes > 16) {
+    EVT HalfVT = VT.getHalfNumVectorElementsVT(*DAG.getContext());
+    auto [LowMask, HighMask] = DAG.SplitVector(Mask, DL);
+    SmallVector<SDValue> Low =
+        loadStructures(HalfVT, Count, Address, LowMask, Chain, MMO, DL, DAG);
+    SmallVector<SDValue> High = loadStructures(
+        HalfVT, Count, getUpperStructures(Address, HalfVT, Count, DL, DAG),
+        HighMask, Chain, MMO, DL, DAG);
+    SmallVector<SDValue> Result;
+    for (unsigned I = 0; I != Count; ++I)
+      Result.push_back(
+          DAG.getNode(ISD::CONCAT_VECTORS, DL, VT, Low[I], High[I]));
+    Result.push_back(DAG.getNode(ISD::TokenFactor, DL, MVT::Other, Low[Count],
+                                 High[Count]));
+    return Result;
+  }
+  static constexpr unsigned Opcodes[] = {BedrockISD::LOAD_STRUCTURES2,
+                                         BedrockISD::LOAD_STRUCTURES3,
+                                         BedrockISD::LOAD_STRUCTURES4};
+  MVT PackedVT = getIntegerVector(Bytes);
+  SmallVector<EVT> Types(Count, PackedVT);
+  Types.push_back(MVT::Other);
+  SDValue Load = DAG.getMemIntrinsicNode(
+      Opcodes[Count - 2], DL, DAG.getVTList(Types),
+      {Chain, Address, packPredicate(Mask, Bytes, DL, DAG)}, PackedVT, MMO);
+  SmallVector<SDValue> Result;
+  for (unsigned I = 0; I != Count; ++I)
+    Result.push_back(unpackElements(Load.getValue(I), VT, DL, DAG));
+  Result.push_back(Load.getValue(Count));
+  return Result;
+}
+
+/// Stores the elements of the vectors that Mask has. Returns the chain.
+static SDValue storeStructures(ArrayRef<SDValue> Vectors, SDValue Address,
+                               SDValue Mask, SDValue Chain,
+                               MachineMemOperand *MMO, const SDLoc &DL,
+                               SelectionDAG &DAG) {
+  EVT VT = Vectors[0].getValueType();
+  unsigned Count = Vectors.size(), Bytes = VT.getScalarSizeInBits() / 8;
+  if (VT.getVectorMinNumElements() * Bytes > 16) {
+    EVT HalfVT = VT.getHalfNumVectorElementsVT(*DAG.getContext());
+    auto [LowMask, HighMask] = DAG.SplitVector(Mask, DL);
+    SmallVector<SDValue> Low, High;
+    for (SDValue Vector : Vectors) {
+      auto [First, Second] = DAG.SplitVector(Vector, DL);
+      Low.push_back(First);
+      High.push_back(Second);
+    }
+    SDValue LowChain =
+        storeStructures(Low, Address, LowMask, Chain, MMO, DL, DAG);
+    SDValue HighChain = storeStructures(
+        High, getUpperStructures(Address, HalfVT, Count, DL, DAG), HighMask,
+        Chain, MMO, DL, DAG);
+    return DAG.getNode(ISD::TokenFactor, DL, MVT::Other, LowChain, HighChain);
+  }
+  static constexpr unsigned Opcodes[] = {BedrockISD::STORE_STRUCTURES2,
+                                         BedrockISD::STORE_STRUCTURES3,
+                                         BedrockISD::STORE_STRUCTURES4};
+  SmallVector<SDValue> Ops = {Chain, Address,
+                              packPredicate(Mask, Bytes, DL, DAG)};
+  for (SDValue Vector : Vectors)
+    Ops.push_back(packElements(Vector, DL, DAG));
+  return DAG.getMemIntrinsicNode(Opcodes[Count - 2], DL,
+                                 DAG.getVTList(MVT::Other), Ops,
+                                 getIntegerVector(Bytes), MMO);
+}
+
+/// An interleave or a deinterleave of three vectors goes through the stack, and
+/// one of predicates through integers.
+static SDValue lowerInterleaveOfThree(SDValue Op, SelectionDAG &DAG) {
+  SDLoc DL(Op);
+  EVT VT = Op.getValueType();
+  MVT WideVT = getIntegerVector(16 / VT.getVectorMinNumElements());
+  bool IsPredicate = VT.getVectorElementType() == MVT::i1;
+  SmallVector<SDValue> Parts, Result;
+  for (SDValue Part : Op->op_values())
+    Parts.push_back(IsPredicate
+                        ? DAG.getNode(ISD::SIGN_EXTEND, DL, WideVT, Part)
+                        : toContainers(Part, DL, DAG));
+
+  MachineFunction &MF = DAG.getMachineFunction();
+  SDValue Slot = DAG.CreateStackTemporary(TypeSize::getScalable(48), Align(16));
+  auto Pointer = MachinePointerInfo::getFixedStack(
+      MF, cast<FrameIndexSDNode>(Slot)->getIndex());
+  auto GetPart = [&](unsigned I) {
+    return I ? DAG.getNode(ISD::ADD, DL, MVT::i64, Slot,
+                           DAG.getVScale(DL, MVT::i64, APInt(64, 16 * I)))
+             : Slot;
+  };
+  MachinePointerInfo Stack(Pointer.getAddrSpace());
+  auto GetMemory = [&](MachineMemOperand::Flags Flags) {
+    return MF.getMachineMemOperand(
+        Pointer, Flags, LocationSize::beforeOrAfterPointer(), Align(16));
+  };
+  SDValue All = DAG.getConstant(1, DL, WideVT.changeVectorElementType(MVT::i1));
+  SDValue Chain = DAG.getEntryNode();
+  if (Op.getOpcode() == ISD::VECTOR_INTERLEAVE) {
+    Chain = storeStructures(Parts, Slot, All, Chain,
+                            GetMemory(MachineMemOperand::MOStore), DL, DAG);
+    for (unsigned I = 0; I != 3; ++I)
+      Result.push_back(
+          DAG.getLoad(WideVT, DL, Chain, GetPart(I), Stack, Align(16)));
+  } else {
+    SmallVector<SDValue> Chains;
+    for (unsigned I = 0; I != 3; ++I)
+      Chains.push_back(
+          DAG.getStore(Chain, DL, Parts[I], GetPart(I), Stack, Align(16)));
+    Chain = DAG.getNode(ISD::TokenFactor, DL, MVT::Other, Chains);
+    Result = loadStructures(WideVT, 3, Slot, All, Chain,
+                            GetMemory(MachineMemOperand::MOLoad), DL, DAG);
+    Result.pop_back();
+  }
+  for (SDValue &Part : Result)
+    Part = IsPredicate
+               ? DAG.getSetCC(DL, VT, Part, DAG.getConstant(0, DL, WideVT),
+                              ISD::SETNE)
+               : fromContainers(Part, VT, DL, DAG);
+  return DAG.getMergeValues(Result, DL);
+}
+
 /// Gathers a vector of any type. Returns it with the chain.
 static std::pair<SDValue, SDValue>
 gatherElements(EVT VT, ElementAddresses Addresses, SDValue Mask, SDValue Rest,
@@ -1360,14 +1515,7 @@ gatherElements(EVT VT, ElementAddresses Addresses, SDValue Mask, SDValue Rest,
       Addresses.Opcode, DL, DAG.getVTList(PackedVT, MVT::Other), Ops, PackedVT,
       getMemoryOfElements(N, DAG));
   Chain = Value.getValue(1);
-  for (unsigned Step = Bytes; Step != Container; Step *= 2)
-    Value = getZip(BedrockISD::ZIPLO, Step, Value,
-                   DAG.getConstant(0, DL, getIntegerVector(Step)), DL, DAG);
-  Value = DAG.getBitcast(getIntegerVector(Container), Value);
-  if (VT.isInteger())
-    Value = DAG.getNode(ISD::TRUNCATE, DL, VT, Value);
-  else
-    Value = fromContainers(Value, VT, DL, DAG);
+  Value = unpackElements(Value, VT, DL, DAG);
   if (!KeepsRest && !Rest.isUndef())
     Value = DAG.getNode(ISD::VSELECT, DL, VT, Mask, Value, Rest);
   return {Value, Chain};
@@ -1399,10 +1547,40 @@ static SDValue scatterElements(SDValue Value, ElementAddresses Addresses,
       getIntegerVector(Bytes), getMemoryOfElements(N, DAG));
 }
 
-/// A gather or scatter of any type becomes ones of a register each, before the
-/// types change.
+/// The vectors that one of the intrinsics loads or stores, or 0.
+static unsigned getStructureCount(unsigned Intrinsic) {
+  switch (Intrinsic) {
+  case Intrinsic::bedrock_load_structures2:
+  case Intrinsic::bedrock_store_structures2:
+    return 2;
+  case Intrinsic::bedrock_load_structures3:
+  case Intrinsic::bedrock_store_structures3:
+    return 3;
+  case Intrinsic::bedrock_load_structures4:
+  case Intrinsic::bedrock_store_structures4:
+    return 4;
+  default:
+    return 0;
+  }
+}
+
+/// An access of any type to elements or structures becomes ones of a register
+/// or a tuple each, before the types change.
 static SDValue combineIntrinsic(SDNode *N, SelectionDAG &DAG) {
   SDLoc DL(N);
+  if (unsigned Count = getStructureCount(N->getConstantOperandVal(1))) {
+    auto *MMO = cast<MemSDNode>(N)->getMemOperand();
+    if (N->getOpcode() == ISD::INTRINSIC_W_CHAIN)
+      return DAG.getMergeValues(
+          loadStructures(N->getValueType(0), Count, N->getOperand(2),
+                         N->getOperand(3), N->getOperand(0), MMO, DL, DAG),
+          DL);
+    SmallVector<SDValue> Vectors(drop_begin(N->op_values(), 2));
+    Vectors.truncate(Count);
+    return storeStructures(Vectors, N->getOperand(2 + Count),
+                           N->getOperand(3 + Count), N->getOperand(0), MMO, DL,
+                           DAG);
+  }
   switch (N->getConstantOperandVal(1)) {
   case Intrinsic::bedrock_gather_stride:
   case Intrinsic::bedrock_gather_index: {
@@ -1439,6 +1617,19 @@ bool BedrockTargetLowering::getTgtMemIntrinsic(IntrinsicInfo &Info,
                                                const CallBase &I,
                                                MachineFunction &MF,
                                                unsigned Intrinsic) const {
+  if (unsigned Count = getStructureCount(Intrinsic)) {
+    bool IsStore = I.getType()->isVoidTy();
+    Info.opc = IsStore ? ISD::INTRINSIC_VOID : ISD::INTRINSIC_W_CHAIN;
+    Info.memVT = getValueType(I.getDataLayout(),
+                              IsStore ? I.getArgOperand(0)->getType()
+                                      : I.getType()->getStructElementType(0));
+    Info.ptrVal = I.getArgOperand(IsStore ? Count : 0);
+    Info.size = MemoryLocation::UnknownSize;
+    Info.align = Align(1);
+    Info.flags =
+        IsStore ? MachineMemOperand::MOStore : MachineMemOperand::MOLoad;
+    return true;
+  }
   bool IsScatter = Intrinsic == Intrinsic::bedrock_scatter_stride ||
                    Intrinsic == Intrinsic::bedrock_scatter_index;
   if (!IsScatter && Intrinsic != Intrinsic::bedrock_gather_stride &&
@@ -1451,6 +1642,61 @@ bool BedrockTargetLowering::getTgtMemIntrinsic(IntrinsicInfo &Info,
   Info.align = Align(1);
   Info.flags =
       IsScatter ? MachineMemOperand::MOStore : MachineMemOperand::MOLoad;
+  return true;
+}
+
+/// If Count vectors of the type can be in one of the intrinsics.
+static bool hasStructures(Type *Ty, unsigned Count, const DataLayout &DL) {
+  auto *VT = dyn_cast<ScalableVectorType>(Ty);
+  if (!VT || Count < 2 || Count > 4)
+    return false;
+  unsigned Elements = VT->getMinNumElements();
+  Type *Element = VT->getElementType();
+  return Elements >= 2 && isPowerOf2_32(Elements) &&
+         (Element->isPointerTy() || Element->isIntegerTy(8) ||
+          Element->isIntegerTy(16) || Element->isIntegerTy(32) ||
+          Element->isIntegerTy(64) || Element->isFloatTy() ||
+          Element->isDoubleTy()) &&
+         Elements * DL.getTypeSizeInBits(Element) >= 16;
+}
+
+static Value *getMaskOrAll(Value *Mask, Type *Ty) {
+  return Mask ? Mask
+              : ConstantInt::getTrue(CmpInst::makeCmpResultType(Ty));
+}
+
+bool BedrockTargetLowering::lowerDeinterleaveIntrinsicToLoad(
+    Instruction *Load, Value *Mask, IntrinsicInst *DI) const {
+  static constexpr Intrinsic::ID Loads[] = {
+      Intrinsic::bedrock_load_structures2, Intrinsic::bedrock_load_structures3,
+      Intrinsic::bedrock_load_structures4};
+  unsigned Count = DI->getType()->getStructNumElements();
+  Type *Ty = DI->getType()->getStructElementType(0);
+  if (!hasStructures(Ty, Count, Load->getDataLayout()))
+    return false;
+  // A load has its address in the first operand, masked or not.
+  IRBuilder<> Builder(Load);
+  DI->replaceAllUsesWith(
+      Builder.CreateIntrinsic(Loads[Count - 2], {Ty},
+                              {Load->getOperand(0), getMaskOrAll(Mask, Ty)}));
+  return true;
+}
+
+bool BedrockTargetLowering::lowerInterleaveIntrinsicToStore(
+    Instruction *Store, Value *Mask, ArrayRef<Value *> InterleaveValues) const {
+  static constexpr Intrinsic::ID Stores[] = {
+      Intrinsic::bedrock_store_structures2,
+      Intrinsic::bedrock_store_structures3,
+      Intrinsic::bedrock_store_structures4};
+  unsigned Count = InterleaveValues.size();
+  Type *Ty = InterleaveValues[0]->getType();
+  if (!hasStructures(Ty, Count, Store->getDataLayout()))
+    return false;
+  // A store has its address in the second operand, masked or not.
+  IRBuilder<> Builder(Store);
+  SmallVector<Value *> Args(InterleaveValues);
+  Args.append({Store->getOperand(1), getMaskOrAll(Mask, Ty)});
+  Builder.CreateIntrinsic(Stores[Count - 2], {Ty}, Args);
   return true;
 }
 

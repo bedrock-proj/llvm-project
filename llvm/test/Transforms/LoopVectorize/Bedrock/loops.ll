@@ -364,4 +364,37 @@ exit:
   ret void
 }
 
+; An access to structures of three elements is a group.
+; CHECK-LABEL: define void @three(
+; CHECK: call { <vscale x {{[0-9]+}} x i8>, <vscale x {{[0-9]+}} x i8>, <vscale x {{[0-9]+}} x i8> } @llvm.vector.deinterleave3
+; CHECK: call <vscale x {{[0-9]+}} x i8> @llvm.vector.interleave4
+; CHECK: ret void
+define void @three(ptr noalias %d, ptr noalias %a, i64 %n) #0 {
+entry:
+  br label %loop
+
+loop:
+  %i = phi i64 [ 0, %entry ], [ %next, %loop ]
+  %a0 = getelementptr inbounds [3 x i8], ptr %a, i64 %i
+  %a1 = getelementptr inbounds i8, ptr %a0, i64 1
+  %a2 = getelementptr inbounds i8, ptr %a0, i64 2
+  %x = load i8, ptr %a0
+  %y = load i8, ptr %a1
+  %z = load i8, ptr %a2
+  %d0 = getelementptr inbounds [4 x i8], ptr %d, i64 %i
+  %d1 = getelementptr inbounds i8, ptr %d0, i64 1
+  %d2 = getelementptr inbounds i8, ptr %d0, i64 2
+  %d3 = getelementptr inbounds i8, ptr %d0, i64 3
+  store i8 %x, ptr %d0
+  store i8 %y, ptr %d1
+  store i8 %z, ptr %d2
+  store i8 -1, ptr %d3
+  %next = add nuw nsw i64 %i, 1
+  %end = icmp eq i64 %next, %n
+  br i1 %end, label %exit, label %loop
+
+exit:
+  ret void
+}
+
 attributes #0 = { vscale_range(1,16) "target-features"="+vector,+vectorfp" }

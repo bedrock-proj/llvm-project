@@ -202,7 +202,10 @@ void BedrockInstPrinter::printAddress(const MCInst *MI, unsigned OpNo,
     O << " + ";
     PrintRegister(Index, EAUpdate::IncrementIndex, EAUpdate::DecrementIndex);
     O << " * ";
-    if (Scale == BedrockII::VBYTES)
+    unsigned Vectors = BedrockII::getScaleVectors(Scale);
+    if (Vectors > 1)
+      O << Vectors << " * ";
+    if (Vectors)
       O << "vbytes";
     else if (Scale == BedrockII::PBYTES)
       O << "pbytes";
@@ -272,10 +275,6 @@ void BedrockInstPrinter::printFPRPair(const MCInst *MI, unsigned OpNo,
   O << "fpair" << MI->getOperand(OpNo).getImm();
 }
 
-void BedrockInstPrinter::printVRPair(const MCInst *MI, unsigned OpNo,
-                                     raw_ostream &O) {
-  O << "vpair" << MI->getOperand(OpNo).getImm();
-}
 
 void BedrockInstPrinter::printPRPair(const MCInst *MI, unsigned OpNo,
                                      raw_ostream &O) {

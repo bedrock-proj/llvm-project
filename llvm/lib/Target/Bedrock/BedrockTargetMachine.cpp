@@ -111,6 +111,7 @@ public:
     if (getOptLevel() != CodeGenOptLevel::None) {
       // Before the pass that chooses the addresses of loops.
       addPass(createBedrockPredicateLoopPass());
+      addPass(createInterleavedAccessPass());
       // An address in a register takes a displacement of 8 or 16 bits, and the
       // address of a symbol takes 32. So the globals that a function uses
       // together go into one, and their accesses share its address.

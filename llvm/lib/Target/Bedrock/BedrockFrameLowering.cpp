@@ -418,6 +418,7 @@ void BedrockFrameLowering::emitPrologue(MachineFunction &MF,
   constexpr MachineInstr::MIFlag Flag = MachineInstr::FrameSetup;
   MachineFrameInfo &MFI = MF.getFrameInfo();
   const TargetInstrInfo &TII = *MF.getSubtarget().getInstrInfo();
+  const TargetRegisterInfo *TRI = MF.getSubtarget().getRegisterInfo();
   MachineBasicBlock::iterator I = MBB.begin();
   DebugLoc DL;
   const bool HasMoves = MF.needsFrameMoves();
@@ -473,12 +474,18 @@ void BedrockFrameLowering::emitPrologue(MachineFunction &MF,
     for (unsigned N = 0; N != Saved.size(); N += 2) {
       MCRegister Even = Saved[N].getReg(), Odd = Saved[N + 1].getReg();
       const bool IsVector = isVector(Even);
-      BuildMI(MBB, I, DL,
-              TII.get(IsVector ? Bedrock::VPUSHP_pair : Bedrock::PPUSHP_pair))
-          .addImm((Even - (IsVector ? Bedrock::V0 : Bedrock::P0)) / 2)
-          .addReg(Even, RegState::Implicit | RegState::Kill)
-          .addReg(Odd, RegState::Implicit | RegState::Kill)
-          .setMIFlag(Flag);
+      if (IsVector)
+        BuildMI(MBB, I, DL, TII.get(Bedrock::VPUSHP_pair))
+            .addReg(TRI->getMatchingSuperReg(Even, Bedrock::vsub0,
+                                            &Bedrock::VRPairRegClass),
+                    RegState::Kill)
+            .setMIFlag(Flag);
+      else
+        BuildMI(MBB, I, DL, TII.get(Bedrock::PPUSHP_pair))
+            .addImm((Even - Bedrock::P0) / 2)
+            .addReg(Even, RegState::Implicit | RegState::Kill)
+            .addReg(Odd, RegState::Implicit | RegState::Kill)
+            .setMIFlag(Flag);
       Made += 2 * getScalableSize(Even);
       DefineCFA();
       if (!HasMoves)
@@ -539,6 +546,7 @@ void BedrockFrameLowering::emitEpilogue(MachineFunction &MF,
   constexpr MachineInstr::MIFlag Flag = MachineInstr::FrameDestroy;
   const MachineFrameInfo &MFI = MF.getFrameInfo();
   const TargetInstrInfo &TII = *MF.getSubtarget().getInstrInfo();
+  const TargetRegisterInfo *TRI = MF.getSubtarget().getRegisterInfo();
   MachineBasicBlock::iterator End = MBB.getFirstTerminator();
   DebugLoc DL = End != MBB.end() ? End->getDebugLoc() : DebugLoc();
   const bool HasMoves = MF.needsFrameMoves();
@@ -587,13 +595,17 @@ void BedrockFrameLowering::emitEpilogue(MachineFunction &MF,
     for (unsigned N = Saved.size(); N; N -= 2) {
       MCRegister Even = Saved[N - 2].getReg(), Odd = Saved[N - 1].getReg();
       const bool IsVector = isVector(Even);
-      BuildMI(MBB, I, DL,
-              TII.get(IsVector ? Bedrock::RESTORE_VPAIR
-                               : Bedrock::RESTORE_PPAIR))
-          .addImm((Even - (IsVector ? Bedrock::V0 : Bedrock::P0)) / 2)
-          .addReg(Even, RegState::ImplicitDefine)
-          .addReg(Odd, RegState::ImplicitDefine)
-          .setMIFlag(Flag);
+      if (IsVector)
+        BuildMI(MBB, I, DL, TII.get(Bedrock::VPOPP_pair),
+                TRI->getMatchingSuperReg(Even, Bedrock::vsub0,
+                                        &Bedrock::VRPairRegClass))
+            .setMIFlag(Flag);
+      else
+        BuildMI(MBB, I, DL, TII.get(Bedrock::RESTORE_PPAIR))
+            .addImm((Even - Bedrock::P0) / 2)
+            .addReg(Even, RegState::ImplicitDefine)
+            .addReg(Odd, RegState::ImplicitDefine)
+            .setMIFlag(Flag);
       Left -= 2 * getScalableSize(Even);
       DefineCFA(Left);
     }

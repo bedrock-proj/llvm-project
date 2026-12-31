@@ -358,8 +358,9 @@ InstructionCost BedrockTTIImpl::getMemIntrinsicInstrCost(
   }
 }
 
-/// The accesses to the whole group, and a zip of each register for each time
-/// that the number of its parts is halved.
+/// An access of 2 to 4 registers for each register of a part. A group of 8
+/// parts has an access of each register, and a zip of it for each time that the
+/// number of the parts is halved.
 InstructionCost BedrockTTIImpl::getInterleavedMemoryOpCost(
     unsigned Opcode, Type *Ty, unsigned Factor, ArrayRef<unsigned> Indices,
     Align Alignment, unsigned AddressSpace, TTI::TargetCostKind CostKind,
@@ -369,12 +370,24 @@ InstructionCost BedrockTTIImpl::getInterleavedMemoryOpCost(
     return BaseT::getInterleavedMemoryOpCost(Opcode, Ty, Factor, Indices,
                                              Alignment, AddressSpace, CostKind,
                                              UseMaskForCond, UseMaskForGaps);
-  if (!isPowerOf2_32(Factor) || Factor > 8 || UseMaskForGaps)
+  if ((Factor > 4 && Factor != 8) || UseMaskForGaps)
     return InstructionCost::getInvalid();
+  unsigned Elements = VT->getMinNumElements() / Factor;
+  auto Part = getVectorRegisters(
+      ScalableVectorType::get(VT->getElementType(), Elements));
+  if (!Part)
+    return InstructionCost::getInvalid();
+  if (Factor <= 4) {
+    // An element that is wider in a register takes a zip for each doubling.
+    unsigned Element = 128 / std::min(Elements, 16u);
+    unsigned Memory = DL.getTypeSizeInBits(VT->getElementType());
+    unsigned Zips = Element > Memory ? Log2_32(Element / Memory) : 0;
+    bool IsSize = CostKind == TTI::TCK_CodeSize;
+    return *Part * (IsSize ? 1 : Factor) + Zips * Factor +
+           (UseMaskForCond ? Zips : 0);
+  }
   auto Whole = getVectorRegisters(VT);
-  auto Part = getVectorRegisters(ScalableVectorType::get(
-      VT->getElementType(), VT->getMinNumElements() / Factor));
-  if (!Whole || !Part)
+  if (!Whole)
     return InstructionCost::getInvalid();
   InstructionCost Zips = *Part * Factor * Log2_32(Factor);
   return *Whole + Zips + (UseMaskForCond ? Zips : 0);

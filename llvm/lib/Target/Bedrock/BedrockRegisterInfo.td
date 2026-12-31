@@ -68,6 +68,30 @@ def VR : RegisterClass<"Bedrock",
                        128, (sequence "V%u", 0, 31)> {
   let Size = 128;
 }
+
+// The tuples of vector registers that one operand names. A trio leaves out the
+// last register of the quad.
+let Namespace = "Bedrock" in
+foreach I = 0-3 in
+  def vsub#I : SubRegIndex<128, -1>;
+
+class VRTuples<string name, int count, int step>
+    : RegisterTuples<!foreach(I, !range(count), !cast<SubRegIndex>("vsub"#I)),
+                     !foreach(I, !range(count),
+                              (add (decimate (rotl VR, I), step))),
+                     !foreach(I, !range(!div(32, step)), name#I)>;
+def VPAIR : VRTuples<"vpair", 2, 2>;
+def VTRIO : VRTuples<"vtrio", 3, 4>;
+def VQUAD : VRTuples<"vquad", 4, 4>;
+
+class VRTupleClass<VRTuples tuples, int count>
+    : RegisterClass<"Bedrock", [untyped], 128, (add tuples)> {
+  let Size = !mul(128, count);
+}
+def VRPair : VRTupleClass<VPAIR, 2>;
+def VRTrio : VRTupleClass<VTRIO, 3>;
+def VRQuad : VRTupleClass<VQUAD, 4>;
+
 // A bit for each byte of a vector. An element has the bit of its first byte.
 def PR : RegisterClass<"Bedrock", [nxv16i1, nxv8i1, nxv4i1, nxv2i1], 16,
                        (sequence "P%u", 0, 15)> {

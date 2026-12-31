@@ -47,6 +47,14 @@ private:
                       SmallVectorImpl<MCFixup> &Fixups,
                       const MCSubtargetInfo &STI) const;
 
+  template <unsigned Step>
+  uint64_t getTupleField(const MCInst &MI, unsigned OpNo,
+                         SmallVectorImpl<MCFixup> &,
+                         const MCSubtargetInfo &) const {
+    MCRegister Reg = MI.getOperand(OpNo).getReg();
+    return Ctx.getRegisterInfo()->getEncodingValue(Reg) / Step;
+  }
+
   void addFixup(const MCExpr *Expr, BedrockII::RelocationPlace Place,
                 unsigned Bits, unsigned Offset,
                 SmallVectorImpl<MCFixup> &Fixups) const;

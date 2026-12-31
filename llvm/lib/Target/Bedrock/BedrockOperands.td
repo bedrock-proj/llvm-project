@@ -36,6 +36,9 @@ class EAOperand<string scale, string value = scale> : Operand<i64> {
 foreach Bytes = [1, 2, 4, 8, 16] in
   def mem_#Bytes : EAOperand<!cast<string>(Bytes)>;
 def mem_VBYTES : EAOperand<"VBYTES", "BedrockII::VBYTES">;
+// The bytes of a tuple of vectors.
+foreach Count = [2, 3, 4] in
+  def mem_#Count#VBYTES : EAOperand<"VBYTES"#Count, "BedrockII::VBYTES"#Count>;
 def mem_PBYTES : EAOperand<"PBYTES", "BedrockII::PBYTES">;
 
 //===----------------------------------------------------------------------===//
@@ -252,16 +255,13 @@ def FPRPairOp : Operand<i64> {
   let DecoderMethod = "decodeUImm<0>";
 }
 
-def VRPairAsmOperand : AsmOperandClass {
-  let Name = "VRPair";
+// The field of a tuple of vectors has the number of the tuple.
+class VRTupleOperand<RegisterClass tuple, int step> : RegisterOperand<tuple> {
+  let EncoderMethod = "getTupleField<"#step#">";
 }
-
-// The registers of VPAIRn are V(2n) and V(2n + 1).
-def VRPairOp : Operand<i64> {
-  let ParserMatchClass = VRPairAsmOperand;
-  let PrintMethod = "printVRPair";
-  let DecoderMethod = "decodeUImm<0>";
-}
+def VRPairOp : VRTupleOperand<VRPair, 2>;
+def VRTrioOp : VRTupleOperand<VRTrio, 4>;
+def VRQuadOp : VRTupleOperand<VRQuad, 4>;
 
 def PRPairAsmOperand : AsmOperandClass {
   let Name = "PRPair";

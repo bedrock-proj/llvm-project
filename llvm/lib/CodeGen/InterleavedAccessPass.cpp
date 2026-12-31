@@ -117,6 +117,10 @@ private:
   /// instructions.
   bool lowerInterleaveIntrinsic(IntrinsicInst *II,
                                 SmallSetVector<Instruction *, 32> &DeadInsts);
+  /// Lower one use of the interleave intrinsic. IsLowered is set if the use has
+  /// a target specific store in its place.
+  bool lowerInterleaveIntrinsicUser(IntrinsicInst *II, Instruction *StoredBy,
+                                    bool &IsLowered);
 
   /// Returns true if the uses of an interleaved load by the
   /// extractelement instructions in \p Extracts can be replaced by uses of the
@@ -741,14 +745,33 @@ bool InterleavedAccessImpl::lowerDeinterleaveIntrinsic(
 
 bool InterleavedAccessImpl::lowerInterleaveIntrinsic(
     IntrinsicInst *IntII, SmallSetVector<Instruction *, 32> &DeadInsts) {
-  if (!IntII->hasOneUse())
-    return false;
-  Instruction *StoredBy = dyn_cast<Instruction>(IntII->user_back());
-  if (!StoredBy)
-    return false;
+  // Passes before this one can let several stores share the value.
+  bool Changed = false, IsDead = !IntII->use_empty();
+  for (User *U : make_early_inc_range(IntII->users())) {
+    if (DeadInsts.contains(cast<Instruction>(U)))
+      continue;
+    bool IsLowered = false;
+    Changed |= lowerInterleaveIntrinsicUser(IntII, cast<Instruction>(U),
+                                            IsLowered);
+    if (IsLowered)
+      DeadInsts.insert(cast<Instruction>(U));
+    else
+      IsDead = false;
+  }
+  if (IsDead)
+    DeadInsts.insert(IntII);
+  return Changed;
+}
+
+bool InterleavedAccessImpl::lowerInterleaveIntrinsicUser(IntrinsicInst *IntII,
+                                                         Instruction *StoredBy,
+                                                         bool &IsLowered) {
   auto *SI = dyn_cast<StoreInst>(StoredBy);
   auto *II = dyn_cast<IntrinsicInst>(StoredBy);
   if (!SI && !II)
+    return false;
+  // The value can also be the address or the mask.
+  if (StoredBy->getOperand(0) != IntII)
     return false;
 
   SmallVector<Value *, 8> InterleaveValues(IntII->args());
@@ -787,9 +810,8 @@ bool InterleavedAccessImpl::lowerInterleaveIntrinsic(
   if (!TLI->lowerInterleaveIntrinsicToStore(StoredBy, Mask, InterleaveValues))
     return false;
 
-  // We now have a target-specific store, so delete the old one.
-  DeadInsts.insert(StoredBy);
-  DeadInsts.insert(IntII);
+  // We now have a target-specific store, so the old one can go.
+  IsLowered = true;
   return true;
 }
 

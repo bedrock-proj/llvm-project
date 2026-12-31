@@ -51,6 +51,25 @@ let TargetPrefix = "bedrock" in {
                 [IntrWriteMem, IntrNoCallback, IntrWillReturn,
                  ImmArg<ArgIndex<3>>]>;
 
+  // VMOVUZIP and VMOVZIP. Structure I has element I of each vector, in order,
+  // and element I of the mask selects it. A load gives 0 for the others.
+  foreach Count = [2, 3, 4] in {
+    def int_bedrock_load_structures#Count :
+        Intrinsic<!listconcat([llvm_anyvector_ty],
+                              !listsplat(LLVMMatchType<0>, !sub(Count, 1))),
+                  [llvm_ptr_ty, LLVMScalarOrSameVectorWidth<0, llvm_i1_ty>],
+                  [IntrReadMem, IntrArgMemOnly, IntrNoCallback,
+                   IntrWillReturn]>;
+    def int_bedrock_store_structures#Count :
+        Intrinsic<[],
+                  !listconcat([llvm_anyvector_ty],
+                              !listsplat(LLVMMatchType<0>, !sub(Count, 1)),
+                              [llvm_ptr_ty,
+                               LLVMScalarOrSameVectorWidth<0, llvm_i1_ty>]),
+                  [IntrWriteMem, IntrArgMemOnly, IntrNoCallback,
+                   IntrWillReturn]>;
+  }
+
   def int_bedrock_write_status :
       Intrinsic<[], [llvm_i64_ty], [IntrNoMem, IntrHasSideEffects]>;
   def int_bedrock_read_control_register :

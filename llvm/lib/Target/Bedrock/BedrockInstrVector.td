@@ -66,6 +66,26 @@ foreach Name = ["SCATTER_SCALED", "SCATTER_INDEX"] in
                                                  SDTCisSameAs<0, 2>, SDTCisVec<3>]>,
                             [SDNPHasChain, SDNPMayStore, SDNPMemOperand]>;
 
+// The address and the predicate, and the vectors of a store.
+foreach Count = [2, 3, 4] in {
+  def BedrockLOAD_STRUCTURES#Count
+      : SDNode<"BedrockISD::LOAD_STRUCTURES"#Count,
+               SDTypeProfile<Count, 2,
+                             !listconcat([SDTCisVec<0>, SDTCisVT<Count, i64>,
+                                          SDTCisVec<!add(Count, 1)>],
+                                         !foreach(I, !range(1, Count),
+                                                  SDTCisSameAs<0, I>))>,
+               GatherFlags>;
+  def BedrockSTORE_STRUCTURES#Count
+      : SDNode<"BedrockISD::STORE_STRUCTURES"#Count,
+               SDTypeProfile<0, !add(Count, 2),
+                             !listconcat([SDTCisVT<0, i64>, SDTCisVec<1>,
+                                          SDTCisVec<2>],
+                                         !foreach(I, !range(3, !add(Count, 2)),
+                                                  SDTCisSameAs<2, I>))>,
+               [SDNPHasChain, SDNPMayStore, SDNPMemOperand]>;
+}
+
 def BedrockPPERM : SDNode<"BedrockISD::PPERM",
                           SDTypeProfile<1, 2, [SDTCisVec<0>, SDTCisSameAs<0, 1>,
                                                SDTCisVec<2>]>>;

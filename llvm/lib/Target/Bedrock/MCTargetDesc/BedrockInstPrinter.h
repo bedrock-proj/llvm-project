@@ -57,7 +57,6 @@ private:
   void printRepeatBody(const MCInst *MI, unsigned OpNo, raw_ostream &O);
   void printGPRPair(const MCInst *MI, unsigned OpNo, raw_ostream &O);
   void printFPRPair(const MCInst *MI, unsigned OpNo, raw_ostream &O);
-  void printVRPair(const MCInst *MI, unsigned OpNo, raw_ostream &O);
   void printPRPair(const MCInst *MI, unsigned OpNo, raw_ostream &O);
   void printOrder(const MCInst *MI, unsigned OpNo, raw_ostream &O);
 };

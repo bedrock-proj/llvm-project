@@ -455,10 +455,6 @@ std::optional<unsigned> BedrockMC::parseFPRPairName(StringRef Name) {
   return parsePairName(Name, "fpair");
 }
 
-std::optional<unsigned> BedrockMC::parseVRPairName(StringRef Name) {
-  return parsePairName(Name, "vpair", 16);
-}
-
 std::optional<unsigned> BedrockMC::parsePRPairName(StringRef Name) {
   return parsePairName(Name, "ppair");
 }
@@ -533,6 +529,6 @@ bool BedrockMC::isReservedName(StringRef Name) {
     return true;
 #include "llvm/BinaryFormat/BedrockGenForms.def"
   return parseGPRPairName(Name) || parseFPRPairName(Name) ||
-         parseVRPairName(Name) || parsePRPairName(Name) ||
+         parsePRPairName(Name) ||
          MatchBedrockRegisterName(Lower).isValid();
 }

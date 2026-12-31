@@ -44,6 +44,20 @@ void BedrockInstrInfo::copyPhysReg(MachineBasicBlock &MBB,
         .addReg(Src, getKillRegState(KillSrc));
     return;
   }
+  // Two tuples of a class are the same or have no register in common.
+  for (const TargetRegisterClass *Class :
+       {&Bedrock::VRPairRegClass, &Bedrock::VRTrioRegClass,
+        &Bedrock::VRQuadRegClass}) {
+    if (!Class->contains(Dst, Src))
+      continue;
+    const TargetRegisterInfo &TRI = getRegisterInfo();
+    for (unsigned Index :
+         {Bedrock::vsub0, Bedrock::vsub1, Bedrock::vsub2, Bedrock::vsub3})
+      if (MCRegister Part = TRI.getSubReg(Dst, Index))
+        BuildMI(MBB, I, DL, get(Bedrock::VMOV_reg_reg), Part)
+            .addReg(TRI.getSubReg(Src, Index), getKillRegState(KillSrc));
+    return;
+  }
   // No instruction moves a predicate.
   if (Bedrock::PRRegClass.contains(Dst, Src)) {
     BuildMI(MBB, I, DL, get(Bedrock::PFALSE_reg), Dst);
@@ -118,6 +132,12 @@ static SpillOpcodes getSpillOpcodes(const TargetRegisterClass *RC) {
     return {Bedrock::FMOV_reg_ea_D, Bedrock::FMOV_ea_reg_D, false};
   if (Bedrock::VRRegClass.hasSubClassEq(RC))
     return {Bedrock::SPILL_VR, Bedrock::RELOAD_VR, true};
+  if (Bedrock::VRPairRegClass.hasSubClassEq(RC))
+    return {Bedrock::SPILL_VRPair, Bedrock::RELOAD_VRPair, true};
+  if (Bedrock::VRTrioRegClass.hasSubClassEq(RC))
+    return {Bedrock::SPILL_VRTrio, Bedrock::RELOAD_VRTrio, true};
+  if (Bedrock::VRQuadRegClass.hasSubClassEq(RC))
+    return {Bedrock::SPILL_VRQuad, Bedrock::RELOAD_VRQuad, true};
   if (Bedrock::PRRegClass.hasSubClassEq(RC))
     return {Bedrock::PMOV_reg_ea, Bedrock::PMOV_ea_reg, true};
   llvm_unreachable("no spill of this class");
@@ -129,6 +149,9 @@ Register BedrockInstrInfo::isLoadFromStackSlot(const MachineInstr &MI,
   case Bedrock::MOV_ea_reg_Q:
   case Bedrock::FMOV_ea_reg_D:
   case Bedrock::RELOAD_VR:
+  case Bedrock::RELOAD_VRPair:
+  case Bedrock::RELOAD_VRTrio:
+  case Bedrock::RELOAD_VRQuad:
   case Bedrock::PMOV_ea_reg:
     if (isFrameIndexEA(MI, 1, FrameIndex))
       return MI.getOperand(0).getReg();
@@ -142,6 +165,9 @@ Register BedrockInstrInfo::isStoreToStackSlot(const MachineInstr &MI,
   case Bedrock::MOV_reg_ea_Q:
   case Bedrock::FMOV_reg_ea_D:
   case Bedrock::SPILL_VR:
+  case Bedrock::SPILL_VRPair:
+  case Bedrock::SPILL_VRTrio:
+  case Bedrock::SPILL_VRQuad:
   case Bedrock::PMOV_reg_ea:
     if (isFrameIndexEA(MI, 1, FrameIndex))
       return MI.getOperand(0).getReg();
@@ -227,9 +253,36 @@ MachineInstr *BedrockInstrInfo::foldMemoryOperandImpl(
 }
 
 bool BedrockInstrInfo::expandPostRAPseudo(MachineInstr &MI) const {
-  bool IsLoad = MI.getOpcode() == Bedrock::RELOAD_VR;
-  if (!IsLoad && MI.getOpcode() != Bedrock::SPILL_VR)
+  unsigned Opcode;
+  switch (MI.getOpcode()) {
+  default:
     return false;
+  case Bedrock::SPILL_VR:
+    Opcode = Bedrock::VMOV_reg_ea_B;
+    break;
+  case Bedrock::SPILL_VRPair:
+    Opcode = Bedrock::VMOVZIP_pair_ea_B;
+    break;
+  case Bedrock::SPILL_VRTrio:
+    Opcode = Bedrock::VMOVZIP_trio_ea_B;
+    break;
+  case Bedrock::SPILL_VRQuad:
+    Opcode = Bedrock::VMOVZIP_quad_ea_B;
+    break;
+  case Bedrock::RELOAD_VR:
+    Opcode = Bedrock::VMOVZ_ea_reg_B;
+    break;
+  case Bedrock::RELOAD_VRPair:
+    Opcode = Bedrock::VMOVUZIP_ea_pair_B;
+    break;
+  case Bedrock::RELOAD_VRTrio:
+    Opcode = Bedrock::VMOVUZIP_ea_trio_B;
+    break;
+  case Bedrock::RELOAD_VRQuad:
+    Opcode = Bedrock::VMOVUZIP_ea_quad_B;
+    break;
+  }
+  bool IsLoad = MI.mayLoad();
   MachineBasicBlock &MBB = *MI.getParent();
   const DebugLoc &DL = MI.getDebugLoc();
   // P7 is reserved for this, so one PTRUE is enough until a call.
@@ -244,9 +297,8 @@ bool BedrockInstrInfo::expandPostRAPseudo(MachineInstr &MI) const {
     BuildMI(MBB, MI, DL, get(Bedrock::PTRUE_reg_B), Bedrock::P7)
         .setMIFlags(MI.getFlags());
   MachineInstrBuilder Move =
-      IsLoad ? BuildMI(MBB, MI, DL, get(Bedrock::VMOVZ_ea_reg_B),
-                       MI.getOperand(0).getReg())
-             : BuildMI(MBB, MI, DL, get(Bedrock::VMOV_reg_ea_B));
+      IsLoad ? BuildMI(MBB, MI, DL, get(Opcode), MI.getOperand(0).getReg())
+             : BuildMI(MBB, MI, DL, get(Opcode));
   Move.addReg(Bedrock::P7);
   for (const MachineOperand &MO :
        drop_begin(MI.explicit_operands(), IsLoad ? 1 : 0))
@@ -454,7 +506,6 @@ static unsigned getEncodedBytes(const MachineInstr &MI, MachineFunction &MF,
   case Bedrock::RESTORE_FPAIR:
   case Bedrock::TAIL_reg:
     return 2;
-  case Bedrock::RESTORE_VPAIR:
   case Bedrock::RESTORE_PPAIR:
     return 3;
   case Bedrock::TAIL_rel:

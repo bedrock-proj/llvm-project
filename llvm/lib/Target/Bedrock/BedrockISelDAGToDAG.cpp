@@ -76,6 +76,7 @@ private:
   bool trySelectAtomic(SDNode *N);
   void selectCall(SDNode *N);
   void selectGatherScatter(SDNode *N);
+  void selectStructures(SDNode *N);
 
   static bool isUsedForCondition(const SDNode *Compare, bool IsSigned);
 
@@ -171,9 +172,9 @@ bool BedrockDAGToDAGISel::addToAddress(SDValue N, Address &A, unsigned Bytes,
   // An index of 1 is the size of a vector or a predicate.
   case ISD::VSCALE:
   case ISD::MUL: {
-    int64_t Step = Bytes == BedrockII::VBYTES   ? 16
-                   : Bytes == BedrockII::PBYTES ? 2
-                                                : 0;
+    int64_t Step = Bytes == BedrockII::PBYTES
+                       ? 2
+                       : 16 * BedrockII::getScaleVectors(Bytes);
     if (!Step || !CanHaveIndex)
       break;
     if (N.getOpcode() == ISD::MUL) {
@@ -192,7 +193,8 @@ bool BedrockDAGToDAGISel::addToAddress(SDValue N, Address &A, unsigned Bytes,
 
   case ISD::SHL: {
     auto *C = dyn_cast<ConstantSDNode>(N.getOperand(1));
-    if (Bytes == 1 || !C || C->getZExtValue() != Log2_32(Bytes) ||
+    if (Bytes == 1 || Bytes >= BedrockII::VBYTES || !C ||
+        C->getZExtValue() != Log2_32(Bytes) ||
         !CanHaveIndex)
       break;
     A.Index = N.getOperand(0);
@@ -461,6 +463,63 @@ bool BedrockDAGToDAGISel::trySelectAtomic(SDNode *N) {
   return true;
 }
 
+/// VMOVUZIP and VMOVZIP of a tuple of vectors.
+void BedrockDAGToDAGISel::selectStructures(SDNode *N) {
+  using namespace Bedrock;
+  static constexpr unsigned Loads[3][4] = {
+      {VMOVUZIP_ea_pair_B, VMOVUZIP_ea_pair_W, VMOVUZIP_ea_pair_L,
+       VMOVUZIP_ea_pair_Q},
+      {VMOVUZIP_ea_trio_B, VMOVUZIP_ea_trio_W, VMOVUZIP_ea_trio_L,
+       VMOVUZIP_ea_trio_Q},
+      {VMOVUZIP_ea_quad_B, VMOVUZIP_ea_quad_W, VMOVUZIP_ea_quad_L,
+       VMOVUZIP_ea_quad_Q}};
+  static constexpr unsigned Stores[3][4] = {
+      {VMOVZIP_pair_ea_B, VMOVZIP_pair_ea_W, VMOVZIP_pair_ea_L,
+       VMOVZIP_pair_ea_Q},
+      {VMOVZIP_trio_ea_B, VMOVZIP_trio_ea_W, VMOVZIP_trio_ea_L,
+       VMOVZIP_trio_ea_Q},
+      {VMOVZIP_quad_ea_B, VMOVZIP_quad_ea_W, VMOVZIP_quad_ea_L,
+       VMOVZIP_quad_ea_Q}};
+  static constexpr unsigned Classes[] = {VRPairRegClassID, VRTrioRegClassID,
+                                         VRQuadRegClassID};
+  static constexpr unsigned Parts[] = {vsub0, vsub1, vsub2, vsub3};
+  SDLoc DL(N);
+  bool IsLoad = N->getNumValues() > 1;
+  // The chain, the address, the predicate, and the vectors of a store.
+  unsigned Count = IsLoad ? N->getNumValues() - 1 : N->getNumOperands() - 3;
+  MVT VT = (IsLoad ? SDValue(N, 0) : N->getOperand(3)).getSimpleValueType();
+  unsigned Size = Log2_32(VT.getScalarSizeInBits() / 8);
+  SDValue EA[5];
+  selectEA(N->getOperand(1), BedrockII::VBYTES + Count - 1, EA);
+  SmallVector<SDValue> Ops = {N->getOperand(2)};
+  if (!IsLoad) {
+    SmallVector<SDValue> Tuple = {
+        CurDAG->getTargetConstant(Classes[Count - 2], DL, MVT::i32)};
+    for (unsigned I = 0; I != Count; ++I) {
+      Tuple.push_back(N->getOperand(3 + I));
+      Tuple.push_back(CurDAG->getTargetConstant(Parts[I], DL, MVT::i32));
+    }
+    Ops.push_back(SDValue(CurDAG->getMachineNode(TargetOpcode::REG_SEQUENCE, DL,
+                                                 MVT::Untyped, Tuple),
+                          0));
+  }
+  Ops.append(std::begin(EA), std::end(EA));
+  Ops.push_back(N->getOperand(0));
+  MachineSDNode *New =
+      IsLoad ? CurDAG->getMachineNode(Loads[Count - 2][Size], DL,
+                                      {MVT::Untyped, MVT::Other}, Ops)
+             : CurDAG->getMachineNode(Stores[Count - 2][Size], DL, MVT::Other,
+                                      Ops);
+  CurDAG->setNodeMemRefs(New, {cast<MemSDNode>(N)->getMemOperand()});
+  if (IsLoad)
+    for (unsigned I = 0; I != Count; ++I)
+      ReplaceUses(SDValue(N, I), CurDAG->getTargetExtractSubreg(
+                                     Parts[I], DL, VT, SDValue(New, 0)));
+  ReplaceUses(SDValue(N, N->getNumValues() - 1),
+              SDValue(New, New->getNumValues() - 1));
+  CurDAG->RemoveDeadNode(N);
+}
+
 /// VGATHER and VSCATTER start with no element completed.
 void BedrockDAGToDAGISel::selectGatherScatter(SDNode *N) {
   using namespace Bedrock;
@@ -572,6 +631,14 @@ void BedrockDAGToDAGISel::Select(SDNode *N) {
   case BedrockISD::SCATTER_SCALED:
   case BedrockISD::SCATTER_INDEX:
     selectGatherScatter(N);
+    return;
+  case BedrockISD::LOAD_STRUCTURES2:
+  case BedrockISD::LOAD_STRUCTURES3:
+  case BedrockISD::LOAD_STRUCTURES4:
+  case BedrockISD::STORE_STRUCTURES2:
+  case BedrockISD::STORE_STRUCTURES3:
+  case BedrockISD::STORE_STRUCTURES4:
+    selectStructures(N);
     return;
   case BedrockISD::CALL:
   case BedrockISD::TAIL_CALL:

@@ -109,3 +109,22 @@ ppushp ppair8
 ppopp vpair1
 ; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
 vpushp v2
+; The scale is the bytes of the tuple.
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vmovuzip.l p1, [ds:r2 + r3 * vbytes], vpair1
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vmovuzip.l p1, [ds:r2 + r3 * 3 * vbytes], vpair1
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vmovuzip.l p1, [ds:r2 + r3 * 5 * vbytes], vpair1
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vmovuzip.l p1, [ds:r2 + r3 * 2 * pbytes], vpair1
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vmov.l p1, [ds:r2 + r3 * 2 * vbytes], v1
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vmovzip.l p1, vtrio8, [r2]
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vmovzip.l p1, vquad8, [r2]
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vmovzip.l p1, v4, [r2]
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vmov.l p1, vpair1, [r2]
