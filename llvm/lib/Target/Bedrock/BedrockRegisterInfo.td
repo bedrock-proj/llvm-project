@@ -22,21 +22,20 @@ def STATUS : BedrockReg<0, 19, "status">;
 
 // The segment registers. No instruction field names CS.
 foreach I = 0-15 in
-  def F#I : BedrockReg<I, !add(I, 32), "f"#I>;
-def FFLAGS : BedrockReg<0, 57, "fflags">;
-def FSTATUS : BedrockReg<0, 58, "fstatus">;
+  def F#I : BedrockReg<I, !add(I, 64), "f"#I>;
+def FFLAGS : BedrockReg<0, 80, "fflags">;
 
-def CS : BedrockReg<0, 48, "cs">;
-def DS : BedrockReg<0, 49, "ds">;
-def SS : BedrockReg<1, 50, "ss">;
-def XS : BedrockReg<2, 51, "xs">;
+def CS : BedrockReg<0, 23, "cs">;
+def DS : BedrockReg<0, 24, "ds">;
+def SS : BedrockReg<1, 25, "ss">;
+def XS : BedrockReg<2, 26, "xs">;
 foreach I = 0-4 in
-  def GS#I : BedrockReg<!add(I, 3), !add(I, 52), "gs"#I>;
+  def GS#I : BedrockReg<!add(I, 3), !add(I, 27), "gs"#I>;
 
 foreach I = 0-31 in
-  def V#I : BedrockReg<I, !add(I, 64), "v"#I>;
+  def V#I : BedrockReg<I, !add(I, 128), "v"#I>;
 foreach I = 0-15 in
-  def P#I : BedrockReg<I, !add(I, 96), "p"#I>;
+  def P#I : BedrockReg<I, !add(I, 160), "p"#I>;
 
 // An operand of inline assembly takes the first type, so i64 comes first.
 def GPR64 : RegisterClass<"Bedrock", [i64, i32], 64, (sequence "R%u", 0, 15)> {

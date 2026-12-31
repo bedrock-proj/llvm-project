@@ -51,14 +51,13 @@ let TargetPrefix = "bedrock" in {
     def int_bedrock_#Name :
         BedrockIntrinsic<[], [llvm_ptr_ty], [IntrHasSideEffects]>;
 
-  foreach Name = ["read_fstatus", "read_fflags"] in
-    def int_bedrock_#Name :
-        BedrockIntrinsic<[llvm_i64_ty], [],
-                         [IntrNoMem, IntrHasSideEffects]>;
-  foreach Name = ["write_fstatus", "write_fflags"] in
-    def int_bedrock_#Name :
-        BedrockIntrinsic<[], [llvm_i64_ty],
-                         [IntrNoMem, IntrHasSideEffects]>;
+  def int_bedrock_read_fflags :
+      BedrockIntrinsic<[llvm_i64_ty], [], [IntrNoMem, IntrHasSideEffects]>;
+  def int_bedrock_write_fflags :
+      BedrockIntrinsic<[], [llvm_i64_ty], [IntrNoMem, IntrHasSideEffects]>;
+  // The vector length is the same in the whole program.
+  def int_bedrock_read_vstatus :
+      BedrockIntrinsic<[llvm_i64_ty], [], [IntrNoMem]>;
   foreach Type = [llvm_float_ty, llvm_double_ty] in {
     defvar Suffix = !if(!eq(Type, llvm_float_ty), "f32", "f64");
     def int_bedrock_fclass_#Suffix :

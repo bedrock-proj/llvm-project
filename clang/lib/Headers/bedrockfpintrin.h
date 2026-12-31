@@ -20,14 +20,6 @@
   static __inline__ __attribute__((__always_inline__, __nodebug__,             \
                                    __target__("fptransa")))
 
-__BEDROCK_FN uint16_t __bedrock_read_fstatus(void) {
-  return (uint16_t)__builtin_bedrock_read_fstatus();
-}
-
-__BEDROCK_FN void __bedrock_write_fstatus(uint16_t __value) {
-  __builtin_bedrock_write_fstatus(__value);
-}
-
 __BEDROCK_FN uint16_t __bedrock_read_fflags(void) {
   return (uint16_t)__builtin_bedrock_read_fflags();
 }

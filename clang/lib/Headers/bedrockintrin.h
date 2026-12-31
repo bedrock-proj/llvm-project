@@ -14,6 +14,7 @@
 #include <bedrockfpintrin.h>
 #include <bedrockintegerintrin.h>
 #include <bedrockmemoryintrin.h>
+#include <bedrockvectorintrin.h>
 
 
 #endif

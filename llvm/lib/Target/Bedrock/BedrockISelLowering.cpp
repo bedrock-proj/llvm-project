@@ -1784,6 +1784,10 @@ SDValue BedrockTargetLowering::LowerOperation(SDValue Op,
   case ISD::GlobalTLSAddress:
     return lowerThreadLocal(Op, DAG);
 
+  // Only those with a vector operand or result need a change, in lowerVector.
+  case ISD::INTRINSIC_WO_CHAIN:
+    return Op;
+
   case ISD::INTRINSIC_W_CHAIN:
     // The count of a loop is in an ordinary register.
     switch (Op.getConstantOperandVal(1)) {
@@ -1862,20 +1866,20 @@ SDValue BedrockTargetLowering::LowerOperation(SDValue Op,
     // The range of a conversion is the range of its result.
     return cast<VTSDNode>(Op.getOperand(1))->getVT() == VT ? Op : SDValue();
 
-  // FSTATUS.RM is bits 6:5. Its values 0 to 3 are to nearest, toward zero, down
-  // and up, and those of FLT_ROUNDS are toward zero, to nearest, up and down.
+  // FFLAGS.RM is bits 11:10. Its values 0 to 3 are to nearest, toward zero,
+  // down and up, and those of FLT_ROUNDS are toward zero, to nearest, up and down.
   case ISD::GET_ROUNDING: {
-    SDValue Status(DAG.getMachineNode(Bedrock::RDFSTATUS_reg, DL, MVT::i64,
-                                      MVT::Other, Op.getOperand(0)),
-                   0);
-    SDValue Mode = DAG.getNode(ISD::SRL, DL, MVT::i64, Status,
-                               DAG.getConstant(5, DL, MVT::i64));
+    SDValue Flags(DAG.getMachineNode(Bedrock::RDFFLAGS_reg, DL, MVT::i64,
+                                     MVT::Other, Op.getOperand(0)),
+                  0);
+    SDValue Mode = DAG.getNode(ISD::SRL, DL, MVT::i64, Flags,
+                               DAG.getConstant(10, DL, MVT::i64));
     Mode = DAG.getNode(ISD::AND, DL, MVT::i64, Mode,
                        DAG.getConstant(3, DL, MVT::i64));
     Mode = DAG.getNode(ISD::XOR, DL, MVT::i64, Mode,
                        DAG.getConstant(1, DL, MVT::i64));
     return DAG.getMergeValues(
-        {DAG.getZExtOrTrunc(Mode, DL, VT), Status.getValue(1)}, DL);
+        {DAG.getZExtOrTrunc(Mode, DL, VT), Flags.getValue(1)}, DL);
   }
 
   case ISD::FSHL:

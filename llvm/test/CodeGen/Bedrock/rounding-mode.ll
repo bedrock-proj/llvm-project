@@ -5,8 +5,8 @@ declare i32 @llvm.get.rounding()
 declare void @change()
 
 ; CHECK-LABEL: rounding:
-; CHECK: rdfstatus [[STATUS:r[0-9]+]]
-; CHECK: shr.{{[lq]}} 5, [[STATUS]]
+; CHECK: rdfflags [[FLAGS:r[0-9]+]]
+; CHECK: shr.{{[lq]}} 10, [[FLAGS]]
 ; CHECK: ret
 define i32 @rounding() {
   %mode = call i32 @llvm.get.rounding()
@@ -15,9 +15,9 @@ define i32 @rounding() {
 
 ; A call can change the rounding mode, so the second query reads it again.
 ; CHECK-LABEL: twice:
-; CHECK: rdfstatus
+; CHECK: rdfflags
 ; CHECK: call change
-; CHECK: rdfstatus
+; CHECK: rdfflags
 ; CHECK: ret
 define i32 @twice() {
   %before = call i32 @llvm.get.rounding()

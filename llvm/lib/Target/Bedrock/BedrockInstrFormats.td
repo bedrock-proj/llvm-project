@@ -53,9 +53,7 @@ class BedrockForm<string instruction, int headerBytes, dag outs, dag ins,
   let mayStore = !if(OrdersMemory, ?, 0);
   // The environment of floating-point operations is no memory either.
   let hasSideEffects = !or(!eq(instruction, "RDSEG"), !eq(instruction, "WAIT"),
-                           !eq(instruction, "RDFSTATUS"),
                            !eq(instruction, "RDFFLAGS"),
-                           !eq(instruction, "WRFSTATUS"),
                            !eq(instruction, "WRFFLAGS"));
 
   // The MCInst operand where each EA starts, and the MCInst operand and the

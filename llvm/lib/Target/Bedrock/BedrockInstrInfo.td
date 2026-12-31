@@ -166,8 +166,8 @@ def TAIL_reg : BedrockPseudo<(outs), (ins TailGPR64:$target)>;
 // A call of the resolver of a TLS descriptor, which gives an offset in R0.
 let isCall = 1, hasSideEffects = 1, Uses = [SP],
     Defs = [SP, R0, R1, R2, R3, R4, R5, R6, R7, FLAGS, F0, F1, F2, F3, F4, F5,
-            F6, F7, FFLAGS, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11,
-            V12, V13, V14, V15, P0, P1, P2, P3, P4, P5, P6, P7] in
+            F6, F7, V0, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11, V12, V13,
+            V14, V15, P0, P1, P2, P3, P4, P5, P6, P7] in
 def TLSDESC_CALL : BedrockPseudo<(outs), (ins i64imm:$symbol),
                                  [(BedrockTLSDescCall tglobaltlsaddr:$symbol)]>;
 
@@ -1087,12 +1087,11 @@ foreach I = [["breakpoint", "BKPT_bkpt"],
              ["read_time", "RDTIME_reg"],
              ["read_status", "RDSTATUS_reg"],
              ["read_code_segment", "RDSEG_cs"],
-             ["read_fstatus", "RDFSTATUS_reg"],
+             ["read_vstatus", "RDVSTATUS_reg"],
              ["read_fflags", "RDFFLAGS_reg"]] in
   def : Pat<(!cast<Intrinsic>("int_bedrock_"#I[0])), (!cast<Instruction>(I[1]))>;
 foreach I = [["cpuid", "CPUID_reg"],
              ["write_status", "WRSTATUS_reg"],
-             ["write_fstatus", "WRFSTATUS_reg"],
              ["write_fflags", "WRFFLAGS_reg"],
              ["invalidate_page", "INVPAGE_reg"],
              ["switch_page_table", "SWPT_reg"]] in

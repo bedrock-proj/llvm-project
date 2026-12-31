@@ -310,6 +310,7 @@ set(bedrock_files
   bedrockmmuintrin.h
   bedrocksysregintrin.h
   bedrocksystemintrin.h
+  bedrockvectorintrin.h
   )
 
 set(windows_only_files

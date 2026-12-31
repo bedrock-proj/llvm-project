@@ -33,6 +33,7 @@ def crc32c_u32 : BedrockBuiltin<"uint64_t(uint64_t, uint64_t)">;
 def crc32c_u64 : BedrockBuiltin<"uint64_t(uint64_t, uint64_t)">;
 def fclass_f32 : BedrockBuiltin<"uint64_t(float)">;
 def fclass_f64 : BedrockBuiltin<"uint64_t(double)">;
+def read_vstatus : BedrockBuiltin<"uint64_t()", "vector">;
 }
 
 let Attributes = [NoThrow] in {
@@ -54,8 +55,6 @@ def wait_u32 : BedrockBuiltin<"void(void const volatile *, uint64_t)", "wait">;
 def wait_u64 : BedrockBuiltin<"void(void const volatile *, uint64_t)", "wait">;
 def wake : BedrockBuiltin<"void(void const volatile *)", "wait">;
 
-def read_fstatus : BedrockBuiltin<"uint64_t()">;
-def write_fstatus : BedrockBuiltin<"void(uint64_t)">;
 def read_fflags : BedrockBuiltin<"uint64_t()">;
 def write_fflags : BedrockBuiltin<"void(uint64_t)">;
 

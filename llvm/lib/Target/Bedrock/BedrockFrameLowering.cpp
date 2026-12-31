@@ -375,7 +375,7 @@ public:
     if (!Offset.getScalable())
       return;
     // VSTATUS.VLEN is bits 2:0, and vscale is 1 shifted left by it.
-    constexpr unsigned VSTATUS = 59;
+    constexpr unsigned VSTATUS = 176;
     number(Offset.getScalable());
     op(dwarf::DW_OP_bregx);
     raw_svector_ostream OS(Bytes);

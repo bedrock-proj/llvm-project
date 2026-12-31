@@ -12155,7 +12155,7 @@ def FACOSA_reg_reg_S : BedrockForm<"FACOSA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{14-8} = 0b1000001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -12171,7 +12171,7 @@ def FACOSA_reg_reg_D : BedrockForm<"FACOSA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{14-8} = 0b1000001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -12187,7 +12187,7 @@ def FADD_d_imm_reg_I16 : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins fimm_i16
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12203,7 +12203,7 @@ def FADD_d_imm_reg_I32 : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12219,7 +12219,7 @@ def FADD_d_imm_reg_I64 : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins fimm_i64
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 8;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12236,7 +12236,7 @@ def FADD_ea_reg_S : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins mem_4:$src, F
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -12254,7 +12254,7 @@ def FADD_ea_reg_D : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins mem_8:$src, F
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -12271,7 +12271,7 @@ def FADD_general_reg_S : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b000001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12287,7 +12287,7 @@ def FADD_general_reg_D : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b000001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12301,7 +12301,7 @@ def FADD_reg_reg_S : BedrockForm<"FADD", 2, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{8} = 0b0;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12315,7 +12315,7 @@ def FADD_reg_reg_D : BedrockForm<"FADD", 2, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{8} = 0b1;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12331,7 +12331,7 @@ def FADD_s_imm_reg_I16 : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins fimm_i16
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12347,7 +12347,7 @@ def FADD_s_imm_reg_I32 : BedrockForm<"FADD", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12363,7 +12363,7 @@ def FASINA_reg_reg_S : BedrockForm<"FASINA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{14-8} = 0b1000010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -12379,7 +12379,7 @@ def FASINA_reg_reg_D : BedrockForm<"FASINA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{14-8} = 0b1000010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -12395,7 +12395,7 @@ def FATANA_reg_reg_S : BedrockForm<"FATANA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{14-8} = 0b1000011;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -12411,7 +12411,7 @@ def FATANA_reg_reg_D : BedrockForm<"FATANA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{14-8} = 0b1000011;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -12427,7 +12427,7 @@ def FATANHA_reg_reg_S : BedrockForm<"FATANHA", 4, (outs FPR64:$dst), (ins FPR64:
   let Inst{14-8} = 0b1000100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -12443,7 +12443,7 @@ def FATANHA_reg_reg_D : BedrockForm<"FATANHA", 4, (outs FPR64:$dst), (ins FPR64:
   let Inst{14-8} = 0b1000100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -12464,7 +12464,7 @@ def FBNDII_d_imm_reg_imm_I16_I16 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12485,7 +12485,7 @@ def FBNDII_d_imm_reg_imm_I16_I32 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12506,7 +12506,7 @@ def FBNDII_d_imm_reg_imm_I16_I64 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i6
   let Payload1 = 0;
   let Payload1Bytes = 8;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12527,7 +12527,7 @@ def FBNDII_d_imm_reg_imm_I32_I16 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12548,7 +12548,7 @@ def FBNDII_d_imm_reg_imm_I32_I32 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12569,7 +12569,7 @@ def FBNDII_d_imm_reg_imm_I32_I64 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i6
   let Payload1 = 0;
   let Payload1Bytes = 8;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12590,7 +12590,7 @@ def FBNDII_d_imm_reg_imm_I64_I16 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12611,7 +12611,7 @@ def FBNDII_d_imm_reg_imm_I64_I32 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12630,7 +12630,7 @@ def FBNDII_d_reg_imm_reg_I16 : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12649,7 +12649,7 @@ def FBNDII_d_reg_imm_reg_I32 : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12668,7 +12668,7 @@ def FBNDII_d_reg_imm_reg_I64 : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 8;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12689,7 +12689,7 @@ def FBNDII_ea_reg_ea_S : BedrockForm<"FBNDII", 5, (outs), (ins mem_4:$lo, FPR64:
   let EALow = 6;
   let EAHigh = 0;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -12711,7 +12711,7 @@ def FBNDII_ea_reg_ea_D : BedrockForm<"FBNDII", 5, (outs), (ins mem_8:$lo, FPR64:
   let EALow = 6;
   let EAHigh = 0;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -12731,7 +12731,7 @@ def FBNDII_general_reg_general_S : BedrockForm<"FBNDII", 5, (outs), (ins GPR64:$
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12750,7 +12750,7 @@ def FBNDII_general_reg_general_D : BedrockForm<"FBNDII", 5, (outs), (ins GPR64:$
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12770,7 +12770,7 @@ def FBNDII_reg_ea_reg_S : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, mem_4
   let Inst{6-0} = value{6-0};
   let EALow = 1;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -12791,7 +12791,7 @@ def FBNDII_reg_ea_reg_D : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, mem_8
   let Inst{6-0} = value{6-0};
   let EALow = 1;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -12811,7 +12811,7 @@ def FBNDII_reg_general_reg_S : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, 
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12830,7 +12830,7 @@ def FBNDII_reg_general_reg_D : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, 
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12849,7 +12849,7 @@ def FBNDII_regs_S : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, FPR64:$valu
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12868,7 +12868,7 @@ def FBNDII_regs_D : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, FPR64:$valu
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12889,7 +12889,7 @@ def FBNDII_s_imm_reg_imm_I16_I16 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12910,7 +12910,7 @@ def FBNDII_s_imm_reg_imm_I16_I32 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12931,7 +12931,7 @@ def FBNDII_s_imm_reg_imm_I32_I16 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12952,7 +12952,7 @@ def FBNDII_s_imm_reg_imm_I32_I32 : BedrockForm<"FBNDII", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12971,7 +12971,7 @@ def FBNDII_s_reg_imm_reg_I16 : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -12990,7 +12990,7 @@ def FBNDII_s_reg_imm_reg_I32 : BedrockForm<"FBNDII", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13011,7 +13011,7 @@ def FBNDIX_d_imm_reg_imm_I16_I16 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13032,7 +13032,7 @@ def FBNDIX_d_imm_reg_imm_I16_I32 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13053,7 +13053,7 @@ def FBNDIX_d_imm_reg_imm_I16_I64 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i6
   let Payload1 = 0;
   let Payload1Bytes = 8;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13074,7 +13074,7 @@ def FBNDIX_d_imm_reg_imm_I32_I16 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13095,7 +13095,7 @@ def FBNDIX_d_imm_reg_imm_I32_I32 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13116,7 +13116,7 @@ def FBNDIX_d_imm_reg_imm_I32_I64 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i6
   let Payload1 = 0;
   let Payload1Bytes = 8;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13137,7 +13137,7 @@ def FBNDIX_d_imm_reg_imm_I64_I16 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13158,7 +13158,7 @@ def FBNDIX_d_imm_reg_imm_I64_I32 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13177,7 +13177,7 @@ def FBNDIX_d_reg_imm_reg_I16 : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13196,7 +13196,7 @@ def FBNDIX_d_reg_imm_reg_I32 : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13215,7 +13215,7 @@ def FBNDIX_d_reg_imm_reg_I64 : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 8;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13236,7 +13236,7 @@ def FBNDIX_ea_reg_ea_S : BedrockForm<"FBNDIX", 5, (outs), (ins mem_4:$lo, FPR64:
   let EALow = 6;
   let EAHigh = 0;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -13258,7 +13258,7 @@ def FBNDIX_ea_reg_ea_D : BedrockForm<"FBNDIX", 5, (outs), (ins mem_8:$lo, FPR64:
   let EALow = 6;
   let EAHigh = 0;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -13278,7 +13278,7 @@ def FBNDIX_general_reg_general_S : BedrockForm<"FBNDIX", 5, (outs), (ins GPR64:$
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13297,7 +13297,7 @@ def FBNDIX_general_reg_general_D : BedrockForm<"FBNDIX", 5, (outs), (ins GPR64:$
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13317,7 +13317,7 @@ def FBNDIX_reg_ea_reg_S : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, mem_4
   let Inst{6-0} = value{6-0};
   let EALow = 1;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -13338,7 +13338,7 @@ def FBNDIX_reg_ea_reg_D : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, mem_8
   let Inst{6-0} = value{6-0};
   let EALow = 1;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -13358,7 +13358,7 @@ def FBNDIX_reg_general_reg_S : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, 
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13377,7 +13377,7 @@ def FBNDIX_reg_general_reg_D : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, 
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13396,7 +13396,7 @@ def FBNDIX_regs_S : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, FPR64:$valu
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13415,7 +13415,7 @@ def FBNDIX_regs_D : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, FPR64:$valu
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13436,7 +13436,7 @@ def FBNDIX_s_imm_reg_imm_I16_I16 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13457,7 +13457,7 @@ def FBNDIX_s_imm_reg_imm_I16_I32 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13478,7 +13478,7 @@ def FBNDIX_s_imm_reg_imm_I32_I16 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13499,7 +13499,7 @@ def FBNDIX_s_imm_reg_imm_I32_I32 : BedrockForm<"FBNDIX", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13518,7 +13518,7 @@ def FBNDIX_s_reg_imm_reg_I16 : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13537,7 +13537,7 @@ def FBNDIX_s_reg_imm_reg_I32 : BedrockForm<"FBNDIX", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13558,7 +13558,7 @@ def FBNDXI_d_imm_reg_imm_I16_I16 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13579,7 +13579,7 @@ def FBNDXI_d_imm_reg_imm_I16_I32 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13600,7 +13600,7 @@ def FBNDXI_d_imm_reg_imm_I16_I64 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i6
   let Payload1 = 0;
   let Payload1Bytes = 8;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13621,7 +13621,7 @@ def FBNDXI_d_imm_reg_imm_I32_I16 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13642,7 +13642,7 @@ def FBNDXI_d_imm_reg_imm_I32_I32 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13663,7 +13663,7 @@ def FBNDXI_d_imm_reg_imm_I32_I64 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i6
   let Payload1 = 0;
   let Payload1Bytes = 8;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13684,7 +13684,7 @@ def FBNDXI_d_imm_reg_imm_I64_I16 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13705,7 +13705,7 @@ def FBNDXI_d_imm_reg_imm_I64_I32 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13724,7 +13724,7 @@ def FBNDXI_d_reg_imm_reg_I16 : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13743,7 +13743,7 @@ def FBNDXI_d_reg_imm_reg_I32 : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13762,7 +13762,7 @@ def FBNDXI_d_reg_imm_reg_I64 : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 8;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13783,7 +13783,7 @@ def FBNDXI_ea_reg_ea_S : BedrockForm<"FBNDXI", 5, (outs), (ins mem_4:$lo, FPR64:
   let EALow = 6;
   let EAHigh = 0;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -13805,7 +13805,7 @@ def FBNDXI_ea_reg_ea_D : BedrockForm<"FBNDXI", 5, (outs), (ins mem_8:$lo, FPR64:
   let EALow = 6;
   let EAHigh = 0;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -13825,7 +13825,7 @@ def FBNDXI_general_reg_general_S : BedrockForm<"FBNDXI", 5, (outs), (ins GPR64:$
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13844,7 +13844,7 @@ def FBNDXI_general_reg_general_D : BedrockForm<"FBNDXI", 5, (outs), (ins GPR64:$
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13864,7 +13864,7 @@ def FBNDXI_reg_ea_reg_S : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, mem_4
   let Inst{6-0} = value{6-0};
   let EALow = 1;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -13885,7 +13885,7 @@ def FBNDXI_reg_ea_reg_D : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, mem_8
   let Inst{6-0} = value{6-0};
   let EALow = 1;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -13905,7 +13905,7 @@ def FBNDXI_reg_general_reg_S : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, 
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13924,7 +13924,7 @@ def FBNDXI_reg_general_reg_D : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, 
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13943,7 +13943,7 @@ def FBNDXI_regs_S : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, FPR64:$valu
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13962,7 +13962,7 @@ def FBNDXI_regs_D : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, FPR64:$valu
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -13983,7 +13983,7 @@ def FBNDXI_s_imm_reg_imm_I16_I16 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14004,7 +14004,7 @@ def FBNDXI_s_imm_reg_imm_I16_I32 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14025,7 +14025,7 @@ def FBNDXI_s_imm_reg_imm_I32_I16 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14046,7 +14046,7 @@ def FBNDXI_s_imm_reg_imm_I32_I32 : BedrockForm<"FBNDXI", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14065,7 +14065,7 @@ def FBNDXI_s_reg_imm_reg_I16 : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14084,7 +14084,7 @@ def FBNDXI_s_reg_imm_reg_I32 : BedrockForm<"FBNDXI", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14105,7 +14105,7 @@ def FBNDXX_d_imm_reg_imm_I16_I16 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14126,7 +14126,7 @@ def FBNDXX_d_imm_reg_imm_I16_I32 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14147,7 +14147,7 @@ def FBNDXX_d_imm_reg_imm_I16_I64 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i6
   let Payload1 = 0;
   let Payload1Bytes = 8;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14168,7 +14168,7 @@ def FBNDXX_d_imm_reg_imm_I32_I16 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14189,7 +14189,7 @@ def FBNDXX_d_imm_reg_imm_I32_I32 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14210,7 +14210,7 @@ def FBNDXX_d_imm_reg_imm_I32_I64 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i6
   let Payload1 = 0;
   let Payload1Bytes = 8;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14231,7 +14231,7 @@ def FBNDXX_d_imm_reg_imm_I64_I16 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14252,7 +14252,7 @@ def FBNDXX_d_imm_reg_imm_I64_I32 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14271,7 +14271,7 @@ def FBNDXX_d_reg_imm_reg_I16 : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14290,7 +14290,7 @@ def FBNDXX_d_reg_imm_reg_I32 : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14309,7 +14309,7 @@ def FBNDXX_d_reg_imm_reg_I64 : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 8;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14330,7 +14330,7 @@ def FBNDXX_ea_reg_ea_S : BedrockForm<"FBNDXX", 5, (outs), (ins mem_4:$lo, FPR64:
   let EALow = 6;
   let EAHigh = 0;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -14352,7 +14352,7 @@ def FBNDXX_ea_reg_ea_D : BedrockForm<"FBNDXX", 5, (outs), (ins mem_8:$lo, FPR64:
   let EALow = 6;
   let EAHigh = 0;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -14372,7 +14372,7 @@ def FBNDXX_general_reg_general_S : BedrockForm<"FBNDXX", 5, (outs), (ins GPR64:$
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14391,7 +14391,7 @@ def FBNDXX_general_reg_general_D : BedrockForm<"FBNDXX", 5, (outs), (ins GPR64:$
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14411,7 +14411,7 @@ def FBNDXX_reg_ea_reg_S : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, mem_4
   let Inst{6-0} = value{6-0};
   let EALow = 1;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -14432,7 +14432,7 @@ def FBNDXX_reg_ea_reg_D : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, mem_8
   let Inst{6-0} = value{6-0};
   let EALow = 1;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -14452,7 +14452,7 @@ def FBNDXX_reg_general_reg_S : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, 
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14471,7 +14471,7 @@ def FBNDXX_reg_general_reg_D : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, 
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14490,7 +14490,7 @@ def FBNDXX_regs_S : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, FPR64:$valu
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14509,7 +14509,7 @@ def FBNDXX_regs_D : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, FPR64:$valu
   let Inst{7-4} = value{3-0};
   let Inst{3-0} = hi{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14530,7 +14530,7 @@ def FBNDXX_s_imm_reg_imm_I16_I16 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14551,7 +14551,7 @@ def FBNDXX_s_imm_reg_imm_I16_I32 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14572,7 +14572,7 @@ def FBNDXX_s_imm_reg_imm_I32_I16 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i1
   let Payload1 = 0;
   let Payload1Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14593,7 +14593,7 @@ def FBNDXX_s_imm_reg_imm_I32_I32 : BedrockForm<"FBNDXX", 5, (outs), (ins fimm_i3
   let Payload1 = 0;
   let Payload1Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14612,7 +14612,7 @@ def FBNDXX_s_reg_imm_reg_I16 : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14631,7 +14631,7 @@ def FBNDXX_s_reg_imm_reg_I32 : BedrockForm<"FBNDXX", 5, (outs), (ins FPR64:$lo, 
   let Payload0 = 1;
   let Payload0Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14700,7 +14700,7 @@ def FCEIL_ea_reg_S : BedrockForm<"FCEIL", 4, (outs FPR64:$dst), (ins mem_4:$src)
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -14718,7 +14718,7 @@ def FCEIL_ea_reg_D : BedrockForm<"FCEIL", 4, (outs FPR64:$dst), (ins mem_8:$src)
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -14735,7 +14735,7 @@ def FCEIL_general_reg_S : BedrockForm<"FCEIL", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{13-8} = 0b001001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14751,7 +14751,7 @@ def FCEIL_general_reg_D : BedrockForm<"FCEIL", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{13-8} = 0b001001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14768,7 +14768,7 @@ def FCEIL_reg_ea_S : BedrockForm<"FCEIL", 4, (outs), (ins FPR64:$src, mem_4:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -14786,7 +14786,7 @@ def FCEIL_reg_ea_D : BedrockForm<"FCEIL", 4, (outs), (ins FPR64:$src, mem_8:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -14803,7 +14803,7 @@ def FCEIL_reg_reg_S : BedrockForm<"FCEIL", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{13-8} = 0b001000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14819,7 +14819,7 @@ def FCEIL_reg_reg_D : BedrockForm<"FCEIL", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{13-8} = 0b001000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14873,7 +14873,7 @@ def FCMP_d_imm_reg_I16 : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, fimm_i1
   let Payload0 = 1;
   let Payload0Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14890,7 +14890,7 @@ def FCMP_d_imm_reg_I32 : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, fimm_i3
   let Payload0 = 1;
   let Payload0Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14907,7 +14907,7 @@ def FCMP_d_imm_reg_I64 : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, fimm_i6
   let Payload0 = 1;
   let Payload0Bytes = 8;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14925,7 +14925,7 @@ def FCMP_ea_reg_S : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, mem_4:$rhs),
   let Inst{6-0} = rhs{6-0};
   let EALow = 1;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -14944,7 +14944,7 @@ def FCMP_ea_reg_D : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, mem_8:$rhs),
   let Inst{6-0} = rhs{6-0};
   let EALow = 1;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -14962,7 +14962,7 @@ def FCMP_general_reg_S : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, GPR64:$
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = lhs{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14979,7 +14979,7 @@ def FCMP_general_reg_D : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, GPR64:$
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = lhs{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -14996,7 +14996,7 @@ def FCMP_reg_reg_S : BedrockForm<"FCMP", 3, (outs), (ins FPR64:$lhs, FPR64:$rhs)
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = lhs{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15013,7 +15013,7 @@ def FCMP_reg_reg_D : BedrockForm<"FCMP", 3, (outs), (ins FPR64:$lhs, FPR64:$rhs)
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = lhs{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15030,7 +15030,7 @@ def FCMP_s_imm_reg_I16 : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, fimm_i1
   let Payload0 = 1;
   let Payload0Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15047,7 +15047,7 @@ def FCMP_s_imm_reg_I32 : BedrockForm<"FCMP", 4, (outs), (ins FPR64:$lhs, fimm_i3
   let Payload0 = 1;
   let Payload0Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15095,7 +15095,7 @@ def FCOSA_reg_reg_S : BedrockForm<"FCOSA", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{14-8} = 0b1000101;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -15111,7 +15111,7 @@ def FCOSA_reg_reg_D : BedrockForm<"FCOSA", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{14-8} = 0b1000101;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -15127,7 +15127,7 @@ def FCOSHA_reg_reg_S : BedrockForm<"FCOSHA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{14-8} = 0b1000110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -15143,7 +15143,7 @@ def FCOSHA_reg_reg_D : BedrockForm<"FCOSHA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{14-8} = 0b1000110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -15158,7 +15158,7 @@ def FCVTB_d_reg_ea : BedrockForm<"FCVTB", 4, (outs), (ins FPR64:$src, mem_1:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15173,7 +15173,7 @@ def FCVTB_d_reg_reg : BedrockForm<"FCVTB", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{25-8} = 0b111101011101000000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15188,7 +15188,7 @@ def FCVTB_h_reg_ea : BedrockForm<"FCVTB", 4, (outs), (ins FPR64:$src, mem_1:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15203,7 +15203,7 @@ def FCVTB_h_reg_reg : BedrockForm<"FCVTB", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{25-8} = 0b111101011110000000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15218,7 +15218,7 @@ def FCVTB_s_reg_ea : BedrockForm<"FCVTB", 4, (outs), (ins FPR64:$src, mem_1:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15233,7 +15233,7 @@ def FCVTB_s_reg_reg : BedrockForm<"FCVTB", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{25-8} = 0b111101011100000000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15248,7 +15248,7 @@ def FCVTD_h_ea_reg : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins mem_2:$src)
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15263,7 +15263,7 @@ def FCVTD_h_general_reg : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{25-8} = 0b111101011110100101;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15278,7 +15278,7 @@ def FCVTD_h_reg_ea : BedrockForm<"FCVTD", 4, (outs), (ins FPR64:$src, mem_8:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15293,7 +15293,7 @@ def FCVTD_h_reg_reg : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{25-8} = 0b111101011110100100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15310,7 +15310,7 @@ def FCVTD_int_ea_reg_B : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins mem_1:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15328,7 +15328,7 @@ def FCVTD_int_ea_reg_W : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins mem_2:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15346,7 +15346,7 @@ def FCVTD_int_ea_reg_L : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins mem_4:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15364,7 +15364,7 @@ def FCVTD_int_ea_reg_Q : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins mem_8:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15381,7 +15381,7 @@ def FCVTD_int_reg_reg_B : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{13-8} = 0b001010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15397,7 +15397,7 @@ def FCVTD_int_reg_reg_W : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{13-8} = 0b001010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15413,7 +15413,7 @@ def FCVTD_int_reg_reg_L : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{13-8} = 0b001010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15429,7 +15429,7 @@ def FCVTD_int_reg_reg_Q : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{13-8} = 0b001010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15444,7 +15444,7 @@ def FCVTD_s_ea_reg : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins mem_4:$src)
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15459,7 +15459,7 @@ def FCVTD_s_general_reg : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{25-8} = 0b111101011100100101;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15474,7 +15474,7 @@ def FCVTD_s_reg_ea : BedrockForm<"FCVTD", 4, (outs), (ins FPR64:$src, mem_8:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15489,7 +15489,7 @@ def FCVTD_s_reg_reg : BedrockForm<"FCVTD", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{25-8} = 0b111101011100100100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15504,7 +15504,7 @@ def FCVTH_d_reg_ea : BedrockForm<"FCVTH", 4, (outs), (ins FPR64:$src, mem_2:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15522,7 +15522,7 @@ def FCVTH_ea_reg_S : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins mem_4:$src)
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15540,7 +15540,7 @@ def FCVTH_ea_reg_D : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins mem_8:$src)
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15557,7 +15557,7 @@ def FCVTH_general_reg_S : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{13-8} = 0b101001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15573,7 +15573,7 @@ def FCVTH_general_reg_D : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{13-8} = 0b101001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15590,7 +15590,7 @@ def FCVTH_int_ea_reg_B : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins mem_1:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15608,7 +15608,7 @@ def FCVTH_int_ea_reg_W : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins mem_2:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15626,7 +15626,7 @@ def FCVTH_int_ea_reg_L : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins mem_4:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15644,7 +15644,7 @@ def FCVTH_int_ea_reg_Q : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins mem_8:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15661,7 +15661,7 @@ def FCVTH_int_reg_reg_B : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{13-8} = 0b010010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15677,7 +15677,7 @@ def FCVTH_int_reg_reg_W : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{13-8} = 0b010010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15693,7 +15693,7 @@ def FCVTH_int_reg_reg_L : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{13-8} = 0b010010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15709,7 +15709,7 @@ def FCVTH_int_reg_reg_Q : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{13-8} = 0b010010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15725,7 +15725,7 @@ def FCVTH_reg_reg_S : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{13-8} = 0b101000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15741,7 +15741,7 @@ def FCVTH_reg_reg_D : BedrockForm<"FCVTH", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{13-8} = 0b101000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15756,7 +15756,7 @@ def FCVTH_s_reg_ea : BedrockForm<"FCVTH", 4, (outs), (ins FPR64:$src, mem_2:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15772,7 +15772,7 @@ def FCVTL_d_reg_ea : BedrockForm<"FCVTL", 4, (outs), (ins FPR64:$src, mem_4:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15787,7 +15787,7 @@ def FCVTL_d_reg_reg : BedrockForm<"FCVTL", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{25-8} = 0b111101011101001000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15802,7 +15802,7 @@ def FCVTL_h_reg_ea : BedrockForm<"FCVTL", 4, (outs), (ins FPR64:$src, mem_4:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15817,7 +15817,7 @@ def FCVTL_h_reg_reg : BedrockForm<"FCVTL", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{25-8} = 0b111101011110001000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15832,7 +15832,7 @@ def FCVTL_s_reg_ea : BedrockForm<"FCVTL", 4, (outs), (ins FPR64:$src, mem_4:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15847,7 +15847,7 @@ def FCVTL_s_reg_reg : BedrockForm<"FCVTL", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{25-8} = 0b111101011100001000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15862,7 +15862,7 @@ def FCVTQ_d_reg_ea : BedrockForm<"FCVTQ", 4, (outs), (ins FPR64:$src, mem_8:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15877,7 +15877,7 @@ def FCVTQ_d_reg_reg : BedrockForm<"FCVTQ", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{25-8} = 0b111101011101001100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15892,7 +15892,7 @@ def FCVTQ_h_reg_ea : BedrockForm<"FCVTQ", 4, (outs), (ins FPR64:$src, mem_8:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15907,7 +15907,7 @@ def FCVTQ_h_reg_reg : BedrockForm<"FCVTQ", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{25-8} = 0b111101011110001100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15922,7 +15922,7 @@ def FCVTQ_s_reg_ea : BedrockForm<"FCVTQ", 4, (outs), (ins FPR64:$src, mem_8:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15937,7 +15937,7 @@ def FCVTQ_s_reg_reg : BedrockForm<"FCVTQ", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{25-8} = 0b111101011100001100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15952,7 +15952,7 @@ def FCVTS_d_ea_reg : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins mem_8:$src)
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15967,7 +15967,7 @@ def FCVTS_d_general_reg : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{25-8} = 0b111101011101100001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -15982,7 +15982,7 @@ def FCVTS_d_reg_ea : BedrockForm<"FCVTS", 4, (outs), (ins FPR64:$src, mem_4:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -15997,7 +15997,7 @@ def FCVTS_d_reg_reg : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{25-8} = 0b111101011101100000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16012,7 +16012,7 @@ def FCVTS_h_ea_reg : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins mem_2:$src)
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16027,7 +16027,7 @@ def FCVTS_h_general_reg : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{25-8} = 0b111101011110100001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16042,7 +16042,7 @@ def FCVTS_h_reg_ea : BedrockForm<"FCVTS", 4, (outs), (ins FPR64:$src, mem_4:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16057,7 +16057,7 @@ def FCVTS_h_reg_reg : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{25-8} = 0b111101011110100000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16074,7 +16074,7 @@ def FCVTS_int_ea_reg_B : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins mem_1:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16092,7 +16092,7 @@ def FCVTS_int_ea_reg_W : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins mem_2:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16110,7 +16110,7 @@ def FCVTS_int_ea_reg_L : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins mem_4:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16128,7 +16128,7 @@ def FCVTS_int_ea_reg_Q : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins mem_8:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16145,7 +16145,7 @@ def FCVTS_int_reg_reg_B : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{13-8} = 0b000010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16161,7 +16161,7 @@ def FCVTS_int_reg_reg_W : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{13-8} = 0b000010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16177,7 +16177,7 @@ def FCVTS_int_reg_reg_L : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{13-8} = 0b000010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16193,7 +16193,7 @@ def FCVTS_int_reg_reg_Q : BedrockForm<"FCVTS", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{13-8} = 0b000010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16208,7 +16208,7 @@ def FCVTUB_d_reg_ea : BedrockForm<"FCVTUB", 4, (outs), (ins FPR64:$src, mem_1:$d
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16223,7 +16223,7 @@ def FCVTUB_d_reg_reg : BedrockForm<"FCVTUB", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{25-8} = 0b111101011101010000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16238,7 +16238,7 @@ def FCVTUB_h_reg_ea : BedrockForm<"FCVTUB", 4, (outs), (ins FPR64:$src, mem_1:$d
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16253,7 +16253,7 @@ def FCVTUB_h_reg_reg : BedrockForm<"FCVTUB", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{25-8} = 0b111101011110010000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16268,7 +16268,7 @@ def FCVTUB_s_reg_ea : BedrockForm<"FCVTUB", 4, (outs), (ins FPR64:$src, mem_1:$d
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16283,7 +16283,7 @@ def FCVTUB_s_reg_reg : BedrockForm<"FCVTUB", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{25-8} = 0b111101011100010000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16300,7 +16300,7 @@ def FCVTUD_ea_reg_B : BedrockForm<"FCVTUD", 4, (outs FPR64:$dst), (ins mem_1:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16318,7 +16318,7 @@ def FCVTUD_ea_reg_W : BedrockForm<"FCVTUD", 4, (outs FPR64:$dst), (ins mem_2:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16336,7 +16336,7 @@ def FCVTUD_ea_reg_L : BedrockForm<"FCVTUD", 4, (outs FPR64:$dst), (ins mem_4:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16354,7 +16354,7 @@ def FCVTUD_ea_reg_Q : BedrockForm<"FCVTUD", 4, (outs FPR64:$dst), (ins mem_8:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16371,7 +16371,7 @@ def FCVTUD_reg_reg_B : BedrockForm<"FCVTUD", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b001110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16387,7 +16387,7 @@ def FCVTUD_reg_reg_W : BedrockForm<"FCVTUD", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b001110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16403,7 +16403,7 @@ def FCVTUD_reg_reg_L : BedrockForm<"FCVTUD", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b001110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16419,7 +16419,7 @@ def FCVTUD_reg_reg_Q : BedrockForm<"FCVTUD", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b001110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16436,7 +16436,7 @@ def FCVTUH_ea_reg_B : BedrockForm<"FCVTUH", 4, (outs FPR64:$dst), (ins mem_1:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16454,7 +16454,7 @@ def FCVTUH_ea_reg_W : BedrockForm<"FCVTUH", 4, (outs FPR64:$dst), (ins mem_2:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16472,7 +16472,7 @@ def FCVTUH_ea_reg_L : BedrockForm<"FCVTUH", 4, (outs FPR64:$dst), (ins mem_4:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16490,7 +16490,7 @@ def FCVTUH_ea_reg_Q : BedrockForm<"FCVTUH", 4, (outs FPR64:$dst), (ins mem_8:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16507,7 +16507,7 @@ def FCVTUH_reg_reg_B : BedrockForm<"FCVTUH", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b010110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16523,7 +16523,7 @@ def FCVTUH_reg_reg_W : BedrockForm<"FCVTUH", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b010110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16539,7 +16539,7 @@ def FCVTUH_reg_reg_L : BedrockForm<"FCVTUH", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b010110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16555,7 +16555,7 @@ def FCVTUH_reg_reg_Q : BedrockForm<"FCVTUH", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b010110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16570,7 +16570,7 @@ def FCVTUL_d_reg_ea : BedrockForm<"FCVTUL", 4, (outs), (ins FPR64:$src, mem_4:$d
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16585,7 +16585,7 @@ def FCVTUL_d_reg_reg : BedrockForm<"FCVTUL", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{25-8} = 0b111101011101011000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16600,7 +16600,7 @@ def FCVTUL_h_reg_ea : BedrockForm<"FCVTUL", 4, (outs), (ins FPR64:$src, mem_4:$d
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16615,7 +16615,7 @@ def FCVTUL_h_reg_reg : BedrockForm<"FCVTUL", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{25-8} = 0b111101011110011000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16630,7 +16630,7 @@ def FCVTUL_s_reg_ea : BedrockForm<"FCVTUL", 4, (outs), (ins FPR64:$src, mem_4:$d
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16645,7 +16645,7 @@ def FCVTUL_s_reg_reg : BedrockForm<"FCVTUL", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{25-8} = 0b111101011100011000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16660,7 +16660,7 @@ def FCVTUQ_d_reg_ea : BedrockForm<"FCVTUQ", 4, (outs), (ins FPR64:$src, mem_8:$d
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16675,7 +16675,7 @@ def FCVTUQ_d_reg_reg : BedrockForm<"FCVTUQ", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{25-8} = 0b111101011101011100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16690,7 +16690,7 @@ def FCVTUQ_h_reg_ea : BedrockForm<"FCVTUQ", 4, (outs), (ins FPR64:$src, mem_8:$d
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16705,7 +16705,7 @@ def FCVTUQ_h_reg_reg : BedrockForm<"FCVTUQ", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{25-8} = 0b111101011110011100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16720,7 +16720,7 @@ def FCVTUQ_s_reg_ea : BedrockForm<"FCVTUQ", 4, (outs), (ins FPR64:$src, mem_8:$d
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16735,7 +16735,7 @@ def FCVTUQ_s_reg_reg : BedrockForm<"FCVTUQ", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{25-8} = 0b111101011100011100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16752,7 +16752,7 @@ def FCVTUS_ea_reg_B : BedrockForm<"FCVTUS", 4, (outs FPR64:$dst), (ins mem_1:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16770,7 +16770,7 @@ def FCVTUS_ea_reg_W : BedrockForm<"FCVTUS", 4, (outs FPR64:$dst), (ins mem_2:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16788,7 +16788,7 @@ def FCVTUS_ea_reg_L : BedrockForm<"FCVTUS", 4, (outs FPR64:$dst), (ins mem_4:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16806,7 +16806,7 @@ def FCVTUS_ea_reg_Q : BedrockForm<"FCVTUS", 4, (outs FPR64:$dst), (ins mem_8:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16823,7 +16823,7 @@ def FCVTUS_reg_reg_B : BedrockForm<"FCVTUS", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b000110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16839,7 +16839,7 @@ def FCVTUS_reg_reg_W : BedrockForm<"FCVTUS", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b000110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16855,7 +16855,7 @@ def FCVTUS_reg_reg_L : BedrockForm<"FCVTUS", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b000110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16871,7 +16871,7 @@ def FCVTUS_reg_reg_Q : BedrockForm<"FCVTUS", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b000110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16886,7 +16886,7 @@ def FCVTUW_d_reg_ea : BedrockForm<"FCVTUW", 4, (outs), (ins FPR64:$src, mem_2:$d
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16901,7 +16901,7 @@ def FCVTUW_d_reg_reg : BedrockForm<"FCVTUW", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{25-8} = 0b111101011101010100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16916,7 +16916,7 @@ def FCVTUW_h_reg_ea : BedrockForm<"FCVTUW", 4, (outs), (ins FPR64:$src, mem_2:$d
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16931,7 +16931,7 @@ def FCVTUW_h_reg_reg : BedrockForm<"FCVTUW", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{25-8} = 0b111101011110010100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16946,7 +16946,7 @@ def FCVTUW_s_reg_ea : BedrockForm<"FCVTUW", 4, (outs), (ins FPR64:$src, mem_2:$d
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16961,7 +16961,7 @@ def FCVTUW_s_reg_reg : BedrockForm<"FCVTUW", 4, (outs GPR64:$dst), (ins FPR64:$s
   let Inst{25-8} = 0b111101011100010100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -16976,7 +16976,7 @@ def FCVTW_d_reg_ea : BedrockForm<"FCVTW", 4, (outs), (ins FPR64:$src, mem_2:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -16991,7 +16991,7 @@ def FCVTW_d_reg_reg : BedrockForm<"FCVTW", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{25-8} = 0b111101011101000100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -17006,7 +17006,7 @@ def FCVTW_h_reg_ea : BedrockForm<"FCVTW", 4, (outs), (ins FPR64:$src, mem_2:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -17021,7 +17021,7 @@ def FCVTW_h_reg_reg : BedrockForm<"FCVTW", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{25-8} = 0b111101011110000100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -17036,7 +17036,7 @@ def FCVTW_s_reg_ea : BedrockForm<"FCVTW", 4, (outs), (ins FPR64:$src, mem_2:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -17051,7 +17051,7 @@ def FCVTW_s_reg_reg : BedrockForm<"FCVTW", 4, (outs GPR64:$dst), (ins FPR64:$src
   let Inst{25-8} = 0b111101011100000100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -17067,7 +17067,7 @@ def FDIV_d_imm_reg_I16 : BedrockForm<"FDIV", 4, (outs FPR64:$dst), (ins fimm_i16
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -17083,7 +17083,7 @@ def FDIV_d_imm_reg_I32 : BedrockForm<"FDIV", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -17099,7 +17099,7 @@ def FDIV_d_imm_reg_I64 : BedrockForm<"FDIV", 4, (outs FPR64:$dst), (ins fimm_i64
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 8;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -17116,7 +17116,7 @@ def FDIV_ea_reg_S : BedrockForm<"FDIV", 4, (outs FPR64:$dst), (ins mem_4:$src, F
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -17134,7 +17134,7 @@ def FDIV_ea_reg_D : BedrockForm<"FDIV", 4, (outs FPR64:$dst), (ins mem_8:$src, F
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -17151,7 +17151,7 @@ def FDIV_general_reg_S : BedrockForm<"FDIV", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b011001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -17167,7 +17167,7 @@ def FDIV_general_reg_D : BedrockForm<"FDIV", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b011001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -17183,7 +17183,7 @@ def FDIV_reg_reg_S : BedrockForm<"FDIV", 3, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{10-8} = 0b111;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -17199,7 +17199,7 @@ def FDIV_reg_reg_D : BedrockForm<"FDIV", 3, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{10-8} = 0b111;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -17215,7 +17215,7 @@ def FDIV_s_imm_reg_I16 : BedrockForm<"FDIV", 4, (outs FPR64:$dst), (ins fimm_i16
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -17231,7 +17231,7 @@ def FDIV_s_imm_reg_I32 : BedrockForm<"FDIV", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18039,7 +18039,7 @@ def FETOXA_reg_reg_S : BedrockForm<"FETOXA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{14-8} = 0b1000111;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -18055,7 +18055,7 @@ def FETOXA_reg_reg_D : BedrockForm<"FETOXA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{14-8} = 0b1000111;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -18071,7 +18071,7 @@ def FETOXM1A_reg_reg_S : BedrockForm<"FETOXM1A", 4, (outs FPR64:$dst), (ins FPR6
   let Inst{14-8} = 0b1001000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -18087,7 +18087,7 @@ def FETOXM1A_reg_reg_D : BedrockForm<"FETOXM1A", 4, (outs FPR64:$dst), (ins FPR6
   let Inst{14-8} = 0b1001000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -18104,7 +18104,7 @@ def FFLOOR_ea_reg_S : BedrockForm<"FFLOOR", 4, (outs FPR64:$dst), (ins mem_4:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -18122,7 +18122,7 @@ def FFLOOR_ea_reg_D : BedrockForm<"FFLOOR", 4, (outs FPR64:$dst), (ins mem_8:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -18139,7 +18139,7 @@ def FFLOOR_general_reg_S : BedrockForm<"FFLOOR", 4, (outs FPR64:$dst), (ins GPR6
   let Inst{13-8} = 0b000001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18155,7 +18155,7 @@ def FFLOOR_general_reg_D : BedrockForm<"FFLOOR", 4, (outs FPR64:$dst), (ins GPR6
   let Inst{13-8} = 0b000001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18172,7 +18172,7 @@ def FFLOOR_reg_ea_S : BedrockForm<"FFLOOR", 4, (outs), (ins FPR64:$src, mem_4:$d
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -18190,7 +18190,7 @@ def FFLOOR_reg_ea_D : BedrockForm<"FFLOOR", 4, (outs), (ins FPR64:$src, mem_8:$d
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -18207,7 +18207,7 @@ def FFLOOR_reg_reg_S : BedrockForm<"FFLOOR", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{13-8} = 0b000000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18223,7 +18223,7 @@ def FFLOOR_reg_reg_D : BedrockForm<"FFLOOR", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{13-8} = 0b000000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18240,7 +18240,7 @@ def FGETEXP_ea_general_S : BedrockForm<"FGETEXP", 4, (outs GPR64:$dst), (ins mem
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -18258,7 +18258,7 @@ def FGETEXP_ea_general_D : BedrockForm<"FGETEXP", 4, (outs GPR64:$dst), (ins mem
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -18276,7 +18276,7 @@ def FGETEXP_ea_reg_S : BedrockForm<"FGETEXP", 4, (outs FPR64:$dst), (ins mem_4:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -18294,7 +18294,7 @@ def FGETEXP_ea_reg_D : BedrockForm<"FGETEXP", 4, (outs FPR64:$dst), (ins mem_8:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -18311,7 +18311,7 @@ def FGETEXP_general_general_S : BedrockForm<"FGETEXP", 4, (outs GPR64:$dst), (in
   let Inst{13-8} = 0b100011;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18327,7 +18327,7 @@ def FGETEXP_general_general_D : BedrockForm<"FGETEXP", 4, (outs GPR64:$dst), (in
   let Inst{13-8} = 0b100011;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18343,7 +18343,7 @@ def FGETEXP_general_reg_S : BedrockForm<"FGETEXP", 4, (outs FPR64:$dst), (ins GP
   let Inst{13-8} = 0b100001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18359,7 +18359,7 @@ def FGETEXP_general_reg_D : BedrockForm<"FGETEXP", 4, (outs FPR64:$dst), (ins GP
   let Inst{13-8} = 0b100001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18375,7 +18375,7 @@ def FGETEXP_reg_general_S : BedrockForm<"FGETEXP", 4, (outs GPR64:$dst), (ins FP
   let Inst{13-8} = 0b100010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18391,7 +18391,7 @@ def FGETEXP_reg_general_D : BedrockForm<"FGETEXP", 4, (outs GPR64:$dst), (ins FP
   let Inst{13-8} = 0b100010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18407,7 +18407,7 @@ def FGETEXP_reg_reg_S : BedrockForm<"FGETEXP", 4, (outs FPR64:$dst), (ins FPR64:
   let Inst{13-8} = 0b100000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18423,7 +18423,7 @@ def FGETEXP_reg_reg_D : BedrockForm<"FGETEXP", 4, (outs FPR64:$dst), (ins FPR64:
   let Inst{13-8} = 0b100000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18440,7 +18440,7 @@ def FGETMAN_ea_general_S : BedrockForm<"FGETMAN", 4, (outs GPR64:$dst), (ins mem
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -18458,7 +18458,7 @@ def FGETMAN_ea_general_D : BedrockForm<"FGETMAN", 4, (outs GPR64:$dst), (ins mem
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -18476,7 +18476,7 @@ def FGETMAN_ea_reg_S : BedrockForm<"FGETMAN", 4, (outs FPR64:$dst), (ins mem_4:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -18494,7 +18494,7 @@ def FGETMAN_ea_reg_D : BedrockForm<"FGETMAN", 4, (outs FPR64:$dst), (ins mem_8:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -18511,7 +18511,7 @@ def FGETMAN_general_general_S : BedrockForm<"FGETMAN", 4, (outs GPR64:$dst), (in
   let Inst{13-8} = 0b101011;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18527,7 +18527,7 @@ def FGETMAN_general_general_D : BedrockForm<"FGETMAN", 4, (outs GPR64:$dst), (in
   let Inst{13-8} = 0b101011;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18543,7 +18543,7 @@ def FGETMAN_general_reg_S : BedrockForm<"FGETMAN", 4, (outs FPR64:$dst), (ins GP
   let Inst{13-8} = 0b101001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18559,7 +18559,7 @@ def FGETMAN_general_reg_D : BedrockForm<"FGETMAN", 4, (outs FPR64:$dst), (ins GP
   let Inst{13-8} = 0b101001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18575,7 +18575,7 @@ def FGETMAN_reg_general_S : BedrockForm<"FGETMAN", 4, (outs GPR64:$dst), (ins FP
   let Inst{13-8} = 0b101010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18591,7 +18591,7 @@ def FGETMAN_reg_general_D : BedrockForm<"FGETMAN", 4, (outs GPR64:$dst), (ins FP
   let Inst{13-8} = 0b101010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18607,7 +18607,7 @@ def FGETMAN_reg_reg_S : BedrockForm<"FGETMAN", 4, (outs FPR64:$dst), (ins FPR64:
   let Inst{13-8} = 0b101000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18623,7 +18623,7 @@ def FGETMAN_reg_reg_D : BedrockForm<"FGETMAN", 4, (outs FPR64:$dst), (ins FPR64:
   let Inst{13-8} = 0b101000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18640,7 +18640,7 @@ def FINT_ea_reg_S : BedrockForm<"FINT", 4, (outs FPR64:$dst), (ins mem_4:$src),
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -18658,7 +18658,7 @@ def FINT_ea_reg_D : BedrockForm<"FINT", 4, (outs FPR64:$dst), (ins mem_8:$src),
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -18675,7 +18675,7 @@ def FINT_general_reg_S : BedrockForm<"FINT", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b100001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18691,7 +18691,7 @@ def FINT_general_reg_D : BedrockForm<"FINT", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b100001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18708,7 +18708,7 @@ def FINT_reg_ea_S : BedrockForm<"FINT", 4, (outs), (ins FPR64:$src, mem_4:$dst),
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -18726,7 +18726,7 @@ def FINT_reg_ea_D : BedrockForm<"FINT", 4, (outs), (ins FPR64:$src, mem_8:$dst),
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -18743,7 +18743,7 @@ def FINT_reg_reg_S : BedrockForm<"FINT", 4, (outs FPR64:$dst), (ins FPR64:$src),
   let Inst{13-8} = 0b100000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18759,7 +18759,7 @@ def FINT_reg_reg_D : BedrockForm<"FINT", 4, (outs FPR64:$dst), (ins FPR64:$src),
   let Inst{13-8} = 0b100000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18775,7 +18775,7 @@ def FLOG10A_reg_reg_S : BedrockForm<"FLOG10A", 4, (outs FPR64:$dst), (ins FPR64:
   let Inst{14-8} = 0b1001001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -18791,7 +18791,7 @@ def FLOG10A_reg_reg_D : BedrockForm<"FLOG10A", 4, (outs FPR64:$dst), (ins FPR64:
   let Inst{14-8} = 0b1001001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -18807,7 +18807,7 @@ def FLOG2A_reg_reg_S : BedrockForm<"FLOG2A", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{14-8} = 0b1001010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -18823,7 +18823,7 @@ def FLOG2A_reg_reg_D : BedrockForm<"FLOG2A", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{14-8} = 0b1001010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -18839,7 +18839,7 @@ def FLOGNA_reg_reg_S : BedrockForm<"FLOGNA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{14-8} = 0b1001011;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -18855,7 +18855,7 @@ def FLOGNA_reg_reg_D : BedrockForm<"FLOGNA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{14-8} = 0b1001011;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -18871,7 +18871,7 @@ def FLOGNP1A_reg_reg_S : BedrockForm<"FLOGNP1A", 4, (outs FPR64:$dst), (ins FPR6
   let Inst{14-8} = 0b1001100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -18887,7 +18887,7 @@ def FLOGNP1A_reg_reg_D : BedrockForm<"FLOGNP1A", 4, (outs FPR64:$dst), (ins FPR6
   let Inst{14-8} = 0b1001100;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -18915,7 +18915,7 @@ def FMADD_d_imm_reg_reg_I16 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins fi
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18933,7 +18933,7 @@ def FMADD_d_imm_reg_reg_I32 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins fi
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18951,7 +18951,7 @@ def FMADD_d_imm_reg_reg_I64 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins fi
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 8;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18969,7 +18969,7 @@ def FMADD_d_reg_imm_reg_I16 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins FP
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -18987,7 +18987,7 @@ def FMADD_d_reg_imm_reg_I32 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins FP
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19005,7 +19005,7 @@ def FMADD_d_reg_imm_reg_I64 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins FP
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 8;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19024,7 +19024,7 @@ def FMADD_ea_reg_reg_S : BedrockForm<"FMADD", 5, (outs FPR64:$dst), (ins mem_4:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = lhs{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -19044,7 +19044,7 @@ def FMADD_ea_reg_reg_D : BedrockForm<"FMADD", 5, (outs FPR64:$dst), (ins mem_8:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = lhs{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -19063,7 +19063,7 @@ def FMADD_general_reg_reg_S : BedrockForm<"FMADD", 5, (outs FPR64:$dst), (ins GP
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19081,7 +19081,7 @@ def FMADD_general_reg_reg_D : BedrockForm<"FMADD", 5, (outs FPR64:$dst), (ins GP
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19100,7 +19100,7 @@ def FMADD_reg_ea_reg_S : BedrockForm<"FMADD", 5, (outs FPR64:$dst), (ins FPR64:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = rhs{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -19120,7 +19120,7 @@ def FMADD_reg_ea_reg_D : BedrockForm<"FMADD", 5, (outs FPR64:$dst), (ins FPR64:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = rhs{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -19139,7 +19139,7 @@ def FMADD_reg_general_reg_S : BedrockForm<"FMADD", 5, (outs FPR64:$dst), (ins FP
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19157,7 +19157,7 @@ def FMADD_reg_general_reg_D : BedrockForm<"FMADD", 5, (outs FPR64:$dst), (ins FP
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19175,7 +19175,7 @@ def FMADD_regs_S : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins FPR64:$lhs, F
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19193,7 +19193,7 @@ def FMADD_regs_D : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins FPR64:$lhs, F
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19211,7 +19211,7 @@ def FMADD_s_imm_reg_reg_I16 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins fi
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19229,7 +19229,7 @@ def FMADD_s_imm_reg_reg_I32 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins fi
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19247,7 +19247,7 @@ def FMADD_s_reg_imm_reg_I16 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins FP
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19265,7 +19265,7 @@ def FMADD_s_reg_imm_reg_I32 : BedrockForm<"FMADD", 4, (outs FPR64:$dst), (ins FP
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19281,7 +19281,7 @@ def FMAX_d_imm_reg_I16 : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins fimm_i16
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19297,7 +19297,7 @@ def FMAX_d_imm_reg_I32 : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19313,7 +19313,7 @@ def FMAX_d_imm_reg_I64 : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins fimm_i64
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 8;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19330,7 +19330,7 @@ def FMAX_ea_reg_S : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins mem_4:$src, F
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -19348,7 +19348,7 @@ def FMAX_ea_reg_D : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins mem_8:$src, F
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -19365,7 +19365,7 @@ def FMAX_general_reg_S : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b111001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19381,7 +19381,7 @@ def FMAX_general_reg_D : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b111001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19397,7 +19397,7 @@ def FMAX_reg_reg_S : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{13-8} = 0b111000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19413,7 +19413,7 @@ def FMAX_reg_reg_D : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{13-8} = 0b111000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19429,7 +19429,7 @@ def FMAX_s_imm_reg_I16 : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins fimm_i16
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19445,7 +19445,7 @@ def FMAX_s_imm_reg_I32 : BedrockForm<"FMAX", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19461,7 +19461,7 @@ def FMIN_d_imm_reg_I16 : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins fimm_i16
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19477,7 +19477,7 @@ def FMIN_d_imm_reg_I32 : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19493,7 +19493,7 @@ def FMIN_d_imm_reg_I64 : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins fimm_i64
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 8;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19510,7 +19510,7 @@ def FMIN_ea_reg_S : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins mem_4:$src, F
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -19528,7 +19528,7 @@ def FMIN_ea_reg_D : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins mem_8:$src, F
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -19545,7 +19545,7 @@ def FMIN_general_reg_S : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b110001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19561,7 +19561,7 @@ def FMIN_general_reg_D : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b110001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19577,7 +19577,7 @@ def FMIN_reg_reg_S : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{13-8} = 0b110000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19593,7 +19593,7 @@ def FMIN_reg_reg_D : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{13-8} = 0b110000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19609,7 +19609,7 @@ def FMIN_s_imm_reg_I16 : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins fimm_i16
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19625,7 +19625,7 @@ def FMIN_s_imm_reg_I32 : BedrockForm<"FMIN", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19641,7 +19641,7 @@ def FMOD_d_imm_reg_I16 : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins fimm_i16
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19657,7 +19657,7 @@ def FMOD_d_imm_reg_I32 : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19673,7 +19673,7 @@ def FMOD_d_imm_reg_I64 : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins fimm_i64
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 8;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19690,7 +19690,7 @@ def FMOD_ea_reg_S : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins mem_4:$src, F
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -19708,7 +19708,7 @@ def FMOD_ea_reg_D : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins mem_8:$src, F
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -19725,7 +19725,7 @@ def FMOD_general_reg_S : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b000001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19741,7 +19741,7 @@ def FMOD_general_reg_D : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b000001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19757,7 +19757,7 @@ def FMOD_reg_reg_S : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{13-8} = 0b000000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19773,7 +19773,7 @@ def FMOD_reg_reg_D : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{13-8} = 0b000000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19789,7 +19789,7 @@ def FMOD_s_imm_reg_I16 : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins fimm_i16
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -19805,7 +19805,7 @@ def FMOD_s_imm_reg_I32 : BedrockForm<"FMOD", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20272,7 +20272,7 @@ def FMSUB_d_imm_reg_reg_I16 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins fi
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20290,7 +20290,7 @@ def FMSUB_d_imm_reg_reg_I32 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins fi
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20308,7 +20308,7 @@ def FMSUB_d_imm_reg_reg_I64 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins fi
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 8;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20326,7 +20326,7 @@ def FMSUB_d_reg_imm_reg_I16 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins FP
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20344,7 +20344,7 @@ def FMSUB_d_reg_imm_reg_I32 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins FP
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20362,7 +20362,7 @@ def FMSUB_d_reg_imm_reg_I64 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins FP
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 8;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20381,7 +20381,7 @@ def FMSUB_ea_reg_reg_S : BedrockForm<"FMSUB", 5, (outs FPR64:$dst), (ins mem_4:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = lhs{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -20401,7 +20401,7 @@ def FMSUB_ea_reg_reg_D : BedrockForm<"FMSUB", 5, (outs FPR64:$dst), (ins mem_8:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = lhs{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -20420,7 +20420,7 @@ def FMSUB_general_reg_reg_S : BedrockForm<"FMSUB", 5, (outs FPR64:$dst), (ins GP
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20438,7 +20438,7 @@ def FMSUB_general_reg_reg_D : BedrockForm<"FMSUB", 5, (outs FPR64:$dst), (ins GP
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20457,7 +20457,7 @@ def FMSUB_reg_ea_reg_S : BedrockForm<"FMSUB", 5, (outs FPR64:$dst), (ins FPR64:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = rhs{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -20477,7 +20477,7 @@ def FMSUB_reg_ea_reg_D : BedrockForm<"FMSUB", 5, (outs FPR64:$dst), (ins FPR64:$
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = rhs{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -20496,7 +20496,7 @@ def FMSUB_reg_general_reg_S : BedrockForm<"FMSUB", 5, (outs FPR64:$dst), (ins FP
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20514,7 +20514,7 @@ def FMSUB_reg_general_reg_D : BedrockForm<"FMSUB", 5, (outs FPR64:$dst), (ins FP
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20532,7 +20532,7 @@ def FMSUB_regs_S : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins FPR64:$lhs, F
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20550,7 +20550,7 @@ def FMSUB_regs_D : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins FPR64:$lhs, F
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20568,7 +20568,7 @@ def FMSUB_s_imm_reg_reg_I16 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins fi
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20586,7 +20586,7 @@ def FMSUB_s_imm_reg_reg_I32 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins fi
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20604,7 +20604,7 @@ def FMSUB_s_reg_imm_reg_I16 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins FP
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20622,7 +20622,7 @@ def FMSUB_s_reg_imm_reg_I32 : BedrockForm<"FMSUB", 4, (outs FPR64:$dst), (ins FP
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20638,7 +20638,7 @@ def FMUL_d_imm_reg_I16 : BedrockForm<"FMUL", 4, (outs FPR64:$dst), (ins fimm_i16
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20654,7 +20654,7 @@ def FMUL_d_imm_reg_I32 : BedrockForm<"FMUL", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20670,7 +20670,7 @@ def FMUL_d_imm_reg_I64 : BedrockForm<"FMUL", 4, (outs FPR64:$dst), (ins fimm_i64
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 8;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20687,7 +20687,7 @@ def FMUL_ea_reg_S : BedrockForm<"FMUL", 4, (outs FPR64:$dst), (ins mem_4:$src, F
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -20705,7 +20705,7 @@ def FMUL_ea_reg_D : BedrockForm<"FMUL", 4, (outs FPR64:$dst), (ins mem_8:$src, F
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -20722,7 +20722,7 @@ def FMUL_general_reg_S : BedrockForm<"FMUL", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b010001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20738,7 +20738,7 @@ def FMUL_general_reg_D : BedrockForm<"FMUL", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b010001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20754,7 +20754,7 @@ def FMUL_reg_reg_S : BedrockForm<"FMUL", 3, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{10-8} = 0b110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20770,7 +20770,7 @@ def FMUL_reg_reg_D : BedrockForm<"FMUL", 3, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{10-8} = 0b110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20786,7 +20786,7 @@ def FMUL_s_imm_reg_I16 : BedrockForm<"FMUL", 4, (outs FPR64:$dst), (ins fimm_i16
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20802,7 +20802,7 @@ def FMUL_s_imm_reg_I32 : BedrockForm<"FMUL", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20940,7 +20940,7 @@ def FNMADD_d_imm_reg_reg_I16 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20958,7 +20958,7 @@ def FNMADD_d_imm_reg_reg_I32 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20976,7 +20976,7 @@ def FNMADD_d_imm_reg_reg_I64 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 8;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -20994,7 +20994,7 @@ def FNMADD_d_reg_imm_reg_I16 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21012,7 +21012,7 @@ def FNMADD_d_reg_imm_reg_I32 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21030,7 +21030,7 @@ def FNMADD_d_reg_imm_reg_I64 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 8;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21049,7 +21049,7 @@ def FNMADD_ea_reg_reg_S : BedrockForm<"FNMADD", 5, (outs FPR64:$dst), (ins mem_4
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = lhs{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -21069,7 +21069,7 @@ def FNMADD_ea_reg_reg_D : BedrockForm<"FNMADD", 5, (outs FPR64:$dst), (ins mem_8
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = lhs{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -21088,7 +21088,7 @@ def FNMADD_general_reg_reg_S : BedrockForm<"FNMADD", 5, (outs FPR64:$dst), (ins 
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21106,7 +21106,7 @@ def FNMADD_general_reg_reg_D : BedrockForm<"FNMADD", 5, (outs FPR64:$dst), (ins 
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21125,7 +21125,7 @@ def FNMADD_reg_ea_reg_S : BedrockForm<"FNMADD", 5, (outs FPR64:$dst), (ins FPR64
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = rhs{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -21145,7 +21145,7 @@ def FNMADD_reg_ea_reg_D : BedrockForm<"FNMADD", 5, (outs FPR64:$dst), (ins FPR64
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = rhs{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -21164,7 +21164,7 @@ def FNMADD_reg_general_reg_S : BedrockForm<"FNMADD", 5, (outs FPR64:$dst), (ins 
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21182,7 +21182,7 @@ def FNMADD_reg_general_reg_D : BedrockForm<"FNMADD", 5, (outs FPR64:$dst), (ins 
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21200,7 +21200,7 @@ def FNMADD_regs_S : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins FPR64:$lhs,
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21218,7 +21218,7 @@ def FNMADD_regs_D : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins FPR64:$lhs,
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21236,7 +21236,7 @@ def FNMADD_s_imm_reg_reg_I16 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21254,7 +21254,7 @@ def FNMADD_s_imm_reg_reg_I32 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21272,7 +21272,7 @@ def FNMADD_s_reg_imm_reg_I16 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21290,7 +21290,7 @@ def FNMADD_s_reg_imm_reg_I32 : BedrockForm<"FNMADD", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21308,7 +21308,7 @@ def FNMSUB_d_imm_reg_reg_I16 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21326,7 +21326,7 @@ def FNMSUB_d_imm_reg_reg_I32 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21344,7 +21344,7 @@ def FNMSUB_d_imm_reg_reg_I64 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 8;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21362,7 +21362,7 @@ def FNMSUB_d_reg_imm_reg_I16 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21380,7 +21380,7 @@ def FNMSUB_d_reg_imm_reg_I32 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21398,7 +21398,7 @@ def FNMSUB_d_reg_imm_reg_I64 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 8;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21417,7 +21417,7 @@ def FNMSUB_ea_reg_reg_S : BedrockForm<"FNMSUB", 5, (outs FPR64:$dst), (ins mem_4
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = lhs{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -21437,7 +21437,7 @@ def FNMSUB_ea_reg_reg_D : BedrockForm<"FNMSUB", 5, (outs FPR64:$dst), (ins mem_8
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = lhs{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -21456,7 +21456,7 @@ def FNMSUB_general_reg_reg_S : BedrockForm<"FNMSUB", 5, (outs FPR64:$dst), (ins 
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21474,7 +21474,7 @@ def FNMSUB_general_reg_reg_D : BedrockForm<"FNMSUB", 5, (outs FPR64:$dst), (ins 
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21493,7 +21493,7 @@ def FNMSUB_reg_ea_reg_S : BedrockForm<"FNMSUB", 5, (outs FPR64:$dst), (ins FPR64
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = rhs{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -21513,7 +21513,7 @@ def FNMSUB_reg_ea_reg_D : BedrockForm<"FNMSUB", 5, (outs FPR64:$dst), (ins FPR64
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = rhs{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -21532,7 +21532,7 @@ def FNMSUB_reg_general_reg_S : BedrockForm<"FNMSUB", 5, (outs FPR64:$dst), (ins 
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21550,7 +21550,7 @@ def FNMSUB_reg_general_reg_D : BedrockForm<"FNMSUB", 5, (outs FPR64:$dst), (ins 
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21568,7 +21568,7 @@ def FNMSUB_regs_S : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins FPR64:$lhs,
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21586,7 +21586,7 @@ def FNMSUB_regs_D : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins FPR64:$lhs,
   let Inst{11-8} = lhs{3-0};
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21604,7 +21604,7 @@ def FNMSUB_s_imm_reg_reg_I16 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21622,7 +21622,7 @@ def FNMSUB_s_imm_reg_reg_I32 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21640,7 +21640,7 @@ def FNMSUB_s_reg_imm_reg_I16 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21658,7 +21658,7 @@ def FNMSUB_s_reg_imm_reg_I32 : BedrockForm<"FNMSUB", 4, (outs FPR64:$dst), (ins 
   let Inst{3-0} = dst{3-0};
   let Payload0 = 2;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21755,7 +21755,7 @@ def FQCMP_d_imm_reg_I16 : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, fimm_
   let Payload0 = 1;
   let Payload0Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21772,7 +21772,7 @@ def FQCMP_d_imm_reg_I32 : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, fimm_
   let Payload0 = 1;
   let Payload0Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21789,7 +21789,7 @@ def FQCMP_d_imm_reg_I64 : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, fimm_
   let Payload0 = 1;
   let Payload0Bytes = 8;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21807,7 +21807,7 @@ def FQCMP_ea_reg_S : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, mem_4:$rhs
   let Inst{6-0} = rhs{6-0};
   let EALow = 1;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -21826,7 +21826,7 @@ def FQCMP_ea_reg_D : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, mem_8:$rhs
   let Inst{6-0} = rhs{6-0};
   let EALow = 1;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -21844,7 +21844,7 @@ def FQCMP_general_reg_S : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, GPR64
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = lhs{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21861,7 +21861,7 @@ def FQCMP_general_reg_D : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, GPR64
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = lhs{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21878,7 +21878,7 @@ def FQCMP_reg_reg_S : BedrockForm<"FQCMP", 3, (outs), (ins FPR64:$lhs, FPR64:$rh
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = lhs{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21895,7 +21895,7 @@ def FQCMP_reg_reg_D : BedrockForm<"FQCMP", 3, (outs), (ins FPR64:$lhs, FPR64:$rh
   let Inst{7-4} = rhs{3-0};
   let Inst{3-0} = lhs{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21912,7 +21912,7 @@ def FQCMP_s_imm_reg_I16 : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, fimm_
   let Payload0 = 1;
   let Payload0Bytes = 2;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21929,7 +21929,7 @@ def FQCMP_s_imm_reg_I32 : BedrockForm<"FQCMP", 4, (outs), (ins FPR64:$lhs, fimm_
   let Payload0 = 1;
   let Payload0Bytes = 4;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21945,7 +21945,7 @@ def FREM_d_imm_reg_I16 : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins fimm_i16
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21961,7 +21961,7 @@ def FREM_d_imm_reg_I32 : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21977,7 +21977,7 @@ def FREM_d_imm_reg_I64 : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins fimm_i64
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 8;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -21994,7 +21994,7 @@ def FREM_ea_reg_S : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins mem_4:$src, F
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -22012,7 +22012,7 @@ def FREM_ea_reg_D : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins mem_8:$src, F
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -22029,7 +22029,7 @@ def FREM_general_reg_S : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b001001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22045,7 +22045,7 @@ def FREM_general_reg_D : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b001001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22061,7 +22061,7 @@ def FREM_reg_reg_S : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{13-8} = 0b001000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22077,7 +22077,7 @@ def FREM_reg_reg_D : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{13-8} = 0b001000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22093,7 +22093,7 @@ def FREM_s_imm_reg_I16 : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins fimm_i16
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22109,7 +22109,7 @@ def FREM_s_imm_reg_I32 : BedrockForm<"FREM", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22136,7 +22136,7 @@ def FROUND_ea_reg_S : BedrockForm<"FROUND", 4, (outs FPR64:$dst), (ins mem_4:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -22154,7 +22154,7 @@ def FROUND_ea_reg_D : BedrockForm<"FROUND", 4, (outs FPR64:$dst), (ins mem_8:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -22171,7 +22171,7 @@ def FROUND_general_reg_S : BedrockForm<"FROUND", 4, (outs FPR64:$dst), (ins GPR6
   let Inst{13-8} = 0b011001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22187,7 +22187,7 @@ def FROUND_general_reg_D : BedrockForm<"FROUND", 4, (outs FPR64:$dst), (ins GPR6
   let Inst{13-8} = 0b011001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22204,7 +22204,7 @@ def FROUND_reg_ea_S : BedrockForm<"FROUND", 4, (outs), (ins FPR64:$src, mem_4:$d
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -22222,7 +22222,7 @@ def FROUND_reg_ea_D : BedrockForm<"FROUND", 4, (outs), (ins FPR64:$src, mem_8:$d
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -22239,7 +22239,7 @@ def FROUND_reg_reg_S : BedrockForm<"FROUND", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{13-8} = 0b011000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22255,7 +22255,7 @@ def FROUND_reg_reg_D : BedrockForm<"FROUND", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{13-8} = 0b011000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22281,7 +22281,7 @@ def FSCALE_d_imm_reg_I16 : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins fimm
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22297,7 +22297,7 @@ def FSCALE_d_imm_reg_I32 : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins fimm
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22313,7 +22313,7 @@ def FSCALE_d_imm_reg_I64 : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins fimm
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 8;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22330,7 +22330,7 @@ def FSCALE_ea_reg_S : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins mem_4:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -22348,7 +22348,7 @@ def FSCALE_ea_reg_D : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins mem_8:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -22365,7 +22365,7 @@ def FSCALE_general_reg_S : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins GPR6
   let Inst{13-8} = 0b010001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22381,7 +22381,7 @@ def FSCALE_general_reg_D : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins GPR6
   let Inst{13-8} = 0b010001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22397,7 +22397,7 @@ def FSCALE_reg_reg_S : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{13-8} = 0b010000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22413,7 +22413,7 @@ def FSCALE_reg_reg_D : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{13-8} = 0b010000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22429,7 +22429,7 @@ def FSCALE_s_imm_reg_I16 : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins fimm
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22445,7 +22445,7 @@ def FSCALE_s_imm_reg_I32 : BedrockForm<"FSCALE", 4, (outs FPR64:$dst), (ins fimm
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22461,7 +22461,7 @@ def FSINA_reg_reg_S : BedrockForm<"FSINA", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{14-8} = 0b1001101;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -22477,7 +22477,7 @@ def FSINA_reg_reg_D : BedrockForm<"FSINA", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{14-8} = 0b1001101;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -22495,7 +22495,7 @@ def FSINCOSA_regs_S : BedrockForm<"FSINCOSA", 4, (outs FPR64:$sin, FPR64:$cos), 
   let Inst{11-8} = src{3-0};
   let Inst{7-4} = sin{3-0};
   let Inst{3-0} = cos{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -22513,7 +22513,7 @@ def FSINCOSA_regs_D : BedrockForm<"FSINCOSA", 4, (outs FPR64:$sin, FPR64:$cos), 
   let Inst{11-8} = src{3-0};
   let Inst{7-4} = sin{3-0};
   let Inst{3-0} = cos{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -22529,7 +22529,7 @@ def FSINHA_reg_reg_S : BedrockForm<"FSINHA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{14-8} = 0b1001110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -22545,7 +22545,7 @@ def FSINHA_reg_reg_D : BedrockForm<"FSINHA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{14-8} = 0b1001110;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -22562,7 +22562,7 @@ def FSQRT_ea_reg_S : BedrockForm<"FSQRT", 4, (outs FPR64:$dst), (ins mem_4:$src)
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -22580,7 +22580,7 @@ def FSQRT_ea_reg_D : BedrockForm<"FSQRT", 4, (outs FPR64:$dst), (ins mem_8:$src)
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -22597,7 +22597,7 @@ def FSQRT_general_reg_S : BedrockForm<"FSQRT", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{13-8} = 0b100001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22613,7 +22613,7 @@ def FSQRT_general_reg_D : BedrockForm<"FSQRT", 4, (outs FPR64:$dst), (ins GPR64:
   let Inst{13-8} = 0b100001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22630,7 +22630,7 @@ def FSQRT_reg_ea_S : BedrockForm<"FSQRT", 4, (outs), (ins FPR64:$src, mem_4:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -22648,7 +22648,7 @@ def FSQRT_reg_ea_D : BedrockForm<"FSQRT", 4, (outs), (ins FPR64:$src, mem_8:$dst
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -22665,7 +22665,7 @@ def FSQRT_reg_reg_S : BedrockForm<"FSQRT", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{13-8} = 0b100000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22681,7 +22681,7 @@ def FSQRT_reg_reg_D : BedrockForm<"FSQRT", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{13-8} = 0b100000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22697,7 +22697,7 @@ def FSUB_d_imm_reg_I16 : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins fimm_i16
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22713,7 +22713,7 @@ def FSUB_d_imm_reg_I32 : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22729,7 +22729,7 @@ def FSUB_d_imm_reg_I64 : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins fimm_i64
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 8;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22746,7 +22746,7 @@ def FSUB_ea_reg_S : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins mem_4:$src, F
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -22764,7 +22764,7 @@ def FSUB_ea_reg_D : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins mem_8:$src, F
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -22781,7 +22781,7 @@ def FSUB_general_reg_S : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b001001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22797,7 +22797,7 @@ def FSUB_general_reg_D : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins GPR64:$s
   let Inst{13-8} = 0b001001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22811,7 +22811,7 @@ def FSUB_reg_reg_S : BedrockForm<"FSUB", 2, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{8} = 0b0;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22825,7 +22825,7 @@ def FSUB_reg_reg_D : BedrockForm<"FSUB", 2, (outs FPR64:$dst), (ins FPR64:$src, 
   let Inst{8} = 0b1;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22841,7 +22841,7 @@ def FSUB_s_imm_reg_I16 : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins fimm_i16
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22857,7 +22857,7 @@ def FSUB_s_imm_reg_I32 : BedrockForm<"FSUB", 4, (outs FPR64:$dst), (ins fimm_i32
   let Inst{3-0} = dst{3-0};
   let Payload0 = 1;
   let Payload0Bytes = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -22873,7 +22873,7 @@ def FTANA_reg_reg_S : BedrockForm<"FTANA", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{14-8} = 0b1001111;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -22889,7 +22889,7 @@ def FTANA_reg_reg_D : BedrockForm<"FTANA", 4, (outs FPR64:$dst), (ins FPR64:$src
   let Inst{14-8} = 0b1001111;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -22905,7 +22905,7 @@ def FTANHA_reg_reg_S : BedrockForm<"FTANHA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{14-8} = 0b1010000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -22921,7 +22921,7 @@ def FTANHA_reg_reg_D : BedrockForm<"FTANHA", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{14-8} = 0b1010000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -22937,7 +22937,7 @@ def FTENTOXA_reg_reg_S : BedrockForm<"FTENTOXA", 4, (outs FPR64:$dst), (ins FPR6
   let Inst{14-8} = 0b1010001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -22953,7 +22953,7 @@ def FTENTOXA_reg_reg_D : BedrockForm<"FTENTOXA", 4, (outs FPR64:$dst), (ins FPR6
   let Inst{14-8} = 0b1010001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -22969,7 +22969,7 @@ def FTEST_ea_S : BedrockForm<"FTEST", 4, (outs), (ins mem_4:$src),
   let Inst{6-0} = src{6-0};
   let EALow = 0;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -22986,7 +22986,7 @@ def FTEST_ea_D : BedrockForm<"FTEST", 4, (outs), (ins mem_8:$src),
   let Inst{6-0} = src{6-0};
   let EALow = 0;
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -23002,7 +23002,7 @@ def FTEST_general_S : BedrockForm<"FTEST", 4, (outs), (ins GPR64:$src),
   let Inst{13-4} = 0b0010010000;
   let Inst{3-0} = src{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -23017,7 +23017,7 @@ def FTEST_general_D : BedrockForm<"FTEST", 4, (outs), (ins GPR64:$src),
   let Inst{13-4} = 0b0010010000;
   let Inst{3-0} = src{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -23031,7 +23031,7 @@ def FTEST_reg_S : BedrockForm<"FTEST", 2, (outs), (ins FPR64:$src),
   let Inst{7-4} = 0b0011;
   let Inst{3-0} = src{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -23045,7 +23045,7 @@ def FTEST_reg_D : BedrockForm<"FTEST", 2, (outs), (ins FPR64:$src),
   let Inst{7-4} = 0b0011;
   let Inst{3-0} = src{3-0};
   let Defs = [FLAGS];
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -23062,7 +23062,7 @@ def FTRUNC_ea_reg_S : BedrockForm<"FTRUNC", 4, (outs FPR64:$dst), (ins mem_4:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -23080,7 +23080,7 @@ def FTRUNC_ea_reg_D : BedrockForm<"FTRUNC", 4, (outs FPR64:$dst), (ins mem_8:$sr
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -23097,7 +23097,7 @@ def FTRUNC_general_reg_S : BedrockForm<"FTRUNC", 4, (outs FPR64:$dst), (ins GPR6
   let Inst{13-8} = 0b010001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -23113,7 +23113,7 @@ def FTRUNC_general_reg_D : BedrockForm<"FTRUNC", 4, (outs FPR64:$dst), (ins GPR6
   let Inst{13-8} = 0b010001;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -23130,7 +23130,7 @@ def FTRUNC_reg_ea_S : BedrockForm<"FTRUNC", 4, (outs), (ins FPR64:$src, mem_4:$d
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -23148,7 +23148,7 @@ def FTRUNC_reg_ea_D : BedrockForm<"FTRUNC", 4, (outs), (ins FPR64:$src, mem_8:$d
   let Inst{10-7} = src{3-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 1;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
@@ -23165,7 +23165,7 @@ def FTRUNC_reg_reg_S : BedrockForm<"FTRUNC", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{13-8} = 0b010000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -23181,7 +23181,7 @@ def FTRUNC_reg_reg_D : BedrockForm<"FTRUNC", 4, (outs FPR64:$dst), (ins FPR64:$s
   let Inst{13-8} = 0b010000;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FP;
   let RepeatBody = RepeatBody_REP;
@@ -23197,7 +23197,7 @@ def FTWOTOXA_reg_reg_S : BedrockForm<"FTWOTOXA", 4, (outs FPR64:$dst), (ins FPR6
   let Inst{14-8} = 0b1010010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -23213,7 +23213,7 @@ def FTWOTOXA_reg_reg_D : BedrockForm<"FTWOTOXA", 4, (outs FPR64:$dst), (ins FPR6
   let Inst{14-8} = 0b1010010;
   let Inst{7-4} = src{3-0};
   let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_FPTRANSA;
   let RepeatBody = RepeatBody_REP;
@@ -31315,6 +31315,7 @@ def RDFFLAGS_reg : BedrockForm<"RDFFLAGS", 4, (outs GPR64:$dst), (ins),
   let Inst{31-30} = 0b11;
   let Inst{25-4} = 0b1111010011001100100110;
   let Inst{3-0} = dst{3-0};
+  let Uses = [FFLAGS];
   let hasSideEffects = 1;
   let Extension = Extension_FP;
 }
@@ -31326,17 +31327,6 @@ def RDFLAGS_reg : BedrockForm<"RDFLAGS", 4, (outs GPR64:$dst), (ins),
   let Inst{25-4} = 0b1111010011001100100010;
   let Inst{3-0} = dst{3-0};
   let Uses = [FLAGS];
-}
-
-def RDFSTATUS_reg : BedrockForm<"RDFSTATUS", 4, (outs GPR64:$dst), (ins),
-    "rdfstatus\t$dst", ""> {
-  bits<4> dst;
-  let Inst{31-30} = 0b11;
-  let Inst{25-4} = 0b1111010011001100101000;
-  let Inst{3-0} = dst{3-0};
-  let Uses = [FSTATUS];
-  let hasSideEffects = 1;
-  let Extension = Extension_FP;
 }
 
 def RDPMC_imm16_reg : BedrockForm<"RDPMC", 4, (outs GPR64:$dst), (ins uimm_i16:$counter_id),
@@ -36812,7 +36802,7 @@ def VFADD_ea_reg_H : BedrockForm<"VFADD", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -36831,7 +36821,7 @@ def VFADD_ea_reg_S : BedrockForm<"VFADD", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -36850,7 +36840,7 @@ def VFADD_ea_reg_D : BedrockForm<"VFADD", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -36869,7 +36859,7 @@ def VFADD_reg_ea_H : BedrockForm<"VFADD", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
@@ -36889,7 +36879,7 @@ def VFADD_reg_ea_S : BedrockForm<"VFADD", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
@@ -36909,7 +36899,7 @@ def VFADD_reg_ea_D : BedrockForm<"VFADD", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
@@ -36928,7 +36918,7 @@ def VFADD_reg_reg_H : BedrockForm<"VFADD", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -36945,7 +36935,7 @@ def VFADD_reg_reg_S : BedrockForm<"VFADD", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -36962,7 +36952,7 @@ def VFADD_reg_reg_D : BedrockForm<"VFADD", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -36980,7 +36970,7 @@ def VFCEIL_ea_reg_H : BedrockForm<"VFCEIL", 6, (outs VR:$dst), (ins PR:$govern, 
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -36999,7 +36989,7 @@ def VFCEIL_ea_reg_S : BedrockForm<"VFCEIL", 6, (outs VR:$dst), (ins PR:$govern, 
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -37018,7 +37008,7 @@ def VFCEIL_ea_reg_D : BedrockForm<"VFCEIL", 6, (outs VR:$dst), (ins PR:$govern, 
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -37034,7 +37024,7 @@ def VFCEIL_reg_H : BedrockForm<"VFCEIL", 4, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-9} = 0b10101;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37049,7 +37039,7 @@ def VFCEIL_reg_S : BedrockForm<"VFCEIL", 4, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-9} = 0b10101;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37064,7 +37054,7 @@ def VFCEIL_reg_D : BedrockForm<"VFCEIL", 4, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-9} = 0b10101;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37082,7 +37072,7 @@ def VFCEIL_reg_ea_H : BedrockForm<"VFCEIL", 6, (outs), (ins PR:$govern, VR:$src,
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -37101,7 +37091,7 @@ def VFCEIL_reg_ea_S : BedrockForm<"VFCEIL", 6, (outs), (ins PR:$govern, VR:$src,
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -37120,7 +37110,7 @@ def VFCEIL_reg_ea_D : BedrockForm<"VFCEIL", 6, (outs), (ins PR:$govern, VR:$src,
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -37283,7 +37273,7 @@ def VFCMPcc_reg_ea_reg_H : BedrockForm<"VFCMPcc", 6, (outs PR:$dst), (ins cc_flo
   let Inst{11-7} = lhs{4-0};
   let Inst{6-0} = rhs{6-0};
   let EALow = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -37305,7 +37295,7 @@ def VFCMPcc_reg_ea_reg_S : BedrockForm<"VFCMPcc", 6, (outs PR:$dst), (ins cc_flo
   let Inst{11-7} = lhs{4-0};
   let Inst{6-0} = rhs{6-0};
   let EALow = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -37327,7 +37317,7 @@ def VFCMPcc_reg_ea_reg_D : BedrockForm<"VFCMPcc", 6, (outs PR:$dst), (ins cc_flo
   let Inst{11-7} = lhs{4-0};
   let Inst{6-0} = rhs{6-0};
   let EALow = 4;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -37348,7 +37338,7 @@ def VFCMPcc_regs_H : BedrockForm<"VFCMPcc", 5, (outs PR:$dst), (ins cc_float:$cc
   let Inst{13-10} = dst{3-0};
   let Inst{9-5} = lhs{4-0};
   let Inst{4-0} = rhs{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37368,7 +37358,7 @@ def VFCMPcc_regs_S : BedrockForm<"VFCMPcc", 5, (outs PR:$dst), (ins cc_float:$cc
   let Inst{13-10} = dst{3-0};
   let Inst{9-5} = lhs{4-0};
   let Inst{4-0} = rhs{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37388,7 +37378,7 @@ def VFCMPcc_regs_D : BedrockForm<"VFCMPcc", 5, (outs PR:$dst), (ins cc_float:$cc
   let Inst{13-10} = dst{3-0};
   let Inst{9-5} = lhs{4-0};
   let Inst{4-0} = rhs{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37555,7 +37545,7 @@ def VFCVTD_int_reg_reg_L : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37572,7 +37562,7 @@ def VFCVTD_int_reg_reg_Q : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37589,7 +37579,7 @@ def VFCVTD_reg_reg_H : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37606,7 +37596,7 @@ def VFCVTD_reg_reg_S : BedrockForm<"VFCVTD", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37623,7 +37613,7 @@ def VFCVTH_int_reg_reg_L : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37640,7 +37630,7 @@ def VFCVTH_int_reg_reg_Q : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37657,7 +37647,7 @@ def VFCVTH_reg_reg_S : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37674,7 +37664,7 @@ def VFCVTH_reg_reg_D : BedrockForm<"VFCVTH", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37691,7 +37681,7 @@ def VFCVTL_reg_reg_H : BedrockForm<"VFCVTL", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37708,7 +37698,7 @@ def VFCVTL_reg_reg_S : BedrockForm<"VFCVTL", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37725,7 +37715,7 @@ def VFCVTL_reg_reg_D : BedrockForm<"VFCVTL", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37742,7 +37732,7 @@ def VFCVTQ_reg_reg_H : BedrockForm<"VFCVTQ", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37759,7 +37749,7 @@ def VFCVTQ_reg_reg_S : BedrockForm<"VFCVTQ", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37776,7 +37766,7 @@ def VFCVTQ_reg_reg_D : BedrockForm<"VFCVTQ", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37793,7 +37783,7 @@ def VFCVTS_int_reg_reg_L : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37810,7 +37800,7 @@ def VFCVTS_int_reg_reg_Q : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$gov
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37825,7 +37815,7 @@ def VFCVTS_reg_reg_d : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37840,7 +37830,7 @@ def VFCVTS_reg_reg_h : BedrockForm<"VFCVTS", 5, (outs VR:$dst), (ins PR:$govern,
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37857,7 +37847,7 @@ def VFCVTUD_reg_reg_L : BedrockForm<"VFCVTUD", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37874,7 +37864,7 @@ def VFCVTUD_reg_reg_Q : BedrockForm<"VFCVTUD", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37891,7 +37881,7 @@ def VFCVTUH_reg_reg_L : BedrockForm<"VFCVTUH", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37908,7 +37898,7 @@ def VFCVTUH_reg_reg_Q : BedrockForm<"VFCVTUH", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37925,7 +37915,7 @@ def VFCVTUL_reg_reg_H : BedrockForm<"VFCVTUL", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37942,7 +37932,7 @@ def VFCVTUL_reg_reg_S : BedrockForm<"VFCVTUL", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37959,7 +37949,7 @@ def VFCVTUL_reg_reg_D : BedrockForm<"VFCVTUL", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37976,7 +37966,7 @@ def VFCVTUQ_reg_reg_H : BedrockForm<"VFCVTUQ", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -37993,7 +37983,7 @@ def VFCVTUQ_reg_reg_S : BedrockForm<"VFCVTUQ", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38010,7 +38000,7 @@ def VFCVTUQ_reg_reg_D : BedrockForm<"VFCVTUQ", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38027,7 +38017,7 @@ def VFCVTUS_reg_reg_L : BedrockForm<"VFCVTUS", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38044,7 +38034,7 @@ def VFCVTUS_reg_reg_Q : BedrockForm<"VFCVTUS", 5, (outs VR:$dst), (ins PR:$gover
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38062,7 +38052,7 @@ def VFDIV_ea_reg_H : BedrockForm<"VFDIV", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38081,7 +38071,7 @@ def VFDIV_ea_reg_S : BedrockForm<"VFDIV", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38100,7 +38090,7 @@ def VFDIV_ea_reg_D : BedrockForm<"VFDIV", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38119,7 +38109,7 @@ def VFDIV_reg_ea_H : BedrockForm<"VFDIV", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
@@ -38139,7 +38129,7 @@ def VFDIV_reg_ea_S : BedrockForm<"VFDIV", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
@@ -38159,7 +38149,7 @@ def VFDIV_reg_ea_D : BedrockForm<"VFDIV", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
@@ -38178,7 +38168,7 @@ def VFDIV_reg_reg_H : BedrockForm<"VFDIV", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38195,7 +38185,7 @@ def VFDIV_reg_reg_S : BedrockForm<"VFDIV", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38212,7 +38202,7 @@ def VFDIV_reg_reg_D : BedrockForm<"VFDIV", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38314,7 +38304,7 @@ def VFFLOOR_ea_reg_H : BedrockForm<"VFFLOOR", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38333,7 +38323,7 @@ def VFFLOOR_ea_reg_S : BedrockForm<"VFFLOOR", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38352,7 +38342,7 @@ def VFFLOOR_ea_reg_D : BedrockForm<"VFFLOOR", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38368,7 +38358,7 @@ def VFFLOOR_reg_H : BedrockForm<"VFFLOOR", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-9} = 0b10100;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38383,7 +38373,7 @@ def VFFLOOR_reg_S : BedrockForm<"VFFLOOR", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-9} = 0b10100;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38398,7 +38388,7 @@ def VFFLOOR_reg_D : BedrockForm<"VFFLOOR", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-9} = 0b10100;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38416,7 +38406,7 @@ def VFFLOOR_reg_ea_H : BedrockForm<"VFFLOOR", 6, (outs), (ins PR:$govern, VR:$sr
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38435,7 +38425,7 @@ def VFFLOOR_reg_ea_S : BedrockForm<"VFFLOOR", 6, (outs), (ins PR:$govern, VR:$sr
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38454,7 +38444,7 @@ def VFFLOOR_reg_ea_D : BedrockForm<"VFFLOOR", 6, (outs), (ins PR:$govern, VR:$sr
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38518,7 +38508,7 @@ def VFINT_ea_reg_H : BedrockForm<"VFINT", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38537,7 +38527,7 @@ def VFINT_ea_reg_S : BedrockForm<"VFINT", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38556,7 +38546,7 @@ def VFINT_ea_reg_D : BedrockForm<"VFINT", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38572,7 +38562,7 @@ def VFINT_reg_H : BedrockForm<"VFINT", 4, (outs VR:$dst), (ins PR:$govern, VR:$d
   let Inst{13-9} = 0b11000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38587,7 +38577,7 @@ def VFINT_reg_S : BedrockForm<"VFINT", 4, (outs VR:$dst), (ins PR:$govern, VR:$d
   let Inst{13-9} = 0b11000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38602,7 +38592,7 @@ def VFINT_reg_D : BedrockForm<"VFINT", 4, (outs VR:$dst), (ins PR:$govern, VR:$d
   let Inst{13-9} = 0b11000;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38620,7 +38610,7 @@ def VFINT_reg_ea_H : BedrockForm<"VFINT", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38639,7 +38629,7 @@ def VFINT_reg_ea_S : BedrockForm<"VFINT", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38658,7 +38648,7 @@ def VFINT_reg_ea_D : BedrockForm<"VFINT", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38678,7 +38668,7 @@ def VFMADD_regs_H : BedrockForm<"VFMADD", 5, (outs VR:$dst), (ins PR:$govern, VR
   let Inst{14-10} = lhs{4-0};
   let Inst{9-5} = rhs{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38697,7 +38687,7 @@ def VFMADD_regs_S : BedrockForm<"VFMADD", 5, (outs VR:$dst), (ins PR:$govern, VR
   let Inst{14-10} = lhs{4-0};
   let Inst{9-5} = rhs{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38716,7 +38706,7 @@ def VFMADD_regs_D : BedrockForm<"VFMADD", 5, (outs VR:$dst), (ins PR:$govern, VR
   let Inst{14-10} = lhs{4-0};
   let Inst{9-5} = rhs{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38734,7 +38724,7 @@ def VFMAX_ea_reg_H : BedrockForm<"VFMAX", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38753,7 +38743,7 @@ def VFMAX_ea_reg_S : BedrockForm<"VFMAX", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38772,7 +38762,7 @@ def VFMAX_ea_reg_D : BedrockForm<"VFMAX", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38791,7 +38781,7 @@ def VFMAX_reg_ea_H : BedrockForm<"VFMAX", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
@@ -38811,7 +38801,7 @@ def VFMAX_reg_ea_S : BedrockForm<"VFMAX", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
@@ -38831,7 +38821,7 @@ def VFMAX_reg_ea_D : BedrockForm<"VFMAX", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
@@ -38850,7 +38840,7 @@ def VFMAX_reg_reg_H : BedrockForm<"VFMAX", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38867,7 +38857,7 @@ def VFMAX_reg_reg_S : BedrockForm<"VFMAX", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38884,7 +38874,7 @@ def VFMAX_reg_reg_D : BedrockForm<"VFMAX", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -38902,7 +38892,7 @@ def VFMIN_ea_reg_H : BedrockForm<"VFMIN", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38921,7 +38911,7 @@ def VFMIN_ea_reg_S : BedrockForm<"VFMIN", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38940,7 +38930,7 @@ def VFMIN_ea_reg_D : BedrockForm<"VFMIN", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -38959,7 +38949,7 @@ def VFMIN_reg_ea_H : BedrockForm<"VFMIN", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
@@ -38979,7 +38969,7 @@ def VFMIN_reg_ea_S : BedrockForm<"VFMIN", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
@@ -38999,7 +38989,7 @@ def VFMIN_reg_ea_D : BedrockForm<"VFMIN", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
@@ -39018,7 +39008,7 @@ def VFMIN_reg_reg_H : BedrockForm<"VFMIN", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39035,7 +39025,7 @@ def VFMIN_reg_reg_S : BedrockForm<"VFMIN", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39052,7 +39042,7 @@ def VFMIN_reg_reg_D : BedrockForm<"VFMIN", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39071,7 +39061,7 @@ def VFMSUB_regs_H : BedrockForm<"VFMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR
   let Inst{14-10} = lhs{4-0};
   let Inst{9-5} = rhs{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39090,7 +39080,7 @@ def VFMSUB_regs_S : BedrockForm<"VFMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR
   let Inst{14-10} = lhs{4-0};
   let Inst{9-5} = rhs{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39109,7 +39099,7 @@ def VFMSUB_regs_D : BedrockForm<"VFMSUB", 5, (outs VR:$dst), (ins PR:$govern, VR
   let Inst{14-10} = lhs{4-0};
   let Inst{9-5} = rhs{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39127,7 +39117,7 @@ def VFMUL_ea_reg_H : BedrockForm<"VFMUL", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -39146,7 +39136,7 @@ def VFMUL_ea_reg_S : BedrockForm<"VFMUL", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -39165,7 +39155,7 @@ def VFMUL_ea_reg_D : BedrockForm<"VFMUL", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -39184,7 +39174,7 @@ def VFMUL_reg_ea_H : BedrockForm<"VFMUL", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
@@ -39204,7 +39194,7 @@ def VFMUL_reg_ea_S : BedrockForm<"VFMUL", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
@@ -39224,7 +39214,7 @@ def VFMUL_reg_ea_D : BedrockForm<"VFMUL", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
@@ -39243,7 +39233,7 @@ def VFMUL_reg_reg_H : BedrockForm<"VFMUL", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39260,7 +39250,7 @@ def VFMUL_reg_reg_S : BedrockForm<"VFMUL", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39277,7 +39267,7 @@ def VFMUL_reg_reg_D : BedrockForm<"VFMUL", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39437,7 +39427,7 @@ def VFNMADD_regs_H : BedrockForm<"VFNMADD", 5, (outs VR:$dst), (ins PR:$govern, 
   let Inst{14-10} = lhs{4-0};
   let Inst{9-5} = rhs{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39456,7 +39446,7 @@ def VFNMADD_regs_S : BedrockForm<"VFNMADD", 5, (outs VR:$dst), (ins PR:$govern, 
   let Inst{14-10} = lhs{4-0};
   let Inst{9-5} = rhs{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39475,7 +39465,7 @@ def VFNMADD_regs_D : BedrockForm<"VFNMADD", 5, (outs VR:$dst), (ins PR:$govern, 
   let Inst{14-10} = lhs{4-0};
   let Inst{9-5} = rhs{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39494,7 +39484,7 @@ def VFNMSUB_regs_H : BedrockForm<"VFNMSUB", 5, (outs VR:$dst), (ins PR:$govern, 
   let Inst{14-10} = lhs{4-0};
   let Inst{9-5} = rhs{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39513,7 +39503,7 @@ def VFNMSUB_regs_S : BedrockForm<"VFNMSUB", 5, (outs VR:$dst), (ins PR:$govern, 
   let Inst{14-10} = lhs{4-0};
   let Inst{9-5} = rhs{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39532,7 +39522,7 @@ def VFNMSUB_regs_D : BedrockForm<"VFNMSUB", 5, (outs VR:$dst), (ins PR:$govern, 
   let Inst{14-10} = lhs{4-0};
   let Inst{9-5} = rhs{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39550,7 +39540,7 @@ def VFREDADD_ea_reg_H : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$g
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -39569,7 +39559,7 @@ def VFREDADD_ea_reg_S : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$g
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -39588,7 +39578,7 @@ def VFREDADD_ea_reg_D : BedrockForm<"VFREDADD", 6, (outs FPR64:$dst), (ins PR:$g
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -39606,7 +39596,7 @@ def VFREDADD_reg_reg_H : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39623,7 +39613,7 @@ def VFREDADD_reg_reg_S : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39640,7 +39630,7 @@ def VFREDADD_reg_reg_D : BedrockForm<"VFREDADD", 5, (outs FPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39658,7 +39648,7 @@ def VFREDMAX_ea_reg_H : BedrockForm<"VFREDMAX", 6, (outs FPR64:$dst), (ins PR:$g
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -39677,7 +39667,7 @@ def VFREDMAX_ea_reg_S : BedrockForm<"VFREDMAX", 6, (outs FPR64:$dst), (ins PR:$g
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -39696,7 +39686,7 @@ def VFREDMAX_ea_reg_D : BedrockForm<"VFREDMAX", 6, (outs FPR64:$dst), (ins PR:$g
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -39714,7 +39704,7 @@ def VFREDMAX_reg_reg_H : BedrockForm<"VFREDMAX", 5, (outs FPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39731,7 +39721,7 @@ def VFREDMAX_reg_reg_S : BedrockForm<"VFREDMAX", 5, (outs FPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39748,7 +39738,7 @@ def VFREDMAX_reg_reg_D : BedrockForm<"VFREDMAX", 5, (outs FPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39766,7 +39756,7 @@ def VFREDMIN_ea_reg_H : BedrockForm<"VFREDMIN", 6, (outs FPR64:$dst), (ins PR:$g
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -39785,7 +39775,7 @@ def VFREDMIN_ea_reg_S : BedrockForm<"VFREDMIN", 6, (outs FPR64:$dst), (ins PR:$g
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -39804,7 +39794,7 @@ def VFREDMIN_ea_reg_D : BedrockForm<"VFREDMIN", 6, (outs FPR64:$dst), (ins PR:$g
   let Inst{10-7} = dst{3-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -39822,7 +39812,7 @@ def VFREDMIN_reg_reg_H : BedrockForm<"VFREDMIN", 5, (outs FPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39839,7 +39829,7 @@ def VFREDMIN_reg_reg_S : BedrockForm<"VFREDMIN", 5, (outs FPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39856,7 +39846,7 @@ def VFREDMIN_reg_reg_D : BedrockForm<"VFREDMIN", 5, (outs FPR64:$dst), (ins PR:$
   let Inst{12-9} = govern{3-0};
   let Inst{8-5} = dst{3-0};
   let Inst{4-0} = src{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39874,7 +39864,7 @@ def VFROUND_ea_reg_H : BedrockForm<"VFROUND", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -39893,7 +39883,7 @@ def VFROUND_ea_reg_S : BedrockForm<"VFROUND", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -39912,7 +39902,7 @@ def VFROUND_ea_reg_D : BedrockForm<"VFROUND", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -39928,7 +39918,7 @@ def VFROUND_reg_H : BedrockForm<"VFROUND", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-9} = 0b10110;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39943,7 +39933,7 @@ def VFROUND_reg_S : BedrockForm<"VFROUND", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-9} = 0b10110;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39958,7 +39948,7 @@ def VFROUND_reg_D : BedrockForm<"VFROUND", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-9} = 0b10110;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -39976,7 +39966,7 @@ def VFROUND_reg_ea_H : BedrockForm<"VFROUND", 6, (outs), (ins PR:$govern, VR:$sr
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -39995,7 +39985,7 @@ def VFROUND_reg_ea_S : BedrockForm<"VFROUND", 6, (outs), (ins PR:$govern, VR:$sr
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -40014,7 +40004,7 @@ def VFROUND_reg_ea_D : BedrockForm<"VFROUND", 6, (outs), (ins PR:$govern, VR:$sr
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -40033,7 +40023,7 @@ def VFSQRT_ea_reg_H : BedrockForm<"VFSQRT", 6, (outs VR:$dst), (ins PR:$govern, 
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -40052,7 +40042,7 @@ def VFSQRT_ea_reg_S : BedrockForm<"VFSQRT", 6, (outs VR:$dst), (ins PR:$govern, 
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -40071,7 +40061,7 @@ def VFSQRT_ea_reg_D : BedrockForm<"VFSQRT", 6, (outs VR:$dst), (ins PR:$govern, 
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -40087,7 +40077,7 @@ def VFSQRT_reg_H : BedrockForm<"VFSQRT", 4, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-9} = 0b10010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -40102,7 +40092,7 @@ def VFSQRT_reg_S : BedrockForm<"VFSQRT", 4, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-9} = 0b10010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -40117,7 +40107,7 @@ def VFSQRT_reg_D : BedrockForm<"VFSQRT", 4, (outs VR:$dst), (ins PR:$govern, VR:
   let Inst{13-9} = 0b10010;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -40135,7 +40125,7 @@ def VFSQRT_reg_ea_H : BedrockForm<"VFSQRT", 6, (outs), (ins PR:$govern, VR:$src,
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -40154,7 +40144,7 @@ def VFSQRT_reg_ea_S : BedrockForm<"VFSQRT", 6, (outs), (ins PR:$govern, VR:$src,
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -40173,7 +40163,7 @@ def VFSQRT_reg_ea_D : BedrockForm<"VFSQRT", 6, (outs), (ins PR:$govern, VR:$src,
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -40192,7 +40182,7 @@ def VFSUB_ea_reg_H : BedrockForm<"VFSUB", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -40211,7 +40201,7 @@ def VFSUB_ea_reg_S : BedrockForm<"VFSUB", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -40230,7 +40220,7 @@ def VFSUB_ea_reg_D : BedrockForm<"VFSUB", 6, (outs VR:$dst), (ins PR:$govern, me
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -40249,7 +40239,7 @@ def VFSUB_reg_ea_H : BedrockForm<"VFSUB", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
@@ -40269,7 +40259,7 @@ def VFSUB_reg_ea_S : BedrockForm<"VFSUB", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
@@ -40289,7 +40279,7 @@ def VFSUB_reg_ea_D : BedrockForm<"VFSUB", 6, (outs), (ins PR:$govern, VR:$src, m
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayStore = 1;
   let mayRaiseFPException = 1;
@@ -40308,7 +40298,7 @@ def VFSUB_reg_reg_H : BedrockForm<"VFSUB", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -40325,7 +40315,7 @@ def VFSUB_reg_reg_S : BedrockForm<"VFSUB", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -40342,7 +40332,7 @@ def VFSUB_reg_reg_D : BedrockForm<"VFSUB", 5, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-10} = govern{3-0};
   let Inst{9-5} = src{4-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -40360,7 +40350,7 @@ def VFTRUNC_ea_reg_H : BedrockForm<"VFTRUNC", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -40379,7 +40369,7 @@ def VFTRUNC_ea_reg_S : BedrockForm<"VFTRUNC", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -40398,7 +40388,7 @@ def VFTRUNC_ea_reg_D : BedrockForm<"VFTRUNC", 6, (outs VR:$dst), (ins PR:$govern
   let Inst{11-7} = dst{4-0};
   let Inst{6-0} = src{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayLoad = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -40414,7 +40404,7 @@ def VFTRUNC_reg_H : BedrockForm<"VFTRUNC", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-9} = 0b10111;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -40429,7 +40419,7 @@ def VFTRUNC_reg_S : BedrockForm<"VFTRUNC", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-9} = 0b10111;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -40444,7 +40434,7 @@ def VFTRUNC_reg_D : BedrockForm<"VFTRUNC", 4, (outs VR:$dst), (ins PR:$govern, V
   let Inst{13-9} = 0b10111;
   let Inst{8-5} = govern{3-0};
   let Inst{4-0} = dst{4-0};
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
 }
@@ -40462,7 +40452,7 @@ def VFTRUNC_reg_ea_H : BedrockForm<"VFTRUNC", 6, (outs), (ins PR:$govern, VR:$sr
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -40481,7 +40471,7 @@ def VFTRUNC_reg_ea_S : BedrockForm<"VFTRUNC", 6, (outs), (ins PR:$govern, VR:$sr
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -40500,7 +40490,7 @@ def VFTRUNC_reg_ea_D : BedrockForm<"VFTRUNC", 6, (outs), (ins PR:$govern, VR:$sr
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
-  let Uses = [FSTATUS];
+  let Uses = [FFLAGS];
   let mayStore = 1;
   let mayRaiseFPException = 1;
   let Extension = Extension_VECTORFP;
@@ -49310,7 +49300,7 @@ def WRFFLAGS_reg : BedrockForm<"WRFFLAGS", 4, (outs), (ins GPR64:$src),
   let Inst{31-30} = 0b11;
   let Inst{25-4} = 0b1111010011001100100111;
   let Inst{3-0} = src{3-0};
-  let hasSideEffects = 1;
+  let Defs = [FFLAGS];
   let Extension = Extension_FP;
 }
 
@@ -49321,16 +49311,6 @@ def WRFLAGS_reg : BedrockForm<"WRFLAGS", 4, (outs), (ins GPR64:$src),
   let Inst{25-4} = 0b1111010011001100100011;
   let Inst{3-0} = src{3-0};
   let Defs = [FLAGS];
-}
-
-def WRFSTATUS_reg : BedrockForm<"WRFSTATUS", 4, (outs), (ins GPR64:$src),
-    "wrfstatus\t$src", ""> {
-  bits<4> src;
-  let Inst{31-30} = 0b11;
-  let Inst{25-4} = 0b1111010011001100101001;
-  let Inst{3-0} = src{3-0};
-  let Defs = [FSTATUS];
-  let Extension = Extension_FP;
 }
 
 def WRSEG_reg : BedrockForm<"WRSEG", 4, (outs SREG:$dst), (ins GPR64:$src),

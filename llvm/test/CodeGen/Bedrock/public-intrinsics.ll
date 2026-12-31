@@ -1,4 +1,5 @@
 ; RUN: llc -mtriple=bedrock < %s | FileCheck %s
+; RUN: llc -mtriple=bedrock -mattr=+vector < %s | FileCheck %s
 ; RUN: llc -mtriple=bedrock -filetype=obj < %s | llvm-objdump -d - | FileCheck %s --check-prefix=DIS
 
 declare i64 @llvm.bedrock.read.status()

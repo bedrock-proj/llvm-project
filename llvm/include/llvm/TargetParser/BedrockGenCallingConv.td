@@ -35,7 +35,9 @@ def CSR_Bedrock_Save : CalleeSavedRegs<
        (sequence "P%u", 8, 15))>;
 
 // Non-allocatable architectural state is excluded from PEI spills but
-// remains present in the complete C ABI call-preserved mask.
+// remains present in the complete C ABI call-preserved mask. A call keeps the
+// enables and the modes of FFLAGS, which are all that an operation reads. It can
+// set the flags, and a read of the whole register has side effects.
 def CSR_Bedrock : CalleeSavedRegs<
   (add R8,
        R9,
@@ -55,7 +57,7 @@ def CSR_Bedrock : CalleeSavedRegs<
        F15,
        (sequence "V%u", 16, 31),
        (sequence "P%u", 8, 15),
-       FSTATUS,
+       FFLAGS,
        CS,
        DS,
        SS,

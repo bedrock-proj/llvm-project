@@ -1,5 +1,5 @@
 // REQUIRES: bedrock-registered-target
-// RUN: %clang_cc1 -triple bedrock -std=c11 -ffreestanding -O1 -target-feature +wait -target-feature +fptransa -internal-isystem %S/../../lib/Headers -S -o - %s | FileCheck %s
+// RUN: %clang_cc1 -triple bedrock -std=c11 -ffreestanding -O1 -target-feature +wait -target-feature +fptransa -target-feature +vector -internal-isystem %S/../../lib/Headers -S -o - %s | FileCheck %s
 
 #include <bedrockintrin.h>
 #include <bedrocksystemintrin.h>
@@ -97,19 +97,23 @@ void wait(void *p, uint64_t expected) {
 }
 
 // CHECK-LABEL: fp:
-// CHECK: rdfstatus r
 // CHECK: rdfflags r
-// CHECK: wrfstatus r
 // CHECK: wrfflags r
 // CHECK-DAG: fclass.s f0, r
 // CHECK-DAG: fclass.d f1, r
 // CHECK: ret
-uint64_t fp(float s, double d, uint16_t status, uint16_t flags) {
-  uint64_t old = __bedrock_read_fstatus();
-  old += __bedrock_read_fflags();
-  __bedrock_write_fstatus(status);
+uint64_t fp(float s, double d, uint16_t flags) {
+  uint64_t old = __bedrock_read_fflags();
   __bedrock_write_fflags(flags);
   return old + __bedrock_fclass_f32(s) + __bedrock_fclass_f64(d);
+}
+
+// CHECK-LABEL: vector_length:
+// CHECK: rdvstatus r
+// CHECK-NOT: rdvstatus
+// CHECK: ret
+uint64_t vector_length(void) {
+  return __bedrock_read_vstatus() + __bedrock_read_vstatus();
 }
 
 #define APPROXIMATE(NAME)                                                      \
