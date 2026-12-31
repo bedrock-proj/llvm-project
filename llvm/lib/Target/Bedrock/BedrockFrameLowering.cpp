@@ -179,21 +179,25 @@ bool BedrockFrameLowering::canUseAsEpilogue(
          findScratch(MBB, MBB.getFirstTerminator(), {});
 }
 
-/// The saved registers that no push saves, by their addresses.
-static SmallVector<CalleeSavedInfo, 8>
-getSavedScalable(const MachineFunction &MF) {
-  const MachineFrameInfo &MFI = MF.getFrameInfo();
-  ArrayRef<CalleeSavedInfo> CSI = MFI.getCalleeSavedInfo();
-  SmallVector<CalleeSavedInfo, 8> Saved(CSI.drop_front(getPushed(CSI).size()));
-  sort(Saved, [&](const CalleeSavedInfo &A, const CalleeSavedInfo &B) {
-    return MFI.getObjectOffset(A.getFrameIdx()) <
-           MFI.getObjectOffset(B.getFrameIdx());
-  });
-  return Saved;
+/// The saved vector registers and then the saved predicates, in the order of
+/// their pushes. Each two are a pair.
+static ArrayRef<CalleeSavedInfo> getSavedScalable(const MachineFunction &MF) {
+  ArrayRef<CalleeSavedInfo> CSI = MF.getFrameInfo().getCalleeSavedInfo();
+  return CSI.drop_front(getPushed(CSI).size());
+}
+
+static bool isVector(MCRegister Reg) {
+  return Bedrock::VRRegClass.contains(Reg);
+}
+
+/// The bytes of a saved vector or predicate.
+static int64_t getScalableSize(MCRegister Reg) {
+  return isVector(Reg) ? BedrockFrameLowering::VectorBytes
+                       : BedrockFrameLowering::PredicateBytes;
 }
 
 /// The bytes that the frame has between the pushed registers and the area for
-/// vectors when the prologue makes that area. Where it stores there, only what
+/// vectors when the prologue makes that area. Where it pushes there, only what
 /// aligns it comes first. Otherwise it is the whole rest, in one step.
 static uint64_t getBytesBeforeScalable(const MachineFunction &MF,
                                        uint64_t FixedBytes) {
@@ -201,73 +205,6 @@ static uint64_t getBytesBeforeScalable(const MachineFunction &MF,
       getPushed(MF.getFrameInfo().getCalleeSavedInfo()).size() * SlotBytes;
   return (getSavedScalable(MF).empty() ? FixedBytes : getScalableTop(MF)) -
          Pushed;
-}
-
-int64_t BedrockFrameLowering::moveScalable(MachineBasicBlock &MBB,
-                                           MachineBasicBlock::iterator I,
-                                           const DebugLoc &DL, Register Address,
-                                           Move Which,
-                                           MachineInstr::MIFlag Flag) const {
-  using BedrockISA::EAUpdate;
-  MachineFunction &MF = *MBB.getParent();
-  const MachineFrameInfo &MFI = MF.getFrameInfo();
-  const TargetInstrInfo &TII = *MF.getSubtarget().getInstrInfo();
-  SmallVector<CalleeSavedInfo, 8> Saved = getSavedScalable(MF);
-  int64_t Place = -int64_t(getScalableBytes(MF));
-  bool HasMask = false;
-  for (auto [N, CS] : enumerate(Saved)) {
-    int FI = CS.getFrameIdx();
-    const int64_t Offset = MFI.getObjectOffset(FI);
-    const int64_t Bytes = MFI.getObjectSize(FI);
-    addScalable(MBB, I, DL, Address, Offset - Place, Flag);
-    // The access steps to what comes next: another one, or the top.
-    const int64_t End = Offset + Bytes;
-    const bool Steps =
-        N + 1 != Saved.size()
-            ? MFI.getObjectOffset(Saved[N + 1].getFrameIdx()) == End
-            : Which == Move::Restore && End == 0;
-    Place = Steps ? End : Offset;
-
-    MCRegister Reg = CS.getReg();
-    const bool IsVector = Bedrock::VRRegClass.contains(Reg);
-    if (IsVector && !HasMask) {
-      BuildMI(MBB, I, DL, TII.get(Bedrock::PTRUE_reg_B), Bedrock::P7)
-          .setMIFlag(Flag);
-      HasMask = true;
-    }
-    MachineInstrBuilder MIB;
-    if (Which == Move::Save) {
-      MIB = BuildMI(MBB, I, DL,
-                    TII.get(IsVector ? Bedrock::VMOV_reg_ea_B
-                                     : Bedrock::PMOV_reg_ea));
-      if (IsVector)
-        MIB.addReg(Bedrock::P7);
-      MIB.addReg(Reg, RegState::Kill);
-    } else {
-      MIB = BuildMI(MBB, I, DL,
-                    TII.get(IsVector ? Bedrock::VMOVZ_ea_reg_B
-                                     : Bedrock::PMOV_ea_reg),
-                    Reg);
-      if (IsVector)
-        MIB.addReg(Bedrock::P7);
-    }
-    MIB.addReg(Register())
-        .addReg(Address)
-        .addReg(Register())
-        .addImm(BedrockII::makeEAMode(Steps ? EAUpdate::IncrementBase
-                                            : EAUpdate::None))
-        .addImm(0)
-        .addMemOperand(MF.getMachineMemOperand(
-            MachinePointerInfo::getFixedStack(MF, FI),
-            Which == Move::Save ? MachineMemOperand::MOStore
-                                : MachineMemOperand::MOLoad,
-            LocationSize::precise(TypeSize::getScalable(Bytes)),
-            MFI.getObjectAlign(FI)))
-        .setMIFlag(Flag);
-    if (Steps)
-      MIB.addReg(Address, RegState::ImplicitDefine);
-  }
-  return Place;
 }
 
 static bool isFloating(MCRegister Reg) {
@@ -290,14 +227,17 @@ static MCRegister getPairSecond(ArrayRef<CalleeSavedInfo> CSI, unsigned I) {
 bool BedrockFrameLowering::assignCalleeSavedSpillSlots(
     MachineFunction &MF, const TargetRegisterInfo *TRI,
     std::vector<CalleeSavedInfo> &CSI) const {
-  // The frame record comes first, and the floating-point registers last. Before
-  // them is a general register whose pair is not saved.
+  // The frame record comes first, and the floating-point registers after the
+  // other general ones. Before them is a general register whose pair is not
+  // saved. The vectors and the predicates are last.
   auto Order = [&](const CalleeSavedInfo &CS) {
     MCRegister Reg = CS.getReg();
     if (Reg == FramePointer && hasFP(MF))
       return 0u;
+    if (isVector(Reg))
+      return 256u + Reg - Bedrock::V0;
     if (!isPushed(Reg))
-      return 256u + Reg.id();
+      return 512u + Reg - Bedrock::P0;
     unsigned Number = getNumber(Reg);
     if (isFloating(Reg))
       return 128u + Number;
@@ -317,9 +257,7 @@ bool BedrockFrameLowering::assignCalleeSavedSpillSlots(
   for (auto [CS, Next] : zip_equal(CSI, Ordered)) {
     CS = Next.second;
     if (!isPushed(CS.getReg())) {
-      unsigned Bytes = Bedrock::VRRegClass.contains(CS.getReg())
-                           ? VectorBytes
-                           : PredicateBytes;
+      unsigned Bytes = getScalableSize(CS.getReg());
       int FI = MF.getFrameInfo().CreateSpillStackObject(Bytes, Align(Bytes));
       MF.getFrameInfo().setStackID(FI, TargetStackID::ScalableVector);
       CS.setFrameIdx(FI);
@@ -362,7 +300,7 @@ bool BedrockFrameLowering::spillCalleeSavedRegisters(
         .addReg(Reg, Kill(Reg))
         .setMIFlag(MachineInstr::FrameSetup);
   }
-  // The prologue stores the others when it has made their area.
+  // The prologue pushes the others when it has aligned their area.
   return true;
 }
 
@@ -525,20 +463,27 @@ void BedrockFrameLowering::emitPrologue(MachineFunction &MF,
   if (HasMoves && !HasFP && Before)
     CFI.buildDefCFAOffset(Pushed + Before + ReturnAddressBytes);
   if (ScalableBytes) {
-    MCRegister Scratch = findScratch(MBB, I, CSI);
-    assert(Scratch && "no register for the size of the vectors");
-    BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_from_sp), Scratch).setMIFlag(Flag);
-    addScalable(MBB, I, DL, Scratch, -int64_t(ScalableBytes), Flag);
-    BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_to_sp))
-        .addReg(Scratch)
-        .setMIFlag(Flag);
-    if (HasMoves && !HasFP)
-      buildDefCFAFromSP(CFI,
-                        StackOffset::get(Pushed + Before + ReturnAddressBytes,
-                                         ScalableBytes));
-    moveScalable(MBB, I, DL, Scratch, Move::Save, Flag);
-    if (HasMoves)
-      for (const CalleeSavedInfo &CS : getSavedScalable(MF)) {
+    int64_t Made = 0;
+    auto DefineCFA = [&] {
+      if (HasMoves && !HasFP)
+        buildDefCFAFromSP(CFI, StackOffset::get(
+                                   Pushed + Before + ReturnAddressBytes, Made));
+    };
+    ArrayRef<CalleeSavedInfo> Saved = getSavedScalable(MF);
+    for (unsigned N = 0; N != Saved.size(); N += 2) {
+      MCRegister Even = Saved[N].getReg(), Odd = Saved[N + 1].getReg();
+      const bool IsVector = isVector(Even);
+      BuildMI(MBB, I, DL,
+              TII.get(IsVector ? Bedrock::VPUSHP_pair : Bedrock::PPUSHP_pair))
+          .addImm((Even - (IsVector ? Bedrock::V0 : Bedrock::P0)) / 2)
+          .addReg(Even, RegState::Implicit | RegState::Kill)
+          .addReg(Odd, RegState::Implicit | RegState::Kill)
+          .setMIFlag(Flag);
+      Made += 2 * getScalableSize(Even);
+      DefineCFA();
+      if (!HasMoves)
+        continue;
+      for (const CalleeSavedInfo &CS : Saved.slice(N, 2)) {
         // The expression starts with CFA.
         AddressExpression Expression;
         Expression.add(StackOffset::get(
@@ -549,6 +494,19 @@ void BedrockFrameLowering::emitPrologue(MachineFunction &MF,
              unsigned(MF.getSubtarget().getRegisterInfo()->getDwarfRegNum(
                  CS.getReg(), /*isEH=*/true))}));
       }
+    }
+    if (int64_t Rest = ScalableBytes - Made) {
+      MCRegister Scratch = findScratch(MBB, I, CSI);
+      assert(Scratch && "no register for the size of the vectors");
+      BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_from_sp), Scratch)
+          .setMIFlag(Flag);
+      addScalable(MBB, I, DL, Scratch, -Rest, Flag);
+      BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_to_sp))
+          .addReg(Scratch)
+          .setMIFlag(Flag);
+      Made += Rest;
+      DefineCFA();
+    }
     if (uint64_t After = FixedBytes - Pushed - Before) {
       adjustSP(MBB, I, DL, -int64_t(After), Flag);
       if (HasMoves && !HasFP)
@@ -604,10 +562,42 @@ void BedrockFrameLowering::emitEpilogue(MachineFunction &MF,
   const uint64_t Before =
       ScalableBytes ? getBytesBeforeScalable(MF, FixedBytes)
                     : FixedBytes - Pushed;
-  const bool HasSaved = !getSavedScalable(MF).empty();
+  ArrayRef<CalleeSavedInfo> Saved = getSavedScalable(MF);
+  int64_t SavedBytes = 0;
+  for (const CalleeSavedInfo &CS : Saved)
+    SavedBytes += getScalableSize(CS.getReg());
   MCRegister Scratch;
-  if (IsKnown ? ScalableBytes != 0 : HasSaved)
+  if (IsKnown ? ScalableBytes != uint64_t(SavedBytes) : !Saved.empty()) {
     Scratch = findScratch(MBB, I, CSI);
+    assert(Scratch && "no register for the address of the vectors");
+  }
+  // CFA is SP plus the saved vectors that are left and the bytes above them.
+  auto DefineCFA = [&](int64_t Left) {
+    if (!HasMoves)
+      return;
+    const int64_t Fixed = Pushed + Before + ReturnAddressBytes;
+    if (Left)
+      buildDefCFAFromSP(CFI, StackOffset::get(Fixed, Left));
+    else
+      CFI.buildDefCFA(Bedrock::SP, Fixed);
+  };
+  // Needs SP at the last pair.
+  auto PopPairs = [&] {
+    int64_t Left = SavedBytes;
+    for (unsigned N = Saved.size(); N; N -= 2) {
+      MCRegister Even = Saved[N - 2].getReg(), Odd = Saved[N - 1].getReg();
+      const bool IsVector = isVector(Even);
+      BuildMI(MBB, I, DL,
+              TII.get(IsVector ? Bedrock::RESTORE_VPAIR
+                               : Bedrock::RESTORE_PPAIR))
+          .addImm((Even - (IsVector ? Bedrock::V0 : Bedrock::P0)) / 2)
+          .addReg(Even, RegState::ImplicitDefine)
+          .addReg(Odd, RegState::ImplicitDefine)
+          .setMIFlag(Flag);
+      Left -= 2 * getScalableSize(Even);
+      DefineCFA(Left);
+    }
+  };
   if (IsKnown) {
     // The same steps as in the prologue, from the last one.
     if (ScalableBytes) {
@@ -618,32 +608,35 @@ void BedrockFrameLowering::emitEpilogue(MachineFunction &MF,
                             StackOffset::get(Pushed + Before + ReturnAddressBytes,
                                              ScalableBytes));
       }
-      assert(Scratch && "no register for the size of the vectors");
-      BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_from_sp), Scratch)
-          .setMIFlag(Flag);
-      int64_t Place = moveScalable(MBB, I, DL, Scratch, Move::Restore, Flag);
-      addScalable(MBB, I, DL, Scratch, -Place, Flag);
-      BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_to_sp))
-          .addReg(Scratch, RegState::Kill)
-          .setMIFlag(Flag);
-      if (HasMoves)
-        CFI.buildDefCFA(Bedrock::SP, Pushed + Before + ReturnAddressBytes);
+      if (Scratch) {
+        BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_from_sp), Scratch)
+            .setMIFlag(Flag);
+        addScalable(MBB, I, DL, Scratch, ScalableBytes - SavedBytes, Flag);
+        BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_to_sp))
+            .addReg(Scratch, RegState::Kill)
+            .setMIFlag(Flag);
+        DefineCFA(SavedBytes);
+      }
+      PopPairs();
     }
     adjustSP(MBB, I, DL, Before, Flag);
+  } else if (Scratch) {
+    // The area is below the pushed registers, and SP is not above it.
+    BuildMI(MBB, I, DL, TII.get(Bedrock::LEA_ea_reg_Q), Scratch)
+        .addReg(Register())
+        .addReg(FramePointer)
+        .addReg(Register())
+        .addImm(BedrockII::makeEAMode(BedrockISA::EAUpdate::None))
+        .addImm(int64_t(SlotBytes) - int64_t(getScalableTop(MF)))
+        .setMIFlag(Flag);
+    addScalable(MBB, I, DL, Scratch, -SavedBytes, Flag);
+    BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_to_sp))
+        .addReg(Scratch, RegState::Kill)
+        .setMIFlag(Flag);
+    DefineCFA(SavedBytes);
+    PopPairs();
+    adjustSP(MBB, I, DL, Before, Flag);
   } else {
-    if (HasSaved) {
-      // The area is below the pushed registers, and SP is not above it.
-      assert(Scratch && "no register for the address of the vectors");
-      BuildMI(MBB, I, DL, TII.get(Bedrock::LEA_ea_reg_Q), Scratch)
-          .addReg(Register())
-          .addReg(FramePointer)
-          .addReg(Register())
-          .addImm(BedrockII::makeEAMode(BedrockISA::EAUpdate::None))
-          .addImm(int64_t(SlotBytes) - int64_t(getScalableTop(MF)))
-          .setMIFlag(Flag);
-      addScalable(MBB, I, DL, Scratch, -int64_t(ScalableBytes), Flag);
-      moveScalable(MBB, I, DL, Scratch, Move::Restore, Flag);
-    }
     // SP is not known. The frame record is the first thing that is pushed.
     BuildMI(MBB, I, DL, TII.get(Bedrock::MOV_to_sp))
         .addReg(FramePointer)
@@ -675,6 +668,16 @@ void BedrockFrameLowering::determineCalleeSaves(MachineFunction &MF,
       SavedRegs.set(Odd);
     }
   }
+  // The same for vectors and predicates.
+  for (auto [First, Count] :
+       {std::pair(Bedrock::V0, 32u), std::pair(Bedrock::P0, 16u)})
+    for (unsigned Number = 0; Number != Count; Number += 2) {
+      MCRegister Even = First + Number, Odd = Even + 1;
+      if (SavedRegs[Even] || SavedRegs[Odd]) {
+        SavedRegs.set(Even);
+        SavedRegs.set(Odd);
+      }
+    }
   if (hasFP(MF))
     SavedRegs.set(FramePointer);
   if (hasBasePointer(MF))
@@ -704,38 +707,27 @@ void BedrockFrameLowering::determineCalleeSaves(MachineFunction &MF,
 void BedrockFrameLowering::processFunctionBeforeFrameFinalized(
     MachineFunction &MF, RegScavenger *RS) const {
   MachineFrameInfo &MFI = MF.getFrameInfo();
-  // The registers that the prologue stores come last, so that one register with
-  // steps gives their addresses. Before them are the others of each size, and
-  // the vectors come first, which need the most alignment.
-  ArrayRef<CalleeSavedInfo> CSI = MFI.getCalleeSavedInfo();
-  SmallVector<int, 8> Saved;
-  for (const CalleeSavedInfo &CS : CSI.drop_front(getPushed(CSI).size()))
-    Saved.push_back(CS.getFrameIdx());
-  auto IsPredicate = [&](int FI) {
-    return MFI.getObjectSize(FI) < VectorBytes;
-  };
+  // The registers that the prologue pushes come first. The other vectors and
+  // then the other predicates follow.
+  SmallSet<int, 8> Saved;
   uint64_t Bytes = 0;
   auto Place = [&](int FI) {
-    Bytes = alignTo(Bytes + MFI.getObjectSize(FI),
-                    IsPredicate(FI) ? PredicateBytes : VectorBytes);
+    const uint64_t Size = MFI.getObjectSize(FI);
+    Bytes = alignTo(Bytes + Size,
+                    Size < VectorBytes ? PredicateBytes : VectorBytes);
     MFI.setObjectOffset(FI, -int64_t(Bytes));
   };
-  for (bool Predicates : {false, true}) {
+  for (const CalleeSavedInfo &CS : getSavedScalable(MF)) {
+    Place(CS.getFrameIdx());
+    Saved.insert(CS.getFrameIdx());
+  }
+  for (bool Predicates : {false, true})
     for (int FI = 0; FI != MFI.getObjectIndexEnd(); ++FI)
       if (MFI.getStackID(FI) == TargetStackID::ScalableVector &&
-          !MFI.isDeadObjectIndex(FI) && IsPredicate(FI) == Predicates &&
-          !is_contained(Saved, FI))
+          !MFI.isDeadObjectIndex(FI) && !Saved.contains(FI) &&
+          (MFI.getObjectSize(FI) < VectorBytes) == Predicates)
         Place(FI);
-    if (Predicates) {
-      // What aligns the area is above the last ones.
-      uint64_t SavedPredicates = count_if(Saved, IsPredicate) * PredicateBytes;
-      Bytes = alignTo(Bytes + SavedPredicates, VectorBytes) - SavedPredicates;
-    }
-    for (int FI : reverse(Saved))
-      if (IsPredicate(FI) == Predicates)
-        Place(FI);
-  }
-  assert(Bytes % VectorBytes == 0 && "the bottom of the area is not aligned");
+  Bytes = alignTo(Bytes, VectorBytes);
   MF.getInfo<BedrockMachineFunctionInfo>()->ScalableBytes = Bytes;
   // The scalable part of an address can need a register where none is free.
   if (Bytes && RS)

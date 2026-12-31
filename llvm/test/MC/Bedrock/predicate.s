@@ -63,3 +63,13 @@ pslice.l p1, 63, p2
 pslideup.w 5, p1
 ; CHECK: pslidedn.q 1, p15 ; encoding: [0xc7,0xef,0xe7,0xc1]
 pslidedn.q 1, p15
+; CHECK: vpushp vpair0 ; encoding: [0xc1,0xbf,0x40]
+vpushp vpair0
+; CHECK: vpushp vpair15 ; encoding: [0xc1,0xbf,0x4f]
+vpushp vpair15
+; CHECK: vpopp vpair8 ; encoding: [0xc1,0xbf,0x58]
+vpopp vpair8
+; CHECK: ppushp ppair4 ; encoding: [0xc1,0xbf,0x64]
+ppushp ppair4
+; CHECK: ppopp ppair7 ; encoding: [0xc1,0xbf,0x6f]
+ppopp ppair7

@@ -135,6 +135,9 @@ let mayLoad = 1, hasSideEffects = 0, Defs = [SP], Uses = [SP] in {
 def RESTORE_PAIR : BedrockPseudo<(outs), (ins i64imm:$pair)>;
 // FPOPP, in the same way.
 def RESTORE_FPAIR : BedrockPseudo<(outs), (ins i64imm:$pair)>;
+// VPOPP and PPOPP, in the same way.
+def RESTORE_VPAIR : BedrockPseudo<(outs), (ins i64imm:$pair)>;
+def RESTORE_PPAIR : BedrockPseudo<(outs), (ins i64imm:$pair)>;
 }
 
 // No instruction accesses a whole vector register without a predicate, so these

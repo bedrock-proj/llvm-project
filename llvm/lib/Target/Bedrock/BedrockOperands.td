@@ -252,6 +252,28 @@ def FPRPairOp : Operand<i64> {
   let DecoderMethod = "decodeUImm<0>";
 }
 
+def VRPairAsmOperand : AsmOperandClass {
+  let Name = "VRPair";
+}
+
+// The registers of VPAIRn are V(2n) and V(2n + 1).
+def VRPairOp : Operand<i64> {
+  let ParserMatchClass = VRPairAsmOperand;
+  let PrintMethod = "printVRPair";
+  let DecoderMethod = "decodeUImm<0>";
+}
+
+def PRPairAsmOperand : AsmOperandClass {
+  let Name = "PRPair";
+}
+
+// The registers of PPAIRn are P(2n) and P(2n + 1).
+def PRPairOp : Operand<i64> {
+  let ParserMatchClass = PRPairAsmOperand;
+  let PrintMethod = "printPRPair";
+  let DecoderMethod = "decodeUImm<0>";
+}
+
 // The instruction that a REPcc repeats. It is an MCInst, and it has an encoding of its
 // own after the one of the REPcc.
 def RepeatBodyAsmOperand : AsmOperandClass {

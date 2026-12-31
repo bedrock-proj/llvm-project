@@ -437,11 +437,12 @@ unsigned BedrockMC::getLeastPayloadBytes(unsigned Opcode,
   }
 }
 
-static std::optional<unsigned> parsePairName(StringRef Name, StringRef Prefix) {
+static std::optional<unsigned> parsePairName(StringRef Name, StringRef Prefix,
+                                             unsigned Count = 8) {
   unsigned Number;
-  if (Name.size() != Prefix.size() + 1 ||
-      !Name.consume_front_insensitive(Prefix) ||
-      Name.getAsInteger(10, Number) || Number > 7)
+  if (!Name.consume_front_insensitive(Prefix) ||
+      Name.getAsInteger(10, Number) || Number >= Count ||
+      Name.size() != utostr(Number).size())
     return std::nullopt;
   return Number;
 }
@@ -452,6 +453,14 @@ std::optional<unsigned> BedrockMC::parseGPRPairName(StringRef Name) {
 
 std::optional<unsigned> BedrockMC::parseFPRPairName(StringRef Name) {
   return parsePairName(Name, "fpair");
+}
+
+std::optional<unsigned> BedrockMC::parseVRPairName(StringRef Name) {
+  return parsePairName(Name, "vpair", 16);
+}
+
+std::optional<unsigned> BedrockMC::parsePRPairName(StringRef Name) {
+  return parsePairName(Name, "ppair");
 }
 
 const fltSemantics &BedrockMC::getFloatFormat(unsigned Bits) {
@@ -524,5 +533,6 @@ bool BedrockMC::isReservedName(StringRef Name) {
     return true;
 #include "llvm/BinaryFormat/BedrockGenForms.def"
   return parseGPRPairName(Name) || parseFPRPairName(Name) ||
+         parseVRPairName(Name) || parsePRPairName(Name) ||
          MatchBedrockRegisterName(Lower).isValid();
 }

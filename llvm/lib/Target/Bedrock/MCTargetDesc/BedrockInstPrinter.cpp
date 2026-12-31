@@ -272,6 +272,16 @@ void BedrockInstPrinter::printFPRPair(const MCInst *MI, unsigned OpNo,
   O << "fpair" << MI->getOperand(OpNo).getImm();
 }
 
+void BedrockInstPrinter::printVRPair(const MCInst *MI, unsigned OpNo,
+                                     raw_ostream &O) {
+  O << "vpair" << MI->getOperand(OpNo).getImm();
+}
+
+void BedrockInstPrinter::printPRPair(const MCInst *MI, unsigned OpNo,
+                                     raw_ostream &O) {
+  O << "ppair" << MI->getOperand(OpNo).getImm();
+}
+
 void BedrockInstPrinter::printOrder(const MCInst *MI, unsigned OpNo,
                                     raw_ostream &O) {
   O << BedrockMC::getOrderName(MI->getOperand(OpNo).getImm());

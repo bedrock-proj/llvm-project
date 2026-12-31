@@ -97,3 +97,15 @@ vcmpun.l p1, v2, v3, p4
 vfredadd.s p1, v2, r3
 ; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
 vfsqrt.s p1, v2, v3
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vpushp vpair16
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vpushp vpair01
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vpopp ppair1
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+ppushp ppair8
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+ppopp vpair1
+; CHECK: :[[#@LINE+1]]:{{[0-9]+}}: error:
+vpushp v2

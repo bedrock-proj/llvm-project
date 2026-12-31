@@ -104,14 +104,6 @@ protected:
   bool hasFPImpl(const MachineFunction &MF) const override;
 
 private:
-  /// Whether to save or to restore the vectors and predicates of the caller.
-  enum class Move { Save, Restore };
-  /// Access them in the order of their addresses, with one register that starts
-  /// at the bottom of the area for vectors. Returns how far that register is
-  /// below the top of the area then.
-  int64_t moveScalable(MachineBasicBlock &MBB, MachineBasicBlock::iterator I,
-                       const DebugLoc &DL, Register Address, Move Which,
-                       MachineInstr::MIFlag Flag) const;
   /// From the return address to SP at the end of the prologue.
   uint64_t getFrameBytes(const MachineFunction &MF) const;
   void adjustSP(MachineBasicBlock &MBB, MachineBasicBlock::iterator I,

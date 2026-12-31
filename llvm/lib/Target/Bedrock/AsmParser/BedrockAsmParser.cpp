@@ -48,6 +48,12 @@ public:
   struct FPRPair {
     unsigned Number;
   };
+  struct VRPair {
+    unsigned Number;
+  };
+  struct PRPair {
+    unsigned Number;
+  };
   /// A floating-point value that an integer without a size cannot be.
   struct Float {
     /// A floating constant without its sign, or an encoding.
@@ -74,7 +80,7 @@ public:
 private:
   /// The MCInst is the body of a repeat.
   std::variant<Token, MCRegister, Immediate, EA, Condition, Order,
-               GPRPair, FPRPair, Float, const MCInst *>
+               GPRPair, FPRPair, VRPair, PRPair, Float, const MCInst *>
       Value;
   SMLoc Start, End;
 
@@ -99,6 +105,8 @@ public:
   bool isOrder() const { return std::holds_alternative<Order>(Value); }
   bool isGPRPair() const { return std::holds_alternative<GPRPair>(Value); }
   bool isFPRPair() const { return std::holds_alternative<FPRPair>(Value); }
+  bool isVRPair() const { return std::holds_alternative<VRPair>(Value); }
+  bool isPRPair() const { return std::holds_alternative<PRPair>(Value); }
 
   bool isRepeatBody() const {
     return std::holds_alternative<const MCInst *>(Value);
@@ -246,6 +254,12 @@ public:
   }
   void addFPRPairOperands(MCInst &Inst, unsigned) const {
     Inst.addOperand(MCOperand::createImm(std::get<FPRPair>(Value).Number));
+  }
+  void addVRPairOperands(MCInst &Inst, unsigned) const {
+    Inst.addOperand(MCOperand::createImm(std::get<VRPair>(Value).Number));
+  }
+  void addPRPairOperands(MCInst &Inst, unsigned) const {
+    Inst.addOperand(MCOperand::createImm(std::get<PRPair>(Value).Number));
   }
   template <unsigned Bits, unsigned Width>
   void addFloatPayloadOperands(MCInst &Inst, unsigned) const {
@@ -522,6 +536,10 @@ bool BedrockAsmParser::parseOperand(StringRef Name, OperandVector &Operands) {
       return AddPair(BedrockOperand::GPRPair{*Number});
     if (std::optional<unsigned> Number = BedrockMC::parseFPRPairName(Pair))
       return AddPair(BedrockOperand::FPRPair{*Number});
+    if (std::optional<unsigned> Number = BedrockMC::parseVRPairName(Pair))
+      return AddPair(BedrockOperand::VRPair{*Number});
+    if (std::optional<unsigned> Number = BedrockMC::parsePRPairName(Pair))
+      return AddPair(BedrockOperand::PRPair{*Number});
   }
 
   // The names of the control registers mean something only where there is one.

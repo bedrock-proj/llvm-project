@@ -454,6 +454,9 @@ static unsigned getEncodedBytes(const MachineInstr &MI, MachineFunction &MF,
   case Bedrock::RESTORE_FPAIR:
   case Bedrock::TAIL_reg:
     return 2;
+  case Bedrock::RESTORE_VPAIR:
+  case Bedrock::RESTORE_PPAIR:
+    return 3;
   case Bedrock::TAIL_rel:
     return JumpBytes;
   }

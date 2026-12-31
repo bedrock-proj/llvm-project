@@ -183,6 +183,12 @@ void BedrockAsmPrinter::emitInstruction(const MachineInstr *MI) {
   case Bedrock::RESTORE_FPAIR:
     Inst.setOpcode(Bedrock::FPOPP_pair);
     break;
+  case Bedrock::RESTORE_VPAIR:
+    Inst.setOpcode(Bedrock::VPOPP_pair);
+    break;
+  case Bedrock::RESTORE_PPAIR:
+    Inst.setOpcode(Bedrock::PPOPP_pair);
+    break;
   case Bedrock::TAIL_rel:
     Inst.setOpcode(Bedrock::JMP_rel_I16);
     break;

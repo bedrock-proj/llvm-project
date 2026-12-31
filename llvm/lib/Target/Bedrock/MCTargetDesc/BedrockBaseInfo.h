@@ -223,6 +223,10 @@ std::optional<unsigned> parseOrderName(StringRef Name);
 std::optional<unsigned> parseGPRPairName(StringRef Name);
 /// The number of a pair of floating-point registers, from FPAIRn.
 std::optional<unsigned> parseFPRPairName(StringRef Name);
+/// The number of a pair of vector registers, from VPAIRn.
+std::optional<unsigned> parseVRPairName(StringRef Name);
+/// The number of a pair of predicate registers, from PPAIRn.
+std::optional<unsigned> parsePRPairName(StringRef Name);
 
 /// The format of a floating-point value of 16, 32 or 64 bits.
 const fltSemantics &getFloatFormat(unsigned Bits);

@@ -30446,6 +30446,30 @@ def PPERM_reg_reg_Q : BedrockForm<"PPERM", 4, (outs PR:$dst), (ins VR:$index, PR
   let Extension = Extension_VECTOR;
 }
 
+def PPOPP_pair : BedrockForm<"PPOPP", 3, (outs PRPairOp:$dst), (ins),
+    "ppopp\t$dst", ""> {
+  bits<3> dst;
+  let Inst{23-22} = 0b11;
+  let Inst{17-3} = 0b011011111101101;
+  let Inst{2-0} = dst{2-0};
+  let Defs = [SP];
+  let Uses = [SP];
+  let mayLoad = 1;
+  let Extension = Extension_VECTOR;
+}
+
+def PPUSHP_pair : BedrockForm<"PPUSHP", 3, (outs), (ins PRPairOp:$src),
+    "ppushp\t$src", ""> {
+  bits<3> src;
+  let Inst{23-22} = 0b11;
+  let Inst{17-3} = 0b011011111101100;
+  let Inst{2-0} = src{2-0};
+  let Defs = [SP];
+  let Uses = [SP];
+  let mayStore = 1;
+  let Extension = Extension_VECTOR;
+}
+
 def PREFETCHNT_ea : BedrockForm<"PREFETCHNT", 4, (outs), (ins mem_1:$address),
     "prefetchnt\t$address", ""> {
   bits<7> address;
@@ -43909,6 +43933,30 @@ def VPOPCNT_reg_ea_Q : BedrockForm<"VPOPCNT", 6, (outs), (ins PR:$govern, VR:$sr
   let Inst{11-7} = src{4-0};
   let Inst{6-0} = dst{6-0};
   let EALow = 2;
+  let mayStore = 1;
+  let Extension = Extension_VECTOR;
+}
+
+def VPOPP_pair : BedrockForm<"VPOPP", 3, (outs VRPairOp:$dst), (ins),
+    "vpopp\t$dst", ""> {
+  bits<4> dst;
+  let Inst{23-22} = 0b11;
+  let Inst{17-4} = 0b01101111110101;
+  let Inst{3-0} = dst{3-0};
+  let Defs = [SP];
+  let Uses = [SP];
+  let mayLoad = 1;
+  let Extension = Extension_VECTOR;
+}
+
+def VPUSHP_pair : BedrockForm<"VPUSHP", 3, (outs), (ins VRPairOp:$src),
+    "vpushp\t$src", ""> {
+  bits<4> src;
+  let Inst{23-22} = 0b11;
+  let Inst{17-4} = 0b01101111110100;
+  let Inst{3-0} = src{3-0};
+  let Defs = [SP];
+  let Uses = [SP];
   let mayStore = 1;
   let Extension = Extension_VECTOR;
 }
