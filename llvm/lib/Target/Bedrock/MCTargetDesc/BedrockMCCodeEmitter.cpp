@@ -217,8 +217,11 @@ void BedrockMCCodeEmitter::encodeInstruction(const MCInst &MI,
 
   // The linker may shorten a transfer to a symbol, but not one that compares.
   // The text can fix the length, and the assembler knows the distance to a
-  // temporary symbol.
-  if ((Desc.isCall() || MI.getOpcode() == Bedrock::JMP_rel_I16 ||
+  // temporary symbol. A short jump counts too: its longer form can replace it
+  // after the section has its alignments, which then need the linker.
+  if ((Desc.isCall() || MI.getOpcode() == Bedrock::JMP_rel_b ||
+       MI.getOpcode() == Bedrock::Jcc_rel_b ||
+       MI.getOpcode() == Bedrock::JMP_rel_I16 ||
        MI.getOpcode() == Bedrock::JMP_rel_I32 ||
        MI.getOpcode() == Bedrock::Jcc_rel_I16 ||
        MI.getOpcode() == Bedrock::Jcc_rel_I32) &&

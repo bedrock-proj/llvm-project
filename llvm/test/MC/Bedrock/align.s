@@ -16,3 +16,15 @@ ret
 ; CHECK-SAME: nop
 ; CHECK: 4: 02
 ; CHECK-SAME: ret
+
+; A jump that the linker shortens leaves the alignment after it to the linker.
+; RUN: llvm-readobj -r %t.o | FileCheck %s --check-prefix=RELOC
+; RELOC-LABEL: Section ({{.*}}) .rela.text.jump {
+; RELOC-NEXT: R_BEDROCK_BRDISP32S other 0x2
+; RELOC-NEXT: R_BEDROCK_RELAX - 0x0
+; RELOC-NEXT: R_BEDROCK_ALIGN - 0xF
+; RELOC-NEXT: }
+.section .text.jump,"ax",@progbits
+jmp other
+.p2align 4
+ret
