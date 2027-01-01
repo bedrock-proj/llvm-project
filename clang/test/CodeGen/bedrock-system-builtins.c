@@ -3,20 +3,20 @@
 
 #include <bedrocksystemintrin.h>
 
-// CHECK: @packed_segment_image ={{.*}} global i64 305418371, align 8
-// CHECK: @based_segment_image ={{.*}} global i64 305418502, align 8
+// CHECK: @packed_segment_image ={{.*}} global i64 1221673219, align 8
+// CHECK: @based_segment_image ={{.*}} global i64 305414662, align 8
 // CHECK: @disabled_segment_image ={{.*}} global i64 0, align 8
 uint64_t packed_segment_image =
-    __BEDROCK_SEGMENT_IMAGE(0x12345, 33, 65, 2);
+    __BEDROCK_SEGMENT_IMAGE(0x12345, 65, 129, 2);
 uint64_t based_segment_image =
     __BEDROCK_SEGMENT_IMAGE_FOR_BASE(0x12345fff, 2, 3, 0);
 uint64_t disabled_segment_image = __BEDROCK_SEGMENT_DISABLED;
 
-_Static_assert(__BEDROCK_SEGMENT_IMAGE(0x12345, 33, 65, 2) ==
-                   UINT64_C(0x12345083),
+_Static_assert(__BEDROCK_SEGMENT_IMAGE(0x12345, 65, 129, 2) ==
+                   UINT64_C(0x48D14103),
                "segment fields must be masked and packed");
 _Static_assert(__BEDROCK_SEGMENT_IMAGE_FOR_BASE(0x12345fff, 2, 3, 0) ==
-                   UINT64_C(0x12345106),
+                   UINT64_C(0x12344206),
                "byte bases must be converted to page bases");
 _Static_assert(__BEDROCK_SEGMENT_DISABLED == 0,
                "the disabled image must be canonical");

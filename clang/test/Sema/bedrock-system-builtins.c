@@ -4,12 +4,14 @@
 #include <bedrockintrin.h>
 #include <bedrocksystemintrin.h>
 
-_Static_assert(__BEDROCK_SEGMENT_IMAGE(0x12345, 33, 65, 2) ==
-                   UINT64_C(0x12345083),
+_Static_assert(__BEDROCK_SEGMENT_IMAGE(0x12345, 65, 129, 2) ==
+                   UINT64_C(0x48D14103),
                "");
 _Static_assert(__BEDROCK_SEGMENT_IMAGE_FOR_BASE(0x12345fff, 2, 3, 0) ==
-                   UINT64_C(0x12345106),
+                   UINT64_C(0x12344206),
                "");
+// The whole address space.
+_Static_assert(__BEDROCK_SEGMENT_IMAGE(0, 63, 127, 0) == UINT64_C(0x3FFE), "");
 _Static_assert(__BEDROCK_SEGMENT_DISABLED == 0, "");
 
 _Static_assert(__BEDROCK_SEG_DS == 0, "");
