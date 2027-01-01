@@ -10,13 +10,8 @@
 #ifndef __BEDROCKCOREINTRIN_H
 #define __BEDROCKCOREINTRIN_H
 
+#include <bedrockconstants.h>
 #include <stdint.h>
-
-typedef enum __bedrock_performance_counter {
-  __BEDROCK_PMC_CYCLE = 1,
-  __BEDROCK_PMC_INSTRET = 2,
-  __BEDROCK_PMC_PTWALK = 3
-} __bedrock_performance_counter_t;
 
 /* Always inline, so that a call is its instruction. */
 #define __BEDROCK_FN                                                           \

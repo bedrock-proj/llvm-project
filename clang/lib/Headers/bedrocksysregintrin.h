@@ -1,67 +1,24 @@
 #ifndef __BEDROCKSYSREGINTRIN_H
 #define __BEDROCKSYSREGINTRIN_H
 
+#include <bedrockconstants.h>
 #include <stdint.h>
 
-#define __BEDROCK_SEGMENT_IMAGE(base_page, exponent, mantissa, bounds_only)   \
-  ((((uint64_t)(base_page)) << 14) |                                         \
-   (((uint64_t)(exponent) & 0x3f) << 8) |                                    \
-   (((uint64_t)(mantissa) & 0x7f) << 1) |                                    \
-   ((bounds_only) ? UINT64_C(1) : UINT64_C(0)))
+#define __BEDROCK_SEGMENT_IMAGE(base_page, exponent, mantissa, bounds_only)    \
+  (((uint64_t)(base_page) << __BEDROCK_SEGMENT_BASE_PAGE_SHIFT) |              \
+   (((uint64_t)(exponent) << __BEDROCK_SEGMENT_E_SHIFT) &                      \
+    __BEDROCK_SEGMENT_E_MASK) |                                                \
+   (((uint64_t)(mantissa) << __BEDROCK_SEGMENT_M_SHIFT) &                      \
+    __BEDROCK_SEGMENT_M_MASK) |                                                \
+   ((bounds_only) ? __BEDROCK_SEGMENT_B : UINT64_C(0)))
 
-#define __BEDROCK_SEGMENT_IMAGE_FOR_BASE(base, exponent, mantissa,            \
-                                         bounds_only)                         \
-  __BEDROCK_SEGMENT_IMAGE((uint64_t)(base) >> 14, exponent, mantissa,         \
-                          bounds_only)
+#define __BEDROCK_SEGMENT_IMAGE_FOR_BASE(base, exponent, mantissa,             \
+                                         bounds_only)                          \
+  __BEDROCK_SEGMENT_IMAGE(                                                     \
+      (uint64_t)(base) >> __BEDROCK_SEGMENT_BASE_PAGE_SHIFT, exponent,         \
+      mantissa, bounds_only)
 
 #define __BEDROCK_SEGMENT_DISABLED UINT64_C(0)
-
-typedef enum __bedrock_segment_register {
-  __BEDROCK_SEG_DS = 0,
-  __BEDROCK_SEG_SS = 1,
-  __BEDROCK_SEG_XS = 2,
-  __BEDROCK_SEG_GS0 = 3,
-  __BEDROCK_SEG_GS1 = 4,
-  __BEDROCK_SEG_GS2 = 5,
-  __BEDROCK_SEG_GS3 = 6,
-  __BEDROCK_SEG_GS4 = 7
-} __bedrock_segment_register_t;
-
-typedef enum __bedrock_control_register {
-  __BEDROCK_CR_PTCR = 0x0000,
-  __BEDROCK_CR_ASCR = 0x0001,
-  __BEDROCK_CR_ECR = 0x0002,
-  __BEDROCK_CR_UPC = 0x0108,
-  __BEDROCK_CR_USP = 0x0109,
-  __BEDROCK_CR_UCS = 0x010A,
-  __BEDROCK_CR_UDS = 0x010B,
-  __BEDROCK_CR_USS = 0x010C,
-  __BEDROCK_CR_UXS = 0x010D,
-  __BEDROCK_CR_UCTL = 0x010E,
-  __BEDROCK_CR_UINFO = 0x010F,
-  __BEDROCK_CR_EPC = 0x0110,
-  __BEDROCK_CR_ECS = 0x0111,
-  __BEDROCK_CR_EDS = 0x0112,
-  __BEDROCK_CR_EXS = 0x0113,
-  __BEDROCK_CR_SSS = 0x0200,
-  __BEDROCK_CR_SSP = 0x0201,
-  __BEDROCK_CR_ISS = 0x0210,
-  __BEDROCK_CR_ISP = 0x0211,
-  __BEDROCK_CR_FSS = 0x0220,
-  __BEDROCK_CR_FSP = 0x0221,
-  __BEDROCK_CR_DSS = 0x0230,
-  __BEDROCK_CR_DSP = 0x0231,
-  __BEDROCK_CR_ICAP = 0x0300,
-  __BEDROCK_CR_ITHRESH = 0x0301,
-  __BEDROCK_CR_ITOP = 0x0302,
-  __BEDROCK_CR_ISEL = 0x0303,
-  __BEDROCK_CR_IDATA = 0x0304,
-  __BEDROCK_CR_DTRSEL = 0x0400,
-  __BEDROCK_CR_DTRDATA = 0x0401,
-  __BEDROCK_CR_BOOTPC = 0x1000,
-  __BEDROCK_CR_BOOTCFG = 0x1001,
-  __BEDROCK_CR_PMC = 0x1100
-} __bedrock_control_register_t;
 
 static __inline__ void __bedrock_write_status(uint16_t value) {
   __builtin_bedrock_write_status(value);
